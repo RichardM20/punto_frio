@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "407465001537",
+    "project_id": "inventario-cerveza",
+    "storage_bucket": "inventario-cerveza.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:407465001537:android:90b39e80260a143f3f7cc0",
+        "android_client_info": {
+          "package_name": "com.puntofriodondeangel.punto_frio_donde_angel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

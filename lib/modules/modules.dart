@@ -1,0 +1,8 @@
+// Modules barrel export
+export 'inventory/inventory.dart';
+export 'transactions/transactions.dart';
+export 'debts/debts.dart';
+export 'home/home.dart';
+
+export 'sales/sales.dart';
+export 'purchase/purchase.dart';

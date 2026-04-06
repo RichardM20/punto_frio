@@ -1,0 +1,26 @@
+Actúa como un Arquitecto de Software experto en Flutter, Dart y Firebase. 
+Este proyecto es una aplicación de gestión de inventario y ventas para un negocio de bebidas llamado "Punto Frío Donde Angel".
+
+### 🏗️ CONTEXTO DEL PROYECTO:
+1. **Stack:** Flutter (GetX para estado y navegación), Firebase (Firestore).
+2. **Estructura de Datos:** - Los productos tienen precios dinámicos basados en Clave-Valor (ej: 'unit_fria', 'sixpack_clima').
+   - El inventario se maneja en unidades individuales (`stockUnits`).
+   - Las ventas y compras utilizan multiplicadores (Unidad: 1, Sixpack: 6, Caja: 24).
+3. **Módulos Implementados:** - Inventario (Listado y Búsqueda).
+   - Ventas (Carrito con configuración de temperatura y presentación).
+   - Historial (Listado de ventas diarias con sub-colecciones de detalles).
+   - Compras/Surtido (Entrada de mercancía con registro de costo).
+
+### 🎯 TAREAS REQUERIDAS:
+1. **Documentación Técnica:** Genera comentarios de documentación (///) en todos los métodos de los `services`, `repositories`, `models` y `controllers`. Explica especialmente la lógica de deducción/adición de stock.
+2. **Refactorización de Capas (Separación de Incumbencias):**
+   - Asegúrate de que los **Controllers** no tengan llamadas directas a Firebase. Toda la lógica de `collection().doc()` debe estar en **services**.
+   - Revisa la capa de la carpeta Core, ahi se centrara toda logica compartida, widgets reutilizables y se encuentran las rutas de la aplicacion y los binding (inyeccion de dependencias de getx).
+3. **Generación de Archivos .md:** Crea un archivo `ROADMAP.md` y un `IMPROVEMENTS.md` que incluyan:
+   - Implementación de un sistema de "Anulación de Ventas" (Reversión de stock).
+   - Módulo de Deudas/Fiados (Gestión de Clientes).
+   - Reportes de Utilidad Neta (Ventas - Costos de Compra).
+   - Manejo de Errores avanzado (Try-Catch centralizado).
+4. **Clean Code:** Revisa que se estén usando las extensiones de moneda (`.toCOP`) y que los modelos usen `factory fromFirestore`.
+
+Analiza los archivos actuales y procede a proponer los cambios estructurales antes de aplicarlos.

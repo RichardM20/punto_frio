@@ -1,0 +1,4 @@
+// Barrel export for repositories
+export 'producto_repository.dart';
+export 'sales_repository.dart';
+export 'purchase_repository.dart';

@@ -1,0 +1,9 @@
+export 'controllers/sales_controller.dart';
+export 'controllers/history_sales_controller.dart';
+export 'pages/sales_page.dart';
+export 'pages/history_sales_page.dart';
+export 'widgets/sales_summary.dart';
+export 'widgets/build_total_botton_bar.dart';
+export 'widgets/build_type_selector.dart';
+export 'widgets/list_products.dart';
+export 'widgets/build_selected_temp.dart';
