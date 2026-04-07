@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
 
@@ -19,7 +18,12 @@ class SalesFirestoreService {
        _stockMovementService = stockMovementService;
 
   /// Guarda una venta completa con sus detalles y deduce inventario por lote.
-  Future<void> saveSale(List<CartItemModel> items, int total) async {
+  Future<void> saveSale({
+    required List<CartItemModel> items,
+    required int total,
+    required String userId,
+    required String userName,
+  }) async {
     try {
       _stockMovementService.validateItems(items);
       final unitsByProduct = _stockMovementService.aggregateUnitsByProduct(
@@ -40,6 +44,8 @@ class SalesFirestoreService {
 
       batch.set(saleRef, {
         'id': saleRef.id,
+        'user_id': userId,
+        'user_name': userName,
         'total': total,
         'date': FieldValue.serverTimestamp(),
         'items_count': items.length,
@@ -73,7 +79,6 @@ class SalesFirestoreService {
 
       await batch.commit();
     } catch (e, stack) {
-      debugPrint('[SalesFirestoreService] error al guardar venta: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
@@ -99,7 +104,6 @@ class SalesFirestoreService {
       }
       return stockByProduct;
     } catch (e, stack) {
-      debugPrint('[SalesFirestoreService] error al leer stock: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
@@ -128,7 +132,6 @@ class SalesFirestoreService {
 
       return snapshot.docs.map((doc) => doc.data()).toList();
     } catch (e, stack) {
-      debugPrint('[SalesFirestoreService] error al obtener detalle: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }

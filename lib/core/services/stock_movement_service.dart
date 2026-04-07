@@ -5,7 +5,24 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 ///
 /// Todas las operaciones se expresan en unidades físicas (`stockUnits`).
 class StockMovementService {
-  /// Valida que los ítems del carrito tengan cantidades válidas.
+  /// Valida que los ítems del carrito tengan cantidades y datos válidos.
+  ///
+  /// Verifica que la lista de items no esté vacía y que cada item
+  /// tenga una cantidad positiva y un producto con ID válido.
+  ///
+  /// [items] - Lista de items del carrito a validar
+  ///
+  /// Lanza [ValidationFailure] si:
+  /// - La lista de items está vacía
+  /// - Algún item tiene cantidad <= 0
+  /// - Algún producto no tiene ID válido
+  ///
+  /// Ejemplo:
+  /// ```dart
+  /// final items = [CartItemModel(product: product, quantity: 2)];
+  /// validateItems(items); // OK
+  /// validateItems([]); // Lanza ValidationFailure
+  /// ```
   void validateItems(List<CartItemModel> items) {
     if (items.isEmpty) {
       throw const ValidationFailure('No hay items para procesar');
@@ -16,7 +33,9 @@ class StockMovementService {
         throw const ValidationFailure('La cantidad debe ser mayor que cero');
       }
       if (item.product.id.isEmpty) {
-        throw const ValidationFailure('Hay un producto sin identificador válido');
+        throw const ValidationFailure(
+          'Hay un producto sin identificador válido',
+        );
       }
     }
   }
@@ -45,7 +64,25 @@ class StockMovementService {
     return unitsByProduct;
   }
 
-  /// Verifica stock disponible antes de confirmar una venta.
+  /// Verifica que haya suficiente stock disponible antes de confirmar una venta.
+  ///
+  /// Compara el stock actual de cada producto con las unidades requeridas
+  /// para la operación. Si algún producto no tiene stock suficiente,
+  /// lanza una excepción para prevenir la venta.
+  ///
+  /// [currentStockByProduct] - Mapa con stock actual por producto (productId -> stockUnits)
+  /// [requiredUnitsByProduct] - Mapa con unidades requeridas por producto (productId -> unidades)
+  ///
+  /// Lanza [StockFailure] si:
+  /// - Cualquier producto tiene stock insuficiente
+  /// - Se intenta vender más unidades de las disponibles
+  ///
+  /// Ejemplo:
+  /// ```dart
+  /// final currentStock = {'prod1': 10, 'prod2': 5};
+  /// final required = {'prod1': 3, 'prod2': 7}; // prod2 insuficiente
+  /// ensureEnoughStock(currentStock, required); // Lanza StockFailure
+  /// ```
   void ensureEnoughStock({
     required Map<String, int> currentStockByProduct,
     required Map<String, int> requiredUnitsByProduct,

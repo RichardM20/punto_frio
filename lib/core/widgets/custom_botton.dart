@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 class PrimaryButton extends StatelessWidget {
   final String label;
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? color;
+  final bool isLoading;
 
   const PrimaryButton({
     super.key,
@@ -12,6 +13,7 @@ class PrimaryButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.color,
+    this.isLoading = false,
   });
 
   @override
@@ -23,7 +25,7 @@ class PrimaryButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icon),
         label: Text(
-          label,
+          isLoading ? 'Cargando...' : label,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,

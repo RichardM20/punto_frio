@@ -1,85 +1,76 @@
-# ROADMAP - Punto Frio Donde Angel
+# ROADMAP - Punto Frío Donde Angel
+
 ## Objetivo
-Evolucionar la aplicacion de inventario y ventas hacia una plataforma mas robusta de operacion diaria, control financiero y trazabilidad de movimientos de stock.
-## Fase 1 - Confiabilidad operativa (corto plazo)
-### 1) Manejo de errores avanzado (primera prioridad)
-- Estandarizar `try-catch` en services/repositorios con mapeo a errores de dominio.
-- Definir tipos de error:
-  - `NetworkFailure`
-  - `PermissionFailure`
-  - `ValidationFailure`
-  - `StockFailure`
-  - `UnknownFailure`
-- Unificar mensajes de UI mediante helper de errores en `core`.
-### 2) Modulo de deudas/fiados (segunda prioridad)
-- Crear entidad `Customer` y entidad `Debt`.
-- Permitir venta al contado o fiado al confirmar venta.
-- Registrar abonos y saldo pendiente.
-- Alertas de clientes con mora y resumen por cliente.
+Evolucionar la aplicación de inventario y ventas hacia una plataforma más robusta de operación diaria, control financiero y trazabilidad de movimientos de stock, con inteligencia de márgenes de utilidad.
 
-## Plan tecnico inmediato (por archivo)
+---
 
-### A. Manejo de errores avanzado (P1)
-- `lib/core/errors/app_failure.dart`
-  - Crear jerarquia base `AppFailure` y subtipos de dominio.
-- `lib/core/errors/failure_mapper.dart`
-  - Mapear `FirebaseException`/errores genericos a `AppFailure`.
-- `lib/core/services/services.dart`
-  - Exportar utilidades de errores para uso transversal.
-- `lib/data/services/*.dart`
-  - Reemplazar `throw Exception(...)` por `throw AppFailure...`.
-  - Estandarizar `try-catch` con mapper.
-- `lib/data/repositories/*.dart`
-  - Propagar `AppFailure` sin perder contexto.
-- `lib/core/widgets/custom_snackbars.dart`
-  - Agregar helper para mostrar mensajes segun tipo de `AppFailure`.
-- `lib/modules/**/controllers/*.dart`
-  - Consumir mensajes estandarizados al capturar errores.
+## Fase 1 - Confiabilidad Operativa y Finanzas Base (Corto Plazo)
 
-### B. Modulo de deudas/fiados (P2)
-- `lib/data/models/customer_model.dart`
-  - Modelo cliente con `factory fromFirestore` y `toFirestore`.
-- `lib/data/models/debt_model.dart`
-  - Modelo deuda con estado, saldo, fecha y referencia a venta.
-- `lib/data/models/debt_payment_model.dart`
-  - Modelo para abonos parciales.
-- `lib/data/services/debt_firestore_service.dart`
-  - CRUD de clientes, deudas y pagos.
-- `lib/data/repositories/debt_repository.dart`
-  - Casos de uso: crear deuda, registrar abono, consultar cartera.
-- `lib/core/bindings.dart`
-  - Inyectar service/repository/controlador de deudas.
-- `lib/modules/debts/controllers/debts_controller.dart`
-  - Estado reactivo de cartera y operaciones de pago.
-- `lib/modules/debts/pages/debts_page.dart`
-  - Pantalla de listado por cliente y estado de deuda.
-- `lib/modules/sales/controllers/sales_controller.dart`
-  - Permitir confirmar venta en modo contado o fiado.
-- `lib/modules/sales/pages/*`
-  - Captura opcional de cliente al cerrar venta.
+### 0) Módulo de Autenticación (Prioridad Cero) 🔐
+* **Firebase Auth:** Inicio de sesión con correo y contraseña.
+* **Persistencia:** Gestión de estado de sesión para evitar logueos repetitivos.
+* **Seguridad:** Middleware para proteger rutas y asegurar que solo el dueño acceda a los datos.
+* **Auditoría:** Vincular cada registro (venta/compra) al `uid` del usuario activo.
 
-## Fase 2 - Expansiones funcionales (mediano plazo)
-### 3) Anulacion de ventas con reversion de stock
-- Implementar accion de "Anular venta" desde historial.
-- Crear flujo transaccional que:
-  - marque la venta como anulada (`status: cancelled`, `cancelledAt`, `cancelledBy`);
-  - registre motivo de anulacion;
-  - revierta `stockUnits` por cada item usando `units_deducted`.
-- Evitar doble anulacion con validacion de estado.
-- Registrar auditoria en subcoleccion `sales/{id}/events`.
-### 4) Reportes de utilidad neta
-- Modelar costo promedio por producto y trazabilidad de compras.
-- Calcular:
-  - ingreso bruto por venta;
-  - costo de mercancia vendida;
-  - utilidad neta = ventas - costos.
-- Incluir reportes diarios, semanales y mensuales.
-## Fase 3 - Escalabilidad y analitica (largo plazo)
-- Dashboard ejecutivo (top productos, rotacion, margen).
-- Exportaciones (CSV/PDF) para cierre de caja y utilidad.
-- Preparar reglas de seguridad Firestore por rol.
-## Criterios de aceptacion globales
-- Ningun controlador con acceso directo a Firestore.
-- Todo movimiento de inventario en unidades fisicas (`stockUnits`).
-- Operaciones criticas (venta, compra, anulacion) ejecutadas de forma atomica.
-- Errores con trazabilidad tecnica y mensaje entendible para usuario final.
+### 1) Manejo de Errores Avanzado (Prioridad 1) ⚠️
+* Estandarizar `try-catch` con mapeo a `AppFailure` (Network, Auth, Stock, etc.).
+* Unificar mensajes de UI mediante `CustomSnackbars` y un `FailureMapper`.
+
+### 2) Inteligencia de Costos y Precios (Prioridad 2) 💰
+* **Registro de Costos:** Campo para ingresar el "Costo por Caja" al crear productos.
+* **Calculadora de Margen:** - Cálculo automático de costo por unidad (`costo_caja / 24`).
+  - Sugerencia de precio de venta basado en porcentaje de utilidad deseado.
+* **Visualización de Stock:** Desglose por Cajas, Sixpacks y Unidades con totalizador reactivo.
+
+### 3) Control de Caja y Cuentas Bancarias (Prioridad 3.5) 💰
+* **Registro de Pagos:** Al confirmar venta, seleccionar método de pago (Efectivo/Transferencia).
+* **Control de Flujo:** Actualización automática de saldos por método de pago.
+* **Dashboard Financiero:** Visualización en tiempo real de efectivo disponible y saldo bancario.
+* **Conciliación:** Seguimiento de ingresos por método de pago para cierre de caja.
+
+---
+
+## Plan Técnico Inmediato (Por Archivo)
+
+### A. Gestión de Productos e Inventario
+- `lib/data/models/product_model.dart`
+  - Campos: `costPerBox`, `costPerUnit`, `targetMargin`.
+- `lib/modules/inventory/controllers/product_form_controller.dart`
+  - Lógica para calcular `totalUnits` (`boxes*24 + six*6 + units`).
+  - Lógica para sugerir precio: `(costPerUnit * (1 + margin / 100))`.
+- `lib/modules/inventory/pages/product_form_page.dart`
+  - Sección de "Inventario Físico" (3 inputs).
+  - Sección de "Análisis de Costos" (Costo caja + % Utilidad).
+
+### B. Seguridad y Auth
+- `lib/core/middleware/auth_middleware.dart`
+  - Portero de rutas para redirección inteligente entre Login y Home.
+- `lib/data/repositories/auth_repository.dart`
+  - Manejo de login y registro con mapeo de errores en español.
+
+---
+
+## Fase 2 - Expansiones Funcionales (Mediano Plazo)
+
+### 4) Anulación de Ventas con Reversión de Stock
+* Flujo transaccional: Marcar venta como `cancelled` y devolver automáticamente las unidades al inventario físico.
+* Registro de motivo de anulación y auditoría (`cancelledBy`).
+
+### 5) Reportes de Utilidad Neta 📈
+* Cálculo automático: `Utilidad = (Precio Venta - Costo Unitario) * Cantidad`.
+* Reportes diarios y semanales de ganancia real después de costos.
+
+---
+
+## Fase 3 - Escalabilidad y Analítica (Largo Plazo)
+* **Dashboard Ejecutivo:** Top de productos más vendidos y rotación de stock.
+* **Exportaciones:** Generación de cierres de caja en PDF o CSV.
+* **Roles:** Diferenciación entre Dueño (acceso total) y Ayudante (solo ventas).
+
+---
+
+## Criterios de Aceptación Globales
+- **Automatización:** La app debe calcular el stock total y el precio sugerido en tiempo real mientras se escribe.
+- **Atomicidad:** Las operaciones que afectan inventario (ventas/anulaciones) deben ser atómicas (Firebase Transactions).
+- **UX:** Formatos de moneda siempre en COP y teclados numéricos optimizados.

@@ -20,6 +20,10 @@ class PurchaseController extends GetxController {
     int quantity,
     int cost,
   ) {
+    LoggerService.info(
+      'PurchaseController',
+      'Agregando producto a compra: ${product.name}, cantidad: $quantity, costo: $cost',
+    );
     purchaseItems.add(
       CartItemModel(
         product: product,
@@ -29,6 +33,10 @@ class PurchaseController extends GetxController {
         cost: cost,
       ),
     );
+    LoggerService.success(
+      'PurchaseController',
+      'Producto agregado a compra: ${product.name}',
+    );
   }
 
   /// Calcula el costo total de los items cargados en la compra.
@@ -36,15 +44,41 @@ class PurchaseController extends GetxController {
       purchaseItems.fold(0, (sum, item) => sum + (item.cost ?? 0));
 
   /// Elimina un ítem del carrito de compra por índice.
-  void removeItem(int index) => purchaseItems.removeAt(index);
+  void removeItem(int index) {
+    final productName = purchaseItems[index].product.name;
+    LoggerService.warning(
+      'PurchaseController',
+      'Removiendo producto de compra: $productName',
+    );
+    purchaseItems.removeAt(index);
+    LoggerService.info(
+      'PurchaseController',
+      'Producto removido de compra: $productName',
+    );
+  }
 
   /// Confirma la compra y delega la adición de `stockUnits` al repositorio.
   Future<void> confirmPurchase() async {
-    if (purchaseItems.isEmpty) return;
+    if (purchaseItems.isEmpty) {
+      LoggerService.warning(
+        'PurchaseController',
+        'Intento de compra con carrito vacío',
+      );
+      return;
+    }
+
+    LoggerService.info(
+      'PurchaseController',
+      'Confirmando compra de ${purchaseItems.length} items, costo total: $totalPurchaseCost',
+    );
     try {
       isProcessing.value = true;
       // Aquí llamarías al método del repositorio que creamos antes
       await _repository.savePurchase(purchaseItems.toList());
+      LoggerService.success(
+        'PurchaseController',
+        'Compra completada exitosamente, costo total: $totalPurchaseCost',
+      );
       purchaseItems.clear();
       Get.back(); // Volver al inventario
       CustomSnackbar.showSuccess(
@@ -52,6 +86,11 @@ class PurchaseController extends GetxController {
         message: 'Inventario actualizado',
       );
     } catch (e) {
+      LoggerService.error(
+        'PurchaseController',
+        'Error en confirmación de compra',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isProcessing.value = false;

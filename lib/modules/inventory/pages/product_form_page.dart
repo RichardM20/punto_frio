@@ -21,6 +21,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late TextEditingController _stockCtrl;
   late TextEditingController _minimumThresholdCtrl;
 
+  // Controladores para el inventario físico
+  final boxesController = TextEditingController(text: '0');
+  final sixpacksController = TextEditingController(text: '0');
+  final unitsController = TextEditingController(text: '0');
+
   // Mapa que almacena los controladores de los 6 precios posibles
   // Llaves: unit_clima, unit_fria, sixpack_clima, sixpack_fria, box_clima, box_fria
   final Map<String, TextEditingController> _priceControllers = {};
@@ -34,11 +39,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
       text: widget.product?.stockUnits.toString() ?? '0',
     );
     _minimumThresholdCtrl = TextEditingController(
-      text: widget.product?.minimumThreshold.toString() ?? '5',
+      text: widget.product?.minimumThreshold.toString() ?? '72',
     );
 
     // Inicializa dinámicamente los controladores para la matriz de precios
     _initPriceControllers();
+
+    // Escuchar cambios para actualizar el total automáticamente
+    boxesController.addListener(_calculateTotal);
+    sixpacksController.addListener(_calculateTotal);
+    unitsController.addListener(_calculateTotal);
   }
 
   /// Crea e inicializa los controladores para cada combinación de presentación y temperatura
@@ -56,6 +66,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
         _priceControllers[key] = TextEditingController(text: initialValue);
       }
     }
+  }
+
+  void _calculateTotal() {
+    int boxes = int.tryParse(boxesController.text) ?? 0;
+    int sixpacks = int.tryParse(sixpacksController.text) ?? 0;
+    int units = int.tryParse(unitsController.text) ?? 0;
+
+    // Lógica: Caja (24) + Sixpack (6) + Unidades (1)
+    _stockCtrl.text = ((boxes * 24) + (sixpacks * 6) + units).toString();
   }
 
   @override
@@ -104,6 +123,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
       minimumThresholdCtrl: _minimumThresholdCtrl,
       priceControllers: _priceControllers,
       formKey: _formKey,
+      boxesController: boxesController,
+      unitsController: unitsController,
+      sixpacksController: sixpacksController,
     );
     return Scaffold(
       appBar: AppBar(
@@ -127,13 +149,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
   }
 }
 
-class ProductFormPageDetail extends StatefulWidget {
+class ProductFormPageDetail extends StatelessWidget {
   final ProductModel?
   product; // Si es nulo, creamos uno nuevo. Si tiene datos, editamos.
   // Controladores para los campos de texto generales
   final TextEditingController nameCtrl;
   final TextEditingController stockCtrl;
   final TextEditingController minimumThresholdCtrl;
+  // Controladores para el inventario físico
+  final TextEditingController boxesController;
+  final TextEditingController sixpacksController;
+  final TextEditingController unitsController;
   final GlobalKey<FormState> formKey;
 
   // Mapa que almacena los controladores de los 6 precios posibles
@@ -148,13 +174,11 @@ class ProductFormPageDetail extends StatefulWidget {
     required this.minimumThresholdCtrl,
     required this.priceControllers,
     required this.formKey,
+    required this.boxesController,
+    required this.sixpacksController,
+    required this.unitsController,
   });
 
-  @override
-  State<ProductFormPageDetail> createState() => _ProductFormPageStateDetail();
-}
-
-class _ProductFormPageStateDetail extends State<ProductFormPageDetail> {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
@@ -163,31 +187,60 @@ class _ProductFormPageStateDetail extends State<ProductFormPageDetail> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
-          key: widget.formKey,
+          key: formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionTitle('Información General'),
               CustomTextField(
-                controller: widget.nameCtrl,
-                label: 'Nombre',
+                controller: nameCtrl,
+                label: 'Nombre del Producto (Cerveza, Gaseosa...)',
                 icon: Icons.sports_bar_outlined,
               ),
               const SizedBox(height: 15),
+              // Fila de inputs de stock
               Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
                 children: [
                   Expanded(
                     child: CustomTextField(
-                      controller: widget.stockCtrl,
+                      icon: Icons.add_box_outlined,
+                      label: 'Cajas',
+                      controller: boxesController,
+                    ),
+                  ),
+                  Expanded(
+                    child: CustomTextField(
+                      icon: Icons.sixty_fps_select_outlined,
+                      label: 'Sixpacks',
+                      controller: sixpacksController,
+                    ),
+                  ),
+                  Expanded(
+                    child: CustomTextField(
+                      icon: Icons.ad_units_outlined,
+                      label: 'Unidades',
+                      controller: unitsController,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 15),
+              Row(
+                spacing: 15,
+                children: [
+                  Expanded(
+                    child: CustomTextField(
+                      controller: stockCtrl,
                       label: 'Stock',
                       icon: Icons.inventory,
                       isNumber: true,
                     ),
                   ),
-                  const SizedBox(width: 15),
                   Expanded(
                     child: CustomTextField(
-                      controller: widget.minimumThresholdCtrl,
+                      controller: minimumThresholdCtrl,
                       label: 'Mínimo',
                       icon: Icons.warning,
                       isNumber: true,
@@ -198,7 +251,7 @@ class _ProductFormPageStateDetail extends State<ProductFormPageDetail> {
               const SizedBox(height: 30),
               _buildSectionTitle('Matriz de Precios (COP)'),
               BuildPriceMatrix(
-                priceControllers: widget.priceControllers,
+                priceControllers: priceControllers,
               ), // Genera la tabla de precios adaptable
             ],
           ),

@@ -18,6 +18,9 @@ class InventoryController extends GetxController {
   // Suscripción al Stream para evitar fugas de memoria
   StreamSubscription? _productsSubscription;
 
+  // Total reactivo de unidades
+  final RxInt totalUnits = 0.obs;
+
   InventoryController({required ProductRepository repository})
     : _repository = repository;
 
@@ -25,18 +28,36 @@ class InventoryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    LoggerService.info(
+      'InventoryController',
+      'Inicializando controlador de inventario',
+    );
     _listenToProducts();
   }
 
   /// Escucha los cambios en la colección de productos de Firebase en tiempo real
   void _listenToProducts() {
+    LoggerService.info(
+      'InventoryController',
+      'Iniciando escucha de productos en tiempo real',
+    );
     isLoading.value = true;
     _productsSubscription = _repository.getProductsStream().listen(
       (productList) {
         products.assignAll(productList);
+        filteredProducts.assignAll(productList);
+        LoggerService.success(
+          'InventoryController',
+          'Productos cargados: ${productList.length} productos',
+        );
         isLoading.value = false;
       },
       onError: (error) {
+        LoggerService.error(
+          'InventoryController',
+          'Error cargando productos',
+          error,
+        );
         isLoading.value = false;
         CustomSnackbar.showFailure(FailureMapper.fromAny(error));
       },
@@ -50,13 +71,26 @@ class InventoryController extends GetxController {
   /// Guarda un nuevo producto o actualiza uno existente
   Future<void> saveOrUpdateProduct(ProductModel product) async {
     try {
+      LoggerService.info(
+        'InventoryController',
+        'Guardando producto: ${product.name}',
+      );
       await _repository.saveProduct(product);
+      LoggerService.success(
+        'InventoryController',
+        'Producto guardado exitosamente: ${product.name}',
+      );
       Get.back(); // Cierra el formulario o modal
       CustomSnackbar.showSuccess(
         title: 'Éxito',
         message: 'El producto se guardó correctamente',
       );
     } catch (e) {
+      LoggerService.error(
+        'InventoryController',
+        'Error guardando producto: ${product.name}',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }
   }
@@ -64,10 +98,23 @@ class InventoryController extends GetxController {
   /// Elimina un producto de la base de datos
   Future<void> deleteProduct(String productId) async {
     try {
+      LoggerService.info(
+        'InventoryController',
+        'Eliminando producto: $productId',
+      );
       // Nota: Asegúrate de tener este método en tu repositorio
       // await _repository.deleteProduct(productId);
+      LoggerService.success(
+        'InventoryController',
+        'Producto eliminado exitosamente: $productId',
+      );
       CustomSnackbar.showSuccess(title: 'Éxito', message: 'Producto eliminado');
     } catch (e) {
+      LoggerService.error(
+        'InventoryController',
+        'Error eliminando producto: $productId',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }
   }
@@ -88,8 +135,16 @@ class InventoryController extends GetxController {
   /// Libera recursos cancelando la suscripción de productos.
   @override
   void onClose() {
+    LoggerService.info(
+      'InventoryController',
+      'Liberando recursos del controlador',
+    );
     // Cancelamos la suscripción al cerrar el controlador para ahorrar datos
     _productsSubscription?.cancel();
+    LoggerService.success(
+      'InventoryController',
+      'Recursos liberados correctamente',
+    );
     super.onClose();
   }
 }

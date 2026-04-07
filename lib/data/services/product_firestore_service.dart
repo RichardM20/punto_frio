@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 
 import 'firebase_service.dart';
@@ -12,10 +11,10 @@ class ProductFirestoreService {
     : _firebaseService = firebaseService;
 
   /// Stream de productos en tiempo real incluyendo `id` del documento.
-  Stream<List<Map<String, dynamic>>> streamProducts() {
-    final collectionRef = _firebaseService.firestore.collection(
-      collectionNameProduct,
-    );
+  Stream<List<Map<String, dynamic>>> streamProducts(String userId) {
+    final collectionRef = _firebaseService.firestore
+        .collection(collectionNameProduct)
+        .where('user_id', isEqualTo: userId);
 
     return collectionRef.snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
@@ -27,31 +26,32 @@ class ProductFirestoreService {
   }
 
   /// Crea un producto nuevo en Firestore con id autogenerado.
-  Future<void> addProduct(Map<String, dynamic> data) async {
+  Future<void> addProduct({
+    required Map<String, dynamic> data,
+    required String userId,
+  }) async {
     try {
       final docRef = _firebaseService.firestore
           .collection(collectionNameProduct)
           .doc();
-      final newData = {...data, 'id': docRef.id};
+      final newData = {...data, 'id': docRef.id, 'user_id': userId};
       await docRef.set(newData);
     } catch (e, stack) {
-      debugPrint('[ProductFirestoreService] error al crear producto: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
 
   /// Actualiza un producto existente por su id.
-  Future<void> updateProduct(
-    String productId,
-    Map<String, dynamic> data,
-  ) async {
+  Future<void> updateProduct({
+    required String productId,
+    required Map<String, dynamic> data,
+  }) async {
     try {
       await _firebaseService.firestore
           .collection(collectionNameProduct)
           .doc(productId)
           .update(data);
     } catch (e, stack) {
-      debugPrint('[ProductFirestoreService] error al actualizar producto: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }

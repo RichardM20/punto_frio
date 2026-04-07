@@ -18,49 +18,54 @@ class PurchasePage extends GetView<PurchaseController> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),
-      body: Column(
-        children: [
-          // 1. Selector de Producto
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Buscar producto para surtir...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Column(
+            children: [
+              // 1. Selector de Producto
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Buscar producto para surtir...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onChanged: (val) => inventoryCtrl.filterProducts(val),
                 ),
               ),
-              onChanged: (val) => inventoryCtrl.filterProducts(val),
-            ),
-          ),
 
-          // 2. Lista de productos del inventario para seleccionar
-          Expanded(
-            child: Obx(
-              () => ListView.builder(
-                itemCount: inventoryCtrl.filteredProducts.length,
-                itemBuilder: (context, index) {
-                  final product = inventoryCtrl.filteredProducts[index];
-                  return ListTile(
-                    title: Text(product.name),
-                    subtitle: Text(
-                      'Stock actual: ${product.stockUnits} unidades',
-                    ),
-                    trailing: const Icon(
-                      Icons.add_circle_outline,
-                      color: Colors.indigo,
-                    ),
-                    onTap: () => _showAddDialog(context, product),
-                  );
-                },
+              // 2. Lista de productos del inventario para seleccionar
+              Expanded(
+                child: Obx(
+                  () => ListView.builder(
+                    itemCount: inventoryCtrl.filteredProducts.length,
+                    itemBuilder: (context, index) {
+                      final product = inventoryCtrl.filteredProducts[index];
+                      return ListTile(
+                        title: Text(product.name),
+                        subtitle: Text(
+                          'Stock actual: ${product.stockUnits} unidades',
+                        ),
+                        trailing: const Icon(
+                          Icons.add_circle_outline,
+                          color: Colors.indigo,
+                        ),
+                        onTap: () => _showAddDialog(context, product),
+                      );
+                    },
+                  ),
+                ),
               ),
-            ),
-          ),
 
-          // 3. Resumen de la compra actual
-          _buildPurchaseSummary(),
-        ],
+              // 3. Resumen de la compra actual
+              _buildPurchaseSummary(),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -80,7 +85,7 @@ class PurchasePage extends GetView<PurchaseController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<UnitType>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(labelText: 'Presentación'),
                   items: UnitType.values
                       .map(
@@ -150,36 +155,18 @@ class PurchasePage extends GetView<PurchaseController> {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: const Color.fromRGBO(0, 0, 0, .01),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
           ],
         ),
         child: SafeArea(
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.indigo,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+          child: PrimaryButton(
+            label: 'REVISAR ENTRADA',
+            icon: Icons.shopping_cart_checkout,
+            color: Colors.indigo,
             onPressed: () => _showReviewModal(), // Abre el modal de revisión
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.shopping_cart_checkout, color: Colors.white),
-                const SizedBox(width: 10),
-                Text(
-                  'REVISAR ENTRADA (${controller.purchaseItems.length} items)',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       );
@@ -188,7 +175,22 @@ class PurchasePage extends GetView<PurchaseController> {
 
   void _showReviewModal() {
     Get.bottomSheet(
-      Container(
+      DetailSumaryCart(controller: controller),
+      isScrollControlled: true, // Permite que el modal use el alto definido
+    );
+  }
+}
+
+class DetailSumaryCart extends StatelessWidget {
+  const DetailSumaryCart({super.key, required this.controller});
+
+  final PurchaseController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: true,
+      child: Container(
         height: Get.height * 0.7, // 70% de la pantalla
         padding: const EdgeInsets.all(20),
         decoration: const BoxDecoration(
@@ -311,7 +313,6 @@ class PurchasePage extends GetView<PurchaseController> {
           ],
         ),
       ),
-      isScrollControlled: true, // Permite que el modal use el alto definido
     );
   }
 }

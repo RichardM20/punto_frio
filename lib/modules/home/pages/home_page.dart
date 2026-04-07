@@ -24,8 +24,19 @@ class HomePage extends GetView<HomeController> {
               children: [
                 Obx(
                   () => NavigationRail(
+                    backgroundColor: Colors.indigo,
                     selectedIndex: controller.currentIndex.value,
                     onDestinationSelected: controller.changeIndex,
+                    unselectedIconTheme: const IconThemeData(
+                      color: Colors.white54,
+                    ),
+                    selectedIconTheme: const IconThemeData(color: Colors.white),
+                    unselectedLabelTextStyle: const TextStyle(
+                      color: Colors.white54,
+                    ),
+                    selectedLabelTextStyle: const TextStyle(
+                      color: Colors.white,
+                    ),
                     labelType: NavigationRailLabelType.all,
                     destinations: const [
                       NavigationRailDestination(
@@ -59,7 +70,11 @@ class HomePage extends GetView<HomeController> {
       bottomNavigationBar: context.width <= 600
           ? Obx(
               () => BottomNavigationBar(
-                backgroundColor: Colors.white,
+                backgroundColor: Colors.indigo,
+                selectedIconTheme: IconThemeData(color: Colors.white),
+                unselectedIconTheme: IconThemeData(color: Colors.white54),
+                unselectedItemColor: Colors.white70,
+                selectedItemColor: Colors.white,
                 currentIndex: controller.currentIndex.value,
                 onTap: controller.changeIndex,
                 items: const [

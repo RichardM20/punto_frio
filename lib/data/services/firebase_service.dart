@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 
 const collectionNameProduct = 'products';
@@ -24,7 +23,6 @@ class FirebaseService {
     try {
       return await _firestore.runTransaction<T>(transactionHandler);
     } catch (e, stack) {
-      debugPrint('[FirebaseService] error en transacción: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }

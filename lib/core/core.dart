@@ -7,3 +7,4 @@ export 'routes/app_pages.dart';
 export 'extensions/currency_extension.dart';
 export 'services/services.dart';
 export 'errors/errors.dart';
+export 'middleware/middleware.dart';

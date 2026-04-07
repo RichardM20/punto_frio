@@ -2,12 +2,14 @@
 enum UnitType {
   unit('unit', 1, 'Unidad'),
   sixpack('sixpack', 6, 'Sixpack'),
-  case_('box', 24, 'Caja');
+  box('box', 24, 'Caja');
 
   /// Valor persistible usado en llaves de precios y documentos.
   final String value;
+
   /// Etiqueta legible para mostrar en interfaz.
   final String label;
+
   /// Cantidad de unidades físicas que representa la presentación.
   final int multiplier;
 

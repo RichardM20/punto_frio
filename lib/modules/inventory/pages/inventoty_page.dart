@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/routes/app_pages.dart';
-import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 class InventoryPage extends GetView<InventoryController> {
   const InventoryPage({super.key});
@@ -18,6 +18,13 @@ class InventoryPage extends GetView<InventoryController> {
               // Aquí filtraremos visualmente los de bajo stock
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.logout_outlined, color: Colors.red),
+            onPressed: () async {
+              await AuthController.to.logout();
+              Get.offAndToNamed(Routes.LOGIN);
+            },
+          ),
         ],
       ),
       body: Obx(() {
@@ -32,13 +39,20 @@ class InventoryPage extends GetView<InventoryController> {
         // Layout adaptable: Si el ancho es mayor a 600px (Web/Tablet), usa Grid
         return LayoutBuilder(
           builder: (context, constraints) {
-            int crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
+            final int crossAxisCount = LayoutService.crossAxisCountForWidth(
+              constraints.maxWidth,
+            );
 
             return GridView.builder(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.only(
+                left: 10,
+                right: 10,
+                top: 10,
+                bottom: 80,
+              ),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
-                childAspectRatio: 0.75,
+                childAspectRatio: 1,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
               ),

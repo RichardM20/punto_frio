@@ -14,15 +14,14 @@ class SalesPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            onPressed: () => Get.to(
-              () => const HistoryPage(),
-            ), // Lo abres como una pantalla aparte
+            onPressed: () =>
+                Get.to(HistoryPage()), // Lo abres como una pantalla aparte
           ),
         ],
       ),
 
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         child: Column(
           children: [
             //Frias o caliente las cervezas.

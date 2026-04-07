@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 class ListProducts extends GetView<SalesController> {
@@ -20,44 +21,65 @@ class ListProducts extends GetView<SalesController> {
                   child: Text('No hay productos en inventario'),
                 );
               }
-              return GridView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3, // Ajustable para Web/Mobile
-                  childAspectRatio: 1,
-                ),
-                itemCount: inventoryExtra.products.length,
-                itemBuilder: (context, index) {
-                  final product = inventoryExtra.products[index];
-                  return InkWell(
-                    onTap: () => controller.addToCart(
-                      product: product,
-                      temp: controller.selectedTemp.value,
-                      type: controller.selectedType.value,
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final int crossAxisCount =
+                      LayoutService.crossAxisCountForWidth(
+                        constraints.maxWidth,
+                      );
+                  return GridView.builder(
+                    padding: EdgeInsets.only(
+                      left: 10,
+                      right: 10,
+                      top: 10,
+                      bottom: 160,
                     ),
-                    child: Card(
-                      margin: EdgeInsets.all(8),
-                      color: Colors.amber.shade50,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.sports_bar,
-                            color: Colors.amber,
-                            size: 40,
-                          ),
-                          Text(
-                            product.name,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            'Stock: ${product.stockUnits}',
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                        ],
-                      ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount:
+                          crossAxisCount, // Ajustable para Web/Mobile
+                      childAspectRatio: 1,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
                     ),
+                    itemCount: inventoryExtra.products.length,
+                    itemBuilder: (context, index) {
+                      final product = inventoryExtra.products[index];
+                      return InkWell(
+                        onTap: () => controller.addToCart(
+                          product: product,
+                          temp: controller.selectedTemp.value,
+                          type: controller.selectedType.value,
+                        ),
+                        child: Card(
+                          color: Colors.amber.shade50,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.sports_bar,
+                                color: Colors.amber,
+                                size: 40,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  product.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Stock: ${product.stockUnits}',
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               );

@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
 
@@ -19,7 +18,11 @@ class PurchaseFirestoreService {
        _stockMovementService = stockMovementService;
 
   /// Registra una compra y aumenta `stockUnits` de los productos surtidos.
-  Future<void> registerPurchase(List<CartItemModel> items) async {
+  Future<void> registerPurchase({
+    required List<CartItemModel> items,
+    required String userId,
+    required String userName,
+  }) async {
     try {
       _stockMovementService.validateItems(items);
       final unitsByProduct = _stockMovementService.aggregateUnitsByProduct(
@@ -32,6 +35,8 @@ class PurchaseFirestoreService {
           .doc();
 
       batch.set(purchaseRef, {
+        'user_id': userId,
+        'user_name': userName,
         'total_cost': items.fold(0, (sumw, item) => sumw + item.subtotal),
         'date': FieldValue.serverTimestamp(),
         'items_count': items.length,
@@ -53,7 +58,6 @@ class PurchaseFirestoreService {
 
       await batch.commit();
     } catch (e, stack) {
-      debugPrint('[PurchaseFirestoreService] error al registrar compra: $e');
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }

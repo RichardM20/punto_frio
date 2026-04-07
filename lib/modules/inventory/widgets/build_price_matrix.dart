@@ -3,7 +3,7 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 class BuildPriceMatrix extends StatelessWidget {
-  BuildPriceMatrix({super.key, required this.priceControllers});
+  const BuildPriceMatrix({super.key, required this.priceControllers});
   final Map<String, TextEditingController> priceControllers;
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class BuildPriceMatrix extends StatelessWidget {
         // Filas generadas para cada presentación
         _buildPriceRow('Unidad', UnitType.unit),
         _buildPriceRow('Sixpack', UnitType.sixpack),
-        _buildPriceRow('Caja (24)', UnitType.case_),
+        _buildPriceRow('Caja (24)', UnitType.box),
       ],
     );
   }

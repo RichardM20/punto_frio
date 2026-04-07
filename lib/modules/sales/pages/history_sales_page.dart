@@ -12,26 +12,32 @@ class HistoryPage extends GetView<HistoryController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Cierre de Caja Hoy')),
-      body: Column(
-        children: [
-          _buildDailySummary(),
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (controller.sales.isEmpty) {
-                return const Center(child: Text('Sin ventas hoy'));
-              }
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 600),
 
-              return ListView.builder(
-                itemCount: controller.sales.length,
-                itemBuilder: (context, index) =>
-                    _buildSaleCard(controller.sales[index]),
-              );
-            }),
+          child: Column(
+            children: [
+              _buildDailySummary(),
+              Expanded(
+                child: Obx(() {
+                  if (controller.isLoading.value) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (controller.sales.isEmpty) {
+                    return const Center(child: Text('Sin ventas hoy'));
+                  }
+
+                  return ListView.builder(
+                    itemCount: controller.sales.length,
+                    itemBuilder: (context, index) =>
+                        _buildSaleCard(controller.sales[index]),
+                  );
+                }),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -92,8 +98,20 @@ class HistoryPage extends GetView<HistoryController> {
   void _showSaleDetails(SaleModel sale) async {
     // Cargamos los detalles desde la sub-colección
 
-    Get.bottomSheet(
-      Container(
+    Get.bottomSheet(DetailSaleModal(controller: controller));
+  }
+}
+
+class DetailSaleModal extends StatelessWidget {
+  const DetailSaleModal({super.key, required this.controller});
+
+  final HistoryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: true,
+      child: Container(
         padding: const EdgeInsets.all(20),
         color: Colors.white,
         child: Column(

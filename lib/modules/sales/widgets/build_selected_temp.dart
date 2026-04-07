@@ -33,7 +33,6 @@ class BuildSelectedTemp extends GetView<SalesController> {
                       onSelected: (_) =>
                           controller.selectedTemp.value = Temperature.cold,
                     ),
-                    const Text('O'),
 
                     ChoiceChip(
                       label: Text(Temperature.ambient.label),

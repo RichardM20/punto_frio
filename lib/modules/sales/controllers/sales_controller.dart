@@ -28,6 +28,10 @@ class SalesController extends GetxController {
     required UnitType type,
     required Temperature temp,
   }) {
+    LoggerService.info(
+      'SalesController',
+      'Agregando al carrito: ${product.name} (${type.value}, ${temp.value})',
+    );
     // Buscamos si ya existe ese mismo producto con ESA MISMA configuración
     final index = cart.indexWhere(
       (item) =>
@@ -39,20 +43,41 @@ class SalesController extends GetxController {
     if (index != -1) {
       cart[index].quantity += 1;
       cart.refresh(); // Notificamos a GetX del cambio interno
+      LoggerService.info(
+        'SalesController',
+        'Cantidad incrementada: ${product.name} ahora tiene ${cart[index].quantity}',
+      );
     } else {
       cart.add(
         CartItemModel(product: product, unitType: type, temperature: temp),
+      );
+      LoggerService.success(
+        'SalesController',
+        'Producto agregado al carrito: ${product.name}',
       );
     }
   }
 
   /// Remueve una unidad o elimina el item si llega a cero
   void decreaseQuantity(int index) {
+    LoggerService.info(
+      'SalesController',
+      'Reduciendo cantidad del item en índice $index',
+    );
     if (cart[index].quantity > 1) {
       cart[index].quantity -= 1;
       cart.refresh();
+      LoggerService.info(
+        'SalesController',
+        'Cantidad reducida, ahora tiene ${cart[index].quantity}',
+      );
     } else {
+      final productName = cart[index].product.name;
       cart.removeAt(index);
+      LoggerService.warning(
+        'SalesController',
+        'Producto removido del carrito: $productName',
+      );
     }
   }
 
@@ -65,6 +90,10 @@ class SalesController extends GetxController {
   /// `unitsToDeduct` por item (unidades individuales de `stockUnits`).
   Future<void> confirmSale() async {
     if (cart.isEmpty) {
+      LoggerService.warning(
+        'SalesController',
+        'Intento de venta con carrito vacío',
+      );
       CustomSnackbar.showError(
         title: 'Carrito vacío',
         message: 'Agrega productos',
@@ -72,18 +101,31 @@ class SalesController extends GetxController {
       return;
     }
 
+    LoggerService.info(
+      'SalesController',
+      'Confirmando venta de ${cart.length} items, total: $totalSales',
+    );
     try {
       isProcessing.value = true;
 
       // La lógica de deducción ahora vive dentro de cada CartItemModel
       await _repository.saveSale(cart, totalSales);
 
+      LoggerService.success(
+        'SalesController',
+        'Venta completada exitosamente, total: $totalSales',
+      );
       CustomSnackbar.showSuccess(
         title: 'Venta Exitosa',
         message: 'Inventario actualizado',
       );
       cart.clear();
     } catch (e) {
+      LoggerService.error(
+        'SalesController',
+        'Error en confirmación de venta',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isProcessing.value = false;
