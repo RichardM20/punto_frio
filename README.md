@@ -1,16 +1,21 @@
-# punto_frio_donde_angel
+# inventario productos
 
-A new Flutter project.
+Aplicacion Flutter para gestion de inventario y ventas de bebidas.
 
-## Getting Started
+## Documentacion principal
 
-This project is a starting point for a Flutter application.
+- **Todo el contexto del producto, arquitectura, estado y backlog:** `PROJECT_CONTEXT.md` (documento unico; mantenerlo actualizado).
 
-A few resources to get you started if this is your first Flutter project:
+## Guia rapida de estilo documental
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Usar encabezados de seccion en MAYUSCULAS con emoji (ejemplo: `## 🏗️ STACK Y ARQUITECTURA`).
+- Mantener separadores `---` entre bloques principales para mejorar escaneo visual.
+- Usar listas con `-` y texto corto, accionable y consistente.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Esencia funcional (resumen rapido)
+
+- Registro y edicion de productos.
+- Inventario con desglose por caja/sixpack/unidad.
+- Alerta de bajo stock con borde rojo para productos con menos de `72` unidades.
+- Venta de productos con deduccion de inventario y campo de descuento por venta.
+- Historial de ventas con filtrado por fechas.

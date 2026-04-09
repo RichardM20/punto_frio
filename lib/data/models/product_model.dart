@@ -61,6 +61,19 @@ class ProductModel {
   /// Indica si el producto está cerca de agotarse con umbral fijo básico.
   bool get hasLowStock => stockUnits < 12;
 
+  /// Cajas completas (24 unidades) que representan el stock actual.
+  int get stockBoxes => stockUnits ~/ 24;
+
+  /// Sixpacks completos del remanente tras descontar cajas (cada sixpack = 6 unidades).
+  int get stockSixpacks => (stockUnits % 24) ~/ 6;
+
+  /// Unidades sueltas tras agrupar cajas y sixpacks (0..5).
+  int get stockLooseUnits => stockUnits % 6;
+
+  /// Prioriza [minimumThreshold]: si es positivo, bajo mínimo es [isStockLow]; si es 0, usa [hasLowStock].
+  bool get needsRestock =>
+      minimumThreshold > 0 ? isStockLow() : hasLowStock;
+
   /// Crea una instancia de ProductModel desde datos de Firestore.
   factory ProductModel.fromFirestore(Map<String, dynamic> json, String idData) {
     return ProductModel(

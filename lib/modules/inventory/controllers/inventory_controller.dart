@@ -64,9 +64,9 @@ class InventoryController extends GetxController {
     );
   }
 
-  /// Getter reactivo para obtener productos por agotar (Dashboard)
+  /// Productos que requieren reabastecimiento ([ProductModel.needsRestock]).
   List<ProductModel> get lowStockProducts =>
-      products.where((p) => p.hasLowStock).toList();
+      products.where((p) => p.needsRestock).toList();
 
   /// Guarda un nuevo producto o actualiza uno existente
   Future<void> saveOrUpdateProduct(ProductModel product) async {

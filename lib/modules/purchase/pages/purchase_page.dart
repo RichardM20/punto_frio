@@ -218,7 +218,8 @@ class DetailSumaryCart extends StatelessWidget {
               ],
             ),
             const Divider(),
-            const SizedBox(height: 10),
+
+            const SizedBox(height: 12),
 
             // Lista de productos agregados
             Expanded(
@@ -255,8 +256,51 @@ class DetailSumaryCart extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
+            Obx(
+              () => CustomDropdownHideUnderline(
+                label: 'Método de pago',
+                items: AccountType.values
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(t.displayName),
+                      ),
+                    )
+                    .toList(),
+                initialValue: controller.purchasePaymentMethod.value,
+                onChanged: (v) => controller.purchasePaymentMethod.value = v!,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+            Obx(() {
+              final fin = Get.find<FinancialAccountsController>();
+              final list = fin.accountsOfType(
+                controller.purchasePaymentMethod.value,
+              );
+              if (list.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'No hay cuentas de ${controller.purchasePaymentMethod.value.displayName}. '
+                    'Crea una en Inventario (panel Cuentas).',
+                    style: TextStyle(
+                      color: Colors.orange.shade800,
+                      fontSize: 13,
+                    ),
+                  ),
+                );
+              }
+              return CustomDropdownHideUnderline(
+                label: 'Cuenta',
+                items: list
+                    .map((a) => DropdownMenuItem(value: a, child: Text(a.name)))
+                    .toList(),
+                initialValue: controller.selectedPurchaseAccount.value,
+                onChanged: controller.selectPurchaseAccount,
+              );
+            }),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 15),
               child: Row(

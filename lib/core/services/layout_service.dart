@@ -3,6 +3,12 @@
 /// Aquí se colocan decisiones de visualización que dependen de las
 /// dimensiones disponibles del dispositivo.
 class LayoutService {
+  /// Ancho máximo del contenido principal en web / pantallas grandes.
+  static const double maxContentWidth = 1200;
+
+  /// A partir de este ancho, el panel de cuentas financieras usa [Wrap] en lugar de scroll horizontal.
+  static const double financialAccountsWrapBreakpoint = 640;
+
   /// Determina cuántas columnas debe tener un grid según el ancho disponible.
   ///
   /// Este método encapsula la lógica de adaptabilidad de UI y permite que los

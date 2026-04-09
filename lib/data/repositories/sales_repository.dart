@@ -1,19 +1,27 @@
+import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
-/// Repositorio para consultar ventas y sus detalles históricos.
+/// Casos de uso de ventas: historial del día, detalle y confirmación de venta.
+///
+/// No accede a Firestore directamente; delega en [SalesFirestoreService].
 class SalesRepository {
-  final SalesFirestoreService _salesService;
-  final String userId;
-  final String userName;
-
-  /// Crea el repositorio con su servicio de Firestore.
+  /// Parámetros:
+  /// [salesService] - Persistencia y consultas.
+  /// [userId] / [userName] - Inyectados para auditoría en `saveSale`.
   SalesRepository({
     required SalesFirestoreService salesService,
     required this.userId,
     required this.userName,
   }) : _salesService = salesService;
 
-  /// Obtiene las ventas del día y las mapea a `SaleModel`.
+  final SalesFirestoreService _salesService;
+  final String userId;
+  final String userName;
+
+  /// Ventas del día calendario actual como [SaleModel].
+  ///
+  /// Retorna: [Stream] alineado con [SalesFirestoreService.getSalesToday], mapeando cada
+  /// mapa (incluye `id`) mediante [SaleModel.fromFirestore].
   Stream<List<SaleModel>> getSalesToday() {
     return _salesService.getSalesToday().map((snapshotList) {
       return snapshotList.map((json) {
@@ -22,7 +30,14 @@ class SalesRepository {
     });
   }
 
-  /// Obtiene y mapea el detalle de una venta por su id.
+  /// Líneas de detalle de una venta como modelos tipados.
+  ///
+  /// Parámetros:
+  /// [saleId] - Id del documento de venta.
+  ///
+  /// Retorna: Lista de [SaleDetailModel].
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
   Future<List<SaleDetailModel>> getSaleDetails(String saleId) async {
     try {
       final response = await _salesService.getSaleDetails(saleId);
@@ -34,17 +49,45 @@ class SalesRepository {
     }
   }
 
-  /// Persiste la venta y delega la deducción de stock por unidades.
+  /// Confirma una venta: stock, documento, detalles y acreditación en cuenta (transacción única en servicio).
   ///
-  /// El cálculo de unidades a descontar viene precalculado en cada item del
-  /// carrito (`unitsToDeduct`) y se aplica en el servicio con escritura atómica.
-  Future<void> saveSale(List<CartItemModel> items, int total) async {
+  /// Construye [SaveSaleParams] con [userId]/[userName] del repositorio y el resto desde el controller.
+  ///
+  /// Parámetros:
+  /// [items] - Carrito con `unitsToDeduct` por línea.
+  /// [subtotalBeforeDiscount] - Suma de subtotales antes del descuento (COP).
+  /// [discountAmount] - Descuento aplicado (COP).
+  /// [total] - Total cobrado; se incrementa en `current_balance` de la cuenta.
+  /// [paymentMethod] / [paymentMethodLabel] - Trazabilidad de medio de pago.
+  /// [financialAccountId] / [financialAccountName] - Cuenta que recibe el ingreso.
+  ///
+  /// Retorna: [Future<void>] al completar [SalesFirestoreService.saveSale].
+  ///
+  /// Lanza: [ValidationFailure], [StockFailure] u otros [AppFailure] según el servicio.
+  Future<void> saveSale(
+    List<CartItemModel> items, {
+    required int subtotalBeforeDiscount,
+    required int discountAmount,
+    required int total,
+    required String paymentMethod,
+    required String paymentMethodLabel,
+    required String financialAccountId,
+    required String financialAccountName,
+  }) async {
     try {
       await _salesService.saveSale(
-        items: items,
-        total: total,
-        userId: userId,
-        userName: userName,
+        SaveSaleParams(
+          items: items,
+          subtotalBeforeDiscount: subtotalBeforeDiscount,
+          discountAmount: discountAmount,
+          total: total,
+          userId: userId,
+          userName: userName,
+          paymentMethod: paymentMethod,
+          paymentMethodLabel: paymentMethodLabel,
+          financialAccountId: financialAccountId,
+          financialAccountName: financialAccountName,
+        ),
       );
     } catch (e) {
       rethrow;

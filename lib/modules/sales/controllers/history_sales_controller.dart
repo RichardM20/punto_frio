@@ -30,7 +30,7 @@ class HistoryController extends GetxController {
     });
   }
 
-  int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.total);
+  int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.totalFinal);
 
   /// Carga el detalle de una venta seleccionada para mostrar en UI.
   Future<void> loadDetails(String saleId) async {

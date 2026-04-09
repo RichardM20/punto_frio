@@ -86,9 +86,25 @@ class HistoryPage extends GetView<HistoryController> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(DateFormat('hh:mm a').format(sale.date)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(DateFormat('hh:mm a').format(sale.date)),
+            if (sale.discountAmount > 0)
+              Text(
+                'Desc: -${sale.discountAmount.toCOP}',
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
+            if (sale.financialAccountName.isNotEmpty)
+              Text(
+                '${sale.paymentMethodLabel.isNotEmpty ? sale.paymentMethodLabel : sale.paymentMethod} · ${sale.financialAccountName}',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              ),
+          ],
+        ),
         trailing: Text(
-          sale.total.toCOP,
+          sale.totalFinal.toCOP,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),

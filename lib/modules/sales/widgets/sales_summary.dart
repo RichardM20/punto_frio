@@ -9,104 +9,212 @@ class SalesSummary extends GetView<SalesController> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(maxHeight: context.height * .9),
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 15),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Align(
-                alignment: AlignmentGeometry.center,
-                child: const Text(
-                  'RESUMEN DE VENTA',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-
-              IconButton(
-                onPressed: () {
-                  controller.cart.clear();
-                },
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: Colors.red.shade400,
-                ),
-              ),
-            ],
-          ),
-          const Divider(),
-
-          // Lista de productos en el carrito
-          Flexible(
-            child: Obx(
-              () => ListView.builder(
-                shrinkWrap: true,
-                itemCount: controller.cart.length,
-                itemBuilder: (context, index) {
-                  final product = controller.cart.elementAt(index);
-
-                  return _buildCartItem(product, index);
-                },
+    return SafeArea(
+      bottom: true,
+      child: Container(
+        constraints: BoxConstraints(maxHeight: context.height * .9),
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
-          ),
-
-          const Divider(),
-          Obx(
-            () => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'TOTAL A COBRAR:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Align(
+                  alignment: AlignmentGeometry.center,
+                  child: const Text(
+                    'RESUMEN DE VENTA',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-                  Text(
-                    controller.totalSales.toCOP,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green,
+                ),
+
+                IconButton(
+                  onPressed: () {
+                    controller.clearSaleDraft();
+                  },
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.red.shade400,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(),
+
+            // Lista de productos en el carrito
+            Flexible(
+              child: Obx(
+                () => ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: controller.cart.length,
+                  itemBuilder: (context, index) {
+                    final product = controller.cart.elementAt(index);
+
+                    return _buildCartItem(product, index);
+                  },
+                ),
+              ),
+            ),
+
+            const Divider(),
+            Obx(
+              () => CustomDropdownHideUnderline(
+                label: 'Método de pago',
+                initialValue: controller.salePaymentMethod.value,
+                items: AccountType.values
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t,
+                        child: Text(t.displayName),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    controller.salePaymentMethod.value = v;
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            Obx(() {
+              final fin = Get.find<FinancialAccountsController>();
+              final list = fin.accountsOfType(
+                controller.salePaymentMethod.value,
+              );
+              if (list.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'No hay cuentas de ${controller.salePaymentMethod.value.displayName}. '
+                    'Crea una en Inventario (panel Cuentas).',
+                    style: TextStyle(
+                      color: Colors.orange.shade800,
+                      fontSize: 13,
                     ),
                   ),
-                ],
+                );
+              }
+              return CustomDropdownHideUnderline(
+                label: 'Cuenta de cobro',
+                initialValue: controller.selectedSaleAccount.value,
+                items: list
+                    .map(
+                      (a) => DropdownMenuItem(
+                        value: a,
+                        child: Text('${a.name} · ${a.currentBalance.toCOP}'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: controller.selectSaleAccount,
+              );
+            }),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: CustomTextField(
+                controller: controller.discountController,
+                label: 'Descuento (COP)',
+                icon: Icons.discount_outlined,
+                isNumber: true,
+                onChanged: controller.updateDiscount,
               ),
             ),
-          ),
-
-          Obx(
-            () => PrimaryButton(
-              label: controller.isProcessing.value
-                  ? 'PROCESANDO...'
-                  : 'CONFIRMAR VENTA',
-              icon: Icons.check_circle,
-              onPressed: controller.isProcessing.value
-                  ? () {}
-                  : () {
-                      Get.back(); // Cierra el bottomsheet
-                      controller.confirmSale();
-                    },
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Aplicado: ${controller.effectiveDiscount.toCOP}',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-        ],
+            const SizedBox(height: 4),
+            Obx(
+              () => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('SUBTOTAL:'),
+                    Text(
+                      controller.subtotalBeforeDiscount.toCOP,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Obx(
+              () => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('DESCUENTO:'),
+                    Text(
+                      '- ${controller.effectiveDiscount.toCOP}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Divider(),
+            Obx(
+              () => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'TOTAL A COBRAR:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      controller.total.toCOP,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            Obx(
+              () => PrimaryButton(
+                label: controller.isProcessing.value
+                    ? 'PROCESANDO...'
+                    : 'CONFIRMAR VENTA',
+                icon: Icons.check_circle,
+                onPressed: controller.isProcessing.value
+                    ? () {}
+                    : () {
+                        Get.back(); // Cierra el bottomsheet
+                        controller.confirmSale();
+                      },
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }
