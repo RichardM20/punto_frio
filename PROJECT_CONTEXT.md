@@ -1,7 +1,7 @@
 # 📘 CONTEXTO DEL PROYECTO — inventario productos
 
 **Documento único** de contexto funcional, técnico, estado y backlog. Actualizar solo este archivo cuando cambie el producto o el código.  
-**Última revisión:** 8 de abril de 2026.
+**Última revisión:** 9 de abril de 2026.
 
 ---
 
@@ -21,7 +21,9 @@ Aplicación de gestión para un negocio de bebidas:
 - **Alerta de reabastecimiento:** `ProductModel.needsRestock` — si `minimumThreshold > 0` usa `isStockLow()` respecto a ese umbral; si el umbral es 0, mantiene criterio legacy `stockUnits < 12`. En UI: borde rojo en la tarjeta + etiqueta **REABASTECER** arriba a la derecha; el grid muestra desglose **caja (24 u.) / sixpack (6 u.) / unidad** además del total en unidades.
 - **Cuentas financieras** (`financial_accounts`): catálogo en pantalla de inventario — alta, listado en vivo, **total en cuentas activas**, baja con **transferencia transaccional** del saldo a otra cuenta (`deactivateAccount` → origen en 0, `is_active: false`).
 - Ventas y compras guardan **método de pago, etiquetas legibles y cuenta** en Firestore y actualizan `current_balance` en la **misma transacción** que el movimiento de stock (venta: incremento en cuenta; compra: decremento con **validación de saldo suficiente**).
-- UI pensada para **web**: `LayoutService.maxContentWidth`, `Wrap` vs carrusel en panel de cuentas; `CustomDropdownHideUnderline` en pagos y diálogos. Tarjetas de inventario usan **`StackFit.expand`** para que todas las celdas del grid tengan el mismo ancho visual.
+- UI pensada para **web**: `LayoutService.maxContentWidth`, métricas `financialAccountsLayoutForWidth` / `FinancialAccountsLayoutMetrics` para el panel de cuentas (`Wrap` vs carrusel, padding); `CustomDropdownHideUnderline` en pagos y diálogos. Tarjetas de inventario usan **`StackFit.expand`** para que todas las celdas del grid tengan el mismo ancho visual.
+- **Shell principal (`HomePage`):** cuatro destinos — Inventario, Ventas, Compras, Deudas (placeholder). Con ancho **> 600 px** se usa **`HomeNavigationRail`** + contenido; con **≤ 600 px** solo el cuerpo y **`HomeBottomNavigationBar`**. Destinos centralizados en **`home_nav_destinations.dart`**.
+- **Módulo `financial/`** (separado de `home/`): controlador de cuentas, sección en inventario, diálogos de alta/baja y **`AccountChip`**. En **core**, **`PaymentMethodAccountSelector`** unifica método de pago (`AccountType`) + cuenta filtrada por tipo, alineado con `FinancialAccountsController.accountsOfType`, para resúmenes de venta y compra.
 
 ---
 
@@ -30,8 +32,9 @@ Aplicación de gestión para un negocio de bebidas:
 - Inventario con grid/listado; **cuerpo centrado** al ancho máximo en `inventoty_page`; panel superior **Cuentas** (saldos, total, nueva cuenta, eliminar con transferencia si aplica); cada producto en grid con total unidades + líneas por presentación y estado de reabastecer si aplica.
 - Venta: carrito → resumen con método/cuenta y descuento → persistencia (`SaveSaleParams`) y descuento de stock + acreditación de cuenta en **una transacción**.
 - Compra: ítems con costo → método/cuenta → registro (`RegisterPurchaseParams`), suma de stock y débito de cuenta en **una transacción** (rechazo si saldo insuficiente).
-- Historial de ventas: listado, detalle, filtro por fechas; `SaleModel` incluye subtotal previo a descuento, monto de descuento, total final, método, etiqueta de método, id y nombre de cuenta.
-- **Lectura de compras:** `PurchaseFirestoreService.getPurchases({DateTime? onDate})` — todas las compras ordenadas por `date` descendente, o filtro por **día calendario local** (puede requerir **índice compuesto** en Firestore para `where` + `orderBy` en `date`).
+- Historial de ventas: pantalla **`HistoryPage`** con resumen del día, **filtro por día** (`pickCalendarDayForFilter` + `HistoryController.filterDay` / `loadSalesForDay`), pull-to-refresh, detalle en **bottom sheet** (`DetailSaleModal`). Datos vía `SalesRepository.getSales({DateTime? onDate})` (día concreto o, si se usara `onDate: null`, todas — la UI usa un día). `SaleModel` incluye subtotal previo a descuento, descuento, total final, método, cuenta.
+- Historial de compras: pantalla **`PurchaseHistoryPage`** (acceso desde ícono historial en registrar compra), mismo patrón de **filtro por día**, refresh y detalle en **`PurchaseDetailSheet`**. Modelos **`PurchaseModel`** / **`PurchaseDetailModel`** (`fromFirestore`); repositorio expone `getPurchases` y `getPurchaseDetails` tipados; servicio **`getPurchaseDetails`** lee subcolección de detalle bajo cada compra.
+- **Lectura masiva compras/ventas por día:** queries con `where` + `orderBy` en `date` pueden requerir **índice compuesto** en consola Firebase.
 
 ---
 
@@ -82,17 +85,19 @@ lib/
 │   ├── middleware/
 │   ├── routes/
 │   ├── services/               # Logger, StockMovement, LayoutService
-│   └── widgets/                # custom_dropdown_hide_underline, snackbars, inputs
+│   ├── utils/                  # calendar_day_filter_picker (selector de día reutilizable)
+│   └── widgets/                # custom_dropdown_hide_underline, snackbars, inputs, payment_method_account_selector
 ├── data/
-│   ├── models/                 # product, sales, cart, financial_account, save_sale_params, register_purchase_params, …
+│   ├── models/                 # product, sales, purchase_*, cart, financial_account, save_sale_params, register_purchase_params, …
 │   ├── repositories/           # auth, producto, sales, purchase, financial, …
 │   └── services/               # *_firestore_service, firebase_service
 ├── modules/
 │   ├── auth/
-│   ├── home/                   # financial_accounts_controller, financial_accounts_section
-│   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct)
-│   ├── sales/
-│   ├── purchase/
+│   ├── home/                   # HomePage, HomeController, NavigationRail / BottomNav, destinos
+│   ├── financial/              # FinancialAccountsController, FinancialAccountsSection, diálogos cuenta, AccountChip
+│   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct, product_form_page_detail)
+│   ├── sales/                  # history_sales_page, HistoryController, carrito/resumen/historial (widgets asociados)
+│   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, widgets carrito/resumen
 │   ├── debts/                  # base / evolución
 │   └── transactions/
 ├── firebase_options.dart
@@ -106,32 +111,40 @@ lib/
 ### Autenticación y núcleo
 
 - Autenticación, middleware de rutas, sesión.
-- **Core:** `StockMovementService`, `LoggerService`, `LayoutService` (breakpoints web), manejo de errores centralizado (`AppFailure` / `FailureMapper`).
+- **Core:** `StockMovementService`, `LoggerService`, `LayoutService` (breakpoints web, métricas panel cuentas), **`pickCalendarDayForFilter`** (`core/utils/calendar_day_filter_picker.dart`), **`PaymentMethodAccountSelector`** (`core/widgets/payment_method_account_selector.dart`) para venta/compra, manejo de errores centralizado (`AppFailure` / `FailureMapper`).
+- **`main.dart`:** `WidgetsFlutterBinding.ensureInitialized()`, `await initializeDateFormatting('es')` (requerido para `DateFormat` con locale), dependencia **`flutter_localizations`** con `localizationsDelegates` (`GlobalMaterialLocalizations`, `GlobalWidgetsLocalizations`, `GlobalCupertinoLocalizations`), `locale` / `fallbackLocale` `es` — necesario para **`showDatePicker`** y textos Material localizados.
 
 ### Inventario y producto
 
 - Listado en tiempo real, búsqueda/filtro por nombre, formulario de producto (precios por matriz, umbral mínimo).
 - **`ProductModel`:** `fromFirestore`, precios por presentación/temperatura, `calculateStockDiscount`, getters `stockBoxes` / `stockSixpacks` / `stockLooseUnits`, `hasLowStock`, `needsRestock`, `isStockLow()` cuando aplica umbral.
-- **Página inventario (`inventoty_page`):** `GridView` con `LayoutService.crossAxisCountForWidth`; tarjeta con `Stack` + `StackFit.expand`, borde rojo + badge **REABASTECER** si `needsRestock`; texto de stock por tipo de presentación.
+- **Página inventario (`inventoty_page`):** `GridView` con `LayoutService.crossAxisCountForWidth`; tarjeta **`CardInventoryProduct`** con `Stack` + `StackFit.expand`, borde rojo + badge **REABASTECER** si `needsRestock`; texto de stock por tipo de presentación. Formulario de producto apoya detalle en **`product_form_page_detail`** (barrel `inventory.dart`).
 - **`InventoryController`:** `lowStockProducts` filtrado por `needsRestock`.
 
 ### Ventas e historial
 
 - Carrito, presentación/temperatura, descuento global, método y cuenta, persistencia transaccional (stock + cuenta + documento + detalles).
 - **`SaveSaleParams`:** DTO único para `SalesFirestoreService.saveSale` (ítems, montos, usuario, `paymentMethod`, `paymentMethodLabel`, `financialAccountId`, `financialAccountName`).
-- Historial: controlador/página de historial; **`SaleModel`** con descuentos, totales y campos de cuenta/método para UI y lectura desde Firestore.
+- Historial: **`HistoryController`** (`filterDay`, `loadSalesForDay`, `refreshCurrentDay`, detalle `loadDetails`); **`HistoryPage`** con banner/resumen del día, lista (**`HistorySalesList`**, filas **`HistorySaleCard`** con hora, descuento, método/cuenta y total `.toCOP`) y **`DetailSaleModal`** en bottom sheet. **`SalesFirestoreService.getSales({DateTime? onDate})`** y **`SalesRepository.getSales`** / atajo **`getSalesToday()`** → `getSales(onDate: DateTime.now())`. **`SaleModel`** con descuentos, totales y cuenta/método.
+- Carrito de venta: ítems con **`BuildCartItem`** y selectores de presentación/temperatura existentes; coherencia visual con el resto del módulo.
 
 ### Compras
 
 - Surtido con costo por línea, validación de ítems, método y cuenta desde listado de cuentas activas (no texto libre).
 - **`RegisterPurchaseParams`:** carrito, usuario, `paymentMethod`, `paymentMethodLabel`, `financialAccountId`, `financialAccountLabel` (persistido como nombre de cuenta en documento).
 - **`PurchaseFirestoreService.registerPurchase`:** transacción con lectura de saldo, incremento de `stockUnits` por producto, decremento de `current_balance`, escritura de compra y detalles.
-- **`getPurchases({DateTime? onDate})`:** listado completo o por día; **`PurchaseRepository`** expone el caso de uso (mapas + id). *Pendiente de producto:* pantalla de historial de compras si se desea.
+- **`PurchaseFirestoreService`:** `getPurchases`, **`getPurchaseDetails(purchaseId)`** (subcolección `details` bajo compra).
+- **`PurchaseRepository`:** `getPurchases` → `List<PurchaseModel>`, `getPurchaseDetails` → `List<PurchaseDetailModel>` (mapas solo en servicio).
+- **UI compras:** flujo de registro con widgets de carrito/resumen (**`AddPurchaseProduct`**, banners de resumen/revisión, **`PurchaseReviewSummaryBar`**, **`DetailSumaryCart`**, etc., según pantalla). **UI historial compras:** **`PurchaseHistoryController`** (`InventoryBinding`), **`PurchaseHistoryPage`**, tarjetas **`PurchaseCard`**, **`PurchaseDetailSheet`**; entrada desde **`PurchasePage`** (AppBar historial).
 
 ### Finanzas
 
 - **`FinancialFirestoreService`:** `watchActiveAccounts` (mapas), `createAccount`, `deactivateAccount` con transferencia transaccional.
-- **`FinancialRepository`**, **`FinancialAccountsController`** (`totalBalanceAcrossAccounts`), UI **`financial_accounts_section`** (total, alta, baja con transferencia).
+- **`FinancialRepository`**, **`FinancialAccountsController`** en **`lib/modules/financial/`** (`totalBalanceAcrossAccounts`), UI **`FinancialAccountsSection`** embebida en inventario, diálogos **`CreateAccountDialog`** / **`DeleteAccountDialog`** (archivo `detele_account_dialog.dart`), **`AccountChip`**. Registrado en **`InventoryBinding`** junto al resto del módulo inventario/ventas/compras.
+
+### Home (contenedor de app)
+
+- **`HomeController`** + **`HomePage`**: conmutación de índice entre pantallas; **`HomeNavigationRail`**, **`HomeBottomNavigationBar`**, **`HomeNavDestinations`**. Sin lógica de cuentas (movida al módulo **`financial`**).
 
 ### Documentación en código
 
@@ -142,7 +155,7 @@ lib/
 ## ❌ Pendiente o incompleto (gaps principales)
 
 - **Costos/margen** en `ProductModel` y formulario de producto (costo caja, sugerencia de precio, etc.).
-- **UI historial de compras** (los datos ya se pueden obtener vía repositorio/servicio); índice Firestore si la query por día falla en consola.
+- Índice Firestore si la query por día (`sales` / `purchases`) falla en consola.
 - **Conciliación / dashboard financiero ampliado** (totales del día desde `sales`/`purchases`).
 - **Deudas/fiados** (módulo completo).
 - **Anulación de ventas** con reversión de stock (y reverso de saldo en cuenta cuando aplique).
@@ -178,12 +191,18 @@ lib/
 | Área | Archivos / notas |
 |------|------------------|
 | Producto / stock UI | `product_model.dart` — umbrales, desglose 24/6/unidad, `needsRestock`. |
-| Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
+| Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
 | Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + docs. |
-| Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase`, `getPurchases`; validación de saldo. |
+| Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase`, `getPurchases`, `getPurchaseDetails`; validación de saldo. |
+| Modelos compra | `purchase_models.dart` (`PurchaseModel`), `purchase_detail_model.dart` (`PurchaseDetailModel`). |
+| Historial compras UI | `purchase_history_page.dart`, `purchase_history_controller.dart`, `purchase_card.dart`, `purchase_detail_sheet.dart`. |
+| Selector pago + cuenta | `payment_method_account_selector.dart` (core), usa `FinancialAccountsController`. |
+| Shell app / navegación | `home_page.dart`, `home_controller.dart`, `home_navigation_rail.dart`, `home_bottom_navigation_bar.dart`, `home_nav_destinations.dart`. |
+| Módulo finanzas (UI) | `modules/financial/` — `financial_accounts_controller.dart`, `financial_accounts_section.dart`, diálogos, `account_chip.dart`. |
+| Selector fecha (históricos) | `calendar_day_filter_picker.dart` — `pickCalendarDayForFilter`. |
 | DTOs persistencia | `save_sale_params.dart`, `register_purchase_params.dart`. |
-| Historial ventas | `sales_models.dart` (`SaleModel`), `history_sales_*`, `SalesRepository` / servicio según implementación. |
-| Finanzas | `financial_firestore_service.dart` (streams de mapas), `financial_repository.dart`, `financial_accounts_*`. |
+| Historial ventas (modelo + UI + query) | `sales_models.dart` (`SaleModel`), `history_sales_page.dart`, `history_sales_list.dart`, `history_sale_card.dart`, `history_daily_summary_banner.dart`, `HistoryController`, `SalesRepository.getSales` / `getSalesToday`, `sales_firestore_service.getSales`. |
+| Finanzas | `financial_firestore_service.dart` (streams de mapas), `financial_repository.dart`, `modules/financial/*` (controller + sección + widgets). |
 | Auth rutas | `auth_middleware.dart`, `auth_repository.dart`. |
 
 **DoD módulo financiero (objetivo):** venta/compra no confirman sin actualización coherente de saldo; historial de docs con cuenta; panel refleja saldos alineados con operaciones reales. **Estado:** cumplido en escritura transaccional; pendiente reporting agregado.
@@ -208,7 +227,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [ ] Reportes utilidad neta y uso de descuento en métricas.
 - [ ] Validación estricta cuenta tipo caja vs banco según método de pago.
 - [ ] Agregados del día / conciliación desde `sales` y `purchases`.
-- [ ] Pantalla historial de compras consumiendo `getPurchases`; crear índice Firestore si aplica.
+- [x] Pantalla historial de compras (`PurchaseHistoryPage` + controller + detalle en bottom sheet); crear índice Firestore si la query por día lo exige.
 
 ### Prioridad baja
 
@@ -219,7 +238,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 
 ### Ya cubierto (no reabrir como tarea nueva)
 
-Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` + centrado inventario, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`getPurchases` en servicio/repositorio**, **`SaleModel`** con campos de descuento y cuenta, **inventario: desglose por presentación + badge reabastecer + tarjetas de ancho uniforme en grid**, **`FinancialFirestoreService.watchActiveAccounts` → mapas**, documentación `///` en capas tocadas.
+Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` (centrado inventario + métricas panel cuentas), **`PaymentMethodAccountSelector`**, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`PurchaseModel` / `PurchaseDetailModel`**, **`getPurchases` / `getPurchaseDetails`**, historial compras/ventas con **filtro por día** y **`pickCalendarDayForFilter`**, **`flutter_localizations` + `initializeDateFormatting('es')` en `main`**, **`SaleModel`** con descuento y cuenta, **inventario: `CardInventoryProduct` + `product_form_page_detail` + desglose por presentación + badge reabastecer + grid uniforme**, **módulo `financial/`** separado de **`home/`**, **shell `HomePage` con rail / bottom bar responsivo**, widgets de **historial ventas** (`HistorySaleCard`, lista, banner día) y **compras** (tarjetas, carrito/resumen en flujo de registro), **`FinancialFirestoreService.watchActiveAccounts` → mapas**, documentación `///` en capas tocadas.
 
 ---
 

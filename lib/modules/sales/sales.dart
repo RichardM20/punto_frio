@@ -7,3 +7,8 @@ export 'widgets/build_total_botton_bar.dart';
 export 'widgets/build_type_selector.dart';
 export 'widgets/list_products.dart';
 export 'widgets/build_selected_temp.dart';
+export 'widgets/build_cart_item.dart';
+export 'widgets/detail_sale_modal.dart';
+export 'widgets/history_daily_summary_banner.dart';
+export 'widgets/history_sale_card.dart';
+export 'widgets/history_sales_list.dart';

@@ -1,0 +1,43 @@
+/// Modelo de detalle por producto dentro de una compra (surtido).
+///
+/// Los documentos viven en la subcolección de detalle bajo cada compra; los campos
+/// coinciden con la escritura en [PurchaseFirestoreService.registerPurchase]
+/// (`units_added`, `subtotal`, presentación, temperatura).
+class PurchaseDetailModel {
+  final String id;
+  final String productId;
+  final String productName;
+  final int quantity;
+  final int subtotal;
+  final String temperature;
+  final String unitType;
+  /// Unidades individuales sumadas a `stockUnits` según la presentación comprada.
+  final int unitsAdded;
+
+  /// Crea un detalle de compra con trazabilidad de stock.
+  PurchaseDetailModel({
+    required this.id,
+    required this.productId,
+    required this.productName,
+    required this.quantity,
+    required this.subtotal,
+    required this.temperature,
+    required this.unitType,
+    required this.unitsAdded,
+  });
+
+  /// Construye un detalle desde un mapa de Firestore (misma forma que [SaleDetailModel] en ventas).
+  factory PurchaseDetailModel.fromFirestore(Map<String, dynamic> doc) {
+    final data = doc;
+    return PurchaseDetailModel(
+      id: data['id'] as String? ?? '',
+      productId: data['product_id'] as String? ?? '',
+      productName: data['product_name'] as String? ?? '',
+      quantity: (data['quantity'] as num?)?.toInt() ?? 0,
+      subtotal: (data['subtotal'] as num?)?.toInt() ?? 0,
+      temperature: data['temperature'] as String? ?? '',
+      unitType: data['unit_type'] as String? ?? '',
+      unitsAdded: (data['units_added'] as num?)?.toInt() ?? 0,
+    );
+  }
+}

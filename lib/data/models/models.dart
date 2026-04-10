@@ -8,5 +8,7 @@ export 'save_sale_params.dart';
 export 'sales_models.dart';
 export 'auth_model.dart';
 export 'sale_detail_model.dart';
+export 'purchase_models.dart';
+export 'purchase_detail_model.dart';
 export 'financial_account_model.dart';
 export 'account_type.dart';

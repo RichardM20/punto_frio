@@ -54,8 +54,26 @@ class PurchaseRepository {
     }
   }
 
-  /// Compras ordenadas por fecha descendente; ver [PurchaseFirestoreService.getPurchases].
-  Future<List<Map<String, dynamic>>> getPurchases({DateTime? onDate}) {
-    return _purchaseService.getPurchases(onDate: onDate);
+  /// Compras ordenadas por fecha descendente como [PurchaseModel].
+  ///
+  /// Retorna: Lista mapeada con [PurchaseModel.fromFirestore] (cada mapa incluye `id`).
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
+  Future<List<PurchaseModel>> getPurchases({DateTime? onDate}) async {
+    final raw = await _purchaseService.getPurchases(onDate: onDate);
+    return raw.map(PurchaseModel.fromFirestore).toList();
+  }
+
+  /// Líneas de detalle de una compra como modelos tipados.
+  ///
+  /// Parámetros:
+  /// [purchaseId] - Id del documento de compra.
+  ///
+  /// Retorna: Lista de [PurchaseDetailModel].
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
+  Future<List<PurchaseDetailModel>> getPurchaseDetails(String purchaseId) async {
+    final response = await _purchaseService.getPurchaseDetails(purchaseId);
+    return response.map(PurchaseDetailModel.fromFirestore).toList();
   }
 }

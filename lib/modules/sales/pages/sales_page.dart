@@ -15,7 +15,7 @@ class SalesPage extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.history),
             onPressed: () =>
-                Get.to(HistoryPage()), // Lo abres como una pantalla aparte
+                Get.to(() => const HistoryPage()), // Lo abres como una pantalla aparte
           ),
         ],
       ),
@@ -34,13 +34,7 @@ class SalesPage extends StatelessWidget {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Get.to(PurchasePage());
-        },
-        label: const Text('Registrar Compra'),
-        icon: const Icon(Icons.add),
-      ),
+
       // BOTÓN FLOTANTE DE TOTAL (Resumen simplificado)
       bottomNavigationBar: BuildTotalBottonBar(),
     );

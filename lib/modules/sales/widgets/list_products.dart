@@ -8,7 +8,7 @@ class ListProducts extends GetView<SalesController> {
 
   @override
   Widget build(BuildContext context) {
-    final inventoryExtra = Get.find<InventoryController>();
+    final inventoryExtra = InventoryController.to;
 
     return Expanded(
       child: Row(

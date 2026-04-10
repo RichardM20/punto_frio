@@ -97,14 +97,14 @@ class SalesFirestoreService {
         }
         final accData = accountSnap.data()!;
         if (accData['is_active'] != true) {
-          throw const ValidationFailure(
-            'La cuenta financiera no está activa.',
-          );
+          throw const ValidationFailure('La cuenta financiera no está activa.');
         }
 
         final currentStockByProduct = <String, int>{};
         for (final productId in unitsByProduct.keys) {
-          final productRef = fs.collection(collectionNameProduct).doc(productId);
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(productId);
           final productSnap = await transaction.get(productRef);
           if (!productSnap.exists) {
             throw ValidationFailure('Producto no encontrado: $productId');
@@ -139,9 +139,9 @@ class SalesFirestoreService {
 
         for (final item in items) {
           final detailRef = saleRef.collection(collectionNameSalesDetail).doc();
-          final productRef = fs.collection(collectionNameProduct).doc(
-            item.product.id,
-          );
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(item.product.id);
 
           transaction.set(detailRef, {
             'id': detailRef.id,
@@ -171,28 +171,41 @@ class SalesFirestoreService {
     }
   }
 
-  /// Suscripción en tiempo real a ventas cuyo campo `date` cae en el día calendario actual.
+  /// Ventas ordenadas por `date` descendente; mismo criterio que [PurchaseFirestoreService.getPurchases].
   ///
-  /// El día se calcula con la zona horaria local del dispositivo (`DateTime.now()`).
-  /// Cada elemento del stream incluye los campos del documento más la clave `id` con el id del doc.
+  /// Parámetros:
+  /// [onDate] - Si es **null**, devuelve **todas** las ventas. Si está definido, filtra al **día
+  /// calendario** local (desde 00:00 hasta antes del día siguiente).
   ///
-  /// Retorna: [Stream] de listas de mapas listos para [SaleModel.fromFirestore] (u otro mapeo).
+  /// Retorna: Lista de mapas con campos del documento más `'id'`. Los timestamps `date` llegan
+  /// como [Timestamp] de Firestore.
   ///
-  /// Nota: Requiere índice compuesto si Firestore lo solicita para `where` + `orderBy` en `date`.
-  Stream<List<Map<String, dynamic>>> getSalesToday() {
-    final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
+  /// Lanza [AppFailure] mapeado si falla la consulta.
+  ///
+  /// Nota: El filtro por día puede requerir índice compuesto `date` + `orderBy` en consola Firebase.
+  Future<List<Map<String, dynamic>>> getSales({DateTime? onDate}) async {
+    try {
+      final col = _firebaseService.firestore.collection(collectionNameSales);
+      late final QuerySnapshot<Map<String, dynamic>> snapshot;
 
-    return _firebaseService.firestore
-        .collection(collectionNameSales)
-        .where('date', isGreaterThanOrEqualTo: startOfDay)
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => {...doc.data(), 'id': doc.id})
-              .toList(),
-        );
+      if (onDate == null) {
+        snapshot = await col.orderBy('date', descending: true).get();
+      } else {
+        final start = DateTime(onDate.year, onDate.month, onDate.day);
+        final end = start.add(const Duration(days: 1));
+        snapshot = await col
+            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('date', isLessThan: Timestamp.fromDate(end))
+            .orderBy('date', descending: true)
+            .get();
+      }
+
+      return snapshot.docs.map((doc) {
+        return <String, dynamic>{...doc.data(), 'id': doc.id};
+      }).toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
   }
 
   /// Lee todos los documentos de la subcolección de detalle de una venta.

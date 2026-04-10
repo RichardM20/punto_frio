@@ -2,35 +2,49 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/home/controllers/financial_accounts_controller.dart';
+import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
 class SalesController extends GetxController {
+  /// Instancia registrada en GetX (tras el binding de ventas).
+  static SalesController get to => Get.find<SalesController>();
+
   SalesController({required SalesRepository repository})
     : _repository = repository;
 
+  /// Persistencia de ventas y descuento de [ProductModel.stockUnits] vía capa de datos.
   final SalesRepository _repository;
-  FinancialAccountsController get _financial =>
-      Get.find<FinancialAccountsController>();
 
-  // El "Carrito" de la venta actual
-  // Usamos un mapa para manejar: Producto -> Cantidad
+  /// Acceso al catálogo de cuentas para sincronizar [selectedSaleAccount].
+  FinancialAccountsController get _financial => FinancialAccountsController.to;
 
-  // Selección de temperatura y presentación para la venta actual
-  final selectedTemp = Rx<Temperature>(Temperature.cold); // 'fria' o 'clima'
-  final selectedType = Rx<UnitType>(UnitType.unit); // 'unit', 'sixpack', 'box'
+  /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
+  final selectedTemp = Rx<Temperature>(Temperature.cold);
 
-  // Ahora el carrito es una lista de items configurados
+  /// Presentación elegida en la UI para la siguiente línea (unidad, sixpack, caja).
+  final selectedType = Rx<UnitType>(UnitType.unit);
+
+  /// Líneas del carrito actual; cada [CartItemModel] lleva producto, cantidad, tipo y temperatura.
   final RxList<CartItemModel> cart = <CartItemModel>[].obs;
+
+  /// Descuento global de la venta en COP (antes de acotar en [effectiveDiscount]).
   final RxInt discountAmount = 0.obs;
+
+  /// Campo de texto del descuento; se sincroniza con [discountAmount] en [updateDiscount].
   final TextEditingController discountController = TextEditingController();
 
+  /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
   final RxBool isProcessing = false.obs;
 
+  /// Medio de pago de la venta (efectivo, transferencia, etc.); filtra cuentas elegibles.
   final Rx<AccountType> salePaymentMethod = AccountType.cash.obs;
+
+  /// Cuenta financiera donde se imputa el ingreso; debe ser del tipo [salePaymentMethod].
   final Rx<FinancialAccountModel?> selectedSaleAccount =
       Rx<FinancialAccountModel?>(null);
 
+  /// Registra listeners para mantener la cuenta de cobro alineada con el método
+  /// de pago y el catálogo de cuentas financieras.
   @override
   void onInit() {
     super.onInit();
@@ -39,6 +53,8 @@ class SalesController extends GetxController {
     _syncSaleAccount();
   }
 
+  /// Si la cuenta seleccionada no existe o no coincide con el tipo de pago,
+  /// asigna la primera cuenta disponible de ese tipo (o `null` si no hay ninguna).
   void _syncSaleAccount() {
     final candidates = _financial.accountsOfType(salePaymentMethod.value);
     if (candidates.isEmpty) {
@@ -52,12 +68,16 @@ class SalesController extends GetxController {
     selectedSaleAccount.value = candidates.first;
   }
 
+  /// Fija manualmente la cuenta donde se registrará el ingreso de la venta.
   void selectSaleAccount(FinancialAccountModel? account) {
     selectedSaleAccount.value = account;
   }
 
-  /// Agrega un producto al carrito con la configuración actual de los chips
-  /// (o la configuración por defecto)
+  /// Agrega un producto al carrito con la [type] y [temp] indicadas.
+  ///
+  /// Si ya hay una línea con el mismo producto, misma presentación y misma
+  /// temperatura, incrementa su cantidad; si no, crea un nuevo [CartItemModel].
+  /// No modifica el inventario hasta [confirmSale].
   void addToCart({
     required ProductModel product,
     required UnitType type,
@@ -94,7 +114,9 @@ class SalesController extends GetxController {
     _capDiscountToSubtotal();
   }
 
-  /// Remueve una unidad o elimina el item si llega a cero
+  /// Resta una unidad al ítem en [index] o lo elimina del carrito si queda en cero.
+  ///
+  /// Solo afecta el borrador local; el stock no cambia hasta confirmar la venta.
   void decreaseQuantity(int index) {
     LoggerService.info(
       'SalesController',
@@ -118,14 +140,15 @@ class SalesController extends GetxController {
     _capDiscountToSubtotal();
   }
 
-  /// Subtotal antes de descuento.
+  /// Suma de subtotales de cada línea del carrito (precio × cantidad × multiplicador
+  /// de presentación), sin aplicar descuento.
   int get subtotalBeforeDiscount =>
       cart.fold(0, (sum, item) => sum + item.subtotal);
 
-  /// Mantiene compatibilidad con widgets existentes.
+  /// Alias de [total] para compatibilidad con widgets que nombran el monto así.
   int get totalSales => total;
 
-  /// Descuento efectivo acotado al subtotal.
+  /// Valor del descuento en COP listo para aplicar: no negativo y como máximo el subtotal.
   int get effectiveDiscount {
     final subtotal = subtotalBeforeDiscount;
     if (subtotal <= 0) return 0;
@@ -134,10 +157,10 @@ class SalesController extends GetxController {
     return discount > subtotal ? subtotal : discount;
   }
 
-  /// Total final a cobrar.
+  /// Monto final a cobrar: [subtotalBeforeDiscount] menos [effectiveDiscount].
   int get total => subtotalBeforeDiscount - effectiveDiscount;
 
-  /// Actualiza el descuento desde la UI en COP.
+  /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
   void updateDiscount(String rawValue) {
     final normalized = rawValue.replaceAll(RegExp(r'[^0-9]'), '');
     final parsed = int.tryParse(normalized) ?? 0;
@@ -146,13 +169,14 @@ class SalesController extends GetxController {
     _syncDiscountInput();
   }
 
-  /// Limpia borrador de venta.
+  /// Vacía el carrito, el descuento y el campo de texto del descuento.
   void clearSaleDraft() {
     cart.clear();
     discountAmount.value = 0;
     discountController.clear();
   }
 
+  /// Evita que [discountAmount] supere el subtotal actual del carrito.
   void _capDiscountToSubtotal() {
     final subtotal = subtotalBeforeDiscount;
     if (discountAmount.value > subtotal) {
@@ -160,6 +184,7 @@ class SalesController extends GetxController {
     }
   }
 
+  /// Alinea el texto de [discountController] con [discountAmount] sin disparar bucles.
   void _syncDiscountInput() {
     final expected = discountAmount.value == 0
         ? ''
@@ -172,10 +197,13 @@ class SalesController extends GetxController {
     }
   }
 
-  /// Confirma la venta y delega el ajuste de stock en el repositorio.
+  /// Persiste la venta y delega al repositorio el descuento de inventario.
   ///
-  /// La deducción real de inventario ocurre en `saveSale` usando
-  /// `unitsToDeduct` por item (unidades individuales de `stockUnits`).
+  /// Valida carrito no vacío y cuenta financiera según [salePaymentMethod].
+  /// La deducción en Firestore se hace en [SalesRepository.saveSale]: por cada
+  /// línea se calculan unidades individuales a restar (`unitsToDeduct`, según
+  /// presentación: unidad, sixpack ×6, caja ×24) sobre [ProductModel.stockUnits].
+  /// Ante éxito limpia el borrador con [clearSaleDraft].
   Future<void> confirmSale() async {
     if (cart.isEmpty) {
       LoggerService.warning(
@@ -239,6 +267,7 @@ class SalesController extends GetxController {
     }
   }
 
+  /// Libera [discountController] antes de destruir el controlador.
   @override
   void onClose() {
     discountController.dispose();

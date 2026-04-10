@@ -3,6 +3,8 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Controlador para manejar la navegación principal de la app
 class HomeController extends GetxController {
+  static HomeController get to => Get.find<HomeController>();
+
   // Índice de la pestaña seleccionada
   final RxInt currentIndex = 0.obs;
 

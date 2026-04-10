@@ -192,4 +192,26 @@ class PurchaseFirestoreService {
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
+
+  /// Lee todos los documentos de la subcolección de detalle de una compra.
+  ///
+  /// Parámetros:
+  /// [purchaseId] - Id del documento padre en [collectionNamePurchases].
+  ///
+  /// Retorna: Lista de mapas listos para [PurchaseDetailModel.fromFirestore].
+  ///
+  /// Lanza [AppFailure] mapeado si falla la lectura (red, permisos).
+  Future<List<Map<String, dynamic>>> getPurchaseDetails(String purchaseId) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNamePurchases)
+          .doc(purchaseId)
+          .collection(collectionNameSalesDetail)
+          .get();
+
+      return snapshot.docs.map((doc) => doc.data()).toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
 }

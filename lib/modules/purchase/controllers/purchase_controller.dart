@@ -1,16 +1,16 @@
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/home/controllers/financial_accounts_controller.dart';
+import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Controlador del flujo de compras/surtido para aumentar inventario.
 class PurchaseController extends GetxController {
+  static PurchaseController get to => Get.find<PurchaseController>();
   PurchaseController({required PurchaseRepository repository})
     : _repository = repository;
 
   final PurchaseRepository _repository;
-  FinancialAccountsController get _financial =>
-      Get.find<FinancialAccountsController>();
+  FinancialAccountsController get _financial => FinancialAccountsController.to;
 
   // Lista de items a ingresar al inventario
   final RxList<CartItemModel> purchaseItems = <CartItemModel>[].obs;

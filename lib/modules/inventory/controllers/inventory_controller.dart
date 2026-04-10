@@ -6,6 +6,8 @@ import '../../../data/data.dart';
 
 /// Controlador de inventario para sincronizar productos y filtros de UI.
 class InventoryController extends GetxController {
+  static InventoryController get to => Get.find<InventoryController>();
+
   final ProductRepository _repository;
 
   // Variables reactivas

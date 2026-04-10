@@ -4,15 +4,23 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Controlador de historial para ventas diarias y detalle por transacción.
 class HistoryController extends GetxController {
+  static HistoryController get to => Get.find<HistoryController>();
+
+  HistoryController({required SalesRepository repository})
+    : _repository = repository,
+      filterDay = Rx<DateTime>(_dateOnly(DateTime.now()));
+
   final SalesRepository _repository;
+
+  /// Día calendario seleccionado para filtrar (UI: header / date picker).
+  final Rx<DateTime> filterDay;
+
   final RxList<SaleModel> sales = <SaleModel>[].obs;
   final RxList<SaleDetailModel> details = <SaleDetailModel>[].obs;
   final RxBool isLoading = true.obs;
 
-  HistoryController({required SalesRepository repository})
-    : _repository = repository;
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  /// Vincula el stream de ventas del día al estado reactivo de la vista.
   @override
   void onInit() {
     super.onInit();
@@ -20,15 +28,36 @@ class HistoryController extends GetxController {
       'HistoryController',
       'Inicializando controlador de historial de ventas',
     );
-    sales.bindStream(_repository.getSalesToday());
-    ever(sales, (_) {
-      isLoading.value = false;
+    loadSalesForDay();
+  }
+
+  /// Carga ventas del día indicado; sin [day] usa [filterDay] actual.
+  Future<void> loadSalesForDay({DateTime? day}) async {
+    final normalized = day != null
+        ? _dateOnly(day)
+        : filterDay.value;
+    filterDay.value = normalized;
+    isLoading.value = true;
+    try {
+      sales.value = await _repository.getSales(onDate: normalized);
       LoggerService.success(
         'HistoryController',
-        'Ventas del día cargadas: ${sales.length} ventas',
+        'Ventas cargadas: ${sales.length} (día ${filterDay.value})',
       );
-    });
+    } catch (e) {
+      LoggerService.error(
+        'HistoryController',
+        'Error cargando ventas',
+        e,
+      );
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+    } finally {
+      isLoading.value = false;
+    }
   }
+
+  /// Recarga el día seleccionado (pull-to-refresh).
+  Future<void> refreshCurrentDay() => loadSalesForDay();
 
   int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.totalFinal);
 

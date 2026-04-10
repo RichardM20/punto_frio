@@ -79,5 +79,9 @@ class InventoryBinding extends Bindings {
     Get.lazyPut(() => SalesController(repository: Get.find()), fenix: true);
     Get.lazyPut(() => HistoryController(repository: Get.find()), fenix: true);
     Get.lazyPut(() => PurchaseController(repository: Get.find()), fenix: true);
+    Get.lazyPut(
+      () => PurchaseHistoryController(repository: Get.find()),
+      fenix: true,
+    );
   }
 }

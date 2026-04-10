@@ -18,16 +18,12 @@ class SalesRepository {
   final String userId;
   final String userName;
 
-  /// Ventas del día calendario actual como [SaleModel].
+  /// Ventas ordenadas por fecha descendente como [SaleModel].
   ///
-  /// Retorna: [Stream] alineado con [SalesFirestoreService.getSalesToday], mapeando cada
-  /// mapa (incluye `id`) mediante [SaleModel.fromFirestore].
-  Stream<List<SaleModel>> getSalesToday() {
-    return _salesService.getSalesToday().map((snapshotList) {
-      return snapshotList.map((json) {
-        return SaleModel.fromFirestore(json);
-      }).toList();
-    });
+  /// [onDate] **null** = todas las ventas; un día = solo ese día calendario local.
+  Future<List<SaleModel>> getSales({DateTime? onDate}) async {
+    final raw = await _salesService.getSales(onDate: onDate);
+    return raw.map(SaleModel.fromFirestore).toList();
   }
 
   /// Líneas de detalle de una venta como modelos tipados.
