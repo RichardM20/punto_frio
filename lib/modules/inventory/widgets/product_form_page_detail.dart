@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 
 class ProductFormPageDetail extends StatelessWidget {
@@ -15,6 +14,11 @@ class ProductFormPageDetail extends StatelessWidget {
   final TextEditingController boxesController;
   final TextEditingController sixpacksController;
   final TextEditingController unitsController;
+  final TextEditingController costPerBoxController;
+  final TextEditingController marginAmbientPercentController;
+  final TextEditingController marginColdPercentController;
+  /// Tras editar costo por caja o % de margen (clima/fría); la página vacía la matriz de precios si cambió la economía.
+  final VoidCallback? onEconomicsFieldsChanged;
   final GlobalKey<FormState> formKey;
 
   // Mapa que almacena los controladores de los 6 precios posibles
@@ -32,6 +36,10 @@ class ProductFormPageDetail extends StatelessWidget {
     required this.boxesController,
     required this.sixpacksController,
     required this.unitsController,
+    required this.costPerBoxController,
+    required this.marginAmbientPercentController,
+    required this.marginColdPercentController,
+    this.onEconomicsFieldsChanged,
   });
 
   @override
@@ -52,34 +60,12 @@ class ProductFormPageDetail extends StatelessWidget {
                 label: 'Nombre del Producto (Cerveza, Gaseosa...)',
                 icon: Icons.sports_bar_outlined,
               ),
-              const SizedBox(height: 15),
-              // Fila de inputs de stock
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 5,
-                children: [
-                  Expanded(
-                    child: CustomTextField(
-                      icon: Icons.add_box_outlined,
-                      label: 'Cajas',
-                      controller: boxesController,
-                    ),
-                  ),
-                  Expanded(
-                    child: CustomTextField(
-                      icon: Icons.sixty_fps_select_outlined,
-                      label: 'Sixpacks',
-                      controller: sixpacksController,
-                    ),
-                  ),
-                  Expanded(
-                    child: CustomTextField(
-                      icon: Icons.ad_units_outlined,
-                      label: 'Unidades',
-                      controller: unitsController,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 8),
+              _buildSectionTitle('Inventario físico'),
+              BuildStockBreakdownTable(
+                unitsController: unitsController,
+                sixpacksController: sixpacksController,
+                boxesController: boxesController,
               ),
               const SizedBox(height: 15),
               Row(
@@ -103,11 +89,59 @@ class ProductFormPageDetail extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 30),
+              _buildSectionTitle('Costo por caja (COP)'),
+              CustomTextField(
+                controller: costPerBoxController,
+                label: 'Costo de una caja (24 unidades)',
+                icon: Icons.payments_outlined,
+                isNumber: true,
+                validator: (_) => null,
+                onChanged: (_) => onEconomicsFieldsChanged?.call(),
+              ),
+              // const SizedBox(height: 12),
+              // Text(
+              //   'Margen bruto objetivo como % del precio de venta por temperatura '
+              //   '(precio sugerido = costo ÷ (1 − %/100)). Se usa en la matriz.',
+              //   style: TextStyle(fontSize: 13, color: Colors.blueGrey.shade700),
+              // ),
+
+                    _buildSectionTitle('Margen bruto como % del precio de venta (clima y fría)'),
+
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: CustomTextField(
+                      controller: marginAmbientPercentController,
+                      label: '% margen al clima',
+                      isNumber: true,
+                      suffixText: '%',
+                      onChanged: (_) => onEconomicsFieldsChanged?.call(),
+                    ),
+                  ),
+                  Expanded(
+                    child: CustomTextField(
+                      controller: marginColdPercentController,
+                      label: '% margen fría',
+                      isNumber: true,
+                      suffixText: '%',
+                      onChanged: (_) => onEconomicsFieldsChanged?.call(),
+                    ),
+                  ),
+                ],
+              ),
               _buildSectionTitle('Matriz de Precios (COP)'),
               BuildPriceMatrix(
                 priceControllers: priceControllers,
-              ), // Genera la tabla de precios adaptable
+                costPerBoxController: costPerBoxController,
+                marginAmbientController: marginAmbientPercentController,
+                marginColdController: marginColdPercentController,
+              ),
+              _buildSectionTitle('Margen bruto por venta (COP)'),
+              BuildMarginMatrix(
+                costPerBoxController: costPerBoxController,
+                priceControllers: priceControllers,
+              ),
             ],
           ),
         ),

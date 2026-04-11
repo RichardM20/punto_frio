@@ -1,0 +1,109 @@
+# Arquitectura y normas de código — inventario productos
+
+Normas **estables de ingeniería** para este repo. El **estado del producto, backlog y decisiones funcionales** viven en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) en la raíz del proyecto.
+
+**Última revisión:** 11 de abril de 2026.
+
+---
+
+## Stack
+
+- **Flutter** 3.x, **GetX** (estado y navegación), **Firebase** Auth + Firestore.
+
+---
+
+## Capas y flujo de dependencias
+
+```
+Controller → Repository → Service → Firestore / Firebase
+```
+
+| Capa | Responsabilidad |
+|------|-----------------|
+| **Controllers** (`lib/modules/**/controllers/`) | Estado y orquestación de la UI (GetX). **No** importar ni usar `FirebaseFirestore` ni `collection()` / `doc()` directamente. |
+| **Repositories** (`lib/data/repositories/`) | Casos de uso de lectura/escritura a nivel app; combinan servicios; mapean `Map<String, dynamic>` (con `id`) → modelos cuando el servicio no devuelve tipos de dominio. |
+| **Services** (`lib/data/services/`) | Único lugar para paths de Firestore, transacciones, batches y llamadas a Firebase. Nombres: `*FirestoreService` o `*FirebaseService` según convención existente. |
+| **Models** (`lib/data/models/`) | DTOs, `factory fromFirestore` / `fromMap` donde aplique; params de operación (`SaveSaleParams`, `RegisterPurchaseParams`, …). |
+
+**Transacciones críticas** (stock + saldo + documento): encapsuladas en servicios, típicamente vía `FirebaseService.runTransaction`.
+
+---
+
+## Carpeta `lib/core/`
+
+Aquí va lo **compartido** entre módulos:
+
+- **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
+- **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
+- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales).
+- **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
+- **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
+- **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
+
+Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/widgets/`, no en `core/`.
+
+---
+
+## Convenciones de nombre
+
+- Servicios Firestore: `*FirestoreService`.
+- Repositorios: `*Repository`.
+- Controladores: `*Controller`.
+- Modelos: `*Model`.
+- Nombres de colección / constantes centralizadas: `firebase_service.dart` (o el archivo que centralice paths).
+- Rutas: `Routes.*` en `app_pages.dart`.
+- Montos en UI: extensión **`.toCOP`** (`CurrencyExtension`).
+
+---
+
+## Límites orientativos por archivo `.dart`
+
+Son **guías** para mantener revisiones y refactors simples; no bloquean merges por sí solas.
+
+| Tipo de archivo | Orientación |
+|-----------------|-------------|
+| Pantallas / controllers | Si supera **~300 líneas**, valorar extraer widgets privados, métodos a extensiones o archivos `*_state.dart` / widgets en `widgets/`. |
+| Servicios con transacciones largas | Hasta **~400 líneas** es aceptable; por encima, extraer helpers privados o clases internas en el mismo archivo, o dividir por responsabilidad (lectura vs escritura) si queda claro. |
+| Widgets de formulario / matrices | **~150–200 líneas** por widget; si crece, sub-widgets en archivos dedicados en el mismo módulo. |
+
+Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**, priorizar partirlo en el **mismo módulo** antes de mezclar responsabilidades entre capas.
+
+---
+
+## Nuevo módulo o funcionalidad (checklist)
+
+1. **Carpeta** bajo `lib/modules/<nombre>/`:
+   - `pages/` — pantallas.
+   - `widgets/` — UI del módulo.
+   - `controllers/` — GetX controllers.
+   - Barrel `lib/modules/<nombre>/<nombre>.dart` exportando lo público del módulo.
+2. **Rutas:** registrar en `lib/core/routes/app_pages.dart` y constantes en `Routes`.
+3. **Bindings:** registrar dependencias en `lib/core/bindings.dart` (o binding dedicado enlazado desde el padre).
+4. **Datos:** si hay Firestore nuevo, añadir servicio en `lib/data/services/`, repositorio en `lib/data/repositories/`, modelos en `lib/data/models/`; **sin** Firebase en controllers.
+5. **Core solo si es transversal:** widget o util usado desde **varios** módulos → `lib/core/widgets/` o `lib/core/utils/`.
+6. **Documentación:** actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) si cambia alcance del producto o del backlog; añadir `///` en métodos públicos de services, repositories, models y controllers nuevos o tocados (especialmente stock y saldos).
+
+---
+
+## Documentación en código (`///`)
+
+- Métodos **públicos** de `services`, `repositories`, `models` y `controllers`: documentar con `///`.
+- En operaciones de **stock** (deducción, ingreso, validación) y **transacciones** con cuentas: describir efectos en Firestore y orden lógico cuando no sea obvio.
+
+---
+
+## Errores y UI
+
+- Errores de dominio/red: **`AppFailure`**; mapeo a mensajes: **`FailureMapper`**; feedback en pantalla con los snackbars/helpers de `core/widgets/`.
+- Estandarizar `try/catch` + mapeo en servicios según backlog en `PROJECT_CONTEXT.md`.
+
+---
+
+## Resumen rápido
+
+1. Firebase solo en **services**.  
+2. **Repositories** orquestan y tipan.  
+3. **Controllers** solo UI/estado GetX.  
+4. **`.toCOP`** en montos visibles; modelos con **`fromFirestore`** / **`fromMap`** según capa.  
+5. **Core** = compartido; **modules** = acoplamiento por feature.  
+6. Archivos largos: partir por **widgets** o **helpers** en el mismo módulo, respetando capas.

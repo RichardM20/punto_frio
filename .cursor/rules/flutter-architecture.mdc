@@ -1,0 +1,13 @@
+---
+description: Arquitectura Flutter/GetX/Firebase, capas, módulos y convenciones (inventario productos)
+alwaysApply: true
+---
+
+# Proyecto inventario productos
+
+Seguir siempre la guía normativa del repositorio:
+
+- **Arquitectura, carpetas, checklist de nuevos módulos y límites orientativos por archivo:** `docs/ARCHITECTURE.md`
+- **Contexto de producto, estado y backlog:** `PROJECT_CONTEXT.md` (raíz del repo)
+
+**Recordatorio:** Controller → Repository → Service; sin Firebase en controllers. Montos en UI con `.toCOP`; modelos con `fromFirestore` / `fromMap` según capa. Documentar con `///` métodos públicos tocados en services, repositories, models y controllers (especialmente stock y transacciones).

@@ -27,7 +27,7 @@ class PrimaryButton extends StatelessWidget {
         label: Text(
           isLoading ? 'Cargando...' : label,
           style: const TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.1,
           ),

@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final bool isNumber;
   final bool obscureText;
   final Widget? suffixIcon;
+  /// Texto fijo al final del campo (ej. `%` en porcentajes).
+  final String? suffixText;
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final void Function(String)? onChanged;
@@ -15,11 +17,12 @@ class CustomTextField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.icon,
+     this.icon,
     this.isNumber = false,
     this.obscureText = false,
     this.validator,
     this.suffixIcon,
+    this.suffixText,
     this.keyboardType,
     this.onChanged,
   });
@@ -39,8 +42,9 @@ class CustomTextField extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         suffixIcon: suffixIcon,
+        suffixText: suffixText,
         labelText: label,
-        prefixIcon: Icon(icon),
+        prefixIcon: icon != null ? Icon(icon) : null,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         filled: true,
         fillColor: Colors.grey.shade50,
