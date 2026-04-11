@@ -77,11 +77,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
                 .map(
                   (a) => DropdownMenuItem(
                     value: a,
-                    child: Text(
-                      showBalanceNextToAccountName
-                          ? '${a.name} · ${a.currentBalance.toCOP}'
-                          : a.name,
-                    ),
+                    child: Text(showBalanceNextToAccountName ? a.name : a.name),
                   ),
                 )
                 .toList(),

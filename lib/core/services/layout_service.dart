@@ -34,8 +34,17 @@ class LayoutService {
   /// Ancho máximo del contenido principal en web / pantallas grandes.
   static const double maxContentWidth = 1200;
 
+  /// A partir de este ancho se considera vista “ancha” (tablet / escritorio): p. ej. centrar formularios.
+  static const double wideLayoutBreakpoint = 640;
+
+  /// Ancho máximo de cada tarjeta de inventario en móvil (lista de una columna centrada).
+  static const double inventoryMobileCardMaxWidth = 380;
+
+  /// Por debajo de este ancho del viewport de inventario se usa lista en lugar de grid.
+  static const double inventoryUseGridMinWidth = wideLayoutBreakpoint;
+
   /// A partir de este ancho, el panel de cuentas financieras usa [Wrap] en lugar de scroll horizontal.
-  static const double financialAccountsWrapBreakpoint = 640;
+  static const double financialAccountsWrapBreakpoint = wideLayoutBreakpoint;
 
   /// A partir de este ancho, el panel de cuentas usa padding horizontal amplio (24 px).
   static const double financialAccountsWidePaddingBreakpoint = 800;
@@ -48,8 +57,9 @@ class LayoutService {
       rawWidth: maxWidth,
       contentWidth: math.min(maxWidth, maxContentWidth),
       useWrap: maxWidth >= financialAccountsWrapBreakpoint,
-      horizontalPadding:
-          maxWidth >= financialAccountsWidePaddingBreakpoint ? 24.0 : 8.0,
+      horizontalPadding: maxWidth >= financialAccountsWidePaddingBreakpoint
+          ? 24.0
+          : 16.0,
     );
   }
 

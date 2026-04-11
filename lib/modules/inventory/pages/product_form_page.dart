@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
@@ -13,6 +13,9 @@ class ProductFormPage extends StatefulWidget {
 }
 
 class _ProductFormPageState extends State<ProductFormPage> {
+  /// Ancho del [PrimaryButton] en [AppBar] (limita el `double.infinity` interno del botón).
+  static const double _kAppBarSaveButtonWidth = 240;
+
   final _formKey = GlobalKey<FormState>();
   final _controller = InventoryController.to;
 
@@ -190,6 +193,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
     }
   }
 
+  /// En [AppBar], envolver en [SizedBox] con [_kAppBarSaveButtonWidth] para acotar el ancho del botón.
+  PrimaryButton _savePrimaryButton() {
+    return PrimaryButton(
+      label: 'GUARDAR PRODUCTO',
+      icon: Icons.save,
+      onPressed: _handleSave,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final productFormPageDetail = ProductFormPageDetail(
@@ -206,24 +218,58 @@ class _ProductFormPageState extends State<ProductFormPage> {
       marginColdPercentController: _marginColdCtrl,
       onEconomicsFieldsChanged: _onEconomicsInputsChanged,
     );
+
+    final w = LayoutService.screenW(context);
+    final wide = w >= LayoutService.wideLayoutBreakpoint;
+    // Web o vista ancha: sin bottomNavigationBar (padding móvil); el guardado va en body o AppBar.
+    final embedSaveInBody = kIsWeb || wide;
+    // Web en ventana ancha: guardar en AppBar (estilo escritorio), sin duplicar al pie.
+    final saveInAppBar = kIsWeb && wide;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
           widget.product == null ? 'Nueva Cerveza' : 'Editar Producto',
         ),
+        actions: [
+          if (saveInAppBar)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: SizedBox(
+                width: _kAppBarSaveButtonWidth,
+                child: _savePrimaryButton(),
+              ),
+            ),
+        ],
       ),
-      body: context.width >= 600
-          ? Center(child: productFormPageDetail)
+      body: embedSaveInBody
+          ? (saveInAppBar
+                ? Center(child: productFormPageDetail)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: wide
+                            ? Center(child: productFormPageDetail)
+                            : productFormPageDetail,
+                      ),
+                      SafeArea(
+                        top: false,
+                        minimum: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          child: _savePrimaryButton(),
+                        ),
+                      ),
+                    ],
+                  ))
           : productFormPageDetail,
-
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 50, right: 16, left: 16),
-        child: PrimaryButton(
-          label: 'GUARDAR PRODUCTO',
-          icon: Icons.save,
-          onPressed: _handleSave,
-        ),
-      ),
+      bottomNavigationBar: embedSaveInBody
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 50, right: 16, left: 16),
+              child: _savePrimaryButton(),
+            ),
     );
   }
 }

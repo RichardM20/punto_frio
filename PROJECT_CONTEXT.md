@@ -1,7 +1,7 @@
 # 📘 CONTEXTO DEL PROYECTO — inventario productos
 
-**Documento único** de contexto funcional, técnico, estado y backlog. Actualizar solo este archivo cuando cambie el producto o el código.  
-**Última revisión:** 10 de abril de 2026.
+**Documento principal** de contexto funcional, estado implementado/pendiente y backlog. Actualizarlo cuando cambie el producto o las prioridades. Las **normas de arquitectura, carpetas, capas y tamaño de archivos** están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).  
+**Última revisión:** 11 de abril de 2026.
 
 ---
 
@@ -39,6 +39,8 @@ Aplicación de gestión para un negocio de bebidas:
 ---
 
 ## 🏗️ Stack y arquitectura
+
+Resumen aquí; **detalle normativo** (nuevo módulo, límites de líneas, checklist): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 | Capa | Rol |
 |------|-----|
@@ -100,8 +102,8 @@ lib/
 │   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct, product_form_page_detail)
 │   ├── sales/                  # history_sales_page, HistoryController, carrito/resumen/historial (widgets asociados)
 │   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, widgets carrito/resumen
-│   ├── debts/                  # base / evolución
-│   └── transactions/
+│   ├── debts/                  # placeholder (barrel mínimo; feature pendiente)
+│   └── transactions/           # reservado (barrel mínimo; sin implementación aún)
 ├── firebase_options.dart
 └── main.dart
 ```
@@ -246,6 +248,7 @@ Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta,
 
 ## 🧭 Criterios técnicos vigentes
 
+- Lista completa y límites orientativos por archivo: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - Comentarios `///` en métodos públicos de services, repositories, models y controllers (especialmente stock y transacciones).
 - Moneda con **`.toCOP`**; modelos con `fromFirestore` / `fromMap` según capa.
 - Controllers sin Firebase directo; lógica Firestore en services.

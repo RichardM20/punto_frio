@@ -134,6 +134,17 @@ class InventoryController extends GetxController {
     }
   }
 
+  /// Filtra los productos por stock
+  void filterProductsByStock() {
+    if (filteredProducts.isEmpty) {
+      filteredProducts.assignAll(
+        products.where((p) => p.needsRestock).toList(),
+      );
+    } else {
+      filteredProducts.clear();
+    }
+  }
+
   /// Libera recursos cancelando la suscripción de productos.
   @override
   void onClose() {
