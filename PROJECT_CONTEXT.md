@@ -1,7 +1,7 @@
 # 📘 CONTEXTO DEL PROYECTO — inventario productos
 
 **Documento único** de contexto funcional, técnico, estado y backlog. Actualizar solo este archivo cuando cambie el producto o el código.  
-**Última revisión:** 9 de abril de 2026.
+**Última revisión:** 10 de abril de 2026.
 
 ---
 
@@ -63,6 +63,8 @@ Aplicación de gestión para un negocio de bebidas:
 ## 📦 Reglas de datos (inventario y ventas)
 
 - Stock en unidades base; multiplicadores: unidad **1**, sixpack **6**, caja **24**.
+- **Costo referencial:** `costPerBoxCOP` (COP por caja de 24). Costo por unidad para márgenes: `costPerBoxCOP ~/ 24`; costo por presentación: ese unitario × multiplicador.
+- **% margen objetivo (por temperatura de venta):** `targetMarginPercentAmbient`, `targetMarginPercentCold` (entero, **margen bruto sobre el precio**: `(P−costo)/P`). Precio sugerido: `P = costo / (1 − %/100)` y luego redondeo **hacia arriba** (`roundSuggestedPriceCOPUp`: bajo 1000 COP a múltiplo de 100; desde 1000 COP a múltiplo de 1000). En formulario: hints bajo cada precio y toque para aplicar.
 - En UI de inventario: `stockBoxes = stockUnits ~/ 24`, `stockSixpacks = (stockUnits % 24) ~/ 6`, `stockLooseUnits = stockUnits % 6`.
 - Precios dinámicos por claves (ej. `unit_fria`, `sixpack_clima`).
 - Venta con `discount_amount`, `subtotal_before_discount`, `total_final` (y campos de pago/cuenta) para auditoría e historial.
@@ -116,9 +118,9 @@ lib/
 
 ### Inventario y producto
 
-- Listado en tiempo real, búsqueda/filtro por nombre, formulario de producto (precios por matriz, umbral mínimo).
-- **`ProductModel`:** `fromFirestore`, precios por presentación/temperatura, `calculateStockDiscount`, getters `stockBoxes` / `stockSixpacks` / `stockLooseUnits`, `hasLowStock`, `needsRestock`, `isStockLow()` cuando aplica umbral.
-- **Página inventario (`inventoty_page`):** `GridView` con `LayoutService.crossAxisCountForWidth`; tarjeta **`CardInventoryProduct`** con `Stack` + `StackFit.expand`, borde rojo + badge **REABASTECER** si `needsRestock`; texto de stock por tipo de presentación. Formulario de producto apoya detalle en **`product_form_page_detail`** (barrel `inventory.dart`).
+- Listado en tiempo real, búsqueda/filtro por nombre, formulario de producto (matriz de precios con **sugerencias** por costo y % al clima/fría; al cambiar el **texto** del **costo por caja** o de **cualquier % de margen** se **vacían** las celdas de precio; listeners + `onChanged`, triple snapshot de strings y `setState` del padre).
+- **`ProductModel`:** `fromFirestore`, precios por presentación/temperatura, **`costPerBoxCOP`**, **`targetMarginPercentAmbient`** / **`targetMarginPercentCold`**, `suggestedPriceFromCostAndMarginPercent` / `roundSuggestedPriceCOPUp` / `suggestedPriceForPresentation`, `costPerUnitFromBox`, `costCOPForPresentation` / `grossMarginCOP`, `calculateStockDiscount`, getters de stock y `needsRestock`.
+- **Página inventario (`inventoty_page`):** `GridView` con `LayoutService.crossAxisCountForWidth`; tarjeta **`CardInventoryProduct`** con `Stack` + `StackFit.expand`, borde rojo + badge **REABASTECER** si `needsRestock`; texto de stock por tipo de presentación. Formulario: **`product_form_page_detail`**, **`BuildStockBreakdownTable`**, **`BuildPriceMatrix`**, **`BuildMarginMatrix`**.
 - **`InventoryController`:** `lowStockProducts` filtrado por `needsRestock`.
 
 ### Ventas e historial
@@ -154,7 +156,7 @@ lib/
 
 ## ❌ Pendiente o incompleto (gaps principales)
 
-- **Costos/margen** en `ProductModel` y formulario de producto (costo caja, sugerencia de precio, etc.).
+- Sugerencia de precio por **margen objetivo** (UI) y uso de costo en reportes agregados.
 - Índice Firestore si la query por día (`sales` / `purchases`) falla en consola.
 - **Conciliación / dashboard financiero ampliado** (totales del día desde `sales`/`purchases`).
 - **Deudas/fiados** (módulo completo).
@@ -170,7 +172,7 @@ lib/
 ### Fase 1 — Operación y finanzas base (corto plazo)
 
 - Auth y errores: **hecho** base.
-- Costos y precios en producto: **pendiente**.
+- Costos y precios en producto: **costo por caja + márgenes en formulario hecho**; reporting agregado pendiente.
 - Caja/cuentas: catálogo + UI + transferencia en baja **hecho**; movimiento de saldo con venta/compra **hecho**.
 - Descuento por venta: **hecho**; en reportes: **pendiente**.
 - Inventario: desglose caja/sixpack/unidad y alerta visual de reabastecer **hecho**.
@@ -190,8 +192,8 @@ lib/
 
 | Área | Archivos / notas |
 |------|------------------|
-| Producto / stock UI | `product_model.dart` — umbrales, desglose 24/6/unidad, `needsRestock`. |
-| Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
+| Producto / stock UI | `product_model.dart` — `costPerBoxCOP`, umbrales, desglose 24/6/unidad, `needsRestock`, márgenes `grossMarginCOP`. |
+| Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `build_stock_breakdown_table.dart`, `build_margin_matrix.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
 | Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + docs. |
 | Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase`, `getPurchases`, `getPurchaseDetails`; validación de saldo. |
 | Modelos compra | `purchase_models.dart` (`PurchaseModel`), `purchase_detail_model.dart` (`PurchaseDetailModel`). |
@@ -215,7 +217,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 
 ### Prioridad alta
 
-- [ ] Campos y UI de costo/margen en producto (`costPerBox`, `costPerUnit`, `targetMargin`, formulario).
+- [x] Campos y UI de costo/margen en producto: **`costPerBoxCOP`**, **`targetMarginPercentAmbient`** / **`targetMarginPercentCold`**, sugerencias en **`BuildPriceMatrix`** (`costo / (1 − %/100)`, margen sobre precio). Tabla **`BuildMarginMatrix`**. Pendiente: reportes agregados.
 - [x] Integrar `current_balance` en la escritura de venta (transacción unificada).
 - [x] Integrar `current_balance` en la escritura de compra (transacción unificada).
 - [ ] Módulo deudas/fiados (modelos, servicio, repositorio, UI, opción en venta).

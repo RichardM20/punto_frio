@@ -25,10 +25,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final boxesController = TextEditingController(text: '0');
   final sixpacksController = TextEditingController(text: '0');
   final unitsController = TextEditingController(text: '0');
+  late final TextEditingController _costPerBoxCtrl;
+  late final TextEditingController _marginAmbientCtrl;
+  late final TextEditingController _marginColdCtrl;
 
   // Mapa que almacena los controladores de los 6 precios posibles
   // Llaves: unit_clima, unit_fria, sixpack_clima, sixpack_fria, box_clima, box_fria
   final Map<String, TextEditingController> _priceControllers = {};
+
+  /// Snapshots del texto de costo por caja y % de margen (clima / fría).
+  ///
+  /// Si cambia cualquiera de los tres, se vacía la matriz de precios y se repinta (sugerencias/márgenes).
+  late String _snapEconomicsCost;
+  late String _snapEconomicsAmbient;
+  late String _snapEconomicsCold;
 
   @override
   void initState() {
@@ -41,14 +51,66 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _minimumThresholdCtrl = TextEditingController(
       text: widget.product?.minimumThreshold.toString() ?? '72',
     );
+    _costPerBoxCtrl = TextEditingController(
+      text: widget.product != null && widget.product!.costPerBoxCOP > 0
+          ? widget.product!.costPerBoxCOP.toString()
+          : '',
+    );
+    final p = widget.product;
+    _marginAmbientCtrl = TextEditingController(
+      text: p != null && p.targetMarginPercentAmbient > 0
+          ? p.targetMarginPercentAmbient.toString()
+          : '8',
+    );
+    _marginColdCtrl = TextEditingController(
+      text: p != null && p.targetMarginPercentCold > 0
+          ? p.targetMarginPercentCold.toString()
+          : '12',
+    );
 
     // Inicializa dinámicamente los controladores para la matriz de precios
     _initPriceControllers();
+
+    if (widget.product != null) {
+      final p = widget.product!;
+      boxesController.text = p.stockBoxes.toString();
+      sixpacksController.text = p.stockSixpacks.toString();
+      unitsController.text = p.stockLooseUnits.toString();
+    }
 
     // Escuchar cambios para actualizar el total automáticamente
     boxesController.addListener(_calculateTotal);
     sixpacksController.addListener(_calculateTotal);
     unitsController.addListener(_calculateTotal);
+
+    _snapEconomicsCost = _costPerBoxCtrl.text;
+    _snapEconomicsAmbient = _marginAmbientCtrl.text;
+    _snapEconomicsCold = _marginColdCtrl.text;
+    _costPerBoxCtrl.addListener(_onEconomicsInputsChanged);
+    _marginAmbientCtrl.addListener(_onEconomicsInputsChanged);
+    _marginColdCtrl.addListener(_onEconomicsInputsChanged);
+  }
+
+  /// Si cambia el texto del costo por caja o de cualquier % de margen bruto, vacía la matriz de precios.
+  ///
+  /// Usa comparación por **string** (no solo `int` parseado). Listeners + [CustomTextField.onChanged]
+  /// en [ProductFormPageDetail] para cubrir IME y distintas plataformas.
+  void _onEconomicsInputsChanged() {
+    final cost = _costPerBoxCtrl.text;
+    final amb = _marginAmbientCtrl.text;
+    final cold = _marginColdCtrl.text;
+    if (cost == _snapEconomicsCost &&
+        amb == _snapEconomicsAmbient &&
+        cold == _snapEconomicsCold) {
+      return;
+    }
+    _snapEconomicsCost = cost;
+    _snapEconomicsAmbient = amb;
+    _snapEconomicsCold = cold;
+    for (final c in _priceControllers.values) {
+      c.clear();
+    }
+    if (mounted) setState(() {});
   }
 
   /// Crea e inicializa los controladores para cada combinación de presentación y temperatura
@@ -83,6 +145,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
     _nameCtrl.dispose();
     _stockCtrl.dispose();
     _minimumThresholdCtrl.dispose();
+    _costPerBoxCtrl.removeListener(_onEconomicsInputsChanged);
+    _marginAmbientCtrl.removeListener(_onEconomicsInputsChanged);
+    _marginColdCtrl.removeListener(_onEconomicsInputsChanged);
+    _costPerBoxCtrl.dispose();
+    _marginAmbientCtrl.dispose();
+    _marginColdCtrl.dispose();
+    boxesController.dispose();
+    sixpacksController.dispose();
+    unitsController.dispose();
     for (var ctrl in _priceControllers.values) {
       ctrl.dispose();
     }
@@ -106,6 +177,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
         name: _nameCtrl.text.trim(),
         stockUnits: int.parse(_stockCtrl.text),
         minimumThreshold: int.parse(_minimumThresholdCtrl.text),
+        costPerBoxCOP: int.tryParse(_costPerBoxCtrl.text.trim()) ?? 0,
+        targetMarginPercentAmbient:
+            int.tryParse(_marginAmbientCtrl.text.trim()) ?? 0,
+        targetMarginPercentCold: int.tryParse(_marginColdCtrl.text.trim()) ?? 0,
         prices: pricesMap,
         imageUrl: widget.product?.imageUrl,
       );
@@ -126,6 +201,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
       boxesController: boxesController,
       unitsController: unitsController,
       sixpacksController: sixpacksController,
+      costPerBoxController: _costPerBoxCtrl,
+      marginAmbientPercentController: _marginAmbientCtrl,
+      marginColdPercentController: _marginColdCtrl,
+      onEconomicsFieldsChanged: _onEconomicsInputsChanged,
     );
     return Scaffold(
       appBar: AppBar(
@@ -138,7 +217,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
           : productFormPageDetail,
 
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 40, right: 16, left: 16),
+        padding: const EdgeInsets.only(bottom: 50, right: 16, left: 16),
         child: PrimaryButton(
           label: 'GUARDAR PRODUCTO',
           icon: Icons.save,
