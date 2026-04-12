@@ -6,7 +6,11 @@ import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
 import 'package:intl/intl.dart';
 
 class PurchaseCard extends GetView<PurchaseHistoryController> {
-  const PurchaseCard({super.key, required this.purchase, required this.sheetMaxHeight});
+  const PurchaseCard({
+    super.key,
+    required this.purchase,
+    required this.sheetMaxHeight,
+  });
   final PurchaseModel purchase;
   final double sheetMaxHeight;
 
@@ -45,21 +49,6 @@ class PurchaseCard extends GetView<PurchaseHistoryController> {
               Text(
                 'Varios tramos de pago',
                 style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
-              )
-            else if (purchase.paymentSplits.length > 1)
-              Text(
-                'Mixto · ${purchase.paymentSplits.map((s) => s.amountCop.toCOP).join(' · ')}',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-              )
-            else if (purchase.defersPaymentSplitDetail)
-              Text(
-                'Pago mixto · ver detalle',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-              )
-            else if (purchase.financialAccountName.isNotEmpty)
-              Text(
-                '${purchase.paymentMethodLabel.isNotEmpty ? purchase.paymentMethodLabel : purchase.paymentMethod} · ${purchase.financialAccountName}',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
               ),
           ],
         ),

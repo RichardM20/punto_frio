@@ -78,10 +78,7 @@ class PurchaseHistoryController extends GetxController {
     paymentSplits.clear();
     try {
       final lines = _repository.getPurchaseDetails(purchase.id);
-      final splits = _repository.getPurchasePaymentSplits(
-        purchase.id,
-        fallbackFromParent: purchase.paymentSplits,
-      );
+      final splits = _repository.getPurchasePaymentSplits(purchase.id);
       final results = await Future.wait([lines, splits]);
       details.value = results[0] as List<PurchaseDetailModel>;
       paymentSplits.value = results[1] as List<PaymentSplit>;

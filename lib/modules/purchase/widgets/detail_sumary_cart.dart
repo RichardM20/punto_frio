@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/controllers/purchase_controller.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/widgets/purchase_weighted_preview_section.dart';
 
 class DetailSumaryCart extends GetView<PurchaseController> {
   const DetailSumaryCart({super.key});
@@ -154,6 +156,34 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                       fontSize: 13,
                     ),
                   ),
+                );
+              }),
+              Obx(
+                () => SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Actualizar precios de venta con el nuevo costo'),
+                  subtitle: Text(
+                    'Si está desactivado, solo se guarda el costo por caja (promedio). '
+                    'Si está activado, los precios se recalculan solo si el cambio de costo '
+                    'por caja es al menos ${kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices.toCOP}.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                  ),
+                  value: controller.applyWeightedRetailPricesOnPurchase.value,
+                  onChanged: (v) =>
+                      controller.applyWeightedRetailPricesOnPurchase.value = v,
+                ),
+              ),
+              Obx(() {
+                final n = controller.purchaseItems.length;
+                final inv = InventoryController.to.products.length;
+                final retailOn =
+                    controller.applyWeightedRetailPricesOnPurchase.value;
+                if (n == 0) return const SizedBox.shrink();
+                final rows = controller.computeWeightedPurchasePreview();
+                return Padding(
+                  key: ValueKey<String>('pw:$n:$inv:$retailOn'),
+                  padding: const EdgeInsets.only(top: 12, bottom: 8),
+                  child: PurchaseWeightedPreviewSection(rows: rows),
                 );
               }),
               Padding(

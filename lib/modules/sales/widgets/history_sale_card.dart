@@ -44,21 +44,6 @@ class HistorySaleCard extends GetView<HistoryController> {
               Text(
                 'Varios tramos de pago',
                 style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
-              )
-            else if (sale.paymentSplits.length > 1)
-              Text(
-                'Mixto · ${sale.paymentSplits.map((s) => s.amountCop.toCOP).join(' · ')}',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-              )
-            else if (sale.defersPaymentSplitDetail)
-              Text(
-                'Pago mixto · ver detalle',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-              )
-            else if (sale.financialAccountName.isNotEmpty)
-              Text(
-                '${sale.paymentMethodLabel.isNotEmpty ? sale.paymentMethodLabel : sale.paymentMethod} · ${sale.financialAccountName}',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
               ),
           ],
         ),

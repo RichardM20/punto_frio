@@ -48,14 +48,8 @@ class SalesRepository {
   /// Tramos de pago desde la subcolección `payment_splits` de la venta.
   ///
   /// Si no hay documentos (venta antigua), usar [fallbackFromParent] del [SaleModel] del listado.
-  Future<List<PaymentSplit>> getSalePaymentSplits(
-    String saleId, {
-    List<PaymentSplit> fallbackFromParent = const [],
-  }) async {
+  Future<List<PaymentSplit>> getSalePaymentSplits(String saleId) async {
     final raw = await _salesService.getSalePaymentSplits(saleId);
-    if (raw.isEmpty) {
-      return List<PaymentSplit>.from(fallbackFromParent);
-    }
     return raw.map(PaymentSplit.fromMap).toList();
   }
 

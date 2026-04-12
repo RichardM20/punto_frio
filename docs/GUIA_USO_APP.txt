@@ -1,0 +1,191 @@
+================================================================================
+  GUÍA DE USO — Inventary Beer App (inventario y ventas de bebidas)
+  Documento orientado al usuario final del negocio (no técnico).
+================================================================================
+
+La aplicación sirve para: llevar el inventario en unidades, vender por
+presentación (unidad, sixpack, caja) y temperatura, registrar compras con
+costo, y controlar cuentas de efectivo y banco. Los montos se manejan en
+pesos colombianos (COP).
+
+--------------------------------------------------------------------------------
+1. PRIMER ACCESO
+--------------------------------------------------------------------------------
+
+1.1  Abre la app (web o móvil) y entra con tu correo y contraseña en la
+     pantalla de inicio de sesión.
+
+1.2  Si aún no tienes usuario, usa la opción de registro (si está habilitada)
+     con un correo válido y una contraseña segura.
+
+1.3  Con sesión iniciada, la app te lleva al panel principal.
+
+
+--------------------------------------------------------------------------------
+2. CÓMO TE MUEVES POR LA APP
+--------------------------------------------------------------------------------
+
+2.1  En pantallas anchas (por ejemplo en computador) verás un menú lateral
+     con tres secciones: Inventario, Ventas y Compras.
+
+2.2  En el teléfono, la misma navegación aparece abajo como barra con iconos.
+
+2.3  Toca o haz clic en el ícono o nombre de cada sección para cambiar de
+     pantalla.
+
+
+--------------------------------------------------------------------------------
+3. INVENTARIO
+--------------------------------------------------------------------------------
+
+3.1  Qué ves en la lista
+     - Cada producto muestra el stock total en unidades y, cuando aplica, un
+       desglose en caja (24 unidades), sixpack (6) y unidades sueltas.
+     - Si el producto está bajo de stock según el umbral configurado, la tarjeta
+       puede mostrar un aviso de REABASTECER.
+
+3.2  Encontrar productos en la lista
+     - No hay un campo de búsqueda por nombre en esta pantalla: recorre la
+       cuadrícula de tarjetas para localizar el producto.
+     - En la barra superior, el botón con ícono de prioridad baja (flechas)
+       alterna entre ver todos los productos y ver solo los que necesitan
+       reabastecer (mismo criterio que el aviso REABASTECER en la tarjeta).
+       Vuelve a pulsar el mismo botón para mostrar otra vez todo el inventario.
+
+3.3  Cuentas financieras (arriba en inventario)
+     - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
+     - Puedes crear una cuenta nueva con nombre y tipo.
+     - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
+       transfieras el saldo a otra cuenta; así el dinero no se pierde en el
+       registro.
+
+3.4  Crear o editar un producto
+     - Toca el producto o usa la acción de agregar producto según la pantalla.
+     - Completa nombre, stock si lo cargas manualmente, costo por caja (24
+       unidades) y los precios de venta por presentación y temperatura (fría /
+       clima) que uses.
+     - Puedes usar sugerencias de precio según costo y porcentaje de margen
+       que indiques en el formulario (el margen es bruto sobre el precio de
+       venta).
+     - Guarda los cambios al terminar.
+
+
+--------------------------------------------------------------------------------
+4. REGISTRAR UNA VENTA
+--------------------------------------------------------------------------------
+
+4.1  Ve a la pestaña "Ventas".
+
+4.2  Elige la temperatura de venta (fría o clima) y la presentación con la que
+     vas a vender: unidad, sixpack o caja.
+
+4.3  En la lista de productos, agrega al carrito las cantidades que vendes.
+
+4.4  Abre el resumen del carrito cuando estés listo.
+
+4.5  Descuento
+     - Puedes aplicar un descuento global a la venta en COP si corresponde.
+
+4.6  Forma de cobro
+     - Puedes registrar un solo método de pago o dos (por ejemplo parte en
+       efectivo y parte en banco).
+     - Elige el tipo (efectivo o banco) y la cuenta correspondiente, e indica el
+       monto en COP de cada tramo.
+     - La app permite confirmar la venta con uno o dos tramos aunque la suma
+       no coincida exactamente con el total con descuento; revisa siempre los
+       montos antes de confirmar.
+
+4.7  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
+     la misma operación.
+
+
+--------------------------------------------------------------------------------
+5. HISTORIAL DE VENTAS
+--------------------------------------------------------------------------------
+
+5.1  En la pantalla de ventas, toca el ícono de historial (reloj o lista) en
+     la barra superior.
+
+5.2  Verás las ventas del día seleccionado. Puedes cambiar el día con el
+     selector de fecha.
+
+5.3  Toca una venta para ver el detalle: productos, cantidades, presentación,
+     temperatura, impacto en inventario y cómo se cobró.
+
+5.4  Cierra el detalle cuando termines; vuelves al listado.
+
+
+--------------------------------------------------------------------------------
+6. REGISTRAR UNA COMPRA (SURTIDO)
+--------------------------------------------------------------------------------
+
+6.1  Ve a la pestaña "Compras".
+
+6.2  Busca el producto a surtir y agrégalo al carrito con la cantidad y el
+     costo de esa línea (según cómo registres la compra en el negocio).
+
+6.3  Revisa el resumen del carrito antes de confirmar.
+
+6.4  Actualización de costos y precios (promedio ponderado)
+     - Al comprar, el sistema puede recalcular el costo por caja del producto
+       mezclando stock anterior y lo que entra.
+     - Puede aparecer una vista previa de qué productos cambiarían de costo y
+       cómo afectaría a precios de venta.
+     - Hay un interruptor para decidir si quieres que se actualicen también
+       los precios de venta cuando el cambio de costo supere un umbral mínimo
+       (definido en la app). Si no activas esa opción, igual puede guardarse el
+       nuevo costo cuando corresponda.
+
+6.5  Forma de pago de la compra
+     - Igual que en ventas, puedes usar uno o dos tramos (efectivo/banco y
+       cuenta).
+     - En compras la suma de los montos de los tramos debe coincidir con el
+       costo total de la compra; si no, la app no dejará confirmar.
+
+6.6  Confirma la compra. El stock sube y se descuenta el dinero de las cuentas
+     indicadas (si hay saldo suficiente en cada una).
+
+
+--------------------------------------------------------------------------------
+7. HISTORIAL DE COMPRAS
+--------------------------------------------------------------------------------
+
+7.1  En la pantalla "Registrar Compra", toca el ícono de historial en la barra
+     superior.
+
+7.2  Elige el día si aplica y revisa las compras registradas.
+
+7.3  Abre una compra para ver líneas de detalle y cómo se pagó.
+
+7.4  Cierra el detalle para volver al listado.
+
+
+--------------------------------------------------------------------------------
+8. CONCEPTOS ÚTILES
+--------------------------------------------------------------------------------
+
+8.1  Stock siempre en unidades "reales": 1 unidad = 1, 1 sixpack = 6 unidades,
+     1 caja = 24 unidades.
+
+8.2  Los precios de venta pueden tener clave por presentación y temperatura
+     (por ejemplo unidad fría vs sixpack clima); revisa el formulario del
+     producto.
+
+8.3  Si algo falla al guardar, suele mostrarse un mensaje breve; vuelve a
+     intentar o revisa conexión a internet si usas la versión en la nube.
+
+
+--------------------------------------------------------------------------------
+9. QUÉ AÚN NO HACE LA APP (referencia)
+--------------------------------------------------------------------------------
+
+Algunas funciones están planeadas pero no implementadas aún, por ejemplo:
+módulo completo de deudas/fiados, anulación de ventas con reverso de stock,
+reportes/dashboard agregados y exportaciones. Si no ves una opción en pantalla,
+es probable que siga en desarrollo.
+
+
+================================================================================
+  Fin de la guía. Para detalles técnicos del proyecto, ver PROJECT_CONTEXT.md
+  y docs/ARCHITECTURE.md en el repositorio.
+================================================================================
