@@ -36,3 +36,8 @@ final class StockFailure extends AppFailure {
 final class UnknownFailure extends AppFailure {
   const UnknownFailure(super.message, {super.code});
 }
+
+/// Error de autenticación específico.
+final class AuthFailure extends AppFailure {
+  const AuthFailure(super.message, {super.code});
+}

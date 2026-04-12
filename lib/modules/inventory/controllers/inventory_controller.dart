@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../../../core/core.dart';
@@ -6,17 +8,25 @@ import '../../../data/data.dart';
 
 /// Controlador de inventario para sincronizar productos y filtros de UI.
 class InventoryController extends GetxController {
+  static InventoryController get to => Get.find<InventoryController>();
+
   final ProductRepository _repository;
 
   // Variables reactivas
   final RxList<ProductModel> products = <ProductModel>[].obs;
   final RxBool isLoading = true.obs;
 
+  /// `true` mientras [saveOrUpdateProduct] está escribiendo en el repositorio.
+  final RxBool isSavingProduct = false.obs;
+
   // Lista que mostramos en la UI (la que se filtra)
   final RxList<ProductModel> filteredProducts = <ProductModel>[].obs;
 
   // Suscripción al Stream para evitar fugas de memoria
   StreamSubscription? _productsSubscription;
+
+  // Total reactivo de unidades
+  final RxInt totalUnits = 0.obs;
 
   InventoryController({required ProductRepository repository})
     : _repository = repository;
@@ -25,49 +35,103 @@ class InventoryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    LoggerService.info(
+      'InventoryController',
+      'Inicializando controlador de inventario',
+    );
     _listenToProducts();
   }
 
   /// Escucha los cambios en la colección de productos de Firebase en tiempo real
   void _listenToProducts() {
+    LoggerService.info(
+      'InventoryController',
+      'Iniciando escucha de productos en tiempo real',
+    );
     isLoading.value = true;
     _productsSubscription = _repository.getProductsStream().listen(
       (productList) {
         products.assignAll(productList);
+        filteredProducts.assignAll(productList);
+        LoggerService.success(
+          'InventoryController',
+          'Productos cargados: ${productList.length} productos',
+        );
         isLoading.value = false;
       },
       onError: (error) {
+        LoggerService.error(
+          'InventoryController',
+          'Error cargando productos',
+          error,
+        );
         isLoading.value = false;
         CustomSnackbar.showFailure(FailureMapper.fromAny(error));
       },
     );
   }
 
-  /// Getter reactivo para obtener productos por agotar (Dashboard)
+  /// Productos que requieren reabastecimiento ([ProductModel.needsRestock]).
   List<ProductModel> get lowStockProducts =>
-      products.where((p) => p.hasLowStock).toList();
+      products.where((p) => p.needsRestock).toList();
 
-  /// Guarda un nuevo producto o actualiza uno existente
+  /// Guarda un nuevo producto o actualiza uno existente.
+  ///
+  /// Actualiza [isSavingProduct] durante la operación; ignora llamadas concurrentes.
   Future<void> saveOrUpdateProduct(ProductModel product) async {
+    if (isSavingProduct.value) return;
+    isSavingProduct.value = true;
     try {
-      await _repository.saveProduct(product);
-      Get.back(); // Cierra el formulario o modal
-      CustomSnackbar.showSuccess(
-        title: 'Éxito',
-        message: 'El producto se guardó correctamente',
+      LoggerService.info(
+        'InventoryController',
+        'Guardando producto: ${product.name}',
       );
+      await _repository.saveProduct(product);
+      LoggerService.success(
+        'InventoryController',
+        'Producto guardado exitosamente: ${product.name}',
+      );
+      Get.back(); // Cierra el formulario o modal
+      // En web, el snackbar justo tras `pop` puede disparar asserts del engine
+      // (overlay / vista); se muestra en el siguiente frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        CustomSnackbar.showSuccess(
+          title: 'Éxito',
+          message: 'El producto se guardó correctamente',
+        );
+      });
     } catch (e) {
+      LoggerService.error(
+        'InventoryController',
+        'Error guardando producto: ${product.name}',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+    } finally {
+      isSavingProduct.value = false;
     }
   }
 
   /// Elimina un producto de la base de datos
   Future<void> deleteProduct(String productId) async {
     try {
+      LoggerService.info(
+        'InventoryController',
+        'Eliminando producto: $productId',
+      );
       // Nota: Asegúrate de tener este método en tu repositorio
       // await _repository.deleteProduct(productId);
+      LoggerService.success(
+        'InventoryController',
+        'Producto eliminado exitosamente: $productId',
+      );
       CustomSnackbar.showSuccess(title: 'Éxito', message: 'Producto eliminado');
     } catch (e) {
+      LoggerService.error(
+        'InventoryController',
+        'Error eliminando producto: $productId',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }
   }
@@ -85,11 +149,30 @@ class InventoryController extends GetxController {
     }
   }
 
+  /// Filtra los productos por stock
+  void filterProductsByStock() {
+    if (filteredProducts.isEmpty) {
+      filteredProducts.assignAll(
+        products.where((p) => p.needsRestock).toList(),
+      );
+    } else {
+      filteredProducts.clear();
+    }
+  }
+
   /// Libera recursos cancelando la suscripción de productos.
   @override
   void onClose() {
+    LoggerService.info(
+      'InventoryController',
+      'Liberando recursos del controlador',
+    );
     // Cancelamos la suscripción al cerrar el controlador para ahorrar datos
     _productsSubscription?.cancel();
+    LoggerService.success(
+      'InventoryController',
+      'Recursos liberados correctamente',
+    );
     super.onClose();
   }
 }

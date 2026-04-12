@@ -2,3 +2,5 @@
 export 'producto_repository.dart';
 export 'sales_repository.dart';
 export 'purchase_repository.dart';
+export 'auth_repository.dart';
+export 'financial_repository.dart';

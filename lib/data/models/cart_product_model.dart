@@ -10,6 +10,9 @@ class CartItemModel {
   Temperature temperature;
   int quantity;
   int? cost; // Nuevo campo para el costo de compra
+  String paymentMethod; // metodo de pago (cash, bank, etc.)
+  String financialAccountId; // id de la cuenta financiera
+  String financialAccountName; // nombre de la cuenta financiera
 
   /// Crea un ítem de carrito con su configuración comercial.
   CartItemModel({
@@ -18,6 +21,9 @@ class CartItemModel {
     required this.temperature,
     this.quantity = 1,
     this.cost,
+    this.paymentMethod = '',
+    this.financialAccountId = '',
+    this.financialAccountName = '',
   });
 
   /// Retorna la llave de precio usada en el mapa de precios del producto.

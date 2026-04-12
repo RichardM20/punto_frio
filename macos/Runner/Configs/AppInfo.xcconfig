@@ -5,7 +5,7 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = punto_frio_donde_angel
+PRODUCT_NAME = Inventary Beer App
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.puntofriodondeangel.puntoFrioDondeAngel

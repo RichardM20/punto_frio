@@ -3,8 +3,8 @@
 /// El `value` debe coincidir con las llaves del mapa de precios almacenado
 /// en Firestore para resolver correctamente el precio por configuración.
 enum Temperature {
-  cold('fria', 'Fría ❄️'),
-  ambient('Caliente', 'Caliente ☀️');
+  cold('fria', 'Fría'),
+  ambient('Caliente', 'Caliente');
 
   // El valor que coincide con las llaves de tu mapa de precios en Firestore (fria/clima)
   final String value;

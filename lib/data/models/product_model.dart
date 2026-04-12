@@ -14,6 +14,21 @@ class ProductModel {
   final String? imageUrl;
   final int minimumThreshold;
 
+  /// Costo de adquisición referencial por **caja (24 unidades)** en COP.
+  ///
+  /// El costo por unidad base usado para márgenes es [costPerUnitFromBox] (`~/ 24`).
+  /// Tras una compra, puede actualizarse en transacción vía promedio ponderado
+  /// (`maybeWeightedPricingAfterPurchase` en `weighted_average_pricing.dart`).
+  final int costPerBoxCOP;
+
+  /// Porcentaje de **margen bruto sobre el precio de venta** (columna al clima): `(P − costo) / P`.
+  ///
+  /// Ej.: `30` → el 30 % del precio sugerido es ganancia; `P = costo / (1 − 0,30)`. Ver [suggestedPriceFromCostAndMarginPercent].
+  final int targetMarginPercentAmbient;
+
+  /// Igual que [targetMarginPercentAmbient] para la columna **fría**.
+  final int targetMarginPercentCold;
+
   /// Mapa de precios en COP (Pesos Colombianos)
   /// Estructura: "presentation_temperature" => precio
   /// Ejemplo: "unidad_fria" => 5000, "sixpack_clima" => 28000
@@ -26,8 +41,58 @@ class ProductModel {
     required this.stockUnits,
     this.imageUrl,
     required this.minimumThreshold,
+    this.costPerBoxCOP = 0,
+    this.targetMarginPercentAmbient = 0,
+    this.targetMarginPercentCold = 0,
     required this.prices,
   });
+
+  /// Ajusta un precio bruto en COP **hacia arriba** a un valor “redondo” para mostrar al público.
+  ///
+  /// - Si [rawCOP] es menor que 1000 → siguiente múltiplo de **100** (ej. 857 → 900).
+  /// - Si [rawCOP] es mayor o igual a 1000 → siguiente múltiplo de **1000** (ej. 1897 → 2000).
+  static int roundSuggestedPriceCOPUp(int rawCOP) {
+    if (rawCOP <= 0) return 0;
+    if (rawCOP < 1000) {
+      return ((rawCOP + 99) ~/ 100) * 100;
+    }
+    return ((rawCOP + 999) ~/ 1000) * 1000;
+  }
+
+  /// Precio de venta sugerido (COP) si el margen bruto sobre **P** es [marginPercent]/100:
+  /// **`P = costo / (1 − marginPercent/100)`**, entero; luego [roundSuggestedPriceCOPUp].
+  ///
+  /// Retorna `0` si [costCOP] ≤ 0, [marginPercent] es negativo o **≥ 100** (denominador nulo o no positivo).
+  static int suggestedPriceFromCostAndMarginPercent(
+    int costCOP,
+    int marginPercent,
+  ) {
+    if (costCOP <= 0 || marginPercent < 0 || marginPercent >= 100) return 0;
+    final den = 100 - marginPercent;
+    final raw = (costCOP * 100 + den ~/ 2) ~/ den;
+    return roundSuggestedPriceCOPUp(raw);
+  }
+
+  /// Precio sugerido para una presentación y temperatura fría o al clima, usando costos y % guardados.
+  int suggestedPriceForPresentation(
+    UnitType presentation, {
+    required bool cold,
+  }) {
+    final cost = costCOPForPresentation(presentation);
+    final m = cold ? targetMarginPercentCold : targetMarginPercentAmbient;
+    return suggestedPriceFromCostAndMarginPercent(cost, m);
+  }
+
+  /// Costo COP por unidad mínima, derivado de [costPerBoxCOP] (caja = 24 u.).
+  int get costPerUnitFromBox => costPerBoxCOP > 0 ? costPerBoxCOP ~/ 24 : 0;
+
+  /// Costo COP de una presentación según multiplicador (1 / 6 / 24).
+  int costCOPForPresentation(UnitType presentation) =>
+      costPerUnitFromBox * presentation.multiplier;
+
+  /// Margen bruto COP para un precio de venta y una presentación concreta.
+  int grossMarginCOP(UnitType presentation, int salePriceCOP) =>
+      salePriceCOP - costCOPForPresentation(presentation);
 
   /// Obtiene el precio según la presentación y temperature.
   ///
@@ -36,7 +101,7 @@ class ProductModel {
   ///
   /// Retorna el precio en COP o 0 si la combinación no existe.
   int getPrice(UnitType presentation, bool esFria) {
-    final temperature = esFria ? 'fria' : 'clima';
+    final temperature = esFria ? 'fria' : 'Caliente';
     final key = '${presentation.value}_$temperature';
     return prices[key] ?? 0;
   }
@@ -61,17 +126,67 @@ class ProductModel {
   /// Indica si el producto está cerca de agotarse con umbral fijo básico.
   bool get hasLowStock => stockUnits < 12;
 
+  /// Cajas completas (24 unidades) que representan el stock actual.
+  int get stockBoxes => stockUnits ~/ 24;
+
+  /// Sixpacks completos del remanente tras descontar cajas (cada sixpack = 6 unidades).
+  int get stockSixpacks => (stockUnits % 24) ~/ 6;
+
+  /// Unidades sueltas tras agrupar cajas y sixpacks (0..5).
+  int get stockLooseUnits => stockUnits % 6;
+
+  /// Prioriza [minimumThreshold]: si es positivo, bajo mínimo es [isStockLow]; si es 0, usa [hasLowStock].
+  bool get needsRestock => minimumThreshold > 0 ? isStockLow() : hasLowStock;
+
+  /// Entero desde Firestore (web suele devolver [double] para números enteros).
+  static int _intField(Map<String, dynamic> json, String key) {
+    final v = json[key];
+    if (v == null) return 0;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString()) ?? 0;
+  }
+
+  /// Mapa `prices` tolerante a tipos mixtos y datos legacy.
+  static Map<String, int> _pricesFromFirestore(dynamic raw) {
+    if (raw is! Map) return {};
+    final out = <String, int>{};
+    raw.forEach((key, value) {
+      final k = key is String ? key : key.toString();
+      if (value == null) {
+        out[k] = 0;
+        return;
+      }
+      if (value is int) {
+        out[k] = value;
+        return;
+      }
+      if (value is num) {
+        out[k] = value.toInt();
+        return;
+      }
+      out[k] = int.tryParse(value.toString()) ?? 0;
+    });
+    return out;
+  }
+
   /// Crea una instancia de ProductModel desde datos de Firestore.
   factory ProductModel.fromFirestore(Map<String, dynamic> json, String idData) {
+    final nameRaw = json['name'];
+    final name = nameRaw is String ? nameRaw : (nameRaw?.toString() ?? '');
+    final imageRaw = json['imageUrl'];
+    final imageUrl = imageRaw is String ? imageRaw : imageRaw?.toString();
+
     return ProductModel(
       id: idData,
-      name: (json['name'] ?? '') as String,
-      stockUnits: json['stockUnits'] as int? ?? 0,
-      imageUrl: json['imageUrl'] as String?,
-      minimumThreshold: json['minimumThreshold'] as int? ?? 0,
-      prices: Map<String, int>.from(
-        (json['prices'] as Map<String, dynamic>?) ?? {},
-      ),
+      name: name,
+      stockUnits: _intField(json, 'stockUnits'),
+      imageUrl: imageUrl,
+      minimumThreshold: _intField(json, 'minimumThreshold'),
+      costPerBoxCOP: _intField(json, 'costPerBoxCOP'),
+      targetMarginPercentAmbient: _intField(json, 'targetMarginPercentAmbient'),
+      targetMarginPercentCold: _intField(json, 'targetMarginPercentCold'),
+      prices: _pricesFromFirestore(json['prices']),
     );
   }
 
@@ -82,6 +197,9 @@ class ProductModel {
       'stockUnits': stockUnits,
       'imageUrl': imageUrl,
       'minimumThreshold': minimumThreshold,
+      'costPerBoxCOP': costPerBoxCOP,
+      'targetMarginPercentAmbient': targetMarginPercentAmbient,
+      'targetMarginPercentCold': targetMarginPercentCold,
       'prices': prices,
     };
   }
@@ -93,6 +211,9 @@ class ProductModel {
     int? stockUnits,
     String? imageUrl,
     int? minimumThreshold,
+    int? costPerBoxCOP,
+    int? targetMarginPercentAmbient,
+    int? targetMarginPercentCold,
     Map<String, int>? prices,
   }) {
     return ProductModel(
@@ -101,6 +222,11 @@ class ProductModel {
       stockUnits: stockUnits ?? this.stockUnits,
       imageUrl: imageUrl ?? this.imageUrl,
       minimumThreshold: minimumThreshold ?? this.minimumThreshold,
+      costPerBoxCOP: costPerBoxCOP ?? this.costPerBoxCOP,
+      targetMarginPercentAmbient:
+          targetMarginPercentAmbient ?? this.targetMarginPercentAmbient,
+      targetMarginPercentCold:
+          targetMarginPercentCold ?? this.targetMarginPercentCold,
       prices: prices ?? this.prices,
     );
   }
@@ -124,6 +250,9 @@ class ProductModel {
           stockUnits == other.stockUnits &&
           imageUrl == other.imageUrl &&
           minimumThreshold == other.minimumThreshold &&
+          costPerBoxCOP == other.costPerBoxCOP &&
+          targetMarginPercentAmbient == other.targetMarginPercentAmbient &&
+          targetMarginPercentCold == other.targetMarginPercentCold &&
           prices == other.prices;
 
   /// Genera hash consistente con los campos comparados en `==`.
@@ -134,5 +263,8 @@ class ProductModel {
       stockUnits.hashCode ^
       imageUrl.hashCode ^
       minimumThreshold.hashCode ^
+      costPerBoxCOP.hashCode ^
+      targetMarginPercentAmbient.hashCode ^
+      targetMarginPercentCold.hashCode ^
       prices.hashCode;
 }

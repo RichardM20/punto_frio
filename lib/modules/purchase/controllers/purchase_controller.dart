@@ -2,24 +2,63 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
+import '../../inventory/controllers/inventory_controller.dart';
+
 /// Controlador del flujo de compras/surtido para aumentar inventario.
+///
+/// Soporta uno o dos tramos de pago ([purchasePaymentSplits]); en mixto, efectivo + banco.
 class PurchaseController extends GetxController {
-  final PurchaseRepository _repository;
-
-  // Lista de items a ingresar al inventario
-  final RxList<CartItemModel> purchaseItems = <CartItemModel>[].obs;
-  final RxBool isProcessing = false.obs;
-
+  static PurchaseController get to => Get.find<PurchaseController>();
   PurchaseController({required PurchaseRepository repository})
     : _repository = repository;
 
-  /// Agrega un producto al carrito de compra con costo unitario/capturado.
+  final PurchaseRepository _repository;
+
+  final RxList<CartItemModel> purchaseItems = <CartItemModel>[].obs;
+  final RxBool isProcessing = false.obs;
+
+  /// Tramos desde los que se debita el costo (máx. 2 en UI).
+  final RxList<PaymentSplit> purchasePaymentSplits = <PaymentSplit>[].obs;
+
+  /// Si es `false`, la compra puede actualizar `costPerBoxCOP` por promedio pero **no** el mapa `prices`.
+  final RxBool applyWeightedRetailPricesOnPurchase = true.obs;
+
+  /// Suma de tramos igual a [totalPurchaseCost] y al menos un tramo.
+  bool get purchasePaymentsMatchTotal {
+    if (purchasePaymentSplits.isEmpty) return false;
+    if (purchasePaymentSplits.length > 2) return false;
+    final sum = purchasePaymentSplits.fold<int>(0, (a, s) => a + s.amountCop);
+    return sum == totalPurchaseCost;
+  }
+
+  void removePurchasePaymentSplit(int index) {
+    if (index < 0 || index >= purchasePaymentSplits.length) return;
+    purchasePaymentSplits.removeAt(index);
+  }
+
+  /// Reparte [totalPurchaseCost] en dos partes enteras entre los dos tramos.
+  void splitPurchasePaymentsFiftyFifty() {
+    if (purchasePaymentSplits.length != 2) return;
+    final t = totalPurchaseCost;
+    final a = t ~/ 2;
+    final b = t - a;
+    final s0 = purchasePaymentSplits[0];
+    final s1 = purchasePaymentSplits[1];
+    purchasePaymentSplits[0] = s0.copyWith(amountCop: a);
+    purchasePaymentSplits[1] = s1.copyWith(amountCop: b);
+    purchasePaymentSplits.refresh();
+  }
+
   void addProductToPurchase(
     ProductModel product,
     UnitType type,
     int quantity,
     int cost,
   ) {
+    LoggerService.info(
+      'PurchaseController',
+      'Agregando producto a compra: ${product.name}, cantidad: $quantity, costo: $cost',
+    );
     purchaseItems.add(
       CartItemModel(
         product: product,
@@ -29,29 +68,134 @@ class PurchaseController extends GetxController {
         cost: cost,
       ),
     );
+    LoggerService.success(
+      'PurchaseController',
+      'Producto agregado a compra: ${product.name}',
+    );
   }
 
-  /// Calcula el costo total de los items cargados en la compra.
   int get totalPurchaseCost =>
       purchaseItems.fold(0, (sum, item) => sum + (item.cost ?? 0));
 
-  /// Elimina un ítem del carrito de compra por índice.
-  void removeItem(int index) => purchaseItems.removeAt(index);
+  /// Vista previa local de costo/precios por producto (misma regla que el servicio de compra).
+  ///
+  /// Usa [InventoryController.products] para stock y costo actuales; si un id no está en
+  /// inventario, cae al [CartItemModel.product] del carrito. Puede desalinearse del
+  /// servidor solo si otro cliente cambió el mismo producto al mismo tiempo.
+  List<PurchaseWeightedPreviewRow> computeWeightedPurchasePreview() {
+    if (purchaseItems.isEmpty) return const [];
+    final agg = Get.find<StockMovementService>()
+        .aggregatePurchaseLineTotalsByProduct(purchaseItems.toList());
+    final byId = <String, ProductModel>{};
+    for (final p in InventoryController.to.products) {
+      byId[p.id] = p;
+    }
+    for (final item in purchaseItems) {
+      byId.putIfAbsent(item.product.id, () => item.product);
+    }
+    return buildWeightedPurchasePreview(
+      aggregated: agg,
+      productById: byId,
+      applyRetailPrices: applyWeightedRetailPricesOnPurchase.value,
+      minCostDeltaForRetailPrices:
+          kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
+    );
+  }
 
-  /// Confirma la compra y delega la adición de `stockUnits` al repositorio.
+  void removeItem(int index) {
+    final productName = purchaseItems[index].product.name;
+    LoggerService.warning(
+      'PurchaseController',
+      'Removiendo producto de compra: $productName',
+    );
+    purchaseItems.removeAt(index);
+    LoggerService.info(
+      'PurchaseController',
+      'Producto removido de compra: $productName',
+    );
+  }
+
+  /// Confirma la compra con 1–2 tramos cuya suma coincide con el costo total.
+  ///
+  /// Tras el éxito, el snackbar resume precios recalculados y/o solo costo por caja
+  /// (`RegisterPurchaseResult`).
   Future<void> confirmPurchase() async {
-    if (purchaseItems.isEmpty) return;
+    if (purchaseItems.isEmpty) {
+      LoggerService.warning(
+        'PurchaseController',
+        'Intento de compra con carrito vacío',
+      );
+      return;
+    }
+
+    if (purchasePaymentSplits.isEmpty) {
+      CustomSnackbar.showError(
+        title: 'Método de pago',
+        message: 'Agrega al menos un método de pago con su monto.',
+      );
+      return;
+    }
+
+    if (purchasePaymentSplits.length > 2) {
+      CustomSnackbar.showError(
+        title: 'Métodos de pago',
+        message: 'Solo se permiten hasta dos métodos por compra.',
+      );
+      return;
+    }
+
+    if (!purchasePaymentsMatchTotal) {
+      CustomSnackbar.showError(
+        title: 'Montos',
+        message:
+            'La suma de los pagos debe coincidir con el total de la compra (${totalPurchaseCost.toCOP}).',
+      );
+      return;
+    }
+
+    LoggerService.info(
+      'PurchaseController',
+      'Confirmando compra de ${purchaseItems.length} items, costo total: $totalPurchaseCost',
+    );
+
     try {
       isProcessing.value = true;
-      // Aquí llamarías al método del repositorio que creamos antes
-      await _repository.savePurchase(purchaseItems.toList());
+      final result = await _repository.savePurchase(
+        purchaseItems.toList(),
+        paymentSplits: purchasePaymentSplits.toList(),
+        applyWeightedRetailPrices: applyWeightedRetailPricesOnPurchase.value,
+      );
+      LoggerService.success(
+        'PurchaseController',
+        'Compra completada exitosamente, costo total: $totalPurchaseCost',
+      );
       purchaseItems.clear();
-      Get.back(); // Volver al inventario
+      purchasePaymentSplits.clear();
+      Get.back();
+      final priceNames = result.recalculatedPriceProductNames;
+      final costOnlyNames = result.updatedWeightedCostOnlyProductNames;
+      final parts = <String>[];
+      if (priceNames.isNotEmpty) {
+        parts.add(
+          'Precios de venta actualizados (nuevo costo): ${priceNames.join(', ')}.',
+        );
+      }
+      if (costOnlyNames.isNotEmpty) {
+        parts.add(
+          'Costo por caja actualizado sin cambiar precios: ${costOnlyNames.join(', ')}.',
+        );
+      }
+      final extra = parts.isEmpty ? '' : '\n\n${parts.join('\n')}';
       CustomSnackbar.showSuccess(
         title: 'Éxito',
-        message: 'Inventario actualizado',
+        message: 'Inventario actualizado.$extra',
       );
     } catch (e) {
+      LoggerService.error(
+        'PurchaseController',
+        'Error en confirmación de compra',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isProcessing.value = false;

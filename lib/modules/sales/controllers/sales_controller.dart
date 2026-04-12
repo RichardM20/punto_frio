@@ -1,34 +1,85 @@
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
+///
+/// Soporta **uno o dos** tramos de cobro ([salePaymentSplits]): pago simple o mixto
+/// (efectivo + banco). Debe haber al menos un tramo antes de [confirmSale] (sin exigir
+/// que la suma iguale [total], p. ej. si el descuento cambia después de cargar montos).
 class SalesController extends GetxController {
-  final SalesRepository _repository;
-
-  // El "Carrito" de la venta actual
-  // Usamos un mapa para manejar: Producto -> Cantidad
-
-  // Selección de temperatura y presentación para la venta actual
-  final selectedTemp = Rx<Temperature>(Temperature.cold); // 'fria' o 'clima'
-  final selectedType = Rx<UnitType>(UnitType.unit); // 'unit', 'sixpack', 'box'
-
-  // Ahora el carrito es una lista de items configurados
-  final RxList<CartItemModel> cart = <CartItemModel>[].obs;
-
-  final RxBool isProcessing = false.obs;
+  /// Instancia registrada en GetX (tras el binding de ventas).
+  static SalesController get to => Get.find<SalesController>();
 
   SalesController({required SalesRepository repository})
     : _repository = repository;
 
-  /// Agrega un producto al carrito con la configuración actual de los chips
-  /// (o la configuración por defecto)
+  /// Persistencia de ventas y descuento de [ProductModel.stockUnits] vía capa de datos.
+  final SalesRepository _repository;
+
+  /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
+  final selectedTemp = Rx<Temperature>(Temperature.cold);
+
+  /// Presentación elegida en la UI para la siguiente línea (unidad, sixpack, caja).
+  final selectedType = Rx<UnitType>(UnitType.unit);
+
+  /// Líneas del carrito actual; cada [CartItemModel] lleva producto, cantidad, tipo y temperatura.
+  final RxList<CartItemModel> cart = <CartItemModel>[].obs;
+
+  /// Descuento global de la venta en COP (antes de acotar en [effectiveDiscount]).
+  final RxInt discountAmount = 0.obs;
+
+  /// Campo de texto del descuento; se sincroniza con [discountAmount] en [updateDiscount].
+  final TextEditingController discountController = TextEditingController();
+
+  /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
+  final RxBool isProcessing = false.obs;
+
+  /// Tramos de cobro (máx. 2 en UI); vacío hasta que el usuario usa «Agregar método de pago».
+  final RxList<PaymentSplit> salePaymentSplits = <PaymentSplit>[].obs;
+
+  /// Hay al menos un tramo de cobro y como máximo dos (no se exige suma = [total]).
+  bool get salePaymentsMatchTotal {
+    if (salePaymentSplits.isEmpty) return false;
+    if (salePaymentSplits.length > 2) return false;
+    return true;
+  }
+
+  /// Quita un tramo del resumen (vuelve a mostrar «Agregar método de pago» si queda &lt; 2).
+  void removeSalePaymentSplit(int index) {
+    if (index < 0 || index >= salePaymentSplits.length) return;
+    salePaymentSplits.removeAt(index);
+  }
+
+  /// Reparte el [total] actual 50/50 (enteros) entre los dos tramos existentes.
+  void splitSalePaymentsFiftyFifty() {
+    if (salePaymentSplits.length != 2) return;
+    final t = total;
+    final a = t ~/ 2;
+    final b = t - a;
+    final s0 = salePaymentSplits[0];
+    final s1 = salePaymentSplits[1];
+    salePaymentSplits[0] = s0.copyWith(amountCop: a);
+    salePaymentSplits[1] = s1.copyWith(amountCop: b);
+    salePaymentSplits.refresh();
+  }
+
+  /// Agrega un producto al carrito con la [type] y [temp] indicadas.
+  ///
+  /// Si ya hay una línea con el mismo producto, misma presentación y misma
+  /// temperatura, incrementa su cantidad; si no, crea un nuevo [CartItemModel].
+  /// No modifica el inventario hasta [confirmSale].
   void addToCart({
     required ProductModel product,
     required UnitType type,
     required Temperature temp,
   }) {
-    // Buscamos si ya existe ese mismo producto con ESA MISMA configuración
+    LoggerService.info(
+      'SalesController',
+      'Agregando al carrito: ${product.name} (${type.value}, ${temp.value})',
+    );
     final index = cart.indexWhere(
       (item) =>
           item.product.id == product.id &&
@@ -38,33 +89,113 @@ class SalesController extends GetxController {
 
     if (index != -1) {
       cart[index].quantity += 1;
-      cart.refresh(); // Notificamos a GetX del cambio interno
+      cart.refresh();
+      LoggerService.info(
+        'SalesController',
+        'Cantidad incrementada: ${product.name} ahora tiene ${cart[index].quantity}',
+      );
     } else {
       cart.add(
         CartItemModel(product: product, unitType: type, temperature: temp),
       );
+      LoggerService.success(
+        'SalesController',
+        'Producto agregado al carrito: ${product.name}',
+      );
     }
+    _capDiscountToSubtotal();
   }
 
-  /// Remueve una unidad o elimina el item si llega a cero
+  /// Resta una unidad al ítem en [index] o lo elimina del carrito si queda en cero.
   void decreaseQuantity(int index) {
+    LoggerService.info(
+      'SalesController',
+      'Reduciendo cantidad del item en índice $index',
+    );
     if (cart[index].quantity > 1) {
       cart[index].quantity -= 1;
       cart.refresh();
+      LoggerService.info(
+        'SalesController',
+        'Cantidad reducida, ahora tiene ${cart[index].quantity}',
+      );
     } else {
+      final productName = cart[index].product.name;
       cart.removeAt(index);
+      LoggerService.warning(
+        'SalesController',
+        'Producto removido del carrito: $productName',
+      );
+    }
+    _capDiscountToSubtotal();
+  }
+
+  /// Suma de subtotales de cada línea del carrito (precio × cantidad × multiplicador
+  /// de presentación), sin aplicar descuento.
+  int get subtotalBeforeDiscount =>
+      cart.fold(0, (sum, item) => sum + item.subtotal);
+
+  /// Alias de [total] para compatibilidad con widgets que nombran el monto así.
+  int get totalSales => total;
+
+  /// Valor del descuento en COP listo para aplicar: no negativo y como máximo el subtotal.
+  int get effectiveDiscount {
+    final subtotal = subtotalBeforeDiscount;
+    if (subtotal <= 0) return 0;
+    final discount = discountAmount.value;
+    if (discount < 0) return 0;
+    return discount > subtotal ? subtotal : discount;
+  }
+
+  /// Monto final a cobrar: [subtotalBeforeDiscount] menos [effectiveDiscount].
+  int get total => subtotalBeforeDiscount - effectiveDiscount;
+
+  /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
+  void updateDiscount(String rawValue) {
+    final normalized = rawValue.replaceAll(RegExp(r'[^0-9]'), '');
+    final parsed = int.tryParse(normalized) ?? 0;
+    discountAmount.value = parsed;
+    _capDiscountToSubtotal();
+    _syncDiscountInput();
+  }
+
+  /// Vacía el carrito, tramos de pago, descuento y el campo de texto del descuento.
+  void clearSaleDraft() {
+    cart.clear();
+    salePaymentSplits.clear();
+    discountAmount.value = 0;
+    discountController.clear();
+  }
+
+  void _capDiscountToSubtotal() {
+    final subtotal = subtotalBeforeDiscount;
+    if (discountAmount.value > subtotal) {
+      discountAmount.value = subtotal;
     }
   }
 
-  /// Calcula el total sumando los subtotales de cada item
-  int get totalSales => cart.fold(0, (sum, item) => sum + item.subtotal);
+  void _syncDiscountInput() {
+    final expected = discountAmount.value == 0
+        ? ''
+        : discountAmount.value.toString();
+    if (discountController.text != expected) {
+      discountController.value = TextEditingValue(
+        text: expected,
+        selection: TextSelection.collapsed(offset: expected.length),
+      );
+    }
+  }
 
-  /// Confirma la venta y delega el ajuste de stock en el repositorio.
+  /// Persiste la venta y delega al repositorio el descuento de inventario.
   ///
-  /// La deducción real de inventario ocurre en `saveSale` usando
-  /// `unitsToDeduct` por item (unidades individuales de `stockUnits`).
+  /// Exige [salePaymentSplits] no vacío y como máximo 2 tramos (mixto = efectivo+banco).
+  /// La deducción en Firestore está en [SalesRepository.saveSale].
   Future<void> confirmSale() async {
     if (cart.isEmpty) {
+      LoggerService.warning(
+        'SalesController',
+        'Intento de venta con carrito vacío',
+      );
       CustomSnackbar.showError(
         title: 'Carrito vacío',
         message: 'Agrega productos',
@@ -72,21 +203,65 @@ class SalesController extends GetxController {
       return;
     }
 
+    if (salePaymentSplits.isEmpty) {
+      CustomSnackbar.showError(
+        title: 'Método de pago',
+        message: 'Agrega al menos un método de pago con su monto.',
+      );
+      return;
+    }
+
+    if (salePaymentSplits.length > 2) {
+      CustomSnackbar.showError(
+        title: 'Métodos de pago',
+        message: 'Solo se permiten hasta dos métodos por venta.',
+      );
+      return;
+    }
+
+    LoggerService.info(
+      'SalesController',
+      'Confirmando venta de ${cart.length} items, total: $totalSales',
+    );
     try {
       isProcessing.value = true;
+      _capDiscountToSubtotal();
 
-      // La lógica de deducción ahora vive dentro de cada CartItemModel
-      await _repository.saveSale(cart, totalSales);
-
-      CustomSnackbar.showSuccess(
-        title: 'Venta Exitosa',
-        message: 'Inventario actualizado',
+      await _repository.saveSale(
+        cart.toList(),
+        subtotalBeforeDiscount: subtotalBeforeDiscount,
+        discountAmount: effectiveDiscount,
+        total: totalSales,
+        paymentSplits: salePaymentSplits.toList(),
       );
-      cart.clear();
+
+      LoggerService.success(
+        'SalesController',
+        'Venta completada exitosamente, total: $totalSales',
+      );
+      Get.back();
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        CustomSnackbar.showSuccess(
+          title: 'Venta Exitosa',
+          message: 'Inventario actualizado',
+        );
+        clearSaleDraft();
+      });
     } catch (e) {
+      LoggerService.error(
+        'SalesController',
+        'Error en confirmación de venta',
+        e,
+      );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isProcessing.value = false;
     }
+  }
+
+  @override
+  void onClose() {
+    discountController.dispose();
+    super.onClose();
   }
 }

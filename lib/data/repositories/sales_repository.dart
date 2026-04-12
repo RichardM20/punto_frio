@@ -1,24 +1,39 @@
-import 'package:flutter/foundation.dart';
+import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
-/// Repositorio para consultar ventas y sus detalles históricos.
+/// Casos de uso de ventas: historial del día, detalle y confirmación de venta.
+///
+/// No accede a Firestore directamente; delega en [SalesFirestoreService].
 class SalesRepository {
+  /// Parámetros:
+  /// [salesService] - Persistencia y consultas.
+  /// [userId] / [userName] - Inyectados para auditoría en `saveSale`.
+  SalesRepository({
+    required SalesFirestoreService salesService,
+    required this.userId,
+    required this.userName,
+  }) : _salesService = salesService;
+
   final SalesFirestoreService _salesService;
+  final String userId;
+  final String userName;
 
-  /// Crea el repositorio con su servicio de Firestore.
-  SalesRepository({required SalesFirestoreService salesService})
-    : _salesService = salesService;
-
-  /// Obtiene las ventas del día y las mapea a `SaleModel`.
-  Stream<List<SaleModel>> getSalesToday() {
-    return _salesService.getSalesToday().map((snapshotList) {
-      return snapshotList.map((json) {
-        return SaleModel.fromFirestore(json);
-      }).toList();
-    });
+  /// Ventas ordenadas por fecha descendente como [SaleModel].
+  ///
+  /// [onDate] **null** = todas las ventas; un día = solo ese día calendario local.
+  Future<List<SaleModel>> getSales({DateTime? onDate}) async {
+    final raw = await _salesService.getSales(onDate: onDate);
+    return raw.map(SaleModel.fromFirestore).toList();
   }
 
-  /// Obtiene y mapea el detalle de una venta por su id.
+  /// Líneas de detalle de una venta como modelos tipados.
+  ///
+  /// Parámetros:
+  /// [saleId] - Id del documento de venta.
+  ///
+  /// Retorna: Lista de [SaleDetailModel].
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
   Future<List<SaleDetailModel>> getSaleDetails(String saleId) async {
     try {
       final response = await _salesService.getSaleDetails(saleId);
@@ -26,20 +41,43 @@ class SalesRepository {
         return SaleDetailModel.fromFirestore(e);
       }).toList();
     } catch (e) {
-      debugPrint('[SalesRepository] getSaleDetails error: $e');
       rethrow;
     }
   }
 
-  /// Persiste la venta y delega la deducción de stock por unidades.
+  /// Tramos de pago desde la subcolección `payment_splits` de la venta.
   ///
-  /// El cálculo de unidades a descontar viene precalculado en cada item del
-  /// carrito (`unitsToDeduct`) y se aplica en el servicio con escritura atómica.
-  Future<void> saveSale(List<CartItemModel> items, int total) async {
+  /// Si no hay documentos (venta antigua), usar [fallbackFromParent] del [SaleModel] del listado.
+  Future<List<PaymentSplit>> getSalePaymentSplits(String saleId) async {
+    final raw = await _salesService.getSalePaymentSplits(saleId);
+    return raw.map(PaymentSplit.fromMap).toList();
+  }
+
+  /// Confirma una venta: stock, documento, detalles y acreditación en una o dos cuentas.
+  ///
+  /// [paymentSplits] debe tener 1 o 2 elementos (la suma no tiene que coincidir con [total]).
+  ///
+  /// Lanza: [ValidationFailure], [StockFailure] u otros [AppFailure] según el servicio.
+  Future<void> saveSale(
+    List<CartItemModel> items, {
+    required int subtotalBeforeDiscount,
+    required int discountAmount,
+    required int total,
+    required List<PaymentSplit> paymentSplits,
+  }) async {
     try {
-      await _salesService.saveSale(items, total);
+      await _salesService.saveSale(
+        SaveSaleParams(
+          items: items,
+          subtotalBeforeDiscount: subtotalBeforeDiscount,
+          discountAmount: discountAmount,
+          total: total,
+          userId: userId,
+          userName: userName,
+          paymentSplits: paymentSplits,
+        ),
+      );
     } catch (e) {
-      debugPrint('[SalesRepository] saveSale error: $e');
       rethrow;
     }
   }

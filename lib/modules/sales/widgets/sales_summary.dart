@@ -7,216 +7,225 @@ import 'package:punto_frio_donde_angel/modules/modules.dart';
 class SalesSummary extends GetView<SalesController> {
   const SalesSummary({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(maxHeight: context.height * .9),
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 15),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Align(
-                alignment: AlignmentGeometry.center,
-                child: const Text(
-                  'RESUMEN DE VENTA',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-
-              IconButton(
-                onPressed: () {
-                  controller.cart.clear();
-                },
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: Colors.red.shade400,
-                ),
-              ),
-            ],
-          ),
-          const Divider(),
-
-          // Lista de productos en el carrito
-          Flexible(
-            child: Obx(
-              () => ListView.builder(
-                shrinkWrap: true,
-                itemCount: controller.cart.length,
-                itemBuilder: (context, index) {
-                  final product = controller.cart.elementAt(index);
-
-                  return _buildCartItem(product, index);
-                },
-              ),
-            ),
-          ),
-
-          const Divider(),
-          Obx(
-            () => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'TOTAL A COBRAR:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    controller.totalSales.toCOP,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          Obx(
-            () => PrimaryButton(
-              label: controller.isProcessing.value
-                  ? 'PROCESANDO...'
-                  : 'CONFIRMAR VENTA',
-              icon: Icons.check_circle,
-              onPressed: controller.isProcessing.value
-                  ? () {}
-                  : () {
-                      Get.back(); // Cierra el bottomsheet
-                      controller.confirmSale();
-                    },
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-      ),
+  /// Abre el diálogo de alta de tramo y añade el resultado al controlador de ventas.
+  Future<void> _openAddSalePaymentSplitSheet() async {
+    if (controller.salePaymentSplits.length >= 2) return;
+    final allocated = controller.salePaymentSplits.fold<int>(
+      0,
+      (a, s) => a + s.amountCop,
     );
+    final result = await showAddPaymentSplitDialog(
+      lockedAccountType: PaymentSplit.lockedTypeForSecondSplit(
+        controller.salePaymentSplits,
+      ),
+      excludedAccountIds: PaymentSplit.usedFinancialAccountIds(
+        controller.salePaymentSplits,
+      ),
+      totalDueCop: controller.total,
+      totalDueLabel: 'Total a cobrar',
+      alreadyAllocatedCop: allocated,
+    );
+    if (result != null) {
+      controller.salePaymentSplits.add(result);
+    }
   }
 
-  Widget _buildCartItem(CartItemModel item, int index) {
-    final qty = item.quantity;
-    final isRemoveProduct = qty <= 1;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-
-      constraints: BoxConstraints(maxWidth: 700),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // 1. Información del Producto (Nombre y Subtítulo)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.product.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${item.unitType.label} - ${item.temperature.label}',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // 2. Controles de Cantidad y Precio
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: true,
+      child: Container(
+        constraints: BoxConstraints(maxHeight: context.height * .8),
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Precio de esta línea (Subtotal)
-              Text(
-                item.subtotal.toCOP,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  fontSize: 16,
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 15),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              const SizedBox(height: 5),
-              // Botones de acción
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _qtyButton(
-                    icon: !isRemoveProduct
-                        ? Icons.remove_circle_outline
-                        : Icons.delete_outline,
-                    color: Colors.red,
-                    onPressed: () => controller.decreaseQuantity(index),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      '$qty',
-                      style: const TextStyle(
+                  Align(
+                    alignment: AlignmentGeometry.center,
+                    child: const Text(
+                      'RESUMEN DE VENTA',
+                      style: TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
                       ),
                     ),
                   ),
-                  _qtyButton(
-                    icon: Icons.add_circle_outline,
-                    color: Colors.green,
-                    onPressed: () => controller.addToCart(
-                      product: item.product,
-                      temp: item.temperature,
-                      type: item.unitType,
+                  IconButton(
+                    onPressed: () {
+                      controller.clearSaleDraft();
+                    },
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.red.shade400,
                     ),
                   ),
                 ],
               ),
+              const Divider(),
+              Obx(
+                () => ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.cart.length,
+                  itemBuilder: (context, index) {
+                    final product = controller.cart.elementAt(index);
+                    return BuildCartItem(item: product, index: index);
+                  },
+                ),
+              ),
+              const Divider(height: 12),
+
+              Obx(() {
+                if (controller.salePaymentSplits.isEmpty) {
+                  return Text(
+                    'Aún no hay métodos de pago. Usa el botón de abajo.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  );
+                }
+                return PaymentSplitCard(
+                  salePaymentSplits: controller.salePaymentSplits,
+                  amountColor: Colors.green.shade700,
+                  onRemove: (index) => controller.removeSalePaymentSplit(index),
+                );
+              }),
+              Obx(() {
+                if (controller.salePaymentSplits.length >= 2) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _openAddSalePaymentSplitSheet,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Agregar método de pago'),
+                    ),
+                  ),
+                );
+              }),
+              Obx(() {
+                if (controller.salePaymentSplits.length != 2) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: TextButton(
+                    onPressed: controller.splitSalePaymentsFiftyFifty,
+                    child: const Text('Repartir 50/50'),
+                  ),
+                );
+              }),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: CustomTextField(
+                  controller: controller.discountController,
+                  label: 'Descuento (COP)',
+                  icon: Icons.discount_outlined,
+                  isNumber: true,
+                  onChanged: controller.updateDiscount,
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Aplicado: ${controller.effectiveDiscount.toCOP}',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Obx(
+                () => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('SUBTOTAL:'),
+                      Text(
+                        controller.subtotalBeforeDiscount.toCOP,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Obx(
+                () => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('DESCUENTO:'),
+                      Text(
+                        '- ${controller.effectiveDiscount.toCOP}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Divider(),
+              Obx(
+                () => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'TOTAL A COBRAR:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        controller.total.toCOP,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Obx(() {
+                final busy = controller.isProcessing.value;
+                final ok = controller.salePaymentsMatchTotal;
+                return PrimaryButton(
+                  isLoading: busy,
+                  label: 'CONFIRMAR VENTA',
+                  icon: Icons.check_circle,
+                  onPressed: busy || !ok
+                      ? null
+                      : () {
+                          controller.confirmSale();
+                        },
+                );
+              }),
+              const SizedBox(height: 10),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  /// Widget auxiliar para los botones pequeños de + y -
-  Widget _qtyButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Icon(icon, color: color, size: 22),
+        ),
       ),
     );
   }

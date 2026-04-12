@@ -8,46 +8,49 @@ class BuildTotalBottonBar extends GetView<SalesController> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.transparent),
-      child: SafeArea(
-        child: InkWell(
-          onTap: () =>
-              Get.bottomSheet(SalesSummary(), isScrollControlled: true),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            decoration: BoxDecoration(
-              color: Colors.green.shade700,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.shopping_cart, color: Colors.white),
-                    SizedBox(width: 10),
-                    Text(
-                      'Ver detalle',
-                      style: TextStyle(
+    return SafeArea(
+      bottom: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.transparent),
+        child: SafeArea(
+          child: InkWell(
+            onTap: () =>
+                Get.bottomSheet(SalesSummary(), isScrollControlled: true),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              decoration: BoxDecoration(
+                color: Colors.green.shade700,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.shopping_cart, color: Colors.white),
+                      SizedBox(width: 10),
+                      Text(
+                        'Ver detalle',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Obx(
+                    () => Text(
+                      'TOTAL: ${controller.totalSales.toCOP}',
+                      style: const TextStyle(
                         color: Colors.white,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ],
-                ),
-                Obx(
-                  () => Text(
-                    'TOTAL: ${controller.totalSales.toCOP}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

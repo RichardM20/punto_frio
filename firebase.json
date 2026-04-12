@@ -1,1 +1,45 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"inventario-cerveza","appId":"1:407465001537:android:90b39e80260a143f3f7cc0","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"inventario-cerveza","appId":"1:407465001537:ios:388659af253ea4d33f7cc0","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"inventario-cerveza","configurations":{"android":"1:407465001537:android:90b39e80260a143f3f7cc0","ios":"1:407465001537:ios:388659af253ea4d33f7cc0","web":"1:407465001537:web:d1709c68399d00453f7cc0"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "inventario-cerveza",
+          "appId": "1:407465001537:android:90b39e80260a143f3f7cc0",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "inventario-cerveza",
+          "appId": "1:407465001537:ios:388659af253ea4d33f7cc0",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "inventario-cerveza",
+          "configurations": {
+            "android": "1:407465001537:android:90b39e80260a143f3f7cc0",
+            "ios": "1:407465001537:ios:388659af253ea4d33f7cc0",
+            "web": "1:407465001537:web:d1709c68399d00453f7cc0"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

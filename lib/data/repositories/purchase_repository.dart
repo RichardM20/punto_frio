@@ -1,26 +1,75 @@
-import 'package:flutter/foundation.dart';
-
 import '../models/models.dart';
 import '../services/services.dart';
 
-/// Repositorio para registrar compras (surtido) de inventario.
+/// Caso de uso de registro de compras (surtido) con contexto de usuario.
 class PurchaseRepository {
+  /// Parámetros:
+  /// [purchaseService] - Escritura transaccional compra + stock + saldo.
+  /// [userId] / [userName] - Auditoría en el documento de compra.
+  PurchaseRepository({
+    required PurchaseFirestoreService purchaseService,
+    required this.userId,
+    required this.userName,
+  }) : _purchaseService = purchaseService;
+
   final PurchaseFirestoreService _purchaseService;
+  final String userId;
+  final String userName;
 
-  /// Crea el repositorio con su servicio de persistencia.
-  PurchaseRepository({required PurchaseFirestoreService purchaseService})
-    : _purchaseService = purchaseService;
-
-  /// Guarda una compra y delega la adición de stock en unidades.
+  /// Persiste compra completa delegando en [PurchaseFirestoreService.registerPurchase].
   ///
-  /// Cada ítem ya debe traer su conversión a unidades físicas para actualizar
-  /// `stockUnits` de manera consistente en Firestore.
-  Future<void> savePurchase(List<CartItemModel> items) async {
-    try {
-      await _purchaseService.registerPurchase(items);
-    } catch (e) {
-      debugPrint('[PurchaseRepository] Registrar una compra error: $e');
-      rethrow;
-    }
+  /// [paymentSplits]: 1 o 2 tramos; suma de montos = costo total del carrito; saldo validado por cuenta.
+  /// [applyWeightedRetailPrices]: si es `false`, el promedio ponderado no reescribe `prices` (solo `costPerBoxCOP` cuando cambia).
+  ///
+  /// Retorna [RegisterPurchaseResult] (precios recalculados y/o solo costo por caja).
+  ///
+  /// Lanza: [ValidationFailure] si saldo insuficiente o cuenta inválida; otros [AppFailure] del servicio.
+  Future<RegisterPurchaseResult> savePurchase(
+    List<CartItemModel> items, {
+    required List<PaymentSplit> paymentSplits,
+    bool applyWeightedRetailPrices = true,
+  }) async {
+    return _purchaseService.registerPurchase(
+      RegisterPurchaseParams(
+        items: items,
+        userId: userId,
+        userName: userName,
+        paymentSplits: paymentSplits,
+        applyWeightedRetailPrices: applyWeightedRetailPrices,
+      ),
+    );
+  }
+
+  /// Compras ordenadas por fecha descendente como [PurchaseModel].
+  ///
+  /// Retorna: Lista mapeada con [PurchaseModel.fromFirestore] (cada mapa incluye `id`).
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
+  Future<List<PurchaseModel>> getPurchases({DateTime? onDate}) async {
+    final raw = await _purchaseService.getPurchases(onDate: onDate);
+    return raw.map(PurchaseModel.fromFirestore).toList();
+  }
+
+  /// Líneas de detalle de una compra como modelos tipados.
+  ///
+  /// Parámetros:
+  /// [purchaseId] - Id del documento de compra.
+  ///
+  /// Retorna: Lista de [PurchaseDetailModel].
+  ///
+  /// Lanza: Repropaga errores del servicio ([AppFailure]).
+  Future<List<PurchaseDetailModel>> getPurchaseDetails(
+    String purchaseId,
+  ) async {
+    final response = await _purchaseService.getPurchaseDetails(purchaseId);
+    return response.map(PurchaseDetailModel.fromFirestore).toList();
+  }
+
+  /// Tramos de pago en subcolección `payment_splits` bajo la compra.
+  ///
+  /// Lista vacía en servicio → se usa [fallbackFromParent] (cabecera del historial).
+  Future<List<PaymentSplit>> getPurchasePaymentSplits(String purchaseId) async {
+    final raw = await _purchaseService.getPurchasePaymentSplits(purchaseId);
+    return raw.map(PaymentSplit.fromMap).toList();
   }
 }

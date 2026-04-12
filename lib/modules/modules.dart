@@ -6,3 +6,5 @@ export 'home/home.dart';
 
 export 'sales/sales.dart';
 export 'purchase/purchase.dart';
+export 'auth/auth.dart';
+export 'financial/financial.dart';

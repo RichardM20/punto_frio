@@ -21,8 +21,8 @@ class BuildTypeSelector extends GetView<SalesController> {
               UnitType.sixpack,
             ),
             _filterChip(
-              '${UnitType.case_.label} (x${UnitType.case_.multiplier})',
-              UnitType.case_,
+              '${UnitType.box.label} (x${UnitType.box.multiplier})',
+              UnitType.box,
             ),
           ],
         ),

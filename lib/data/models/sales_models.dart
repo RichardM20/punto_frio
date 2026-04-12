@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'firestore_datetime_field.dart';
+import 'payment_split.dart';
 
 /// Modelo resumido de una venta registrada.
 class SaleModel {
@@ -6,7 +7,20 @@ class SaleModel {
   final DateTime date;
   final String description;
   final int itemsCount;
+  final int
+  subtotalBeforeDiscount; // suma de subtotales antes de aplicar descuento
+  final int discountAmount; // monto de descuento aplicado a la venta en COP
+  final int totalFinal; // total final cobrado después del descuento
   final int total;
+
+  /// `single` | `split` si existe en Firestore; se infiere desde [paymentSplits] si no.
+  final String paymentMode;
+
+  /// `true` si el documento traía más de dos elementos en `payment_splits` (dato anómalo).
+  final bool hasAnomalousPaymentSplits;
+
+  /// `payment_mode == split` pero en el padre solo hay un tramo resumido (p. ej. tramos en subcolección).
+  final bool defersPaymentSplitDetail;
 
   /// Crea la entidad de venta con sus datos agregados.
   SaleModel({
@@ -14,60 +28,48 @@ class SaleModel {
     required this.date,
     required this.description,
     required this.itemsCount,
+    required this.subtotalBeforeDiscount,
+    required this.discountAmount,
+    required this.totalFinal,
     required this.total,
+    required this.paymentMode,
+    this.hasAnomalousPaymentSplits = false,
+    this.defersPaymentSplitDetail = false,
   });
 
   /// Construye una venta desde un documento de Firestore serializado.
   factory SaleModel.fromFirestore(Map<String, dynamic> doc) {
     final data = doc;
+    final totalVal =
+        (data['total_final'] as num?)?.toInt() ??
+        (data['total'] as num?)?.toInt() ??
+        0;
+    final rawSplits = data['payment_splits'];
+    final rawLen = rawSplits is List ? rawSplits.length : 0;
+    final splits = PaymentSplit.listFromFirestoreData(
+      data,
+      amountFallback: totalVal,
+    );
+    final inferredMode = splits.length > 1 ? 'split' : 'single';
+    final storedMode = data['payment_mode'] as String? ?? inferredMode;
+    final defers = storedMode == 'split' && splits.length < 2;
     return SaleModel(
       id: data['id'] as String? ?? '',
-      date: (data['date'] as Timestamp).toDate(),
+      date:
+          dateTimeFromFirestoreField(data['date']) ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       description: data['description'] ?? '',
       itemsCount: data['items_count'] ?? 0,
-      total: data['total'] ?? 0,
-    );
-  }
-}
-
-/// Modelo de detalle por producto dentro de una venta.
-class SaleDetailModel {
-  final String id;
-  final String productId;
-  final String productName;
-  final int quantity;
-  final int subtotal;
-  final String temperature;
-  final String unitType;
-  final int unitsDeducted;
-
-  /// Crea un detalle de venta con trazabilidad de stock.
-  SaleDetailModel({
-    required this.id,
-    required this.productId,
-    required this.productName,
-    required this.quantity,
-    required this.subtotal,
-    required this.temperature,
-    required this.unitType,
-    required this.unitsDeducted,
-  });
-
-  /// Construye un detalle de venta desde un mapa de Firestore.
-  ///
-  /// `unitsDeducted` representa unidades individuales descontadas de
-  /// `stockUnits`, ya convertidas desde la presentación vendida.
-  factory SaleDetailModel.fromFirestore(Map<String, dynamic> doc) {
-    final data = doc;
-    return SaleDetailModel(
-      id: data['id'] as String? ?? '',
-      productId: data['product_id'] ?? '',
-      productName: data['product_name'] ?? '',
-      quantity: data['quantity'] ?? 0,
-      subtotal: data['subtotal'] ?? 0,
-      temperature: data['temperature'] ?? '',
-      unitType: data['unit_type'] ?? '',
-      unitsDeducted: data['units_deducted'] ?? 0,
+      subtotalBeforeDiscount:
+          (data['subtotal_before_discount'] as num?)?.toInt() ??
+          (data['total'] as num?)?.toInt() ??
+          0,
+      discountAmount: (data['discount_amount'] as num?)?.toInt() ?? 0,
+      totalFinal: totalVal,
+      total: totalVal,
+      paymentMode: storedMode,
+      hasAnomalousPaymentSplits: rawLen > 2,
+      defersPaymentSplitDetail: defers,
     );
   }
 }

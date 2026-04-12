@@ -1,11 +1,26 @@
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/middleware/auth_middleware.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/pages/product_form_page.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
-part './app_routes.dart';
+
+abstract class Routes {
+  static const INITIAL = '/';
+  static const LOGIN = '/login';
+  static const REGISTER = '/register';
+  static const HOME = '/home';
+  static const INVENTORYPAGE = '/inventory_page';
+  static const PRODUCTFORMPAGE = '/product_form_page';
+}
 
 abstract class AppPages {
   static final pages = [
+    GetPage(
+      name: Routes.LOGIN,
+      page: () => LoginPage(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(name: Routes.REGISTER, page: () => RegisterPage()),
     GetPage(
       name: Routes.HOME,
       page: () => HomePage(),
