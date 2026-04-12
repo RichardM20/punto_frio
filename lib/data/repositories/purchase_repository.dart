@@ -19,24 +19,25 @@ class PurchaseRepository {
   /// Persiste compra completa delegando en [PurchaseFirestoreService.registerPurchase].
   ///
   /// [paymentSplits]: 1 o 2 tramos; suma de montos = costo total del carrito; saldo validado por cuenta.
+  /// [applyWeightedRetailPrices]: si es `false`, el promedio ponderado no reescribe `prices` (solo `costPerBoxCOP` cuando cambia).
+  ///
+  /// Retorna [RegisterPurchaseResult] (precios recalculados y/o solo costo por caja).
   ///
   /// Lanza: [ValidationFailure] si saldo insuficiente o cuenta inválida; otros [AppFailure] del servicio.
-  Future<void> savePurchase(
+  Future<RegisterPurchaseResult> savePurchase(
     List<CartItemModel> items, {
     required List<PaymentSplit> paymentSplits,
+    bool applyWeightedRetailPrices = true,
   }) async {
-    try {
-      await _purchaseService.registerPurchase(
-        RegisterPurchaseParams(
-          items: items,
-          userId: userId,
-          userName: userName,
-          paymentSplits: paymentSplits,
-        ),
-      );
-    } catch (e) {
-      rethrow;
-    }
+    return _purchaseService.registerPurchase(
+      RegisterPurchaseParams(
+        items: items,
+        userId: userId,
+        userName: userName,
+        paymentSplits: paymentSplits,
+        applyWeightedRetailPrices: applyWeightedRetailPrices,
+      ),
+    );
   }
 
   /// Compras ordenadas por fecha descendente como [PurchaseModel].
@@ -57,7 +58,9 @@ class PurchaseRepository {
   /// Retorna: Lista de [PurchaseDetailModel].
   ///
   /// Lanza: Repropaga errores del servicio ([AppFailure]).
-  Future<List<PurchaseDetailModel>> getPurchaseDetails(String purchaseId) async {
+  Future<List<PurchaseDetailModel>> getPurchaseDetails(
+    String purchaseId,
+  ) async {
     final response = await _purchaseService.getPurchaseDetails(purchaseId);
     return response.map(PurchaseDetailModel.fromFirestore).toList();
   }
@@ -65,14 +68,8 @@ class PurchaseRepository {
   /// Tramos de pago en subcolección `payment_splits` bajo la compra.
   ///
   /// Lista vacía en servicio → se usa [fallbackFromParent] (cabecera del historial).
-  Future<List<PaymentSplit>> getPurchasePaymentSplits(
-    String purchaseId, {
-    List<PaymentSplit> fallbackFromParent = const [],
-  }) async {
+  Future<List<PaymentSplit>> getPurchasePaymentSplits(String purchaseId) async {
     final raw = await _purchaseService.getPurchasePaymentSplits(purchaseId);
-    if (raw.isEmpty) {
-      return List<PaymentSplit>.from(fallbackFromParent);
-    }
     return raw.map(PaymentSplit.fromMap).toList();
   }
 }

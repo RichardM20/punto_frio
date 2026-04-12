@@ -66,10 +66,7 @@ class HistoryController extends GetxController {
     paymentSplits.clear();
     try {
       final lines = _repository.getSaleDetails(sale.id);
-      final splits = _repository.getSalePaymentSplits(
-        sale.id,
-        fallbackFromParent: sale.paymentSplits,
-      );
+      final splits = _repository.getSalePaymentSplits(sale.id);
       final results = await Future.wait([lines, splits]);
       details.value = results[0] as List<SaleDetailModel>;
       paymentSplits.value = results[1] as List<PaymentSplit>;

@@ -17,6 +17,8 @@ class ProductModel {
   /// Costo de adquisición referencial por **caja (24 unidades)** en COP.
   ///
   /// El costo por unidad base usado para márgenes es [costPerUnitFromBox] (`~/ 24`).
+  /// Tras una compra, puede actualizarse en transacción vía promedio ponderado
+  /// (`maybeWeightedPricingAfterPurchase` en `weighted_average_pricing.dart`).
   final int costPerBoxCOP;
 
   /// Porcentaje de **margen bruto sobre el precio de venta** (columna al clima): `(P − costo) / P`.
