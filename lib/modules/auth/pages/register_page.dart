@@ -48,73 +48,11 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Crear Cuenta')),
-      body: Center(
-        child: Container(
-          constraints: BoxConstraints(maxWidth: 450),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: [
-                const Text(
-                  'Únete a la gestión de inventario de cerveza más fácil',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, color: Colors.grey),
-                ),
-                const SizedBox(height: 32),
-
-                // Campo Nombre
-                CustomTextField(
-                  controller: nameController,
-                  label: 'Nombre completo',
-                  icon: Icons.person_outline,
-                ),
-                const SizedBox(height: 16),
-
-                // Campo Email
-                CustomTextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  icon: Icons.email_outlined,
-                  label: 'Correo electrónico',
-                ),
-                const SizedBox(height: 16),
-
-                // Campo Password
-                Obx(
-                  () => CustomTextField(
-                    controller: passwordController,
-                    obscureText: controller.isObscure.value,
-                    label: 'Contraseña (mínimo 6 caracteres)',
-                    icon: Icons.lock_outline,
-
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        controller.isObscure.value
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                      ),
-                      onPressed: controller.toggleObscure,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // Botón Crear Cuenta
-                SizedBox(
-                  width: double.infinity,
-                  child: Obx(
-                    () => PrimaryButton(
-                      icon: Icons.app_registration_outlined,
-                      onPressed: controller.isLoading.value ? null : register,
-                      isLoading: controller.isLoading.value,
-                      label: 'Registrarme',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      body: RegisterForm(
+        nameController: nameController,
+        emailController: emailController,
+        passwordController: passwordController,
+        onRegister: register,
       ),
     );
   }

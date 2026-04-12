@@ -1,3 +1,5 @@
+import 'package:punto_frio_donde_angel/data/models/models.dart';
+
 /// Modelo de detalle por producto dentro de una compra (surtido).
 ///
 /// Los documentos viven en la subcolección de detalle bajo cada compra; los campos
@@ -11,6 +13,7 @@ class PurchaseDetailModel {
   final int subtotal;
   final String temperature;
   final String unitType;
+
   /// Unidades individuales sumadas a `stockUnits` según la presentación comprada.
   final int unitsAdded;
 
@@ -40,4 +43,16 @@ class PurchaseDetailModel {
       unitsAdded: (data['units_added'] as num?)?.toInt() ?? 0,
     );
   }
+
+  /// Presentación legible: Unidad, Sixpack o Caja ([UnitType.label]).
+  String get presentationLabel => UnitType.fromString(unitType).label;
+
+  /// Temperatura legible vía [Temperature] (mismo criterio que [SaleDetailModel]).
+  String get temperatureDisplayLabel =>
+      Temperature.fromString(temperature).label;
+
+  /// Texto para listados de historial: presentación, temperatura y dos niveles de cantidad.
+  String get historyDetailMetaLine =>
+      'Cantidad vendida: $quantity $presentationLabel · '
+      'Temperatura: $temperatureDisplayLabel';
 }

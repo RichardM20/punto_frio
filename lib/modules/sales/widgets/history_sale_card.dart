@@ -17,9 +17,13 @@ class HistorySaleCard extends GetView<HistoryController> {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
       child: ListTile(
-        onTap: () {
-          controller.loadDetails(sale.id);
-          Get.bottomSheet(DetailSaleModal(controller: controller));
+        onTap: () async {
+          await controller.loadDetails(sale);
+          Get.bottomSheet<void>(
+            DetailSaleModal(controller: controller, sale: sale),
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+          );
         },
         title: Text(
           sale.description,
@@ -36,7 +40,22 @@ class HistorySaleCard extends GetView<HistoryController> {
                 'Desc: -${sale.discountAmount.toCOP}',
                 style: const TextStyle(color: Colors.red, fontSize: 12),
               ),
-            if (sale.financialAccountName.isNotEmpty)
+            if (sale.hasAnomalousPaymentSplits)
+              Text(
+                'Varios tramos de pago',
+                style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
+              )
+            else if (sale.paymentSplits.length > 1)
+              Text(
+                'Mixto · ${sale.paymentSplits.map((s) => s.amountCop.toCOP).join(' · ')}',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              )
+            else if (sale.defersPaymentSplitDetail)
+              Text(
+                'Pago mixto · ver detalle',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              )
+            else if (sale.financialAccountName.isNotEmpty)
               Text(
                 '${sale.paymentMethodLabel.isNotEmpty ? sale.paymentMethodLabel : sale.paymentMethod} · ${sale.financialAccountName}',
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 12),

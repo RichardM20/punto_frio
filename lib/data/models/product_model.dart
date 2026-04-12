@@ -72,15 +72,17 @@ class ProductModel {
   }
 
   /// Precio sugerido para una presentación y temperatura fría o al clima, usando costos y % guardados.
-  int suggestedPriceForPresentation(UnitType presentation, {required bool cold}) {
+  int suggestedPriceForPresentation(
+    UnitType presentation, {
+    required bool cold,
+  }) {
     final cost = costCOPForPresentation(presentation);
     final m = cold ? targetMarginPercentCold : targetMarginPercentAmbient;
     return suggestedPriceFromCostAndMarginPercent(cost, m);
   }
 
   /// Costo COP por unidad mínima, derivado de [costPerBoxCOP] (caja = 24 u.).
-  int get costPerUnitFromBox =>
-      costPerBoxCOP > 0 ? costPerBoxCOP ~/ 24 : 0;
+  int get costPerUnitFromBox => costPerBoxCOP > 0 ? costPerBoxCOP ~/ 24 : 0;
 
   /// Costo COP de una presentación según multiplicador (1 / 6 / 24).
   int costCOPForPresentation(UnitType presentation) =>
@@ -97,7 +99,7 @@ class ProductModel {
   ///
   /// Retorna el precio en COP o 0 si la combinación no existe.
   int getPrice(UnitType presentation, bool esFria) {
-    final temperature = esFria ? 'fria' : 'clima';
+    final temperature = esFria ? 'fria' : 'Caliente';
     final key = '${presentation.value}_$temperature';
     return prices[key] ?? 0;
   }
@@ -132,24 +134,57 @@ class ProductModel {
   int get stockLooseUnits => stockUnits % 6;
 
   /// Prioriza [minimumThreshold]: si es positivo, bajo mínimo es [isStockLow]; si es 0, usa [hasLowStock].
-  bool get needsRestock =>
-      minimumThreshold > 0 ? isStockLow() : hasLowStock;
+  bool get needsRestock => minimumThreshold > 0 ? isStockLow() : hasLowStock;
+
+  /// Entero desde Firestore (web suele devolver [double] para números enteros).
+  static int _intField(Map<String, dynamic> json, String key) {
+    final v = json[key];
+    if (v == null) return 0;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString()) ?? 0;
+  }
+
+  /// Mapa `prices` tolerante a tipos mixtos y datos legacy.
+  static Map<String, int> _pricesFromFirestore(dynamic raw) {
+    if (raw is! Map) return {};
+    final out = <String, int>{};
+    raw.forEach((key, value) {
+      final k = key is String ? key : key.toString();
+      if (value == null) {
+        out[k] = 0;
+        return;
+      }
+      if (value is int) {
+        out[k] = value;
+        return;
+      }
+      if (value is num) {
+        out[k] = value.toInt();
+        return;
+      }
+      out[k] = int.tryParse(value.toString()) ?? 0;
+    });
+    return out;
+  }
 
   /// Crea una instancia de ProductModel desde datos de Firestore.
   factory ProductModel.fromFirestore(Map<String, dynamic> json, String idData) {
+    final nameRaw = json['name'];
+    final name = nameRaw is String ? nameRaw : (nameRaw?.toString() ?? '');
+    final imageRaw = json['imageUrl'];
+    final imageUrl = imageRaw is String ? imageRaw : imageRaw?.toString();
+
     return ProductModel(
       id: idData,
-      name: (json['name'] ?? '') as String,
-      stockUnits: json['stockUnits'] as int? ?? 0,
-      imageUrl: json['imageUrl'] as String?,
-      minimumThreshold: json['minimumThreshold'] as int? ?? 0,
-      costPerBoxCOP: json['costPerBoxCOP'] as int? ?? 0,
-      targetMarginPercentAmbient:
-          json['targetMarginPercentAmbient'] as int? ?? 0,
-      targetMarginPercentCold: json['targetMarginPercentCold'] as int? ?? 0,
-      prices: Map<String, int>.from(
-        (json['prices'] as Map<String, dynamic>?) ?? {},
-      ),
+      name: name,
+      stockUnits: _intField(json, 'stockUnits'),
+      imageUrl: imageUrl,
+      minimumThreshold: _intField(json, 'minimumThreshold'),
+      costPerBoxCOP: _intField(json, 'costPerBoxCOP'),
+      targetMarginPercentAmbient: _intField(json, 'targetMarginPercentAmbient'),
+      targetMarginPercentCold: _intField(json, 'targetMarginPercentCold'),
+      prices: _pricesFromFirestore(json['prices']),
     );
   }
 

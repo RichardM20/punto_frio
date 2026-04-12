@@ -1,10 +1,14 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
+///
+/// Soporta **uno o dos** tramos de cobro ([salePaymentSplits]): pago simple o mixto
+/// (efectivo + banco). Debe haber al menos un tramo antes de [confirmSale] (sin exigir
+/// que la suma iguale [total], p. ej. si el descuento cambia después de cargar montos).
 class SalesController extends GetxController {
   /// Instancia registrada en GetX (tras el binding de ventas).
   static SalesController get to => Get.find<SalesController>();
@@ -14,9 +18,6 @@ class SalesController extends GetxController {
 
   /// Persistencia de ventas y descuento de [ProductModel.stockUnits] vía capa de datos.
   final SalesRepository _repository;
-
-  /// Acceso al catálogo de cuentas para sincronizar [selectedSaleAccount].
-  FinancialAccountsController get _financial => FinancialAccountsController.to;
 
   /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
   final selectedTemp = Rx<Temperature>(Temperature.cold);
@@ -36,41 +37,33 @@ class SalesController extends GetxController {
   /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
   final RxBool isProcessing = false.obs;
 
-  /// Medio de pago de la venta (efectivo, transferencia, etc.); filtra cuentas elegibles.
-  final Rx<AccountType> salePaymentMethod = AccountType.cash.obs;
+  /// Tramos de cobro (máx. 2 en UI); vacío hasta que el usuario usa «Agregar método de pago».
+  final RxList<PaymentSplit> salePaymentSplits = <PaymentSplit>[].obs;
 
-  /// Cuenta financiera donde se imputa el ingreso; debe ser del tipo [salePaymentMethod].
-  final Rx<FinancialAccountModel?> selectedSaleAccount =
-      Rx<FinancialAccountModel?>(null);
-
-  /// Registra listeners para mantener la cuenta de cobro alineada con el método
-  /// de pago y el catálogo de cuentas financieras.
-  @override
-  void onInit() {
-    super.onInit();
-    ever(_financial.accounts, (_) => _syncSaleAccount());
-    ever(salePaymentMethod, (_) => _syncSaleAccount());
-    _syncSaleAccount();
+  /// Hay al menos un tramo de cobro y como máximo dos (no se exige suma = [total]).
+  bool get salePaymentsMatchTotal {
+    if (salePaymentSplits.isEmpty) return false;
+    if (salePaymentSplits.length > 2) return false;
+    return true;
   }
 
-  /// Si la cuenta seleccionada no existe o no coincide con el tipo de pago,
-  /// asigna la primera cuenta disponible de ese tipo (o `null` si no hay ninguna).
-  void _syncSaleAccount() {
-    final candidates = _financial.accountsOfType(salePaymentMethod.value);
-    if (candidates.isEmpty) {
-      selectedSaleAccount.value = null;
-      return;
-    }
-    final current = selectedSaleAccount.value;
-    if (current != null && candidates.any((a) => a.id == current.id)) {
-      return;
-    }
-    selectedSaleAccount.value = candidates.first;
+  /// Quita un tramo del resumen (vuelve a mostrar «Agregar método de pago» si queda &lt; 2).
+  void removeSalePaymentSplit(int index) {
+    if (index < 0 || index >= salePaymentSplits.length) return;
+    salePaymentSplits.removeAt(index);
   }
 
-  /// Fija manualmente la cuenta donde se registrará el ingreso de la venta.
-  void selectSaleAccount(FinancialAccountModel? account) {
-    selectedSaleAccount.value = account;
+  /// Reparte el [total] actual 50/50 (enteros) entre los dos tramos existentes.
+  void splitSalePaymentsFiftyFifty() {
+    if (salePaymentSplits.length != 2) return;
+    final t = total;
+    final a = t ~/ 2;
+    final b = t - a;
+    final s0 = salePaymentSplits[0];
+    final s1 = salePaymentSplits[1];
+    salePaymentSplits[0] = s0.copyWith(amountCop: a);
+    salePaymentSplits[1] = s1.copyWith(amountCop: b);
+    salePaymentSplits.refresh();
   }
 
   /// Agrega un producto al carrito con la [type] y [temp] indicadas.
@@ -87,7 +80,6 @@ class SalesController extends GetxController {
       'SalesController',
       'Agregando al carrito: ${product.name} (${type.value}, ${temp.value})',
     );
-    // Buscamos si ya existe ese mismo producto con ESA MISMA configuración
     final index = cart.indexWhere(
       (item) =>
           item.product.id == product.id &&
@@ -97,7 +89,7 @@ class SalesController extends GetxController {
 
     if (index != -1) {
       cart[index].quantity += 1;
-      cart.refresh(); // Notificamos a GetX del cambio interno
+      cart.refresh();
       LoggerService.info(
         'SalesController',
         'Cantidad incrementada: ${product.name} ahora tiene ${cart[index].quantity}',
@@ -115,8 +107,6 @@ class SalesController extends GetxController {
   }
 
   /// Resta una unidad al ítem en [index] o lo elimina del carrito si queda en cero.
-  ///
-  /// Solo afecta el borrador local; el stock no cambia hasta confirmar la venta.
   void decreaseQuantity(int index) {
     LoggerService.info(
       'SalesController',
@@ -169,14 +159,14 @@ class SalesController extends GetxController {
     _syncDiscountInput();
   }
 
-  /// Vacía el carrito, el descuento y el campo de texto del descuento.
+  /// Vacía el carrito, tramos de pago, descuento y el campo de texto del descuento.
   void clearSaleDraft() {
     cart.clear();
+    salePaymentSplits.clear();
     discountAmount.value = 0;
     discountController.clear();
   }
 
-  /// Evita que [discountAmount] supere el subtotal actual del carrito.
   void _capDiscountToSubtotal() {
     final subtotal = subtotalBeforeDiscount;
     if (discountAmount.value > subtotal) {
@@ -184,7 +174,6 @@ class SalesController extends GetxController {
     }
   }
 
-  /// Alinea el texto de [discountController] con [discountAmount] sin disparar bucles.
   void _syncDiscountInput() {
     final expected = discountAmount.value == 0
         ? ''
@@ -199,11 +188,8 @@ class SalesController extends GetxController {
 
   /// Persiste la venta y delega al repositorio el descuento de inventario.
   ///
-  /// Valida carrito no vacío y cuenta financiera según [salePaymentMethod].
-  /// La deducción en Firestore se hace en [SalesRepository.saveSale]: por cada
-  /// línea se calculan unidades individuales a restar (`unitsToDeduct`, según
-  /// presentación: unidad, sixpack ×6, caja ×24) sobre [ProductModel.stockUnits].
-  /// Ante éxito limpia el borrador con [clearSaleDraft].
+  /// Exige [salePaymentSplits] no vacío y como máximo 2 tramos (mixto = efectivo+banco).
+  /// La deducción en Firestore está en [SalesRepository.saveSale].
   Future<void> confirmSale() async {
     if (cart.isEmpty) {
       LoggerService.warning(
@@ -217,12 +203,18 @@ class SalesController extends GetxController {
       return;
     }
 
-    final account = selectedSaleAccount.value;
-    if (account == null) {
+    if (salePaymentSplits.isEmpty) {
       CustomSnackbar.showError(
-        title: 'Cuenta requerida',
-        message:
-            'No hay cuenta de ${salePaymentMethod.value.displayName}. Créala en Inventario (panel Cuentas).',
+        title: 'Método de pago',
+        message: 'Agrega al menos un método de pago con su monto.',
+      );
+      return;
+    }
+
+    if (salePaymentSplits.length > 2) {
+      CustomSnackbar.showError(
+        title: 'Métodos de pago',
+        message: 'Solo se permiten hasta dos métodos por venta.',
       );
       return;
     }
@@ -236,25 +228,25 @@ class SalesController extends GetxController {
       _capDiscountToSubtotal();
 
       await _repository.saveSale(
-        cart,
+        cart.toList(),
         subtotalBeforeDiscount: subtotalBeforeDiscount,
         discountAmount: effectiveDiscount,
         total: totalSales,
-        paymentMethod: salePaymentMethod.value.value,
-        paymentMethodLabel: salePaymentMethod.value.displayName,
-        financialAccountId: account.id,
-        financialAccountName: account.name,
+        paymentSplits: salePaymentSplits.toList(),
       );
 
       LoggerService.success(
         'SalesController',
         'Venta completada exitosamente, total: $totalSales',
       );
-      CustomSnackbar.showSuccess(
-        title: 'Venta Exitosa',
-        message: 'Inventario actualizado',
-      );
-      clearSaleDraft();
+      Get.back();
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        CustomSnackbar.showSuccess(
+          title: 'Venta Exitosa',
+          message: 'Inventario actualizado',
+        );
+        clearSaleDraft();
+      });
     } catch (e) {
       LoggerService.error(
         'SalesController',
@@ -267,7 +259,6 @@ class SalesController extends GetxController {
     }
   }
 
-  /// Libera [discountController] antes de destruir el controlador.
   @override
   void onClose() {
     discountController.dispose();

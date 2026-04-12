@@ -6,6 +6,7 @@ import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 const collectionNameProduct = 'products';
 const collectionNameSales = 'sales';
 const collectionNameSalesDetail = 'details';
+const collectionNamePaymentSplits = 'payment_splits';
 const collectionNamePurchases = 'purchases';
 const collectionNameFinancialAccounts = 'financial_accounts';
 

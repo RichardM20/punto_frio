@@ -5,10 +5,14 @@ import '../services/services.dart';
 class FinancialRepository {
   /// Parámetros:
   /// [service] - Servicio Firestore sin modelos de dominio.
-  FinancialRepository({required FinancialFirestoreService service})
-    : _service = service;
+  /// [userId] - Usuario de Firebase Auth; filtra y escribe `user_id` en documentos.
+  FinancialRepository({
+    required FinancialFirestoreService service,
+    required this.userId,
+  }) : _service = service;
 
   final FinancialFirestoreService _service;
+  final String userId;
 
   /// Cuentas activas en tiempo real, como entidades de dominio.
   ///
@@ -16,7 +20,7 @@ class FinancialRepository {
   ///
   /// Mapeo: cada mapa del servicio (incluye `id`) pasa por [FinancialAccountModel.fromMap].
   Stream<List<FinancialAccountModel>> watchActiveAccounts() {
-    return _service.watchActiveAccounts().map(
+    return _service.watchActiveAccounts(userId).map(
           (maps) => maps.map(FinancialAccountModel.fromMap).toList(),
         );
   }
@@ -37,6 +41,7 @@ class FinancialRepository {
     int initialBalance = 0,
   }) {
     return _service.createAccount(
+      userId: userId,
       name: name,
       accountType: accountType,
       initialBalance: initialBalance,
@@ -57,6 +62,7 @@ class FinancialRepository {
     String? transferToAccountId,
   }) {
     return _service.deactivateAccount(
+      userId: userId,
       fromAccountId: fromAccountId,
       transferToAccountId: transferToAccountId,
     );

@@ -35,7 +35,7 @@ Aquí va lo **compartido** entre módulos:
 
 - **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
 - **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
-- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales).
+- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra).
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).

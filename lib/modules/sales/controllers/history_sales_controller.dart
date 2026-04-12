@@ -17,6 +17,7 @@ class HistoryController extends GetxController {
 
   final RxList<SaleModel> sales = <SaleModel>[].obs;
   final RxList<SaleDetailModel> details = <SaleDetailModel>[].obs;
+  final RxList<PaymentSplit> paymentSplits = <PaymentSplit>[].obs;
   final RxBool isLoading = true.obs;
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -33,9 +34,7 @@ class HistoryController extends GetxController {
 
   /// Carga ventas del día indicado; sin [day] usa [filterDay] actual.
   Future<void> loadSalesForDay({DateTime? day}) async {
-    final normalized = day != null
-        ? _dateOnly(day)
-        : filterDay.value;
+    final normalized = day != null ? _dateOnly(day) : filterDay.value;
     filterDay.value = normalized;
     isLoading.value = true;
     try {
@@ -45,11 +44,7 @@ class HistoryController extends GetxController {
         'Ventas cargadas: ${sales.length} (día ${filterDay.value})',
       );
     } catch (e) {
-      LoggerService.error(
-        'HistoryController',
-        'Error cargando ventas',
-        e,
-      );
+      LoggerService.error('HistoryController', 'Error cargando ventas', e);
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isLoading.value = false;
@@ -61,25 +56,40 @@ class HistoryController extends GetxController {
 
   int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.totalFinal);
 
-  /// Carga el detalle de una venta seleccionada para mostrar en UI.
-  Future<void> loadDetails(String saleId) async {
+  /// Carga líneas de detalle y tramos de pago (subcolección o fallback desde [sale]).
+  Future<void> loadDetails(SaleModel sale) async {
     LoggerService.info(
       'HistoryController',
-      'Cargando detalles de venta: $saleId',
+      'Cargando detalles de venta: ${sale.id}',
     );
+    details.clear();
+    paymentSplits.clear();
     try {
-      details.value = await _repository.getSaleDetails(saleId);
+      final lines = _repository.getSaleDetails(sale.id);
+      final splits = _repository.getSalePaymentSplits(
+        sale.id,
+        fallbackFromParent: sale.paymentSplits,
+      );
+      final results = await Future.wait([lines, splits]);
+      details.value = results[0] as List<SaleDetailModel>;
+      paymentSplits.value = results[1] as List<PaymentSplit>;
       LoggerService.success(
         'HistoryController',
-        'Detalles cargados: ${details.length} items para venta $saleId',
+        'Detalles cargados: ${details.length} ítems, ${paymentSplits.length} tramos (${sale.id})',
       );
     } catch (e) {
       LoggerService.error(
         'HistoryController',
-        'Error cargando detalles de venta: $saleId',
+        'Error cargando detalles de venta: ${sale.id}',
         e,
       );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }
+  }
+
+  /// Limpia líneas y tramos del detalle al cerrar el bottom sheet.
+  void clearDetails() {
+    details.clear();
+    paymentSplits.clear();
   }
 }

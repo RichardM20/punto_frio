@@ -109,6 +109,7 @@ class CardInventoryProduct extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
+          spacing: 10,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
@@ -116,7 +117,6 @@ class CardInventoryProduct extends StatelessWidget {
               size: wide ? 36 : 32,
               color: Colors.amber.shade700,
             ),
-            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,18 +146,18 @@ class CardInventoryProduct extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
         Row(
+          spacing: wide ? 8 : 6,
           children: [
             Expanded(
               child: _stockChip(
-                'Unidad',
-                product.stockLooseUnits,
-                tooltip: UnitType.unit.label,
+                'Caja',
+                product.stockBoxes,
+                tooltip: '${UnitType.box.label} (24)',
                 compact: !wide,
               ),
             ),
-            SizedBox(width: wide ? 8 : 6),
+
             Expanded(
               child: _stockChip(
                 'Sixpack',
@@ -166,13 +166,12 @@ class CardInventoryProduct extends StatelessWidget {
                 compact: !wide,
               ),
             ),
-            SizedBox(width: wide ? 8 : 6),
 
             Expanded(
               child: _stockChip(
-                'Caja',
-                product.stockBoxes,
-                tooltip: '${UnitType.box.label} (24)',
+                'Unidad',
+                product.stockLooseUnits,
+                tooltip: UnitType.unit.label,
                 compact: !wide,
               ),
             ),
@@ -283,11 +282,11 @@ class CardInventoryProduct extends StatelessWidget {
           children: [
             const SizedBox(height: 22),
             Tooltip(
-              message: 'Precio al clima',
+              message: 'Precio al caliente',
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  'Clima',
+                  'Caliente',
                   textAlign: TextAlign.center,
                   style: headerStyle,
                 ),

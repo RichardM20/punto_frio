@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../../../core/core.dart';
@@ -13,6 +15,9 @@ class InventoryController extends GetxController {
   // Variables reactivas
   final RxList<ProductModel> products = <ProductModel>[].obs;
   final RxBool isLoading = true.obs;
+
+  /// `true` mientras [saveOrUpdateProduct] está escribiendo en el repositorio.
+  final RxBool isSavingProduct = false.obs;
 
   // Lista que mostramos en la UI (la que se filtra)
   final RxList<ProductModel> filteredProducts = <ProductModel>[].obs;
@@ -70,8 +75,12 @@ class InventoryController extends GetxController {
   List<ProductModel> get lowStockProducts =>
       products.where((p) => p.needsRestock).toList();
 
-  /// Guarda un nuevo producto o actualiza uno existente
+  /// Guarda un nuevo producto o actualiza uno existente.
+  ///
+  /// Actualiza [isSavingProduct] durante la operación; ignora llamadas concurrentes.
   Future<void> saveOrUpdateProduct(ProductModel product) async {
+    if (isSavingProduct.value) return;
+    isSavingProduct.value = true;
     try {
       LoggerService.info(
         'InventoryController',
@@ -83,10 +92,14 @@ class InventoryController extends GetxController {
         'Producto guardado exitosamente: ${product.name}',
       );
       Get.back(); // Cierra el formulario o modal
-      CustomSnackbar.showSuccess(
-        title: 'Éxito',
-        message: 'El producto se guardó correctamente',
-      );
+      // En web, el snackbar justo tras `pop` puede disparar asserts del engine
+      // (overlay / vista); se muestra en el siguiente frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        CustomSnackbar.showSuccess(
+          title: 'Éxito',
+          message: 'El producto se guardó correctamente',
+        );
+      });
     } catch (e) {
       LoggerService.error(
         'InventoryController',
@@ -94,6 +107,8 @@ class InventoryController extends GetxController {
         e,
       );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+    } finally {
+      isSavingProduct.value = false;
     }
   }
 

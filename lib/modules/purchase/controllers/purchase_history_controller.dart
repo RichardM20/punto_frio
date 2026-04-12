@@ -20,6 +20,7 @@ class PurchaseHistoryController extends GetxController {
 
   final RxList<PurchaseModel> purchases = <PurchaseModel>[].obs;
   final RxList<PurchaseDetailModel> details = <PurchaseDetailModel>[].obs;
+  final RxList<PaymentSplit> paymentSplits = <PaymentSplit>[].obs;
   final RxBool isLoading = true.obs;
   final RxBool isDetailLoading = false.obs;
 
@@ -39,9 +40,7 @@ class PurchaseHistoryController extends GetxController {
   ///
   /// Sin [day], usa y mantiene [filterDay] actual.
   Future<void> loadPurchasesForDay({DateTime? day}) async {
-    final normalized = day != null
-        ? _dateOnly(day)
-        : filterDay.value;
+    final normalized = day != null ? _dateOnly(day) : filterDay.value;
     filterDay.value = normalized;
     isLoading.value = true;
     try {
@@ -68,24 +67,32 @@ class PurchaseHistoryController extends GetxController {
   int get dailyTotal =>
       purchases.fold(0, (sum, purchase) => sum + purchase.totalCost);
 
-  /// Carga líneas de detalle para el bottom sheet.
-  Future<void> loadDetails(String purchaseId) async {
+  /// Carga líneas de detalle y tramos de pago para el bottom sheet.
+  Future<void> loadDetails(PurchaseModel purchase) async {
     LoggerService.info(
       'PurchaseHistoryController',
-      'Cargando detalle de compra: $purchaseId',
+      'Cargando detalle de compra: ${purchase.id}',
     );
     isDetailLoading.value = true;
     details.clear();
+    paymentSplits.clear();
     try {
-      details.value = await _repository.getPurchaseDetails(purchaseId);
+      final lines = _repository.getPurchaseDetails(purchase.id);
+      final splits = _repository.getPurchasePaymentSplits(
+        purchase.id,
+        fallbackFromParent: purchase.paymentSplits,
+      );
+      final results = await Future.wait([lines, splits]);
+      details.value = results[0] as List<PurchaseDetailModel>;
+      paymentSplits.value = results[1] as List<PaymentSplit>;
       LoggerService.success(
         'PurchaseHistoryController',
-        'Detalle: ${details.length} líneas',
+        'Detalle: ${details.length} líneas, ${paymentSplits.length} tramos',
       );
     } catch (e) {
       LoggerService.error(
         'PurchaseHistoryController',
-        'Error cargando detalle: $purchaseId',
+        'Error cargando detalle: ${purchase.id}',
         e,
       );
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
@@ -94,5 +101,8 @@ class PurchaseHistoryController extends GetxController {
     }
   }
 
-  void clearDetails() => details.clear();
+  void clearDetails() {
+    details.clear();
+    paymentSplits.clear();
+  }
 }

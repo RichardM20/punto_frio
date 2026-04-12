@@ -9,6 +9,7 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureWebUrlStrategy();
   await initializeDateFormatting('es');
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   Get.put(AuthFirebaseService(), permanent: true);
@@ -23,7 +24,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Inventario Cerveza',
+      title: 'Inventary Beer App',
       locale: const Locale('es'),
       fallbackLocale: const Locale('es'),
       localizationsDelegates: const [

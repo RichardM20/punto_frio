@@ -10,6 +10,19 @@ class AuthFirebaseService {
   // Obtener el usuario actual
   User? get currentUser => _auth.currentUser;
 
+  /// Texto para mostrar en la UI: [User.displayName], [User.email] o «Usuario».
+  ///
+  /// [user] - Si se omite, usa [currentUser] (útil con [authStateChanges]).
+  String sessionDisplayLabel([User? user]) {
+    final u = user ?? currentUser;
+    if (u == null) return 'Usuario';
+    final name = u.displayName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+    final email = u.email?.trim();
+    if (email != null && email.isNotEmpty) return email;
+    return 'Usuario';
+  }
+
   /// Iniciar sesión con correo y contraseña
   Future<UserCredential> signIn(String email, String password) async {
     try {
