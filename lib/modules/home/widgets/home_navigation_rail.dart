@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 import 'home_nav_destinations.dart';
 
@@ -31,6 +32,7 @@ class HomeNavigationRail extends StatelessWidget {
             label: Text(d.label),
           ),
       ],
+      trailing: const LoggedUserIndicator.rail(),
     );
   }
 }

@@ -45,19 +45,23 @@ class SalesRepository {
     }
   }
 
-  /// Confirma una venta: stock, documento, detalles y acreditación en cuenta (transacción única en servicio).
+  /// Tramos de pago desde la subcolección `payment_splits` de la venta.
   ///
-  /// Construye [SaveSaleParams] con [userId]/[userName] del repositorio y el resto desde el controller.
+  /// Si no hay documentos (venta antigua), usar [fallbackFromParent] del [SaleModel] del listado.
+  Future<List<PaymentSplit>> getSalePaymentSplits(
+    String saleId, {
+    List<PaymentSplit> fallbackFromParent = const [],
+  }) async {
+    final raw = await _salesService.getSalePaymentSplits(saleId);
+    if (raw.isEmpty) {
+      return List<PaymentSplit>.from(fallbackFromParent);
+    }
+    return raw.map(PaymentSplit.fromMap).toList();
+  }
+
+  /// Confirma una venta: stock, documento, detalles y acreditación en una o dos cuentas.
   ///
-  /// Parámetros:
-  /// [items] - Carrito con `unitsToDeduct` por línea.
-  /// [subtotalBeforeDiscount] - Suma de subtotales antes del descuento (COP).
-  /// [discountAmount] - Descuento aplicado (COP).
-  /// [total] - Total cobrado; se incrementa en `current_balance` de la cuenta.
-  /// [paymentMethod] / [paymentMethodLabel] - Trazabilidad de medio de pago.
-  /// [financialAccountId] / [financialAccountName] - Cuenta que recibe el ingreso.
-  ///
-  /// Retorna: [Future<void>] al completar [SalesFirestoreService.saveSale].
+  /// [paymentSplits] debe tener 1 o 2 elementos (la suma no tiene que coincidir con [total]).
   ///
   /// Lanza: [ValidationFailure], [StockFailure] u otros [AppFailure] según el servicio.
   Future<void> saveSale(
@@ -65,10 +69,7 @@ class SalesRepository {
     required int subtotalBeforeDiscount,
     required int discountAmount,
     required int total,
-    required String paymentMethod,
-    required String paymentMethodLabel,
-    required String financialAccountId,
-    required String financialAccountName,
+    required List<PaymentSplit> paymentSplits,
   }) async {
     try {
       await _salesService.saveSale(
@@ -79,10 +80,7 @@ class SalesRepository {
           total: total,
           userId: userId,
           userName: userName,
-          paymentMethod: paymentMethod,
-          paymentMethodLabel: paymentMethodLabel,
-          financialAccountId: financialAccountId,
-          financialAccountName: financialAccountName,
+          paymentSplits: paymentSplits,
         ),
       );
     } catch (e) {

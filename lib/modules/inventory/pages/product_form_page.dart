@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
@@ -164,41 +165,43 @@ class _ProductFormPageState extends State<ProductFormPage> {
   }
 
   /// Recolecta los datos del formulario, valida y envía el objeto al controlador
-  void _handleSave() {
-    if (_formKey.currentState!.validate()) {
-      // Extrae los valores de los controladores de precios y los convierte a un Mapa de enteros
-      final Map<String, int> pricesMap = {};
-      _priceControllers.forEach((key, ctrl) {
-        pricesMap[key] = int.tryParse(ctrl.text) ?? 0;
-      });
+  Future<void> _handleSave() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      // Crea la instancia del modelo con la información recolectada
-      final newProduct = ProductModel(
-        id:
-            widget.product?.id ??
-            '', // Si es edición, conserva el ID de Firebase
-        name: _nameCtrl.text.trim(),
-        stockUnits: int.parse(_stockCtrl.text),
-        minimumThreshold: int.parse(_minimumThresholdCtrl.text),
-        costPerBoxCOP: int.tryParse(_costPerBoxCtrl.text.trim()) ?? 0,
-        targetMarginPercentAmbient:
-            int.tryParse(_marginAmbientCtrl.text.trim()) ?? 0,
-        targetMarginPercentCold: int.tryParse(_marginColdCtrl.text.trim()) ?? 0,
-        prices: pricesMap,
-        imageUrl: widget.product?.imageUrl,
-      );
+    // Extrae los valores de los controladores de precios y los convierte a un Mapa de enteros
+    final Map<String, int> pricesMap = {};
+    _priceControllers.forEach((key, ctrl) {
+      pricesMap[key] = int.tryParse(ctrl.text) ?? 0;
+    });
 
-      // Llama al método del controlador para persistir en Firestore
-      _controller.saveOrUpdateProduct(newProduct);
-    }
+    // Crea la instancia del modelo con la información recolectada
+    final newProduct = ProductModel(
+      id:
+          widget.product?.id ??
+          '', // Si es edición, conserva el ID de Firebase
+      name: _nameCtrl.text.trim(),
+      stockUnits: int.parse(_stockCtrl.text),
+      minimumThreshold: int.parse(_minimumThresholdCtrl.text),
+      costPerBoxCOP: int.tryParse(_costPerBoxCtrl.text.trim()) ?? 0,
+      targetMarginPercentAmbient:
+          int.tryParse(_marginAmbientCtrl.text.trim()) ?? 0,
+      targetMarginPercentCold: int.tryParse(_marginColdCtrl.text.trim()) ?? 0,
+      prices: pricesMap,
+      imageUrl: widget.product?.imageUrl,
+    );
+
+    await _controller.saveOrUpdateProduct(newProduct);
   }
 
   /// En [AppBar], envolver en [SizedBox] con [_kAppBarSaveButtonWidth] para acotar el ancho del botón.
-  PrimaryButton _savePrimaryButton() {
-    return PrimaryButton(
-      label: 'GUARDAR PRODUCTO',
-      icon: Icons.save,
-      onPressed: _handleSave,
+  Widget _savePrimaryButton() {
+    return Obx(
+      () => PrimaryButton(
+        label: 'GUARDAR PRODUCTO',
+        icon: Icons.save,
+        isLoading: _controller.isSavingProduct.value,
+        onPressed: _controller.isSavingProduct.value ? null : _handleSave,
+      ),
     );
   }
 

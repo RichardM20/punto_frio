@@ -18,24 +18,12 @@ class PurchaseRepository {
 
   /// Persiste compra completa delegando en [PurchaseFirestoreService.registerPurchase].
   ///
-  /// Construye [RegisterPurchaseParams] con [userId]/[userName] del repositorio y el resto desde la UI.
-  ///
-  /// Parámetros:
-  /// [items] - Líneas con `cost` (COP por línea) y unidades a sumar al stock.
-  /// [paymentMethod] - Código de medio de pago (coherente con [AccountType]).
-  /// [paymentMethodLabel] - Etiqueta legible del método (se persiste en `payment_method_label`).
-  /// [financialAccountId] - Cuenta de la que sale el dinero (**obligatorio**, id Firestore).
-  /// [financialAccountLabel] - Etiqueta visible de la cuenta (`financial_account_name` en Firestore).
-  ///
-  /// Retorna: [Future<void>] al confirmar transacción.
+  /// [paymentSplits]: 1 o 2 tramos; suma de montos = costo total del carrito; saldo validado por cuenta.
   ///
   /// Lanza: [ValidationFailure] si saldo insuficiente o cuenta inválida; otros [AppFailure] del servicio.
   Future<void> savePurchase(
     List<CartItemModel> items, {
-    required String paymentMethod,
-    required String paymentMethodLabel,
-    required String financialAccountId,
-    required String financialAccountLabel,
+    required List<PaymentSplit> paymentSplits,
   }) async {
     try {
       await _purchaseService.registerPurchase(
@@ -43,10 +31,7 @@ class PurchaseRepository {
           items: items,
           userId: userId,
           userName: userName,
-          paymentMethod: paymentMethod,
-          paymentMethodLabel: paymentMethodLabel,
-          financialAccountId: financialAccountId,
-          financialAccountLabel: financialAccountLabel,
+          paymentSplits: paymentSplits,
         ),
       );
     } catch (e) {
@@ -75,5 +60,19 @@ class PurchaseRepository {
   Future<List<PurchaseDetailModel>> getPurchaseDetails(String purchaseId) async {
     final response = await _purchaseService.getPurchaseDetails(purchaseId);
     return response.map(PurchaseDetailModel.fromFirestore).toList();
+  }
+
+  /// Tramos de pago en subcolección `payment_splits` bajo la compra.
+  ///
+  /// Lista vacía en servicio → se usa [fallbackFromParent] (cabecera del historial).
+  Future<List<PaymentSplit>> getPurchasePaymentSplits(
+    String purchaseId, {
+    List<PaymentSplit> fallbackFromParent = const [],
+  }) async {
+    final raw = await _purchaseService.getPurchasePaymentSplits(purchaseId);
+    if (raw.isEmpty) {
+      return List<PaymentSplit>.from(fallbackFromParent);
+    }
+    return raw.map(PaymentSplit.fromMap).toList();
   }
 }

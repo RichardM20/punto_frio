@@ -18,9 +18,9 @@ class ProductFirestoreService {
 
     return collectionRef.snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
-        final data = doc.data();
-        data['id'] = doc.id;
-        return data;
+        // Copia explícita: en web el mapa de `doc.data()` no debe mutarse; además
+        // garantiza un `Map<String, dynamic>` válido para `ProductModel.fromFirestore`.
+        return <String, dynamic>{...doc.data(), 'id': doc.id};
       }).toList();
     });
   }

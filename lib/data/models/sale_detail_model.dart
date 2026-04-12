@@ -1,3 +1,5 @@
+import 'package:punto_frio_donde_angel/data/models/models.dart';
+
 /// Modelo de detalle por producto dentro de una venta.
 class SaleDetailModel {
   final String id;
@@ -38,4 +40,17 @@ class SaleDetailModel {
       unitsDeducted: data['units_deducted'] ?? 0,
     );
   }
+
+  /// Presentación legible: Unidad, Sixpack o Caja ([UnitType.label]).
+  String get presentationLabel => UnitType.fromString(unitType).label;
+
+  /// Temperatura legible: Fría o Caliente (sin depender del texto crudo en Firestore).
+  String get temperatureDisplayLabel {
+    return Temperature.fromString(temperature).label;
+  }
+
+  /// Texto para listados de historial: presentación, temperatura y dos niveles de cantidad.
+  String get historyDetailMetaLine =>
+      'Cantidad vendida: $quantity $presentationLabel · '
+      'Temperatura: $temperatureDisplayLabel';
 }

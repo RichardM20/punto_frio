@@ -19,6 +19,21 @@ class FinancialFirestoreService {
 
   final FirebaseService _firebaseService;
 
+  /// Si el documento tiene `user_id` no vacío, debe coincidir con [userId].
+  static void _assertAccountOwnedByUser(
+    Map<String, dynamic> data,
+    String userId,
+  ) {
+    final owner = data['user_id'] as String?;
+    if (owner != null &&
+        owner.isNotEmpty &&
+        owner != userId) {
+      throw const ValidationFailure(
+        'Esta cuenta pertenece a otro usuario.',
+      );
+    }
+  }
+
   /// Stream de cuentas con `is_active == true`.
   ///
   /// Cada emisión es la lista actual de documentos que cumplen el filtro. Cada mapa contiene
@@ -27,10 +42,14 @@ class FinancialFirestoreService {
   ///
   /// Retorna: [Stream] reactivo ante altas, bajas lógicas (`is_active`) o cambios de saldo.
   ///
+  /// [userId] - Solo documentos con `user_id` igual (aislamiento por usuario de Firebase Auth).
+  ///
   /// Nota: No ordena resultados; la UI puede ordenar por nombre o tipo.
-  Stream<List<Map<String, dynamic>>> watchActiveAccounts() {
+  /// Puede requerir índice compuesto en Firestore: `user_id` + `is_active`.
+  Stream<List<Map<String, dynamic>>> watchActiveAccounts(String userId) {
     return _firebaseService.firestore
         .collection(collectionNameFinancialAccounts)
+        .where('user_id', isEqualTo: userId)
         .where('is_active', isEqualTo: true)
         .snapshots()
         .map(
@@ -50,11 +69,12 @@ class FinancialFirestoreService {
   ///
   /// Retorna: [Future] al completar el `set`.
   ///
-  /// Persiste: `name`, `account_type`, `current_balance`, `is_active: true`,
+  /// Persiste: `user_id`, `name`, `account_type`, `current_balance`, `is_active: true`,
   /// `created_at` y `updated_at` con [FieldValue.serverTimestamp].
   ///
   /// Lanza [AppFailure] mapeado ante error de red o permisos.
   Future<void> createAccount({
+    required String userId,
     required String name,
     required AccountType accountType,
     int initialBalance = 0,
@@ -64,6 +84,7 @@ class FinancialFirestoreService {
           .collection(collectionNameFinancialAccounts)
           .doc();
       await ref.set({
+        'user_id': userId,
         'name': name,
         'account_type': accountType.value,
         'current_balance': initialBalance,
@@ -92,8 +113,11 @@ class FinancialFirestoreService {
   /// - Origen no existe o ya inactivo; saldo > 0 sin destino; destino igual al origen;
   ///   destino inexistente o inactivo.
   ///
+  /// [userId] - Debe coincidir con `user_id` de origen y destino cuando existan (no cruzar usuarios).
+  ///
   /// Lanza otros [AppFailure] vía [FailureMapper] para errores de Firestore.
   Future<void> deactivateAccount({
+    required String userId,
     required String fromAccountId,
     String? transferToAccountId,
   }) async {
@@ -112,6 +136,7 @@ class FinancialFirestoreService {
         if (fromData['is_active'] != true) {
           throw const ValidationFailure('La cuenta ya está inactiva.');
         }
+        _assertAccountOwnedByUser(fromData, userId);
 
         final balance = (fromData['current_balance'] as num?)?.toInt() ?? 0;
 
@@ -136,6 +161,7 @@ class FinancialFirestoreService {
           if (toData['is_active'] != true) {
             throw const ValidationFailure('La cuenta destino no está activa.');
           }
+          _assertAccountOwnedByUser(toData, userId);
           transaction.update(toRef, {
             'current_balance': FieldValue.increment(balance),
             'updated_at': FieldValue.serverTimestamp(),

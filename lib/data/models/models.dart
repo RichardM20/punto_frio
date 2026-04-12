@@ -3,6 +3,7 @@ export 'presentation_enum.dart';
 export 'product_model.dart';
 export 'temperature.dart';
 export 'cart_product_model.dart';
+export 'payment_split.dart';
 export 'register_purchase_params.dart';
 export 'save_sale_params.dart';
 export 'sales_models.dart';

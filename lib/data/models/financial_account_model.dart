@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'account_type.dart';
+import 'firestore_datetime_field.dart';
 
 /// Cuenta operativa (caja o banco) con saldo en COP.
 class FinancialAccountModel {
@@ -34,8 +35,8 @@ class FinancialAccountModel {
       accountType: AccountType.fromValue(data['account_type'] as String? ?? 'cash'),
       currentBalance: (data['current_balance'] as num?)?.toInt() ?? 0,
       isActive: data['is_active'] as bool? ?? true,
-      createdAt: (data['created_at'] as Timestamp?)?.toDate(),
-      updatedAt: (data['updated_at'] as Timestamp?)?.toDate(),
+      createdAt: dateTimeFromFirestoreField(data['created_at']),
+      updatedAt: dateTimeFromFirestoreField(data['updated_at']),
     );
   }
 

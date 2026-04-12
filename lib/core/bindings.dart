@@ -33,7 +33,6 @@ class MainBindings extends Bindings {
       () => FinancialFirestoreService(firebaseService: Get.find()),
       fenix: true,
     );
-    Get.lazyPut(() => FinancialRepository(service: Get.find()), fenix: true);
 
     Get.put(AuthController(authRepository: Get.find()), permanent: true);
   }
@@ -64,6 +63,13 @@ class InventoryBinding extends Bindings {
         purchaseService: Get.find(),
         userId: userId,
         userName: userName,
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => FinancialRepository(
+        service: Get.find(),
+        userId: userId,
       ),
       fenix: true,
     );

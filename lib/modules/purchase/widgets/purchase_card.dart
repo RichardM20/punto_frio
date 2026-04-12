@@ -10,13 +10,12 @@ class PurchaseCard extends GetView<PurchaseHistoryController> {
   final PurchaseModel purchase;
   final double sheetMaxHeight;
 
-
-Future<void> _openDetail(
+  Future<void> _openDetail(
     BuildContext context,
     PurchaseModel purchase,
     double sheetMaxHeight,
   ) async {
-    await controller.loadDetails(purchase.id);
+    await controller.loadDetails(purchase);
     if (!context.mounted) return;
 
     Get.bottomSheet<void>(
@@ -25,6 +24,7 @@ Future<void> _openDetail(
       backgroundColor: Colors.transparent,
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -41,7 +41,22 @@ Future<void> _openDetail(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(DateFormat('dd/MM/yyyy · hh:mm a').format(purchase.date)),
-            if (purchase.financialAccountName.isNotEmpty)
+            if (purchase.hasAnomalousPaymentSplits)
+              Text(
+                'Varios tramos de pago',
+                style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
+              )
+            else if (purchase.paymentSplits.length > 1)
+              Text(
+                'Mixto · ${purchase.paymentSplits.map((s) => s.amountCop.toCOP).join(' · ')}',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              )
+            else if (purchase.defersPaymentSplitDetail)
+              Text(
+                'Pago mixto · ver detalle',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+              )
+            else if (purchase.financialAccountName.isNotEmpty)
               Text(
                 '${purchase.paymentMethodLabel.isNotEmpty ? purchase.paymentMethodLabel : purchase.paymentMethod} · ${purchase.financialAccountName}',
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 12),

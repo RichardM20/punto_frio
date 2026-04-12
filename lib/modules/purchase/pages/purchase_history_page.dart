@@ -8,7 +8,7 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.sizeOf(context).height * 0.55;
+    final maxH = MediaQuery.sizeOf(context).height * 0.7;
 
     return Scaffold(
       appBar: AppBar(
@@ -61,9 +61,4 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
       ),
     );
   }
-
-
-
-
-  
 }

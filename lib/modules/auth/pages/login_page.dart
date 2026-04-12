@@ -53,13 +53,7 @@ class _LoginPageState extends State<LoginPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Logo o Icono
-                const Icon(Icons.ac_unit, size: 80, color: Colors.blue),
-                const SizedBox(height: 16),
-                const Text(
-                  'Inventario de Cerveza',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 32),
+                Image.asset(AssetsUtils.logo, width: 250, height: 250),
 
                 // Campo Email
                 CustomTextField(

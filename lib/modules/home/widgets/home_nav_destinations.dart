@@ -15,5 +15,4 @@ const List<HomeNavDestination> kHomeNavDestinations = [
   HomeNavDestination(icon: Icons.inventory, label: 'Inventario'),
   HomeNavDestination(icon: Icons.point_of_sale, label: 'Ventas'),
   HomeNavDestination(icon: Icons.shopping_cart, label: 'Compras'),
-  HomeNavDestination(icon: Icons.people, label: 'Deudas'),
 ];

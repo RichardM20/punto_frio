@@ -1,11 +1,11 @@
 {
-    "name": "punto_frio_donde_angel",
-    "short_name": "punto_frio_donde_angel",
+    "name": "Inventary Beer App",
+    "short_name": "Inventary Beer App",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Inventary Beer App — inventario y ventas de bebidas.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

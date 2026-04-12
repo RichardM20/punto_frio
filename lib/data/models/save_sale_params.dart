@@ -1,9 +1,10 @@
 import 'cart_product_model.dart';
+import 'payment_split.dart';
 
 /// Agregación de datos para persistir una venta en una sola llamada a [SalesFirestoreService.saveSale].
 ///
-/// Agrupa carrito, montos (subtotal, descuento, total), auditoría de usuario y datos de
-/// cobro/cuenta para evitar firmas largas y documentar el contrato de entrada.
+/// Agrupa carrito, montos (subtotal, descuento, total), auditoría de usuario y
+/// **uno o dos** tramos de cobro en [paymentSplits] (pago simple o mixto efectivo+banco).
 class SaveSaleParams {
   /// Crea el DTO con todos los campos que la transacción de venta requiere.
   ///
@@ -11,12 +12,9 @@ class SaveSaleParams {
   /// [items] - Líneas del carrito con `unitsToDeduct` por presentación.
   /// [subtotalBeforeDiscount] - Suma de subtotales de línea antes del descuento (COP).
   /// [discountAmount] - Descuento global de la venta (COP).
-  /// [total] - Total cobrado (COP); debe alinearse con subtotal − descuento; se acredita en cuenta.
+  /// [total] - Total cobrado (COP); debe coincidir con la suma de [paymentSplits].
   /// [userId] / [userName] - Quién registra la venta.
-  /// [paymentMethod] - Código persistido (p. ej. `cash`, `bank`).
-  /// [paymentMethodLabel] - Etiqueta legible para historial.
-  /// [financialAccountId] - Id del documento en `financial_accounts`.
-  /// [financialAccountName] - Nombre denormalizado.
+  /// [paymentSplits] - 1 o 2 tramos; con 2, obligatorio efectivo + banco y cuentas distintas.
   const SaveSaleParams({
     required this.items,
     required this.subtotalBeforeDiscount,
@@ -24,10 +22,7 @@ class SaveSaleParams {
     required this.total,
     required this.userId,
     required this.userName,
-    required this.paymentMethod,
-    required this.paymentMethodLabel,
-    required this.financialAccountId,
-    required this.financialAccountName,
+    required this.paymentSplits,
   });
 
   final List<CartItemModel> items;
@@ -36,8 +31,7 @@ class SaveSaleParams {
   final int total;
   final String userId;
   final String userName;
-  final String paymentMethod;
-  final String paymentMethodLabel;
-  final String financialAccountId;
-  final String financialAccountName;
+
+  /// Tramos de pago (1 simple, 2 mixto); validados en el servicio Firestore.
+  final List<PaymentSplit> paymentSplits;
 }

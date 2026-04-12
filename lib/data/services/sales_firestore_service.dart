@@ -12,6 +12,11 @@ import 'firebase_service.dart';
 /// subcolección [collectionNameSalesDetail], actualizar [collectionNameProduct]
 /// (`stockUnits`) y acreditar cobros en [collectionNameFinancialAccounts], de
 /// forma **atómica** mediante transacción.
+///
+/// Pago **simple o mixto** (hasta **2** cuentas): cada tramo en [SaveSaleParams.paymentSplits]
+/// se guarda en la subcolección [collectionNamePaymentSplits] y genera un `increment` distinto
+/// en la cuenta correspondiente (la suma de tramos puede diferir del total si aplica descuento tras el alta de pagos). Con dos tramos,
+/// obligatorio efectivo + banco y `financial_account_id` distintos ([PaymentSplit.validateForSale]).
 class SalesFirestoreService {
   final FirebaseService _firebaseService;
   final StockMovementService _stockMovementService;
@@ -27,49 +32,21 @@ class SalesFirestoreService {
   }) : _firebaseService = firebaseService,
        _stockMovementService = stockMovementService;
 
-  /// Registra una venta, descuenta inventario y acredita el cobro en la cuenta financiera.
+  /// Registra una venta, descuenta inventario y acredita el cobro en una o dos cuentas.
   ///
   /// Flujo transaccional (una sola [Transaction]):
   /// 1. Valida [SaveSaleParams.items] con [StockMovementService.validateItems] y agrega unidades por producto.
-  /// 2. Exige [SaveSaleParams.financialAccountId] no vacío (tras trim).
-  /// 3. **Lee** la cuenta: debe existir y tener `is_active == true`.
-  /// 4. **Lee** cada producto involucrado y comprueba stock con [StockMovementService.ensureEnoughStock].
-  /// 5. **Escribe** documento de venta, un documento de detalle por línea, `stockUnits` con
-  ///    [FieldValue.increment] negativo por ítem, y `current_balance` con incremento de [SaveSaleParams.total]
-  ///    más `updated_at` en la cuenta.
+  /// 2. Valida [SaveSaleParams.paymentSplits] (1–2 tramos, mixto = cash+bank; sin exigir suma = total).
+  /// 3. Por cada tramo: **lee** la cuenta (existe, `is_active`, `account_type` coherente con el método),
+  ///    luego **actualiza** `current_balance` con [FieldValue.increment] del monto del tramo.
+  /// 4. **Lee** productos y comprueba stock con [StockMovementService.ensureEnoughStock].
+  /// 5. **Escribe** documento de venta (campos legacy del primer tramo; tramos completos en la
+  ///    subcolección [collectionNamePaymentSplits]), detalle por línea y `stockUnits` negativos.
   ///
-  /// [SaveSaleParams.total] es el monto cobrado (tras descuento) que se suma al saldo de la cuenta.
+  /// Lanza [ValidationFailure] si: tramos inválidos; cuenta ausente/inactiva; tipo de cuenta no coincide
+  /// con el método del tramo; producto no encontrado.
   ///
-  /// Parámetros:
-  /// [params] - [SaveSaleParams] con carrito, montos, auditoría y pago/cuenta.
-  ///
-  /// Retorna: [Future] completado cuando la transacción confirma.
-  ///
-  /// Lanza [ValidationFailure] si:
-  /// - Cuenta ausente, inactiva o id vacío; producto no encontrado.
-  ///
-  /// Lanza [StockFailure] si:
-  /// - No hay suficiente `stockUnits` para algún producto.
-  ///
-  /// Lanza otros [AppFailure] vía [FailureMapper] por errores de red o permisos.
-  ///
-  /// Ejemplo:
-  /// ```dart
-  /// await salesFirestoreService.saveSale(
-  ///   SaveSaleParams(
-  ///     items: cart,
-  ///     subtotalBeforeDiscount: 100000,
-  ///     discountAmount: 5000,
-  ///     total: 95000,
-  ///     userId: uid,
-  ///     userName: name,
-  ///     paymentMethod: AccountType.cash.value,
-  ///     paymentMethodLabel: AccountType.cash.displayName,
-  ///     financialAccountId: accountId,
-  ///     financialAccountName: 'Caja principal',
-  ///   ),
-  /// );
-  /// ```
+  /// Lanza [StockFailure] si no hay stock suficiente.
   Future<void> saveSale(SaveSaleParams params) async {
     try {
       final items = params.items;
@@ -78,26 +55,45 @@ class SalesFirestoreService {
         items,
       );
 
-      final trimmedAccountId = params.financialAccountId.trim();
-      if (trimmedAccountId.isEmpty) {
-        throw const ValidationFailure(
-          'Selecciona una cuenta financiera válida.',
-        );
-      }
+      PaymentSplit.validateForSale(splits: params.paymentSplits);
 
       await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
 
-        final accountRef = fs
-            .collection(collectionNameFinancialAccounts)
-            .doc(trimmedAccountId);
-        final accountSnap = await transaction.get(accountRef);
-        if (!accountSnap.exists) {
-          throw const ValidationFailure('La cuenta financiera no existe.');
-        }
-        final accData = accountSnap.data()!;
-        if (accData['is_active'] != true) {
-          throw const ValidationFailure('La cuenta financiera no está activa.');
+        final accountRefs = <DocumentReference<Map<String, dynamic>>>[];
+        for (final split in params.paymentSplits) {
+          final trimmedId = split.financialAccountId.trim();
+          final accountRef = fs
+              .collection(collectionNameFinancialAccounts)
+              .doc(trimmedId);
+          final accountSnap = await transaction.get(accountRef);
+          if (!accountSnap.exists) {
+            throw const ValidationFailure('La cuenta financiera no existe.');
+          }
+          final accData = accountSnap.data()!;
+          if (accData['is_active'] != true) {
+            throw const ValidationFailure(
+              'La cuenta financiera no está activa.',
+            );
+          }
+          final accUserId = accData['user_id'] as String?;
+          if (accUserId != null &&
+              accUserId.isNotEmpty &&
+              accUserId != params.userId) {
+            throw const ValidationFailure(
+              'La cuenta no pertenece a este usuario.',
+            );
+          }
+          final accType = AccountType.fromValue(
+            accData['account_type'] as String? ?? 'cash',
+          );
+          final splitType = AccountType.fromValue(split.paymentMethod);
+          if (accType != splitType) {
+            throw const ValidationFailure(
+              'El tipo de cuenta no coincide con el método de pago del tramo.',
+            );
+          }
+          accountRefs.add(accountRef);
         }
 
         final currentStockByProduct = <String, int>{};
@@ -118,6 +114,7 @@ class SalesFirestoreService {
           requiredUnitsByProduct: unitsByProduct,
         );
 
+        final first = params.paymentSplits.first;
         final saleRef = fs.collection(collectionNameSales).doc();
         transaction.set(saleRef, {
           'id': saleRef.id,
@@ -126,16 +123,28 @@ class SalesFirestoreService {
           'subtotal_before_discount': params.subtotalBeforeDiscount,
           'discount_amount': params.discountAmount,
           'total': params.total,
-          'payment_method': params.paymentMethod,
-          'payment_method_label': params.paymentMethodLabel,
-          'financial_account_id': trimmedAccountId,
-          'financial_account_name': params.financialAccountName,
+          'payment_mode':
+              params.paymentSplits.length == 1 ? 'single' : 'split',
+          'payment_method': first.paymentMethod,
+          'payment_method_label': first.paymentMethodLabel,
+          'financial_account_id': first.financialAccountId.trim(),
+          'financial_account_name': first.financialAccountName,
           'date': FieldValue.serverTimestamp(),
           'items_count': items.length,
           'description': items
               .map((e) => '${e.quantity}x ${e.product.name}')
               .join(', '),
         });
+
+        for (var i = 0; i < params.paymentSplits.length; i++) {
+          final splitRef = saleRef
+              .collection(collectionNamePaymentSplits)
+              .doc();
+          transaction.set(splitRef, {
+            ...params.paymentSplits[i].toFirestoreMap(),
+            'sort_order': i,
+          });
+        }
 
         for (final item in items) {
           final detailRef = saleRef.collection(collectionNameSalesDetail).doc();
@@ -159,10 +168,14 @@ class SalesFirestoreService {
           });
         }
 
-        transaction.update(accountRef, {
-          'current_balance': FieldValue.increment(params.total),
-          'updated_at': FieldValue.serverTimestamp(),
-        });
+        for (var i = 0; i < params.paymentSplits.length; i++) {
+          transaction.update(accountRefs[i], {
+            'current_balance': FieldValue.increment(
+              params.paymentSplits[i].amountCop,
+            ),
+            'updated_at': FieldValue.serverTimestamp(),
+          });
+        }
       });
     } on AppFailure {
       rethrow;
@@ -222,6 +235,25 @@ class SalesFirestoreService {
           .collection(collectionNameSales)
           .doc(saleId)
           .collection(collectionNameSalesDetail)
+          .get();
+
+      return snapshot.docs.map((doc) => doc.data()).toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Tramos de pago de una venta en la subcolección [collectionNamePaymentSplits].
+  ///
+  /// Ordenados por `sort_order`. Documentos antiguos sin subcolección devuelven lista vacía
+  /// (el padre puede seguir trayendo el array `payment_splits` vía [SaleModel.fromFirestore]).
+  Future<List<Map<String, dynamic>>> getSalePaymentSplits(String saleId) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameSales)
+          .doc(saleId)
+          .collection(collectionNamePaymentSplits)
+          .orderBy('sort_order')
           .get();
 
       return snapshot.docs.map((doc) => doc.data()).toList();
