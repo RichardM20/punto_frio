@@ -10,6 +10,7 @@ class HomePage extends GetView<HomeController> {
   Widget build(BuildContext context) {
     final List<Widget> screens = [
       const InventoryPage(),
+      const ProductsPage(),
       const SalesPage(),
       const PurchasePage(),
     ];

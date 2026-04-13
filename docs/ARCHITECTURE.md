@@ -99,6 +99,34 @@ Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**,
 
 ---
 
+## Cierre de módulo (checklist obligatorio)
+
+Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP listo para integrar o entregar), ejecutar este cierre antes del merge o del tag:
+
+1. **Tests:** `flutter test` en verde en la raíz del paquete.
+   - **Modelos / lógica pura:** tests unitarios (`fromMap`, validaciones, cálculos) en `test/`.
+   - **Widgets del módulo:** al menos pruebas de humo o de regresión sobre pantallas/widgets críticos (montos con `.toCOP`, campos obligatorios, estados vacíos). No montar `MyApp` completo si exige Firebase/Auth en GetX sin dobles: preferir `MaterialApp` + widget bajo prueba o inyección de fakes.
+   - **Servicios Firestore con transacciones:** donde aplique, tests con **`fake_cloud_firestore`** inyectando `FirebaseService` con `FirebaseFirestore` falso (ver `test/financial_transfer_balance_fake_firestore_test.dart`), o mocks del repositorio si el contrato es suficiente.
+2. **Documentación de producto:** si cambió alcance, backlog o estado implementado, actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md).
+3. **Firestore:** si hay colecciones o reglas nuevas o cambiadas, actualizar el documento de reglas correspondiente en `docs/` (p. ej. `docs/firestore_rules_*.md`) y dejar reflejados índices compuestos necesarios.
+4. **Roadmaps / diseño:** si la feature se guió por un archivo en `docs/` (p. ej. `ROADMAP_*.md`), marcar criterios cumplidos o dejar nota de seguimiento en ese documento o en `PROJECT_CONTEXT.md`.
+5. **Revisión de capas:** rutas, bindings, barrel del módulo y ausencia de Firebase en controllers (releer checklist *Nuevo módulo* arriba).
+
+---
+
+## Publicación APK y web (versión y despliegue)
+
+Cuando el código estable viva en la rama acordada (p. ej. **`developer`**) y se quiera **subir build** a usuarios:
+
+1. Desde la raíz del repo ejecutar: **`bash scripts/release_apk_and_web.sh`**.
+2. El script **incrementa** la línea **`version:`** en [`pubspec.yaml`](../pubspec.yaml): sube el **patch** semántico (`major.minor.patch`) y el **build number** tras `+` (p. ej. `1.0.2+3` → `1.0.3+4`).
+3. A continuación ejecuta `flutter pub get`, **`flutter build apk --release`**, **`flutter build web --release`** y **`firebase deploy --only hosting`**.
+4. **Commitear** el cambio de `pubspec.yaml` (y `pubspec.lock` si aplica) **después** del script si se versiona ese release en el historial de Git, o seguir el flujo interno del equipo (tag, PR solo de versión, etc.).
+
+No mezclar en el mismo paso la integración de features y el bump de versión si el equipo prefiere PR de código primero y **release** como paso explícito posterior.
+
+---
+
 ## Documentación en código (`///`)
 
 - Métodos **públicos** de `services`, `repositories`, `models` y `controllers`: documentar con `///`.

@@ -1,0 +1,40 @@
+---
+description: Reusar widgets UI de core antes de crear UI nueva
+globs: lib/modules/**/*.dart
+alwaysApply: false
+---
+
+# Reutilizacion de widgets UI
+
+Antes de implementar o editar UI en `modules/`, valida primero si existe un widget reusable en `lib/core/widgets/` y usalo.
+
+## Checklist obligatorio
+
+- Revisar `lib/core/widgets/widgets.dart` antes de crear campos/botones/listas nuevas.
+- Revisar `lib/core/utils/` antes de crear utilidades repetidas (ej. formato de fecha, parsing, labels).
+- Si existe equivalente, preferirlo sobre widgets base de Flutter.
+- Si no existe equivalente, justificar en el PR/descripcion por que se usa widget nativo.
+- Si un patron se repite en 2+ modulos, extraerlo a `core/widgets`.
+- Si no existe equivalente pero el patron es reutilizable (se usaria en otro modulo), crear widget custom en `lib/core/widgets/` y exportarlo en `widgets.dart`.
+- Si hay formato de fecha/hora repetido, centralizarlo en `lib/core/utils/date_format_utils.dart` y reutilizar helpers; evitar `DateFormat(...)` directo en modulos.
+- Antes de cerrar una UI nueva, validar explicitamente: "que widgets custom reutilice" y "que widget reusable nuevo se creo (si aplica)".
+
+## Preferencias del proyecto
+
+- Inputs: preferir `CustomTextField` sobre `TextField`/`TextFormField` ad-hoc.
+- Montos en COP (precio, costo, saldo inicial, transferencia, tramos de pago, descuento en venta, etc.): usar siempre `PriceInputField` en `lib/core/widgets/custom_text_field.dart` (misma escala visual que `CustomTextField`: relleno gris, borde 10, texto al inicio; foco ámbar; `showCurrencyPrefix: false` si el label ya dice COP). Parsear con `extractNumbersOnly` en `lib/core/utils/input_formatters.dart`, no `int.tryParse` directo sobre el texto mostrado.
+- Acciones principales/secundarias: preferir `PrimaryButton` / `OutlinedPrimaryButton`.
+- Selectores compactos: preferir `CustomDropdownHideUnderline`.
+- Mensajes de error/exito: usar `CustomSnackbar`.
+- Fechas/horas en UI: usar helpers de `date_format_utils.dart` en lugar de `DateFormat` inline.
+
+## Ejemplos
+
+- Mal: crear `TextField` con decoracion repetida para formulario de modulo.
+- Bien: usar `CustomTextField(label: ..., controller: ...)`.
+- Mal: usar `FilledButton` manual para accion primaria de formulario.
+- Bien: usar `PrimaryButton(label: ..., icon: ..., onPressed: ...)`.
+- Bien (cuando falta reusable): crear `CustomMultilineTextField` en `core/widgets` si varios modulos necesitan notas/observaciones multilinea.
+- Bien: usar `formatHourAmPm(...)` / `formatShortDateTime(...)` desde `core/utils/date_format_utils.dart` para historial y tarjetas.
+- Mal: `TextField`/`CustomTextField` con `isNumber: true` para un monto COP que deba formatearse como moneda.
+- Bien: `PriceInputField(labelText: 'Monto (COP)', showCurrencyPrefix: false, ...)` y `extractNumbersOnly(controller.text)` al guardar o validar.

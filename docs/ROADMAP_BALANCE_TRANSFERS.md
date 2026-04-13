@@ -110,6 +110,9 @@ Siguiendo el checklist de [`docs/ARCHITECTURE.md`](ARCHITECTURE.md):
 | 6 | Pruebas manuales: saldo insuficiente, cuenta inactiva, mismo origen/destino, **confirmar sin nombre**, nombre solo espacios, concurrencia. |
 | 7 | Reglas Firestore para la colección de registros; índice si hay listado por fecha. |
 | 8 | (Opcional) Pantalla o sección de historial de transferencias. |
+| 9 | Tests automáticos en `test/`: `balance_transfer_record_test.dart` (`fromMap`), `widget_test.dart` (`TransferCard` + `.toCOP`), `financial_transfer_balance_fake_firestore_test.dart` (`transferBalance` con `FakeFirebaseFirestore`); `flutter test` en verde. |
+
+**Nota:** el paso 6 (pruebas manuales) sigue siendo recomendable en dispositivo/emulador con proyecto Firebase real.
 
 ---
 
@@ -120,6 +123,7 @@ Siguiendo el checklist de [`docs/ARCHITECTURE.md`](ARCHITECTURE.md):
 - Ningún uso de Firestore en controllers.
 - Montos visibles con `.toCOP`.
 - Actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (backlog / implementado) cuando el MVP esté en `main`.
+- Aplicar checklist **«Cierre de módulo»** en [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) (tests, contexto, reglas Firestore en `docs/`).
 
 ---
 

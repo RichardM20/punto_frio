@@ -12,6 +12,7 @@ abstract class Routes {
   static const INVENTORYPAGE = '/inventory_page';
   static const PRODUCTFORMPAGE = '/product_form_page';
   static const BALANCE_TRANSFER = '/balance_transfer';
+  static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
 }
 
 abstract class AppPages {
@@ -34,6 +35,12 @@ abstract class AppPages {
       name: Routes.BALANCE_TRANSFER,
       page: () => const BalanceTransferPage(),
       binding: BalanceTransferBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.BALANCE_TRANSFER_HISTORY,
+      page: () => const BalanceTransferHistoryPage(),
+      binding: BalanceTransferHistoryBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

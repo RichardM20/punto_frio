@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
@@ -152,8 +153,7 @@ class SalesController extends GetxController {
 
   /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
   void updateDiscount(String rawValue) {
-    final normalized = rawValue.replaceAll(RegExp(r'[^0-9]'), '');
-    final parsed = int.tryParse(normalized) ?? 0;
+    final parsed = extractNumbersOnly(rawValue) ?? 0;
     discountAmount.value = parsed;
     _capDiscountToSubtotal();
     _syncDiscountInput();
@@ -171,19 +171,19 @@ class SalesController extends GetxController {
     final subtotal = subtotalBeforeDiscount;
     if (discountAmount.value > subtotal) {
       discountAmount.value = subtotal;
+      _syncDiscountInput();
     }
   }
 
   void _syncDiscountInput() {
-    final expected = discountAmount.value == 0
-        ? ''
-        : discountAmount.value.toString();
-    if (discountController.text != expected) {
-      discountController.value = TextEditingValue(
-        text: expected,
-        selection: TextSelection.collapsed(offset: expected.length),
-      );
-    }
+    final v = discountAmount.value;
+    final fromField = extractNumbersOnly(discountController.text) ?? 0;
+    if (fromField == v) return;
+    final expected = v == 0 ? '' : v.toString();
+    discountController.value = TextEditingValue(
+      text: expected,
+      selection: TextSelection.collapsed(offset: expected.length),
+    );
   }
 
   /// Persiste la venta y delega al repositorio el descuento de inventario.

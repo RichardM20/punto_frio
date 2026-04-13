@@ -32,48 +32,40 @@ class FinancialAccountsSection extends StatelessWidget {
               vertical: 10,
             ),
             child: Column(
+              spacing: 8,
               crossAxisAlignment: CrossAxisAlignment.stretch,
+
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.account_balance_wallet,
-                      color: Colors.indigo.shade800,
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'Cuentas',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.indigo.shade900,
-                          fontSize: rawW >= 600 ? 17 : 16,
-                        ),
-                      ),
-                    ),
-                    Flexible(
-                      fit: FlexFit.loose,
-                      child: Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: 4,
-                        runSpacing: 0,
+                      child: Row(
                         children: [
-                          TextButton.icon(
-                            onPressed: () => Get.toNamed(Routes.BALANCE_TRANSFER),
-                            icon: const Icon(Icons.swap_horiz, size: 20),
-                            label: const Text('Transferir saldo'),
+                          Icon(
+                            Icons.account_balance_wallet,
+                            color: Colors.indigo.shade800,
                           ),
-                          TextButton.icon(
-                            onPressed: _openCreateDialog,
-                            icon: const Icon(Icons.add_circle_outline, size: 20),
-                            label: const Text('Nueva cuenta'),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Cuentas',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.indigo.shade900,
+                              fontSize: rawW >= 600 ? 17 : 16,
+                            ),
                           ),
                         ],
                       ),
                     ),
+                    ActionChip(
+                      avatar: const Icon(Icons.add_circle_outline, size: 18),
+                      label: const Text('Nueva cuenta'),
+                      onPressed: _openCreateDialog,
+                    ),
                   ],
                 ),
+
                 Obx(() {
                   final total = fin.totalBalanceAcrossAccounts;
                   return Padding(
@@ -100,7 +92,6 @@ class FinancialAccountsSection extends StatelessWidget {
                     ),
                   );
                 }),
-                const SizedBox(height: 6),
                 Obx(() {
                   if (fin.accounts.isEmpty) {
                     return SizedBox(
@@ -123,18 +114,48 @@ class FinancialAccountsSection extends StatelessWidget {
                   }
 
                   return SizedBox(
-                    height: 120,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        return AccountChip(
-                          account: fin.accounts[index],
-                          nameMaxWidth: rawW >= 900 ? 220 : 180,
-                          onDelete: () =>
-                              _openDeleteDialog(fin.accounts[index]),
-                        );
-                      },
-                      itemCount: fin.accounts.length,
+                    height: 160,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Flexible(
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemBuilder: (context, index) {
+                              return AccountChip(
+                                account: fin.accounts[index],
+                                nameMaxWidth: rawW >= 900 ? 220 : 180,
+                                onDelete: () =>
+                                    _openDeleteDialog(fin.accounts[index]),
+                              );
+                            },
+                            itemCount: fin.accounts.length,
+                          ),
+                        ),
+
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            spacing: 6,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ActionChip(
+                                avatar: const Icon(Icons.swap_horiz, size: 18),
+                                label: const Text('Transferir saldo'),
+                                onPressed: () =>
+                                    Get.toNamed(Routes.BALANCE_TRANSFER),
+                              ),
+                              ActionChip(
+                                avatar: const Icon(Icons.history, size: 18),
+                                label: const Text('Historial'),
+                                onPressed: () => Get.toNamed(
+                                  Routes.BALANCE_TRANSFER_HISTORY,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }),

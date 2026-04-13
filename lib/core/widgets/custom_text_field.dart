@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -8,6 +9,10 @@ class CustomTextField extends StatelessWidget {
   final bool isNumber;
   final bool obscureText;
   final Widget? suffixIcon;
+  final String? hintText;
+  final int? maxLength;
+  final int? maxLines;
+
   /// Texto fijo al final del campo (ej. `%` en porcentajes).
   final String? suffixText;
   final String? Function(String?)? validator;
@@ -17,11 +22,14 @@ class CustomTextField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
-     this.icon,
+    this.icon,
     this.isNumber = false,
     this.obscureText = false,
     this.validator,
     this.suffixIcon,
+    this.hintText,
+    this.maxLength,
+    this.maxLines = 1,
     this.suffixText,
     this.keyboardType,
     this.onChanged,
@@ -32,6 +40,8 @@ class CustomTextField extends StatelessWidget {
     return TextFormField(
       obscureText: obscureText,
       controller: controller,
+      maxLength: maxLength,
+      maxLines: maxLines,
       keyboardType: isNumber
           ? TextInputType.number
           : keyboardType ?? TextInputType.text,
@@ -44,6 +54,7 @@ class CustomTextField extends StatelessWidget {
         suffixIcon: suffixIcon,
         suffixText: suffixText,
         labelText: label,
+        hintText: hintText,
         prefixIcon: icon != null ? Icon(icon) : null,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         filled: true,
@@ -56,30 +67,98 @@ class CustomTextField extends StatelessWidget {
   }
 }
 
-class PriceInputField extends StatelessWidget {
-  final TextEditingController controller;
+/// Campo multilinea de uso transversal para notas y observaciones opcionales.
+class CustomMultilineTextField extends StatelessWidget {
+  const CustomMultilineTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hintText,
+    this.minLines = 2,
+    this.maxLines = 4,
+    this.maxLength,
+  });
 
-  const PriceInputField({super.key, required this.controller});
+  final TextEditingController controller;
+  final String label;
+  final String? hintText;
+  final int minLines;
+  final int maxLines;
+  final int? maxLength;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.multiline,
+      minLines: minLines,
+      maxLines: maxLines,
+      maxLength: maxLength,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hintText,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        filled: true,
+        fillColor: Colors.grey.shade50,
+      ),
+    );
+  }
+}
+
+/// Campo para montos en COP: misma altura y alineación que [CustomTextField] (relleno gris, radio 10);
+/// foco con borde ámbar. Separadores vía [DecimalTextInputFormatter]. Parsear con [extractNumbersOnly].
+class PriceInputField extends StatelessWidget {
+  const PriceInputField({
+    super.key,
+    required this.controller,
+    this.padding = const EdgeInsets.all(4.0),
+    this.labelText,
+    this.hintText,
+    this.prefixIcon,
+    this.showCurrencyPrefix = true,
+    this.validator,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final EdgeInsetsGeometry padding;
+  final String? labelText;
+  final String? hintText;
+  final IconData? prefixIcon;
+
+  /// `false` cuando el label ya indica COP y no quieres `$` adicional.
+  final bool showCurrencyPrefix;
+
+  final String? Function(String?)? validator;
+  final void Function(String)? onChanged;
+
+  static final List<TextInputFormatter> _copFormatters = [
+    FilteringTextInputFormatter.digitsOnly,
+    DecimalTextInputFormatter(),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: padding,
       child: TextFormField(
         controller: controller,
-        textAlign: TextAlign.center,
+        textAlign: TextAlign.start,
         keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        inputFormatters: _copFormatters,
+        onChanged: onChanged,
         decoration: InputDecoration(
-          prefixText: '\$',
-          contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.amber, width: 2),
-          ),
+          labelText: labelText,
+          hintText: hintText,
+          prefixText: showCurrencyPrefix ? '\$ ' : null,
+          prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          filled: true,
+          fillColor: Colors.grey.shade50,
         ),
-        validator: (val) => val == null || val.isEmpty ? '!' : null,
+        validator:
+            validator ??
+            (val) => val == null || val.trim().isEmpty ? '!' : null,
       ),
     );
   }

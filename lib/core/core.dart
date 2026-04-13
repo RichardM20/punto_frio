@@ -10,4 +10,5 @@ export 'errors/errors.dart';
 export 'middleware/middleware.dart';
 export 'utils/calendar_day_filter_picker.dart';
 export 'utils/assets_utils.dart';
+export 'utils/date_format_utils.dart';
 export 'utils/web_url_strategy.dart';

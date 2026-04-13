@@ -7,7 +7,17 @@ alwaysApply: true
 
 Seguir siempre la guía normativa del repositorio:
 
-- **Arquitectura, carpetas, checklist de nuevos módulos y límites orientativos por archivo:** `docs/ARCHITECTURE.md`
+- **Arquitectura, carpetas, checklist de nuevos módulos, cierre de módulo y límites orientativos por archivo:** `docs/ARCHITECTURE.md`
 - **Contexto de producto, estado y backlog:** `PROJECT_CONTEXT.md` (raíz del repo)
 
 **Recordatorio:** Controller → Repository → Service; sin Firebase en controllers. Montos en UI con `.toCOP`; modelos con `fromFirestore` / `fromMap` según capa. Documentar con `///` métodos públicos tocados en services, repositories, models y controllers (especialmente stock y transacciones).
+
+## Al terminar un módulo o feature vertical
+
+Antes de dar por cerrado el trabajo, aplicar la sección **«Cierre de módulo (checklist obligatorio)»** en `docs/ARCHITECTURE.md`. En resumen:
+
+1. Ejecutar **`flutter test`** y dejar la suite en verde; añadir tests acordes al alcance (unitarios, widgets del módulo, y para lógica Firestore transaccional preferir **`fake_cloud_firestore`** + `FirebaseService(firestore: …)` como referencia en el repo).
+2. Actualizar **`PROJECT_CONTEXT.md`** si cambió producto o backlog.
+3. Actualizar documentación de **reglas/índices Firestore** en `docs/` si aplica.
+4. Alinear **roadmaps** en `docs/` o contexto si la feature tenía guía escrita.
+5. Verificar rutas, bindings y capas según el checklist de nuevo módulo.

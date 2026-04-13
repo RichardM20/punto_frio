@@ -97,4 +97,12 @@ class FinancialRepository {
       ),
     );
   }
+
+  /// Historial de transferencias de saldo del usuario autenticado.
+  ///
+  /// Retorna una lista ordenada por `created_at` descendente.
+  Future<List<BalanceTransferRecord>> getBalanceTransfers({int limit = 100}) async {
+    final maps = await _service.getBalanceTransfers(userId: userId, limit: limit);
+    return maps.map(BalanceTransferRecord.fromMap).toList();
+  }
 }

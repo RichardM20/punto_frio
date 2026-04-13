@@ -3,7 +3,6 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
-import 'package:intl/intl.dart';
 
 class PurchaseCard extends GetView<PurchaseHistoryController> {
   const PurchaseCard({
@@ -44,7 +43,7 @@ class PurchaseCard extends GetView<PurchaseHistoryController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(DateFormat('dd/MM/yyyy · hh:mm a').format(purchase.date)),
+            Text(formatShortDateTime(purchase.date)),
             if (purchase.hasAnomalousPaymentSplits)
               Text(
                 'Varios tramos de pago',

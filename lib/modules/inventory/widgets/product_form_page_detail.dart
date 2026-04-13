@@ -17,6 +17,7 @@ class ProductFormPageDetail extends StatelessWidget {
   final TextEditingController costPerBoxController;
   final TextEditingController marginAmbientPercentController;
   final TextEditingController marginColdPercentController;
+
   /// Tras editar costo por caja o % de margen (clima/fría); la página vacía la matriz de precios si cambió la economía.
   final VoidCallback? onEconomicsFieldsChanged;
   final GlobalKey<FormState> formKey;
@@ -90,22 +91,23 @@ class ProductFormPageDetail extends StatelessWidget {
                 ],
               ),
               _buildSectionTitle('Costo por caja (COP)'),
-              CustomTextField(
+              PriceInputField(
                 controller: costPerBoxController,
-                label: 'Costo de una caja (24 unidades)',
-                icon: Icons.payments_outlined,
-                isNumber: true,
+                labelText: 'Costo de una caja (24 unidades)',
+                prefixIcon: Icons.payments_outlined,
                 validator: (_) => null,
                 onChanged: (_) => onEconomicsFieldsChanged?.call(),
               ),
+
               // const SizedBox(height: 12),
               // Text(
               //   'Margen bruto objetivo como % del precio de venta por temperatura '
               //   '(precio sugerido = costo ÷ (1 − %/100)). Se usa en la matriz.',
               //   style: TextStyle(fontSize: 13, color: Colors.blueGrey.shade700),
               // ),
-
-                    _buildSectionTitle('Margen bruto como % del precio de venta (clima y fría)'),
+              _buildSectionTitle(
+                'Margen bruto como % del precio de venta (clima y fría)',
+              ),
 
               Row(
                 spacing: 12,
@@ -113,7 +115,7 @@ class ProductFormPageDetail extends StatelessWidget {
                   Expanded(
                     child: CustomTextField(
                       controller: marginAmbientPercentController,
-                      label: '% margen al clima',
+                      label: '% margen Caliente',
                       isNumber: true,
                       suffixText: '%',
                       onChanged: (_) => onEconomicsFieldsChanged?.call(),

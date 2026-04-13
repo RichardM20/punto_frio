@@ -49,6 +49,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<PurchaseHistoryController>();
     _deleteIfPreparedOrRegistered<FinancialAccountsController>();
     _deleteIfPreparedOrRegistered<BalanceTransferController>();
+    _deleteIfPreparedOrRegistered<BalanceTransferHistoryController>();
     _deleteIfPreparedOrRegistered<HomeController>();
 
     _deleteIfPreparedOrRegistered<ProductRepository>();
@@ -116,6 +117,51 @@ class InventoryBinding extends Bindings {
     Get.lazyPut(
       () => PurchaseHistoryController(repository: Get.find()),
       fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [BalanceTransferPage].
+///
+/// Garantiza [FinancialRepository] y [FinancialAccountsController] si la ruta se
+/// abre sin haber pasado por [InventoryBinding] (p. ej. deep-link autenticado).
+class BalanceTransferBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => BalanceTransferController(repository: Get.find()),
+    );
+  }
+}
+
+/// Dependencias para [BalanceTransferHistoryPage].
+class BalanceTransferHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => BalanceTransferHistoryController(repository: Get.find()),
+    );
+  }
+}
+
+void _ensureFinancialDependenciesForBalanceTransfer() {
+  if (!Get.isRegistered<FinancialRepository>()) {
+    final authService = Get.find<AuthFirebaseService>();
+    final userId = authService.currentUser?.uid ?? '';
+    Get.lazyPut(
+      () => FinancialRepository(
+        service: Get.find<FinancialFirestoreService>(),
+        userId: userId,
+      ),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<FinancialAccountsController>()) {
+    Get.put(
+      FinancialAccountsController(repository: Get.find()),
+      permanent: true,
     );
   }
 }

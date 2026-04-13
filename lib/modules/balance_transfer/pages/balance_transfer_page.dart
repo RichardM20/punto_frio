@@ -14,6 +14,13 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Transferir saldo'),
+        actions: [
+          IconButton(
+            tooltip: 'Historial de transferencias',
+            onPressed: () => Get.toNamed(Routes.BALANCE_TRANSFER_HISTORY),
+            icon: const Icon(Icons.history),
+          ),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: Get.back,
@@ -27,7 +34,10 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxW),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -38,7 +48,10 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.info_outline, color: Colors.indigo.shade800),
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.indigo.shade800,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -128,44 +141,38 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                       );
                     }),
                     const SizedBox(height: 16),
-                    TextField(
+                    PriceInputField(
                       controller: controller.amountController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Monto (COP)',
-                        hintText: 'Ej: 50000',
-                      ),
+                      labelText: 'Monto (COP)',
+                      hintText: 'Ej: 50000',
+                      prefixIcon: Icons.attach_money,
+                      validator: (_) => null,
                     ),
                     const SizedBox(height: 16),
-                    TextField(
+                    CustomTextField(
                       controller: controller.performedByController,
+                      label: 'Registrado por',
+                      hintText: 'Nombre de quien declara el movimiento',
+                      icon: Icons.person_outline,
                       maxLength: kBalanceTransferPerformedByNameMaxLength,
-                      decoration: const InputDecoration(
-                        labelText: 'Registrado por',
-                        hintText: 'Nombre de quien declara el movimiento',
-                      ),
                     ),
                     const SizedBox(height: 8),
-                    TextField(
+                    CustomMultilineTextField(
                       controller: controller.noteController,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Nota (opcional)',
-                      ),
+                      label: 'Nota (opcional)',
+                      hintText: 'Ej: retiro para caja menor',
+                      minLines: 2,
+                      maxLines: 3,
                     ),
                     const SizedBox(height: 24),
                     Obx(
-                      () => FilledButton(
+                      () => PrimaryButton(
+                        label: 'Confirmar transferencia',
+                        icon: Icons.swap_horiz,
+                        isLoading: controller.isSubmitting.value,
                         onPressed: controller.isSubmitting.value
                             ? null
-                            : () => controller.submit(),
-                        child: controller.isSubmitting.value
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('Confirmar transferencia'),
+                            : controller.submit,
                       ),
                     ),
                   ],

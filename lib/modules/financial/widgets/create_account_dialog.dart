@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 import 'package:punto_frio_donde_angel/modules/modules.dart';
@@ -41,8 +42,7 @@ class _CreateAccountDialogContentState
       CustomSnackbar.showFailure(const ValidationFailure('Indica un nombre'));
       return;
     }
-    final bal =
-        int.tryParse(balanceCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final bal = extractNumbersOnly(balanceCtrl.text) ?? 0;
     await controller.createAccount(
       name: name,
       accountType: type,
@@ -53,6 +53,7 @@ class _CreateAccountDialogContentState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: Colors.white,
       insetPadding: EdgeInsets.symmetric(
         horizontal: LayoutService.dialogMaxWidth(context),
         vertical: 24,
@@ -65,16 +66,14 @@ class _CreateAccountDialogContentState
         child: StatefulBuilder(
           builder: (context, setState) {
             return Column(
+              spacing: 12,
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                CustomTextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre',
-                    hintText: 'Ej: Caja principal',
-                  ),
+                  label: 'Nombre',
+                  hintText: 'Ej: Caja principal',
                 ),
-                const SizedBox(height: 12),
                 CustomDropdownHideUnderline(
                   initialValue: type,
                   label: 'Tipo',
@@ -89,13 +88,11 @@ class _CreateAccountDialogContentState
                   onChanged: (v) =>
                       setState(() => type = v ?? AccountType.cash),
                 ),
-                const SizedBox(height: 12),
-                TextField(
+                PriceInputField(
+                  padding: EdgeInsets.zero,
                   controller: balanceCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Saldo inicial (COP)',
-                  ),
+                  labelText: 'Saldo inicial (COP)',
+                  validator: (_) => null,
                 ),
               ],
             );
@@ -103,8 +100,17 @@ class _CreateAccountDialogContentState
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Get.back(), child: const Text('CANCELAR')),
-        FilledButton(onPressed: _createAccount, child: const Text('GUARDAR')),
+        PrimaryButton(
+          label: 'GUARDAR',
+          icon: Icons.save,
+          onPressed: _createAccount,
+        ),
+        const SizedBox(height: 12),
+        OutlinedPrimaryButton(
+          label: 'CANCELAR',
+          icon: Icons.close,
+          onPressed: () => Get.back(),
+        ),
       ],
     );
   }

@@ -304,4 +304,32 @@ class FinancialFirestoreService {
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
+
+  /// Consulta transferencias de saldo del usuario, ordenadas por creación descendente.
+  ///
+  /// Retorna mapas con `id` inyectado para que el repositorio construya
+  /// [BalanceTransferRecord] con `fromMap` sin acoplar la UI a Firestore.
+  ///
+  /// [userId] - Dueño de los documentos en `balance_transfers`.
+  /// [limit] - Máximo de documentos a leer para historial.
+  ///
+  /// Lanza [AppFailure] vía [FailureMapper] para errores de red/permisos/query.
+  Future<List<Map<String, dynamic>>> getBalanceTransfers({
+    required String userId,
+    int limit = 100,
+  }) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameBalanceTransfers)
+          .where('user_id', isEqualTo: userId)
+          .orderBy('created_at', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
 }

@@ -1,5 +1,7 @@
 # Firestore — reglas sugeridas para `balance_transfers`
 
+**Estado en proyecto operativo:** reglas equivalentes al fragmento siguiente **ya están desplegadas** en Firebase; este archivo sigue siendo la referencia para revisiones y nuevos entornos.
+
 La app escribe en la colección **`balance_transfers`** (constante `collectionNameBalanceTransfers` en `lib/data/services/firebase_service.dart`). Los documentos incluyen al menos: `user_id`, `from_account_id`, `to_account_id`, `amount_cop`, `performed_by_name`, `created_at`, y opcionalmente `note`, `from_account_name`, `to_account_name`.
 
 **No sustituye** tu archivo completo de reglas del proyecto: copia el bloque `match` siguiente dentro de `match /databases/{database}/documents { ... }` y fusiónalo con las reglas existentes (`products`, `sales`, `financial_accounts`, etc.).
@@ -29,6 +31,6 @@ La app escribe en la colección **`balance_transfers`** (constante `collectionNa
 - **Alta:** mismo `user_id`, validación mínima de forma (el servidor de la app ya valida saldos en transacción).
 - **Update/delete:** denegados; las transferencias son inmutables.
 
-### Índice compuesto (solo si añades historial)
+### Índice compuesto (historial en app)
 
-Si más adelante consultas con `where('user_id', == uid).orderBy('created_at', descending: true)`, crea en la consola Firebase el índice compuesto que sugiera el error de la query, o añádelo en `firestore.indexes.json` si versionas índices en el repo.
+La app usa **`getBalanceTransfers`**: `where('user_id', isEqualTo: uid)` + **`orderBy('created_at', descending: true)`**. Si Firestore devuelve error pidiendo índice compuesto, créalo en la consola Firebase (enlace del error) o añádelo en `firestore.indexes.json` si versionas índices en el repo.

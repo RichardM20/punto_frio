@@ -21,7 +21,7 @@ class ProductModel {
   /// (`maybeWeightedPricingAfterPurchase` en `weighted_average_pricing.dart`).
   final int costPerBoxCOP;
 
-  /// Porcentaje de **margen bruto sobre el precio de venta** (columna al clima): `(P − costo) / P`.
+  /// Porcentaje de **margen bruto sobre el precio de venta** (columna Caliente): `(P − costo) / P`.
   ///
   /// Ej.: `30` → el 30 % del precio sugerido es ganancia; `P = costo / (1 − 0,30)`. Ver [suggestedPriceFromCostAndMarginPercent].
   final int targetMarginPercentAmbient;
@@ -73,7 +73,7 @@ class ProductModel {
     return roundSuggestedPriceCOPUp(raw);
   }
 
-  /// Precio sugerido para una presentación y temperatura fría o al clima, usando costos y % guardados.
+  /// Precio sugerido para una presentación y temperatura fría o Caliente, usando costos y % guardados.
   int suggestedPriceForPresentation(
     UnitType presentation, {
     required bool cold,

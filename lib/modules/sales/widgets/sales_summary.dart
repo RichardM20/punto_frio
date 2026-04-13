@@ -136,11 +136,11 @@ class SalesSummary extends GetView<SalesController> {
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: CustomTextField(
+                child: PriceInputField(
                   controller: controller.discountController,
-                  label: 'Descuento (COP)',
-                  icon: Icons.discount_outlined,
-                  isNumber: true,
+                  labelText: 'Descuento (COP)',
+                  prefixIcon: Icons.discount_outlined,
+                  validator: (_) => null,
                   onChanged: controller.updateDiscount,
                 ),
               ),

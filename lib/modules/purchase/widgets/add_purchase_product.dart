@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
 
@@ -23,7 +24,7 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
     super.initState();
     qtyController = TextEditingController();
     costController = TextEditingController();
-    selectedType = UnitType.unit;
+    selectedType = UnitType.box;
   }
 
   @override
@@ -33,59 +34,59 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
     super.dispose();
   }
 
+  void _addProductToPurchase() {
+    final int qty = int.tryParse(qtyController.text) ?? 0;
+    final int cost = extractNumbersOnly(costController.text) ?? 0;
+    if (qty <= 0) return;
+    controller.addProductToPurchase(widget.product, selectedType, qty, cost);
+    Get.back();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Surtir ${widget.product.name}'),
+      backgroundColor: Colors.white,
+      title: Text(
+        'Surtir ${widget.product.name}',
+        style: TextStyle(fontSize: 25, fontWeight: FontWeight.w600),
+      ),
       content: Column(
+        spacing: 12,
         mainAxisSize: MainAxisSize.min,
         children: [
-          DropdownButtonFormField<UnitType>(
+          CustomDropdownHideUnderline<UnitType>(
             initialValue: selectedType,
-            decoration: const InputDecoration(labelText: 'Presentación'),
+            label: 'Presentación',
             items: UnitType.values
                 .map((e) => DropdownMenuItem(value: e, child: Text(e.label)))
                 .toList(),
             onChanged: (val) => setState(() => selectedType = val!),
           ),
-          TextField(
+          CustomTextField(
             controller: qtyController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Cantidad'),
+            isNumber: true,
+            label: 'Cantidad',
           ),
-          // --- NUEVO CAMPO DE COSTO ---
-          TextField(
+          PriceInputField(
+            padding: EdgeInsets.zero,
             controller: costController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Costo total de esta entrada',
-              prefixText: '\$ ',
-              hintText: 'Ej: 50000',
-            ),
+            labelText: 'Costo total de esta entrada',
+            hintText: 'Ej: 50000',
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
-        SizedBox(
-          width: 168,
-          child: PrimaryButton(
-            label: 'AGREGAR',
-            icon: Icons.add_shopping_cart,
-            color: Colors.indigo,
-            onPressed: () {
-              final int qty = int.tryParse(qtyController.text) ?? 0;
-              final int cost = int.tryParse(costController.text) ?? 0;
-              if (qty <= 0) return;
-              controller.addProductToPurchase(
-                widget.product,
-                selectedType,
-                qty,
-                cost,
-              );
-              Get.back();
-            },
-          ),
+        PrimaryButton(
+          label: 'AGREGAR',
+          icon: Icons.add_shopping_cart,
+          onPressed: _addProductToPurchase,
+        ),
+        const SizedBox(height: 12),
+
+        OutlinedPrimaryButton(
+          label: 'CANCELAR',
+          icon: Icons.close,
+          onPressed: Get.back,
         ),
       ],
     );

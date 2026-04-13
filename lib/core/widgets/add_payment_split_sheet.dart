@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
@@ -116,8 +117,7 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
   void _submit() {
     final list = _eligibleAccounts();
     final acc = _resolvedAccount(list);
-    final raw = _amountController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    final amount = int.tryParse(raw) ?? 0;
+    final amount = extractNumbersOnly(_amountController.text) ?? 0;
     if (acc == null) {
       CustomSnackbar.showError(
         title: 'Cuenta requerida',
@@ -340,11 +340,10 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                         .toList(),
                     onChanged: (v) => setState(() => _account = v),
                   ),
-                CustomTextField(
+                PriceInputField(
                   controller: _amountController,
-                  label: 'Monto (COP)',
-                  icon: Icons.payments_outlined,
-                  isNumber: true,
+                  labelText: 'Monto (COP)',
+                  validator: (_) => null,
                 ),
                 const SizedBox(height: 20),
                 Row(

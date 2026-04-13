@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 import '../../financial/controllers/financial_accounts_controller.dart';
@@ -66,9 +67,7 @@ class BalanceTransferController extends GetxController {
       return;
     }
 
-    final amountCop =
-        int.tryParse(amountController.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
-        0;
+    final amountCop = extractNumbersOnly(amountController.text) ?? 0;
     if (amountCop <= 0) {
       CustomSnackbar.showFailure(
         const ValidationFailure('Indica un monto mayor que cero.'),

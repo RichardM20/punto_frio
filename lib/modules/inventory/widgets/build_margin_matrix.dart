@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Matriz de solo lectura que muestra el **margen bruto en COP** por cada celda de la matriz
@@ -77,7 +78,7 @@ class _BuildMarginMatrixState extends State<BuildMarginMatrix> {
 
   /// Lee el costo por caja desde texto; valores no numéricos o vacíos → `0`.
   int _costPerBox() =>
-      int.tryParse(widget.costPerBoxController.text.trim()) ?? 0;
+      extractNumbersOnly(widget.costPerBoxController.text) ?? 0;
 
   /// Costo COP por unidad base: `costPerBox ~/ 24` si hay caja > 0; si no, `0`.
   int _unitCost() => _costPerBox() > 0 ? _costPerBox() ~/ 24 : 0;
@@ -88,7 +89,7 @@ class _BuildMarginMatrixState extends State<BuildMarginMatrix> {
   int _marginFor(UnitType presentation, String tempKey) {
     final key = '${presentation.value}_$tempKey';
     final ctrl = widget.priceControllers[key];
-    final price = int.tryParse(ctrl?.text.trim() ?? '') ?? 0;
+    final price = extractNumbersOnly(ctrl?.text ?? '') ?? 0;
     final cost = _unitCost() * presentation.multiplier;
     return price - cost;
   }
@@ -105,10 +106,7 @@ class _BuildMarginMatrixState extends State<BuildMarginMatrix> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               'Costo referencial por unidad: ${unitCost.toCOP} (caja ${_costPerBox().toCOP} ÷ 24)',
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.blueGrey.shade700,
-              ),
+              style: TextStyle(fontSize: 13, color: Colors.blueGrey.shade700),
             ),
           ),
         Table(
@@ -124,7 +122,7 @@ class _BuildMarginMatrixState extends State<BuildMarginMatrix> {
                 SizedBox(),
                 Center(
                   child: Text(
-                    'AL CLIMA',
+                    'CALIENTE',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),

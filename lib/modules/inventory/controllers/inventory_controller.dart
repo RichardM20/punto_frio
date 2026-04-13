@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../core/core.dart';
@@ -21,6 +22,12 @@ class InventoryController extends GetxController {
 
   // Lista que mostramos en la UI (la que se filtra)
   final RxList<ProductModel> filteredProducts = <ProductModel>[].obs;
+
+  /// Campo de búsqueda por nombre en [ProductsPage]; al llegar datos del stream se reaplica con [filterProducts].
+  final TextEditingController productSearchController = TextEditingController();
+
+  /// `true` mientras la UI de productos muestra solo ítems con [ProductModel.needsRestock].
+  bool _lowStockFilterActive = false;
 
   // Suscripción al Stream para evitar fugas de memoria
   StreamSubscription? _productsSubscription;
@@ -52,7 +59,11 @@ class InventoryController extends GetxController {
     _productsSubscription = _repository.getProductsStream().listen(
       (productList) {
         products.assignAll(productList);
-        filteredProducts.assignAll(productList);
+        if (_lowStockFilterActive) {
+          _applyLowStockFilter();
+        } else {
+          filterProducts(productSearchController.text);
+        }
         LoggerService.success(
           'InventoryController',
           'Productos cargados: ${productList.length} productos',
@@ -138,6 +149,7 @@ class InventoryController extends GetxController {
 
   /// Método para filtrar productos por nombre
   void filterProducts(String query) {
+    _lowStockFilterActive = false;
     if (query.isEmpty) {
       filteredProducts.assignAll(products);
     } else {
@@ -149,14 +161,24 @@ class InventoryController extends GetxController {
     }
   }
 
+  void _applyLowStockFilter() {
+    final q = productSearchController.text.trim().toLowerCase();
+    final base = q.isEmpty
+        ? products
+        : products
+            .where((p) => p.name.toLowerCase().contains(q))
+            .toList();
+    filteredProducts.assignAll(base.where((p) => p.needsRestock).toList());
+  }
+
   /// Filtra los productos por stock
   void filterProductsByStock() {
-    if (filteredProducts.isEmpty) {
-      filteredProducts.assignAll(
-        products.where((p) => p.needsRestock).toList(),
-      );
+    if (!_lowStockFilterActive) {
+      _lowStockFilterActive = true;
+      _applyLowStockFilter();
     } else {
-      filteredProducts.clear();
+      _lowStockFilterActive = false;
+      filterProducts(productSearchController.text);
     }
   }
 
@@ -167,6 +189,7 @@ class InventoryController extends GetxController {
       'InventoryController',
       'Liberando recursos del controlador',
     );
+    productSearchController.dispose();
     // Cancelamos la suscripción al cerrar el controlador para ahorrar datos
     _productsSubscription?.cancel();
     LoggerService.success(

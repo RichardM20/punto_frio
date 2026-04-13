@@ -13,13 +13,6 @@ class InventoryPage extends GetView<InventoryController> {
         title: const Text('Inventario de Cervezas'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.low_priority),
-            onPressed: () {
-              // Aquí filtraremos visualmente los de bajo stock
-              controller.filterProductsByStock();
-            },
-          ),
-          IconButton(
             icon: const Icon(Icons.logout_outlined, color: Colors.red),
             onPressed: () async {
               await AuthController.to.logout();
@@ -34,48 +27,25 @@ class InventoryPage extends GetView<InventoryController> {
         children: [
           const FinancialAccountsSection(),
           Expanded(
-            child: Obx(() {
-              final products = controller.filteredProducts.isEmpty
-                  ? controller.products
-                  : controller.filteredProducts;
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (products.isEmpty) {
-                return const Center(
-                  child: Text('No hay productos registrados aún.'),
-                );
-              }
-
-              return SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 100),
-                physics: const ClampingScrollPhysics(),
-                child: Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.center,
-                  children: products.map((product) {
-                    return SizedBox(
-                      width: LayoutService.inventoryMobileCardMaxWidth,
-                      child: CardInventoryProduct(
-                        product: product,
-                        expandInGridCell: false,
-                      ),
-                    );
-                  }).toList(),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Gestiona cuentas y saldos aquí. Para ver y buscar productos, '
+                    'usa la pestaña «Productos» en el menú.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
                 ),
-              );
-            }),
+              ),
+            ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Get.toNamed(Routes.PRODUCTFORMPAGE);
-        },
-        label: const Text('Nueva Cerveza'),
-        icon: const Icon(Icons.add),
       ),
     );
   }

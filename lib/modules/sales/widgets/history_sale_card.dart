@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/controllers/history_sales_controller.dart';
@@ -34,7 +33,7 @@ class HistorySaleCard extends GetView<HistoryController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(DateFormat('hh:mm a').format(sale.date)),
+            Text(formatHourAmPm(sale.date)),
             if (sale.discountAmount > 0)
               Text(
                 'Desc: -${sale.discountAmount.toCOP}',
