@@ -15,3 +15,5 @@ export 'purchase_models.dart';
 export 'purchase_detail_model.dart';
 export 'financial_account_model.dart';
 export 'account_type.dart';
+export 'transfer_balance_params.dart';
+export 'balance_transfer_record.dart';

@@ -9,6 +9,7 @@ const collectionNameSalesDetail = 'details';
 const collectionNamePaymentSplits = 'payment_splits';
 const collectionNamePurchases = 'purchases';
 const collectionNameFinancialAccounts = 'financial_accounts';
+const collectionNameBalanceTransfers = 'balance_transfers';
 
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
