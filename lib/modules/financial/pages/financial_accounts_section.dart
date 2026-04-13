@@ -35,25 +35,42 @@ class FinancialAccountsSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.account_balance_wallet,
                       color: Colors.indigo.shade800,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'Cuentas',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.indigo.shade900,
-                        fontSize: rawW >= 600 ? 17 : 16,
+                    Expanded(
+                      child: Text(
+                        'Cuentas',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.indigo.shade900,
+                          fontSize: rawW >= 600 ? 17 : 16,
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: _openCreateDialog,
-                      icon: const Icon(Icons.add_circle_outline, size: 20),
-                      label: const Text('Nueva cuenta'),
+                    Flexible(
+                      fit: FlexFit.loose,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 4,
+                        runSpacing: 0,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => Get.toNamed(Routes.BALANCE_TRANSFER),
+                            icon: const Icon(Icons.swap_horiz, size: 20),
+                            label: const Text('Transferir saldo'),
+                          ),
+                          TextButton.icon(
+                            onPressed: _openCreateDialog,
+                            icon: const Icon(Icons.add_circle_outline, size: 20),
+                            label: const Text('Nueva cuenta'),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

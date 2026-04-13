@@ -48,6 +48,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<PurchaseController>();
     _deleteIfPreparedOrRegistered<PurchaseHistoryController>();
     _deleteIfPreparedOrRegistered<FinancialAccountsController>();
+    _deleteIfPreparedOrRegistered<BalanceTransferController>();
     _deleteIfPreparedOrRegistered<HomeController>();
 
     _deleteIfPreparedOrRegistered<ProductRepository>();

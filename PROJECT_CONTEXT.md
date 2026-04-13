@@ -8,6 +8,8 @@
 
 **Roadmap futuro — pantalla de reportes / dashboard** (ventas y compras por día/semana/mes, KPIs, evolución hacia utilidad): [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
 
+**Roadmap — transferencias de saldo entre cuentas** (banco ↔ caja sin venta/compra, transacción atómica, capas Controller → Repository → Service): [`docs/ROADMAP_BALANCE_TRANSFERS.md`](docs/ROADMAP_BALANCE_TRANSFERS.md).
+
 ---
 
 ## 📝 Contexto reciente — tramos de pago, Firestore e historial
@@ -55,17 +57,17 @@ Aplicación de gestión para un negocio de bebidas:
 - Ventas por presentación (unidad / sixpack / caja) y temperatura; **descuento por venta** en COP.
 - Historial por fecha con detalle; compras/surtido con costo y entrada de stock.
 - **Alerta de reabastecimiento:** `ProductModel.needsRestock` — si `minimumThreshold > 0` usa `isStockLow()` respecto a ese umbral; si el umbral es 0, mantiene criterio legacy `stockUnits < 12`. En UI: borde rojo en la tarjeta + etiqueta **REABASTECER** arriba a la derecha; el grid muestra desglose **caja (24 u.) / sixpack (6 u.) / unidad** además del total en unidades.
-- **Cuentas financieras** (`financial_accounts`): catálogo en pantalla de inventario — alta, listado en vivo, **total en cuentas activas**, baja con **transferencia transaccional** del saldo a otra cuenta (`deactivateAccount` → origen en 0, `is_active: false`).
+- **Cuentas financieras** (`financial_accounts`): catálogo en pantalla de inventario — alta, listado en vivo, **total en cuentas activas**, **transferencia de saldo entre cuentas activas** (pantalla «Transferir saldo», colección `balance_transfers`, transacción atómica saldos + registro), baja con **transferencia transaccional** del saldo a otra cuenta (`deactivateAccount` → origen en 0, `is_active: false`).
 - Ventas y compras guardan **pago** en Firestore: subcolección **`payment_splits`** bajo cada documento (un doc por tramo, `sort_order`; escritura nueva) más campos **legacy del primer tramo** en el padre (`payment_method`, `financial_account_*`, `payment_mode`). Documentos antiguos pueden seguir trayendo el array `payment_splits` en el padre; el historial fusiona subcolección + fallback. Mixto = **efectivo + banco**, cuentas distintas. En **compra**, la suma de tramos debe coincidir con el costo total; en **venta**, la app permite confirmar sin exigir esa igualdad (ver contexto reciente). `current_balance` se actualiza **por cuenta** en la **misma transacción** que el stock.
 - UI pensada para **web**: `LayoutService.maxContentWidth`, métricas `financialAccountsLayoutForWidth` / `FinancialAccountsLayoutMetrics` para el panel de cuentas (`Wrap` vs carrusel, padding); `CustomDropdownHideUnderline` donde aplique; **`AddPaymentSplitSheet`** para añadir tramos en resumen de venta/compra. Tarjetas de inventario usan **`StackFit.expand`** para que todas las celdas del grid tengan el mismo ancho visual.
 - **Shell principal (`HomePage`):** cuatro destinos — Inventario, Ventas, Compras, Deudas (placeholder). Con ancho **> 600 px** se usa **`HomeNavigationRail`** + contenido; con **≤ 600 px** solo el cuerpo y **`HomeBottomNavigationBar`**. Destinos centralizados en **`home_nav_destinations.dart`**.
-- **Módulo `financial/`** (separado de `home/`): controlador de cuentas, sección en inventario, diálogos de alta/baja y **`AccountChip`**. En **core**, **`PaymentMethodAccountSelector`** unifica método de pago (`AccountType`) + cuenta filtrada por tipo, alineado con `FinancialAccountsController.accountsOfType`, para resúmenes de venta y compra.
+- **Módulo `financial/`** (separado de `home/`): controlador de cuentas, sección en inventario, diálogos de alta/baja y **`AccountChip`**. **Módulo `balance_transfer/`**: **`BalanceTransferPage`**, **`BalanceTransferController`**, ruta **`Routes.BALANCE_TRANSFER`**, **`BalanceTransferBinding`**. En **core**, **`PaymentMethodAccountSelector`** unifica método de pago (`AccountType`) + cuenta filtrada por tipo, alineado con `FinancialAccountsController.accountsOfType`, para resúmenes de venta y compra.
 
 ---
 
 ## 🔄 Flujo funcional principal
 
-- Inventario con grid/listado; **cuerpo centrado** al ancho máximo en `inventoty_page`; panel superior **Cuentas** (saldos, total, nueva cuenta, eliminar con transferencia si aplica); cada producto en grid con total unidades + líneas por presentación y estado de reabastecer si aplica.
+- Inventario con grid/listado; **cuerpo centrado** al ancho máximo en `inventoty_page`; panel superior **Cuentas** (saldos, total, **transferir saldo** entre cuentas activas, nueva cuenta, eliminar con transferencia si aplica); cada producto en grid con total unidades + líneas por presentación y estado de reabastecer si aplica.
 - Venta: carrito → resumen con **uno o dos métodos de pago** (montos en COP por tramo; la UI no exige que sumen el total con descuento), descuento → persistencia (`SaveSaleParams` con `List<PaymentSplit>`) y descuento de stock + acreditación en **una o dos cuentas** en **una transacción**.
 - Compra: ítems con costo → **uno o dos tramos de pago** → registro (`RegisterPurchaseParams` con `payment_splits`), suma de stock y débito en **una transacción** (rechazo si saldo insuficiente **en la cuenta de cada tramo**).
 - Historial de ventas: pantalla **`HistoryPage`** con resumen del día, **filtro por día** (`pickCalendarDayForFilter` + `HistoryController.filterDay` / `loadSalesForDay`), pull-to-refresh, detalle en **bottom sheet** (`DetailSaleModal`: shell redondeado + scroll, líneas vía `getSaleDetails` como **`DocumentLineDetailCard`** con **`historyDetailMetaLine`**, **Pago** vía `getSalePaymentSplits` + fallback del `SaleModel`). Al cerrar: **`HistoryController.clearDetails()`**. `SaleModel` incluye `paymentSplits` (padre), `defersPaymentSplitDetail` si el mixto está solo en subcolección, y compatibilidad con array legacy.
@@ -93,7 +95,11 @@ Tabla de capas, flujo `Controller → Repository → Service → Firestore`, con
 - Venta con `discount_amount`, `subtotal_before_discount`, `total` / `total_final`, `payment_mode`, campos legacy del primer tramo y subcolección **`payment_splits`** (tramos completos en docs nuevos).
 - Operaciones críticas de stock atómicas vía transacciones en venta/compra.
 
-**Colección `financial_accounts` (snake_case en Firestore):** `name`, `account_type` (`cash`|`bank`), `current_balance` (int COP), `is_active`, `created_at`, `updated_at`. Documentos `sales` y `purchases`: subcolección **`payment_splits`** (mapas por tramo + `sort_order`); en el padre, `payment_mode` (`single`|`split`) y campos legacy del **primer** tramo. Arrays `payment_splits` en el padre = solo datos antiguos.
+**Colección `financial_accounts` (snake_case en Firestore):** `name`, `account_type` (`cash`|`bank`), `current_balance` (int COP), `is_active`, `created_at`, `updated_at`.
+
+**Colección `balance_transfers`:** registro por movimiento entre cuentas activas — `user_id`, `from_account_id`, `to_account_id`, `amount_cop`, `performed_by_name`, `created_at`, `note` (opcional), `from_account_name` / `to_account_name` (snapshot); misma transacción que los `increment` de saldo en cuentas. Reglas sugeridas: [`docs/firestore_rules_balance_transfers.md`](docs/firestore_rules_balance_transfers.md).
+
+Documentos `sales` y `purchases`: subcolección **`payment_splits`** (mapas por tramo + `sort_order`); en el padre, `payment_mode` (`single`|`split`) y campos legacy del **primer** tramo. Arrays `payment_splits` en el padre = solo datos antiguos.
 
 **Compras:** documento raíz con `total_cost`, detalle en subcolección reutilizando la misma convención que detalle de ventas (`collectionNameSalesDetail`); cada línea incluye `units_added` (incremento de stock).
 
@@ -116,13 +122,14 @@ lib/
 │   └── widgets/                # custom_dropdown_hide_underline, snackbars, inputs, custom_botton (Primary + OutlinedPrimary), payment_method_account_selector, add_payment_split_sheet (+ showAddPaymentSplitDialog), payment_split_card (PaymentSplitCard, DetailPaymentSplitsList), rounded_draggable_sheet_shell (RoundedDraggableSheetShell, SheetDragHandle), document_line_detail_card (DocumentLineDetailCard, HistoryDetailSectionTitle)
 ├── data/
 │   ├── mappers/                # Map→modelo sin I/O; criterio en ARCHITECTURE.md
-│   ├── models/                 # product, sales, purchase_*, cart, financial_account, save_sale_params, register_purchase_params, …
+│   ├── models/                 # product, sales, purchase_*, cart, financial_account, transfer_balance_params, balance_transfer_record, save_sale_params, register_purchase_params, …
 │   ├── repositories/           # auth, producto, sales, purchase, financial, …
 │   └── services/               # *_firestore_service, firebase_service
 ├── modules/
 │   ├── auth/
 │   ├── home/                   # HomePage, HomeController, NavigationRail / BottomNav, destinos
 │   ├── financial/              # FinancialAccountsController, FinancialAccountsSection, diálogos cuenta, AccountChip
+│   ├── balance_transfer/         # BalanceTransferPage, BalanceTransferController, BalanceTransferBinding
 │   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct, product_form_page_detail)
 │   ├── sales/                  # history_sales_page, HistoryController, carrito/resumen/historial (widgets asociados)
 │   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, carrito/resumen, purchase_weighted_preview_section (+ modal)
@@ -168,8 +175,9 @@ lib/
 
 ### Finanzas
 
-- **`FinancialFirestoreService`:** `watchActiveAccounts` (mapas), `createAccount`, `deactivateAccount` con transferencia transaccional.
-- **`FinancialRepository`**, **`FinancialAccountsController`** en **`lib/modules/financial/`** (`totalBalanceAcrossAccounts`), UI **`FinancialAccountsSection`** embebida en inventario, diálogos **`CreateAccountDialog`** / **`DeleteAccountDialog`** (archivo `detele_account_dialog.dart`), **`AccountChip`**. Registrado en **`InventoryBinding`** junto al resto del módulo inventario/ventas/compras.
+- **`FinancialFirestoreService`:** `watchActiveAccounts` (mapas), `createAccount`, `deactivateAccount`, **`transferBalance`** (`balance_transfers` + `increment` en cuentas en una transacción).
+- **`FinancialRepository.transferBalance`**; modelos **`TransferBalanceParams`**, **`BalanceTransferRecord`** (`fromMap` / `fromFirestore`).
+- **`FinancialAccountsController`** en **`lib/modules/financial/`** (`totalBalanceAcrossAccounts`), UI **`FinancialAccountsSection`** (enlace **Transferir saldo** → **`Routes.BALANCE_TRANSFER`**), diálogos **`CreateAccountDialog`** / **`DeleteAccountDialog`** (archivo `detele_account_dialog.dart`), **`AccountChip`**. Módulo **`lib/modules/balance_transfer/`** — **`BalanceTransferPage`**, **`BalanceTransferController`**, **`BalanceTransferBinding`**. Registrado en **`InventoryBinding`** junto al resto del módulo inventario/ventas/compras; **`InventoryBinding.clearUserSessionDependencies`** incluye **`BalanceTransferController`**.
 
 ### Home (contenedor de app)
 
@@ -201,7 +209,7 @@ lib/
 
 - Auth y errores: **hecho** base.
 - Costos y precios en producto: **costo por caja + márgenes en formulario hecho**; reporting agregado pendiente.
-- Caja/cuentas: catálogo + UI + transferencia en baja **hecho**; movimiento de saldo con venta/compra **hecho**.
+- Caja/cuentas: catálogo + UI + transferencia en baja **hecho**; **transferencia entre cuentas activas** (`balance_transfers`) **hecho**; movimiento de saldo con venta/compra **hecho**.
 - Descuento por venta: **hecho**; en reportes: **pendiente**.
 - Inventario: desglose caja/sixpack/unidad y alerta visual de reabastecer **hecho**.
 
@@ -230,15 +238,15 @@ lib/
 | Historial compras UI | `purchase_history_page.dart`, `purchase_history_controller.dart`, `purchase_card.dart`, `purchase_detail_sheet.dart` (`RoundedDraggableSheetShell`, `DetailPaymentSplitsList`, `DocumentLineDetailCard`, `PurchaseDetailModel.historyDetailMetaLine`). |
 | Selector pago + cuenta | `payment_method_account_selector.dart` (core), usa `FinancialAccountsController`. |
 | Shell app / navegación | `home_page.dart`, `home_controller.dart`, `home_navigation_rail.dart`, `home_bottom_navigation_bar.dart`, `home_nav_destinations.dart`. |
-| Módulo finanzas (UI) | `modules/financial/` — `financial_accounts_controller.dart`, `financial_accounts_section.dart`, diálogos, `account_chip.dart`. |
+| Módulo finanzas (UI) | `modules/financial/` — `financial_accounts_controller.dart`, `financial_accounts_section.dart`, diálogos, `account_chip.dart`. **`modules/balance_transfer/`** — `balance_transfer_page.dart`, `balance_transfer_controller.dart`, `balance_transfer_binding.dart`. |
 | Selector fecha (históricos) | `calendar_day_filter_picker.dart` — `pickCalendarDayForFilter`. |
 | DTOs persistencia | `save_sale_params.dart`, `register_purchase_params.dart`. |
 | Historial ventas (modelo + UI + query) | `sales_models.dart` (`SaleModel`, `paymentSplits`, `defersPaymentSplitDetail`), `sale_detail_model.dart` (`historyDetailMetaLine`, presentación/temperatura), `history_sale_card.dart`, `detail_sale_modal.dart` (`RoundedDraggableSheetShell`, `DetailPaymentSplitsList`, `DocumentLineDetailCard`), `HistoryController` (`loadDetails`, `paymentSplits`, `clearDetails`), `SalesRepository.getSales` / **`getSalePaymentSplits`**, `sales_firestore_service` (`getSales`, **`getSalePaymentSplits`**). |
-| Finanzas | `financial_firestore_service.dart` (streams de mapas), `financial_repository.dart`, `modules/financial/*` (controller + sección + widgets). |
+| Finanzas | `financial_firestore_service.dart` (`transferBalance`, streams), `financial_repository.dart`, `transfer_balance_params.dart`, `balance_transfer_record.dart`, `modules/financial/*`, `modules/balance_transfer/*`, `app_pages` (`Routes.BALANCE_TRANSFER`). |
 | Auth rutas | `auth_middleware.dart`, `auth_repository.dart`. |
 | Reportes / dashboard (futuro) | Roadmap por fases: [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md) — queries por rango, agregados, módulo UI. |
 
-**DoD módulo financiero (objetivo):** venta/compra no confirman sin actualización coherente de saldo; historial de docs con cuenta; panel refleja saldos alineados con operaciones reales. **Estado:** cumplido en escritura transaccional; pendiente reporting agregado.
+**DoD módulo financiero (objetivo):** venta/compra no confirman sin actualización coherente de saldo; historial de docs con cuenta; panel refleja saldos alineados con operaciones reales; **transferencias entre cuentas activas** con registro en `balance_transfers` y transacción única. **Estado:** cumplido en escritura transaccional (incl. transferencias); **desplegar reglas Firestore** para `balance_transfers` según [`docs/firestore_rules_balance_transfers.md`](docs/firestore_rules_balance_transfers.md); pendiente reporting agregado.
 
 ---
 
@@ -252,6 +260,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [x] Integrar `current_balance` en la escritura de venta (transacción unificada).
 - [x] Integrar `current_balance` en la escritura de compra (transacción unificada).
 - [ ] Módulo deudas/fiados (modelos, servicio, repositorio, UI, opción en venta).
+- [x] Transferencias de saldo entre cuentas activas (`balance_transfers`, UI Inventario, reglas documentadas en `docs/firestore_rules_balance_transfers.md`).
 - [ ] Estandarizar try/catch + `FailureMapper` en todos los servicios que falten; mensajes UI uniformes.
 
 ### Prioridad media
@@ -267,7 +276,8 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [ ] Dashboard ejecutivo, export PDF/CSV, roles dueño/ayudante (fases 4–5 en [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md)).
 - [ ] Ampliar tests (stock/moneda, más casos de compra); revisión de índices Firestore para históricos. *Base:* `weighted_average_pricing_test.dart`, `purchase_weighted_preview_test.dart`.
 - [ ] `toFirestore` en `FinancialAccountModel` si se edita cuenta desde cliente sin servicio dedicado.
-- [ ] Ledger `financial_movements` solo si aparecen ajustes sin venta/compra.
+- [ ] Historial en UI de transferencias (`balance_transfers` por fecha); índice compuesto si la query lo exige.
+- [ ] Ledger `financial_movements` solo si aparecen ajustes sin venta/compra (hoy `balance_transfers` cubre transferencias entre cuentas).
 
 ### Ya cubierto (no reabrir como tarea nueva)
 
