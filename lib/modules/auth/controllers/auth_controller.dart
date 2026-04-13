@@ -83,6 +83,7 @@ class AuthController extends GetxController {
   Future logout() async {
     LoggerService.info('AuthController', 'Cerrando sesión del usuario');
     await _authRepository.logout();
+    InventoryBinding.clearUserSessionDependencies();
     LoggerService.success('AuthController', 'Sesión cerrada exitosamente');
   }
 

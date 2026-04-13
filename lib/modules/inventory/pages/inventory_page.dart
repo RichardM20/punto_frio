@@ -23,7 +23,7 @@ class InventoryPage extends GetView<InventoryController> {
             icon: const Icon(Icons.logout_outlined, color: Colors.red),
             onPressed: () async {
               await AuthController.to.logout();
-              Get.offAndToNamed(Routes.LOGIN);
+              Get.offAllNamed(Routes.LOGIN);
             },
           ),
         ],

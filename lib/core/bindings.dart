@@ -39,12 +39,39 @@ class MainBindings extends Bindings {
 }
 
 class InventoryBinding extends Bindings {
+  /// Elimina dependencias ligadas al usuario autenticado actual para evitar
+  /// reusar estado o factories (fenix) al iniciar sesión con otra cuenta.
+  static void clearUserSessionDependencies() {
+    _deleteIfPreparedOrRegistered<InventoryController>();
+    _deleteIfPreparedOrRegistered<SalesController>();
+    _deleteIfPreparedOrRegistered<HistoryController>();
+    _deleteIfPreparedOrRegistered<PurchaseController>();
+    _deleteIfPreparedOrRegistered<PurchaseHistoryController>();
+    _deleteIfPreparedOrRegistered<FinancialAccountsController>();
+    _deleteIfPreparedOrRegistered<HomeController>();
+
+    _deleteIfPreparedOrRegistered<ProductRepository>();
+    _deleteIfPreparedOrRegistered<SalesRepository>();
+    _deleteIfPreparedOrRegistered<PurchaseRepository>();
+    _deleteIfPreparedOrRegistered<FinancialRepository>();
+  }
+
+  static void _deleteIfPreparedOrRegistered<T>() {
+    if (Get.isRegistered<T>() || Get.isPrepared<T>()) {
+      Get.delete<T>(force: true);
+    }
+  }
+
   @override
   void dependencies() {
     //Se obtienen los datos del usuario desde firebase.
     final authService = Get.find<AuthFirebaseService>();
     final userId = authService.currentUser?.uid ?? '';
     final userName = authService.currentUser?.displayName ?? '';
+
+    // Garantiza que cada login construya repos/controladores con el usuario
+    // actual y no con factories residuales de una sesión anterior.
+    clearUserSessionDependencies();
 
     Get.lazyPut(
       () => ProductRepository(productService: Get.find(), userId: userId),
