@@ -43,43 +43,46 @@ void main() {
   }
 
   group('FinancialFirestoreService.transferBalance (fake Firestore)', () {
-    test('transacción: decrementa origen, incrementa destino y crea registro', () async {
-      final ctx = await createContext();
-      await ctx.service.transferBalance(
-        const TransferBalanceParams(
-          fromAccountId: 'acc_from',
-          toAccountId: 'acc_to',
-          amountCop: 30_000,
-          userId: userId,
-          performedByName: 'Operador',
-          note: '  retiro  ',
-        ),
-      );
-      final from = await ctx.firestore
-          .collection(names.collectionNameFinancialAccounts)
-          .doc('acc_from')
-          .get();
-      final to = await ctx.firestore
-          .collection(names.collectionNameFinancialAccounts)
-          .doc('acc_to')
-          .get();
-      expect((from.data()!['current_balance'] as num).toInt(), 70_000);
-      expect((to.data()!['current_balance'] as num).toInt(), 30_000);
+    test(
+      'transacción: decrementa origen, incrementa destino y crea registro',
+      () async {
+        final ctx = await createContext();
+        await ctx.service.transferBalance(
+          const TransferBalanceParams(
+            fromAccountId: 'acc_from',
+            toAccountId: 'acc_to',
+            amountCop: 30_000,
+            userId: userId,
+            performedByName: 'Operador',
+            note: '  retiro  ',
+          ),
+        );
+        final from = await ctx.firestore
+            .collection(names.collectionNameFinancialAccounts)
+            .doc('acc_from')
+            .get();
+        final to = await ctx.firestore
+            .collection(names.collectionNameFinancialAccounts)
+            .doc('acc_to')
+            .get();
+        expect((from.data()!['current_balance'] as num).toInt(), 70_000);
+        expect((to.data()!['current_balance'] as num).toInt(), 30_000);
 
-      final transfers = await ctx.firestore
-          .collection(names.collectionNameBalanceTransfers)
-          .get();
-      expect(transfers.docs, hasLength(1));
-      final t = transfers.docs.single.data();
-      expect(t['user_id'], userId);
-      expect(t['from_account_id'], 'acc_from');
-      expect(t['to_account_id'], 'acc_to');
-      expect(t['amount_cop'], 30_000);
-      expect(t['performed_by_name'], 'Operador');
-      expect(t['note'], 'retiro');
-      expect(t['from_account_name'], 'Caja origen');
-      expect(t['to_account_name'], 'Banco destino');
-    });
+        final transfers = await ctx.firestore
+            .collection(names.collectionNameBalanceTransfers)
+            .get();
+        expect(transfers.docs, hasLength(1));
+        final t = transfers.docs.single.data();
+        expect(t['user_id'], userId);
+        expect(t['from_account_id'], 'acc_from');
+        expect(t['to_account_id'], 'acc_to');
+        expect(t['amount_cop'], 30_000);
+        expect(t['performed_by_name'], 'Operador');
+        expect(t['note'], 'retiro');
+        expect(t['from_account_name'], 'Caja origen');
+        expect(t['to_account_name'], 'Banco destino');
+      },
+    );
 
     test('rechaza origen igual a destino', () async {
       final ctx = await createContext();
@@ -131,7 +134,10 @@ void main() {
 
     test('rechaza nombre demasiado largo', () async {
       final ctx = await createContext();
-      final long = List.filled(kBalanceTransferPerformedByNameMaxLength + 1, 'x').join();
+      final long = List.filled(
+        kBalanceTransferPerformedByNameMaxLength + 1,
+        'x',
+      ).join();
       expect(
         () => ctx.service.transferBalance(
           TransferBalanceParams(
