@@ -67,4 +67,34 @@ class FinancialRepository {
       transferToAccountId: transferToAccountId,
     );
   }
+
+  /// Transfiere saldo entre dos cuentas activas del usuario autenticado ([userId]).
+  ///
+  /// Parámetros:
+  /// [fromAccountId] / [toAccountId] - Documentos en `financial_accounts`.
+  /// [amountCop] - COP a mover; validado contra saldo en [FinancialFirestoreService.transferBalance].
+  /// [performedByName] - Nombre de quien declara el movimiento (obligatorio, ver servicio).
+  /// [note] - Memo opcional persistido en `balance_transfers`.
+  ///
+  /// Retorna: [Future] al completar la transacción (saldos + registro).
+  ///
+  /// Lanza: [ValidationFailure] y demás [AppFailure] según [FinancialFirestoreService.transferBalance].
+  Future<void> transferBalance({
+    required String fromAccountId,
+    required String toAccountId,
+    required int amountCop,
+    required String performedByName,
+    String? note,
+  }) {
+    return _service.transferBalance(
+      TransferBalanceParams(
+        fromAccountId: fromAccountId,
+        toAccountId: toAccountId,
+        amountCop: amountCop,
+        userId: userId,
+        performedByName: performedByName,
+        note: note,
+      ),
+    );
+  }
 }
