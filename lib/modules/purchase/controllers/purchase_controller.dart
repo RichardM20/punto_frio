@@ -31,6 +31,7 @@ class PurchaseController extends GetxController {
     return sum == totalPurchaseCost;
   }
 
+  /// Quita el tramo de pago en [index] si está en rango.
   void removePurchasePaymentSplit(int index) {
     if (index < 0 || index >= purchasePaymentSplits.length) return;
     purchasePaymentSplits.removeAt(index);
@@ -49,6 +50,7 @@ class PurchaseController extends GetxController {
     purchasePaymentSplits.refresh();
   }
 
+  /// Añade una línea al carrito de compra (presentación fija clima; costo por línea).
   void addProductToPurchase(
     ProductModel product,
     UnitType type,
@@ -102,6 +104,7 @@ class PurchaseController extends GetxController {
     );
   }
 
+  /// Elimina la línea del carrito en [index].
   void removeItem(int index) {
     final productName = purchaseItems[index].product.name;
     LoggerService.warning(

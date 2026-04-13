@@ -1,13 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
+/// Autenticación con Firebase Auth (email/contraseña y sesión).
 class AuthFirebaseService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Stream para escuchar cambios en el estado del usuario (logueado/no logueado)
+  /// Cambios de sesión: usuario logueado o `null`.
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Obtener el usuario actual
+  /// Usuario autenticado actual, si existe.
   User? get currentUser => _auth.currentUser;
 
   /// Texto para mostrar en la UI: [User.displayName], [User.email] o «Usuario».
@@ -34,8 +35,8 @@ class AuthFirebaseService {
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
-  // lib/data/services/auth_service.dart
 
+  /// Crea cuenta con email/password y persiste el nombre en el perfil.
   Future<UserCredential> signUp(Map<String, dynamic> userData) async {
     try {
       final credential = await _auth.createUserWithEmailAndPassword(

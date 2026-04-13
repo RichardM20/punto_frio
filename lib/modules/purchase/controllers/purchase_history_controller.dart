@@ -26,6 +26,7 @@ class PurchaseHistoryController extends GetxController {
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
+  /// Carga compras del día actual al iniciar el controlador.
   @override
   void onInit() {
     super.onInit();
@@ -64,6 +65,7 @@ class PurchaseHistoryController extends GetxController {
   /// Recarga el mismo día que la última consulta (pull-to-refresh).
   Future<void> refreshCurrentDay() => loadPurchasesForDay();
 
+  /// Suma de [PurchaseModel.totalCost] del listado del día cargado.
   int get dailyTotal =>
       purchases.fold(0, (sum, purchase) => sum + purchase.totalCost);
 
@@ -98,6 +100,7 @@ class PurchaseHistoryController extends GetxController {
     }
   }
 
+  /// Vacía detalle y tramos al cerrar el bottom sheet de compra.
   void clearDetails() {
     details.clear();
     paymentSplits.clear();

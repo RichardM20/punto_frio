@@ -59,7 +59,7 @@ class SaleModel {
           dateTimeFromFirestoreField(data['date']) ??
           DateTime.fromMillisecondsSinceEpoch(0),
       description: data['description'] ?? '',
-      itemsCount: data['items_count'] ?? 0,
+      itemsCount: (data['items_count'] as num?)?.toInt() ?? 0,
       subtotalBeforeDiscount:
           (data['subtotal_before_discount'] as num?)?.toInt() ??
           (data['total'] as num?)?.toInt() ??

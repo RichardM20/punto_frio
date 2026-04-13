@@ -1,7 +1,10 @@
 # 📘 CONTEXTO DEL PROYECTO — inventario productos
 
-**Documento principal** de contexto funcional, estado implementado/pendiente y backlog. Actualizarlo cuando cambie el producto o las prioridades. Las **normas de arquitectura, carpetas, capas y tamaño de archivos** están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).  
-**Última revisión:** 12 de abril de 2026.
+**Documento principal** de contexto funcional, estado implementado/pendiente y backlog. Actualizarlo cuando cambie el producto o las prioridades.
+
+**Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
+
+**Última revisión:** 13 de abril de 2026.
 
 **Roadmap futuro — pantalla de reportes / dashboard** (ventas y compras por día/semana/mes, KPIs, evolución hacia utilidad): [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
 
@@ -73,25 +76,10 @@ Aplicación de gestión para un negocio de bebidas:
 
 ## 🏗️ Stack y arquitectura
 
-Resumen aquí; **detalle normativo** (nuevo módulo, límites de líneas, checklist): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- **Stack:** Flutter 3.x, GetX (estado y rutas), Firebase Auth + Firestore.
+- **Inyección:** `lib/core/bindings.dart` (`MainBindings`, `InventoryBinding`, …).
 
-| Capa | Rol |
-|------|-----|
-| **Controllers** | UI y estado (GetX); **sin** `FirebaseFirestore` directo. |
-| **Repositories** | Orquestación de casos de uso; mapeo de mapas Firestore → modelos cuando el servicio devuelve `Map`. |
-| **Services** | Firestore/Firebase; `collection` / `doc` / transacciones. |
-| **Models** | DTOs y `fromFirestore` / `fromMap` donde aplique; params de operación (`SaveSaleParams`, `RegisterPurchaseParams`). |
-
-- **Frontend:** Flutter 3.x · **Estado/rutas:** GetX · **Backend:** Firebase Auth + Firestore.
-- **Inyección:** `lib/core/bindings.dart` (`MainBindings`, `InventoryBinding`, etc.).
-- **Errores:** `AppFailure` + `FailureMapper` + snackbars; servicios lanzan fallos mapeados.
-- **Transacciones:** `FirebaseService.runTransaction` — baja de cuenta con transferencia; **ventas y compras** (stock + saldo de cuenta + documento en una sola transacción).
-
-**Flujo de dependencias:** `Controller → Repository → Service → Firestore`
-
-**Convenciones de nombre:** `*FirestoreService`, `*Repository`, `*Controller`, `*Model`, `collectionName*` en `firebase_service.dart`, rutas en `Routes.*`, moneda con extensión **`.toCOP`**.
-
-**Capa financiera en servicio:** `FinancialFirestoreService.watchActiveAccounts()` devuelve `Stream<List<Map<String, dynamic>>>` (mapas con `'id'` de documento), **no** modelos de dominio; `FinancialRepository` construye `FinancialAccountModel` para la UI.
+Tabla de capas, flujo `Controller → Repository → Service → Firestore`, convenciones de nombre, errores/transacciones, carpeta `mappers/`, checklist de nuevos módulos y demás criterios técnicos: **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (no duplicados en este documento).
 
 ---
 
@@ -127,6 +115,7 @@ lib/
 │   ├── utils/                  # calendar_day_filter_picker (selector de día reutilizable)
 │   └── widgets/                # custom_dropdown_hide_underline, snackbars, inputs, custom_botton (Primary + OutlinedPrimary), payment_method_account_selector, add_payment_split_sheet (+ showAddPaymentSplitDialog), payment_split_card (PaymentSplitCard, DetailPaymentSplitsList), rounded_draggable_sheet_shell (RoundedDraggableSheetShell, SheetDragHandle), document_line_detail_card (DocumentLineDetailCard, HistoryDetailSectionTitle)
 ├── data/
+│   ├── mappers/                # Map→modelo sin I/O; criterio en ARCHITECTURE.md
 │   ├── models/                 # product, sales, purchase_*, cart, financial_account, save_sale_params, register_purchase_params, …
 │   ├── repositories/           # auth, producto, sales, purchase, financial, …
 │   └── services/               # *_firestore_service, firebase_service
@@ -188,7 +177,7 @@ lib/
 
 ### Documentación en código
 
-- Comentarios `///` ampliados en servicios/repositorios/modelos tocados (ventas, compras, finanzas, params de guardado), describiendo transacciones, stock y reglas de saldo.
+- Política de comentarios `///` y foco en stock/transacciones: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
@@ -288,11 +277,7 @@ Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta,
 
 ## 🧭 Criterios técnicos vigentes
 
-- Lista completa y límites orientativos por archivo: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- Comentarios `///` en métodos públicos de services, repositories, models y controllers (especialmente stock y transacciones).
-- Moneda con **`.toCOP`**; modelos con `fromFirestore` / `fromMap` según capa.
-- Controllers sin Firebase directo; lógica Firestore en services.
-- Servicios de lectura masiva pueden devolver `Map<String, dynamic>` con `id`; repositorio mapea a modelos.
+Ver **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (única fuente de verdad para criterios técnicos y de carpetas).
 
 ---
 

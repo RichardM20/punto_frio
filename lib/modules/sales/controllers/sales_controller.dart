@@ -259,6 +259,7 @@ class SalesController extends GetxController {
     }
   }
 
+  /// Libera [discountController] al destruir el controlador.
   @override
   void onClose() {
     discountController.dispose();

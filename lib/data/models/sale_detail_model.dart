@@ -31,13 +31,13 @@ class SaleDetailModel {
     final data = doc;
     return SaleDetailModel(
       id: data['id'] as String? ?? '',
-      productId: data['product_id'] ?? '',
-      productName: data['product_name'] ?? '',
-      quantity: data['quantity'] ?? 0,
-      subtotal: data['subtotal'] ?? 0,
-      temperature: data['temperature'] ?? '',
-      unitType: data['unit_type'] ?? '',
-      unitsDeducted: data['units_deducted'] ?? 0,
+      productId: data['product_id'] as String? ?? '',
+      productName: data['product_name'] as String? ?? '',
+      quantity: (data['quantity'] as num?)?.toInt() ?? 0,
+      subtotal: (data['subtotal'] as num?)?.toInt() ?? 0,
+      temperature: data['temperature'] as String? ?? '',
+      unitType: data['unit_type'] as String? ?? '',
+      unitsDeducted: (data['units_deducted'] as num?)?.toInt() ?? 0,
     );
   }
 

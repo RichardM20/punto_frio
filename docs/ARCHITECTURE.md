@@ -1,10 +1,10 @@
 # Arquitectura y normas de código — inventario productos
 
-Normas **estables de ingeniería** para este repo. El **estado del producto, backlog y decisiones funcionales** viven en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) en la raíz del proyecto.
+Normas **estables de ingeniería** para este repo (fuente única para criterios técnicos; [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) remite aquí y no las duplica). El **estado del producto, backlog y decisiones funcionales** viven en `PROJECT_CONTEXT.md`.
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 12 de abril de 2026.
+**Última revisión:** 13 de abril de 2026.
 
 ---
 
@@ -28,6 +28,18 @@ Controller → Repository → Service → Firestore / Firebase
 | **Models** (`lib/data/models/`) | DTOs, `factory fromFirestore` / `fromMap` donde aplique; params de operación (`SaveSaleParams`, `RegisterPurchaseParams`, …). |
 
 **Transacciones críticas** (stock + saldo + documento): encapsuladas en servicios, típicamente vía `FirebaseService.runTransaction`.
+
+---
+
+## Carpeta `lib/data/mappers/`
+
+Utilidades de mapeo **`Map<String, dynamic>` → modelo** cuando conviene no repetir llamadas a `fromFirestore` / `fromMap` dentro de un `*FirestoreService` (p. ej. lecturas **dentro de transacciones**) y mantener el **mismo criterio** que usa el repositorio.
+
+- **Sin I/O:** solo Dart; delegan en las fábricas del modelo (`ProductModel.fromFirestore`, etc.).
+- **No sustituyen repositories:** los repos siguen orquestando casos de uso; el mapper es helper de la capa datos.
+- **Barrel:** exportar desde `lib/data/data.dart` si forma parte del contrato reutilizable de datos.
+
+**Ejemplo vigente:** `ProductFirestoreMapper.fromMap` → `ProductModel.fromFirestore` (usado en `PurchaseFirestoreService.registerPurchase` y `ProductRepository`).
 
 ---
 
@@ -81,7 +93,7 @@ Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**,
    - Barrel `lib/modules/<nombre>/<nombre>.dart` exportando lo público del módulo.
 2. **Rutas:** registrar en `lib/core/routes/app_pages.dart` y constantes en `Routes`.
 3. **Bindings:** registrar dependencias en `lib/core/bindings.dart` (o binding dedicado enlazado desde el padre).
-4. **Datos:** si hay Firestore nuevo, añadir servicio en `lib/data/services/`, repositorio en `lib/data/repositories/`, modelos en `lib/data/models/`; **sin** Firebase en controllers.
+4. **Datos:** si hay Firestore nuevo, añadir servicio en `lib/data/services/`, repositorio en `lib/data/repositories/`, modelos en `lib/data/models/`; mappers compartidos Map→modelo en `lib/data/mappers/` solo si evitan duplicar fábricas en servicios transaccionales o alinean criterio con el repo; **sin** Firebase en controllers.
 5. **Core solo si es transversal:** widget o util usado desde **varios** módulos → `lib/core/widgets/` o `lib/core/utils/`.
 6. **Documentación:** actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) si cambia alcance del producto o del backlog; añadir `///` en métodos públicos de services, repositories, models y controllers nuevos o tocados (especialmente stock y saldos).
 
@@ -108,4 +120,5 @@ Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**,
 3. **Controllers** solo UI/estado GetX.  
 4. **`.toCOP`** en montos visibles; modelos con **`fromFirestore`** / **`fromMap`** según capa.  
 5. **Core** = compartido; **modules** = acoplamiento por feature.  
-6. Archivos largos: partir por **widgets** o **helpers** en el mismo módulo, respetando capas.
+6. Archivos largos: partir por **widgets** o **helpers** en el mismo módulo, respetando capas.  
+7. **`lib/data/mappers/`:** Map→modelo sin Firebase; usar cuando servicio y repo deben compartir el mismo mapeo.

@@ -3,6 +3,7 @@ import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
 
+import '../mappers/product_firestore_mapper.dart';
 import '../models/models.dart';
 import 'firebase_service.dart';
 
@@ -48,7 +49,8 @@ class PurchaseFirestoreService {
   /// 2. Calcula [totalCost] y valida tramos (1–2, efectivo+banco si hay 2, ids únicos, suma exacta).
   /// 3. Por cada tramo: **lee** cuenta activa, comprueba `current_balance >= amountCop` de ese tramo
   ///    y que `account_type` coincida con el método del tramo.
-  /// 4. **Lee** cada documento de producto involucrado (ids del mapa agregado).
+  /// 4. **Lee** cada documento de producto involucrado (ids del mapa agregado) y lo
+  ///    materializa con [ProductFirestoreMapper.fromMap] para [maybeWeightedPricingAfterPurchase].
   /// 5. **Escribe** documento de compra (legacy primer tramo; tramos en subcolección
   ///    [collectionNamePaymentSplits]), detalle por ítem, **un** `update` por producto
   ///    (`stockUnits` + costo/precios si aplica) y `increment(-amountCop)` por cuenta.
@@ -188,7 +190,7 @@ class PurchaseFirestoreService {
           final productRef = productRefs[productId]!;
           final snap = productSnaps[productId]!;
           final data = snap.data()!;
-          final model = ProductModel.fromFirestore(data, productId);
+          final model = ProductFirestoreMapper.fromMap(data, productId);
 
           final update = <String, dynamic>{
             'stockUnits': FieldValue.increment(totals.totalUnits),

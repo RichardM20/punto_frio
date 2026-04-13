@@ -22,6 +22,7 @@ class FinancialAccountsController extends GetxController {
 
   StreamSubscription<List<FinancialAccountModel>>? _subscription;
 
+  /// Suscribe [watchActiveAccounts] para mantener [accounts] en vivo.
   @override
   void onInit() {
     super.onInit();
@@ -30,6 +31,7 @@ class FinancialAccountsController extends GetxController {
     });
   }
 
+  /// Cancela la suscripción al stream de cuentas.
   @override
   void onClose() {
     _subscription?.cancel();

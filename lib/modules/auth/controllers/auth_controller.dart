@@ -80,17 +80,19 @@ class AuthController extends GetxController {
     }
   }
 
-  Future logout() async {
+  /// Cierra sesión en Firebase y limpia dependencias de inventario/ventas del GetX.
+  Future<void> logout() async {
     LoggerService.info('AuthController', 'Cerrando sesión del usuario');
     await _authRepository.logout();
     InventoryBinding.clearUserSessionDependencies();
     LoggerService.success('AuthController', 'Sesión cerrada exitosamente');
   }
 
-  // Validaciones simples antes de llamar al repositorio
+  /// Comprueba email y contraseña no vacíos antes de [login].
   bool isValidLogin({required String email, required String password}) =>
       email.isNotEmpty && password.isNotEmpty;
 
+  /// Comprueba nombre, email y contraseña (mín. 6 caracteres) antes de [register].
   bool isValidRegister({
     required String name,
     required String email,

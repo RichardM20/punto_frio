@@ -22,6 +22,7 @@ class HistoryController extends GetxController {
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
+  /// Carga ventas del día actual al iniciar el controlador.
   @override
   void onInit() {
     super.onInit();
@@ -54,6 +55,7 @@ class HistoryController extends GetxController {
   /// Recarga el día seleccionado (pull-to-refresh).
   Future<void> refreshCurrentDay() => loadSalesForDay();
 
+  /// Suma de [SaleModel.totalFinal] del listado del día cargado.
   int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.totalFinal);
 
   /// Carga líneas de detalle y tramos de pago (subcolección o fallback desde [sale]).
