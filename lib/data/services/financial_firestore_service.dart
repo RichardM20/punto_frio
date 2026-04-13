@@ -3,7 +3,11 @@ import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 
 import '../models/account_type.dart';
+import '../models/transfer_balance_params.dart';
 import 'firebase_service.dart';
+
+/// Longitud máxima de [TransferBalanceParams.performedByName] tras `trim` (Firestore / abuso).
+const int kBalanceTransferPerformedByNameMaxLength = 120;
 
 /// Acceso de bajo nivel a la colección [collectionNameFinancialAccounts].
 ///
@@ -173,6 +177,126 @@ class FinancialFirestoreService {
           'is_active': false,
           'updated_at': FieldValue.serverTimestamp(),
         });
+      });
+    } on ValidationFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Mueve [TransferBalanceParams.amountCop] del origen al destino en `financial_accounts`.
+  ///
+  /// Orden en **una** transacción Firestore: lee origen y destino; valida existencia,
+  /// `is_active`, propiedad de [TransferBalanceParams.userId] y saldo suficiente;
+  /// aplica `FieldValue.increment` opuesto en cada cuenta y `updated_at`;
+  /// escribe un documento nuevo en [collectionNameBalanceTransfers] con `user_id`,
+  /// ids y montos, `performed_by_name` (ya normalizado con `trim`), `created_at`,
+  /// `note` opcional y nombres de cuenta tomados de los snapshots para listados.
+  ///
+  /// Si falla cualquier validación, no se confirma ni saldo ni registro (rollback conjunto).
+  ///
+  /// Parámetros:
+  /// [params] - Incluye cuentas, monto COP, usuario dueño y nombre de quien registra el movimiento.
+  ///
+  /// Retorna: [Future] al completar el commit transaccional.
+  ///
+  /// Lanza [ValidationFailure] si cuentas inválidas, origen = destino, monto `<= 0`,
+  /// saldo insuficiente, [TransferBalanceParams.performedByName] vacío o excede
+  /// [kBalanceTransferPerformedByNameMaxLength].
+  ///
+  /// Lanza otros [AppFailure] vía [FailureMapper] para errores de red o reglas de Firestore.
+  Future<void> transferBalance(TransferBalanceParams params) async {
+    final fromId = params.fromAccountId.trim();
+    final toId = params.toAccountId.trim();
+    if (fromId.isEmpty || toId.isEmpty) {
+      throw const ValidationFailure('Selecciona cuenta origen y destino.');
+    }
+    if (fromId == toId) {
+      throw const ValidationFailure('La cuenta destino debe ser distinta al origen.');
+    }
+    if (params.amountCop <= 0) {
+      throw const ValidationFailure('El monto debe ser mayor que cero.');
+    }
+    final performedBy = params.performedByName.trim();
+    if (performedBy.isEmpty) {
+      throw const ValidationFailure('Indica el nombre de quien registra la transferencia.');
+    }
+    if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
+      throw ValidationFailure(
+        'El nombre no puede superar $kBalanceTransferPerformedByNameMaxLength caracteres.',
+      );
+    }
+    final noteTrimmed = params.note?.trim();
+    final noteToStore =
+        (noteTrimmed != null && noteTrimmed.isNotEmpty) ? noteTrimmed : null;
+
+    try {
+      await _firebaseService.runTransaction((transaction) async {
+        final accountsCol = _firebaseService.firestore.collection(
+          collectionNameFinancialAccounts,
+        );
+        final transfersCol = _firebaseService.firestore.collection(
+          collectionNameBalanceTransfers,
+        );
+
+        final fromRef = accountsCol.doc(fromId);
+        final toRef = accountsCol.doc(toId);
+        final fromSnap = await transaction.get(fromRef);
+        final toSnap = await transaction.get(toRef);
+
+        if (!fromSnap.exists) {
+          throw const ValidationFailure('La cuenta origen no existe.');
+        }
+        if (!toSnap.exists) {
+          throw const ValidationFailure('La cuenta destino no existe.');
+        }
+
+        final fromData = fromSnap.data()!;
+        final toData = toSnap.data()!;
+
+        if (fromData['is_active'] != true) {
+          throw const ValidationFailure('La cuenta origen no está activa.');
+        }
+        if (toData['is_active'] != true) {
+          throw const ValidationFailure('La cuenta destino no está activa.');
+        }
+
+        _assertAccountOwnedByUser(fromData, params.userId);
+        _assertAccountOwnedByUser(toData, params.userId);
+
+        final balance = (fromData['current_balance'] as num?)?.toInt() ?? 0;
+        if (balance < params.amountCop) {
+          throw const ValidationFailure('Saldo insuficiente en la cuenta origen.');
+        }
+
+        final fromName = (fromData['name'] as String?)?.trim() ?? '';
+        final toName = (toData['name'] as String?)?.trim() ?? '';
+
+        transaction.update(fromRef, {
+          'current_balance': FieldValue.increment(-params.amountCop),
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+        transaction.update(toRef, {
+          'current_balance': FieldValue.increment(params.amountCop),
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+
+        final transferRef = transfersCol.doc();
+        final transferPayload = <String, dynamic>{
+          'user_id': params.userId,
+          'from_account_id': fromId,
+          'to_account_id': toId,
+          'amount_cop': params.amountCop,
+          'performed_by_name': performedBy,
+          'created_at': FieldValue.serverTimestamp(),
+          'from_account_name': fromName,
+          'to_account_name': toName,
+        };
+        if (noteToStore != null) {
+          transferPayload['note'] = noteToStore;
+        }
+        transaction.set(transferRef, transferPayload);
       });
     } on ValidationFailure {
       rethrow;
