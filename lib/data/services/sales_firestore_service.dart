@@ -114,7 +114,6 @@ class SalesFirestoreService {
           requiredUnitsByProduct: unitsByProduct,
         );
 
-        final first = params.paymentSplits.first;
         final saleRef = fs.collection(collectionNameSales).doc();
         transaction.set(saleRef, {
           'id': saleRef.id,
@@ -123,12 +122,7 @@ class SalesFirestoreService {
           'subtotal_before_discount': params.subtotalBeforeDiscount,
           'discount_amount': params.discountAmount,
           'total': params.total,
-          'payment_mode':
-              params.paymentSplits.length == 1 ? 'single' : 'split',
-          'payment_method': first.paymentMethod,
-          'payment_method_label': first.paymentMethodLabel,
-          'financial_account_id': first.financialAccountId.trim(),
-          'financial_account_name': first.financialAccountName,
+          'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
           'date': FieldValue.serverTimestamp(),
           'items_count': items.length,
           'description': items

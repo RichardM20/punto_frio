@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
 
@@ -66,14 +67,16 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
       ),
       actions: [
         TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo),
-          onPressed: () {
-            final int qty = int.tryParse(qtyController.text) ?? 0;
-            final int cost = int.tryParse(costController.text) ?? 0;
-
-            if (qty > 0) {
-              // Pasamos el costo al controlador
+        SizedBox(
+          width: 168,
+          child: PrimaryButton(
+            label: 'AGREGAR',
+            icon: Icons.add_shopping_cart,
+            color: Colors.indigo,
+            onPressed: () {
+              final int qty = int.tryParse(qtyController.text) ?? 0;
+              final int cost = int.tryParse(costController.text) ?? 0;
+              if (qty <= 0) return;
               controller.addProductToPurchase(
                 widget.product,
                 selectedType,
@@ -81,9 +84,8 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
                 cost,
               );
               Get.back();
-            }
-          },
-          child: const Text('AGREGAR', style: TextStyle(color: Colors.white)),
+            },
+          ),
         ),
       ],
     );

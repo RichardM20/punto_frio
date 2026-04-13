@@ -64,6 +64,33 @@ class StockMovementService {
     return unitsByProduct;
   }
 
+  /// Agrupa unidades de ingreso y costo COP por producto para **una compra**.
+  ///
+  /// Suma [CartItemModel.unitsToDeduct] y `cost ?? 0` por [CartItemModel.product.id].
+  /// Varias líneas del mismo SKU se fusionan **antes** del promedio ponderado al
+  /// registrar la compra en el servicio Firestore de compras.
+  ///
+  /// Retorna: `productId → (totalUnits, totalLineCostCop)`.
+  Map<String, ({int totalUnits, int totalLineCostCop})>
+  aggregatePurchaseLineTotalsByProduct(List<CartItemModel> items) {
+    final out = <String, ({int totalUnits, int totalLineCostCop})>{};
+    for (final item in items) {
+      final id = item.product.id;
+      final u = item.unitsToDeduct;
+      final c = item.cost ?? 0;
+      final prev = out[id];
+      if (prev == null) {
+        out[id] = (totalUnits: u, totalLineCostCop: c);
+      } else {
+        out[id] = (
+          totalUnits: prev.totalUnits + u,
+          totalLineCostCop: prev.totalLineCostCop + c,
+        );
+      }
+    }
+    return out;
+  }
+
   /// Verifica que haya suficiente stock disponible antes de confirmar una venta.
   ///
   /// Compara el stock actual de cada producto con las unidades requeridas

@@ -34,18 +34,33 @@ class PurchaseFirestoreService {
   /// **Costo total:** suma de `(item.cost ?? 0)` por línea; debe coincidir con la suma de
   /// [RegisterPurchaseParams.paymentSplits] (`[PaymentSplit.validateForPurchase]`).
   ///
+  /// **Promedio ponderado de costo (por producto):** antes de escribir, se lee cada producto
+  /// único del carrito. Por `productId` se agregan unidades y COP de línea
+  /// ([StockMovementService.aggregatePurchaseLineTotalsByProduct]). Si el nuevo
+  /// `costPerBoxCOP` derivado de [maybeWeightedPricingAfterPurchase] difiere del guardado
+  /// (**disparador B**), en el mismo `update` se persiste `costPerBoxCOP`. El mapa `prices`
+  /// solo se escribe si [RegisterPurchaseParams.applyWeightedRetailPrices] y el umbral
+  /// [RegisterPurchaseParams.weightedMinCostPerBoxDeltaCopForRetailPrices] lo permiten
+  /// (véase [kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices]).
+  ///
   /// Flujo transaccional:
   /// 1. [StockMovementService.validateItems] sobre [RegisterPurchaseParams.items].
   /// 2. Calcula [totalCost] y valida tramos (1–2, efectivo+banco si hay 2, ids únicos, suma exacta).
   /// 3. Por cada tramo: **lee** cuenta activa, comprueba `current_balance >= amountCop` de ese tramo
   ///    y que `account_type` coincida con el método del tramo.
-  /// 4. **Escribe** documento de compra (legacy primer tramo; tramos en subcolección
-  ///    [collectionNamePaymentSplits]), detalle por ítem, stock positivo
-  ///    y `increment(-amountCop)` por cuenta.
+  /// 4. **Lee** cada documento de producto involucrado (ids del mapa agregado).
+  /// 5. **Escribe** documento de compra (legacy primer tramo; tramos en subcolección
+  ///    [collectionNamePaymentSplits]), detalle por ítem, **un** `update` por producto
+  ///    (`stockUnits` + costo/precios si aplica) y `increment(-amountCop)` por cuenta.
+  ///
+  /// Retorna [RegisterPurchaseResult] con listas de nombres (precios recalculados vs solo costo).
   ///
   /// Lanza [ValidationFailure] si: tramos inválidos; cuenta inexistente/inactiva; saldo insuficiente
-  /// en alguna cuenta; tipo de cuenta incoherente con el método del tramo.
-  Future<void> registerPurchase(RegisterPurchaseParams params) async {
+  /// en alguna cuenta; tipo de cuenta incoherente con el método del tramo; producto del carrito
+  /// sin documento en inventario.
+  Future<RegisterPurchaseResult> registerPurchase(
+    RegisterPurchaseParams params,
+  ) async {
     try {
       final items = params.items;
       _stockMovementService.validateItems(items);
@@ -59,6 +74,11 @@ class PurchaseFirestoreService {
         splits: params.paymentSplits,
         totalCost: totalCost,
       );
+
+      final totalsByProduct = _stockMovementService
+          .aggregatePurchaseLineTotalsByProduct(items);
+      final recalculatedPriceProductNames = <String>[];
+      final updatedWeightedCostOnlyProductNames = <String>[];
 
       await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
@@ -105,19 +125,29 @@ class PurchaseFirestoreService {
           accountRefs.add(accountRef);
         }
 
-        final first = params.paymentSplits.first;
+        final productRefs = <String, DocumentReference<Map<String, dynamic>>>{};
+        final productSnaps = <String, DocumentSnapshot<Map<String, dynamic>>>{};
+        for (final productId in totalsByProduct.keys) {
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(productId);
+          productRefs[productId] = productRef;
+          final productSnap = await transaction.get(productRef);
+          if (!productSnap.exists) {
+            throw const ValidationFailure(
+              'Un producto del carrito no existe en inventario.',
+            );
+          }
+          productSnaps[productId] = productSnap;
+        }
+
         final purchaseRef = fs.collection(collectionNamePurchases).doc();
         transaction.set(purchaseRef, {
           'id': purchaseRef.id,
           'user_id': params.userId,
           'user_name': params.userName,
           'total_cost': totalCost,
-          'payment_mode':
-              params.paymentSplits.length == 1 ? 'single' : 'split',
-          'payment_method': first.paymentMethod,
-          'payment_method_label': first.paymentMethodLabel,
-          'financial_account_id': first.financialAccountId.trim(),
-          'financial_account_name': first.financialAccountName,
+          'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
           'date': FieldValue.serverTimestamp(),
           'items_count': items.length,
           'description': items
@@ -139,9 +169,6 @@ class PurchaseFirestoreService {
           final detailRef = purchaseRef
               .collection(collectionNameSalesDetail)
               .doc();
-          final productRef = fs.collection(collectionNameProduct).doc(
-            item.product.id,
-          );
 
           transaction.set(detailRef, {
             'id': detailRef.id,
@@ -153,10 +180,40 @@ class PurchaseFirestoreService {
             'subtotal': item.subtotal,
             'units_added': item.unitsToDeduct,
           });
+        }
 
-          transaction.update(productRef, {
-            'stockUnits': FieldValue.increment(item.unitsToDeduct),
-          });
+        for (final entry in totalsByProduct.entries) {
+          final productId = entry.key;
+          final totals = entry.value;
+          final productRef = productRefs[productId]!;
+          final snap = productSnaps[productId]!;
+          final data = snap.data()!;
+          final model = ProductModel.fromFirestore(data, productId);
+
+          final update = <String, dynamic>{
+            'stockUnits': FieldValue.increment(totals.totalUnits),
+          };
+
+          final outcome = maybeWeightedPricingAfterPurchase(
+            productFromDoc: model,
+            stockUnitsBefore: model.stockUnits,
+            purchaseTotalUnits: totals.totalUnits,
+            purchaseTotalLineCostCop: totals.totalLineCostCop,
+            applyRetailPricesFromWeightedCost: params.applyWeightedRetailPrices,
+            minCostPerBoxDeltaCopForRetailPrices:
+                params.weightedMinCostPerBoxDeltaCopForRetailPrices,
+          );
+          if (outcome != null) {
+            update['costPerBoxCOP'] = outcome.newCostPerBoxCOP;
+            if (outcome.newPricesMap != null) {
+              update['prices'] = outcome.newPricesMap;
+              recalculatedPriceProductNames.add(model.name);
+            } else {
+              updatedWeightedCostOnlyProductNames.add(model.name);
+            }
+          }
+
+          transaction.update(productRef, update);
         }
 
         for (var i = 0; i < params.paymentSplits.length; i++) {
@@ -168,6 +225,14 @@ class PurchaseFirestoreService {
           });
         }
       });
+
+      recalculatedPriceProductNames.sort();
+      updatedWeightedCostOnlyProductNames.sort();
+      return RegisterPurchaseResult(
+        recalculatedPriceProductNames: recalculatedPriceProductNames,
+        updatedWeightedCostOnlyProductNames:
+            updatedWeightedCostOnlyProductNames,
+      );
     } on AppFailure {
       rethrow;
     } catch (e, stack) {
@@ -190,7 +255,9 @@ class PurchaseFirestoreService {
   /// Nota: El filtro por día puede requerer índice compuesto `date` + `orderBy` en consola Firebase.
   Future<List<Map<String, dynamic>>> getPurchases({DateTime? onDate}) async {
     try {
-      final col = _firebaseService.firestore.collection(collectionNamePurchases);
+      final col = _firebaseService.firestore.collection(
+        collectionNamePurchases,
+      );
       late final QuerySnapshot<Map<String, dynamic>> snapshot;
 
       if (onDate == null) {
@@ -221,7 +288,9 @@ class PurchaseFirestoreService {
   /// Retorna: Lista de mapas listos para [PurchaseDetailModel.fromFirestore].
   ///
   /// Lanza [AppFailure] mapeado si falla la lectura (red, permisos).
-  Future<List<Map<String, dynamic>>> getPurchaseDetails(String purchaseId) async {
+  Future<List<Map<String, dynamic>>> getPurchaseDetails(
+    String purchaseId,
+  ) async {
     try {
       final snapshot = await _firebaseService.firestore
           .collection(collectionNamePurchases)

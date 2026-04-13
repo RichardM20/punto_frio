@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
+import '../../inventory/controllers/inventory_controller.dart';
+
 /// Controlador del flujo de compras/surtido para aumentar inventario.
 ///
 /// Soporta uno o dos tramos de pago ([purchasePaymentSplits]); en mixto, efectivo + banco.
@@ -17,6 +19,9 @@ class PurchaseController extends GetxController {
 
   /// Tramos desde los que se debita el costo (máx. 2 en UI).
   final RxList<PaymentSplit> purchasePaymentSplits = <PaymentSplit>[].obs;
+
+  /// Si es `false`, la compra puede actualizar `costPerBoxCOP` por promedio pero **no** el mapa `prices`.
+  final RxBool applyWeightedRetailPricesOnPurchase = true.obs;
 
   /// Suma de tramos igual a [totalPurchaseCost] y al menos un tramo.
   bool get purchasePaymentsMatchTotal {
@@ -72,6 +77,31 @@ class PurchaseController extends GetxController {
   int get totalPurchaseCost =>
       purchaseItems.fold(0, (sum, item) => sum + (item.cost ?? 0));
 
+  /// Vista previa local de costo/precios por producto (misma regla que el servicio de compra).
+  ///
+  /// Usa [InventoryController.products] para stock y costo actuales; si un id no está en
+  /// inventario, cae al [CartItemModel.product] del carrito. Puede desalinearse del
+  /// servidor solo si otro cliente cambió el mismo producto al mismo tiempo.
+  List<PurchaseWeightedPreviewRow> computeWeightedPurchasePreview() {
+    if (purchaseItems.isEmpty) return const [];
+    final agg = Get.find<StockMovementService>()
+        .aggregatePurchaseLineTotalsByProduct(purchaseItems.toList());
+    final byId = <String, ProductModel>{};
+    for (final p in InventoryController.to.products) {
+      byId[p.id] = p;
+    }
+    for (final item in purchaseItems) {
+      byId.putIfAbsent(item.product.id, () => item.product);
+    }
+    return buildWeightedPurchasePreview(
+      aggregated: agg,
+      productById: byId,
+      applyRetailPrices: applyWeightedRetailPricesOnPurchase.value,
+      minCostDeltaForRetailPrices:
+          kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
+    );
+  }
+
   void removeItem(int index) {
     final productName = purchaseItems[index].product.name;
     LoggerService.warning(
@@ -86,6 +116,9 @@ class PurchaseController extends GetxController {
   }
 
   /// Confirma la compra con 1–2 tramos cuya suma coincide con el costo total.
+  ///
+  /// Tras el éxito, el snackbar resume precios recalculados y/o solo costo por caja
+  /// (`RegisterPurchaseResult`).
   Future<void> confirmPurchase() async {
     if (purchaseItems.isEmpty) {
       LoggerService.warning(
@@ -127,9 +160,10 @@ class PurchaseController extends GetxController {
 
     try {
       isProcessing.value = true;
-      await _repository.savePurchase(
+      final result = await _repository.savePurchase(
         purchaseItems.toList(),
         paymentSplits: purchasePaymentSplits.toList(),
+        applyWeightedRetailPrices: applyWeightedRetailPricesOnPurchase.value,
       );
       LoggerService.success(
         'PurchaseController',
@@ -138,9 +172,23 @@ class PurchaseController extends GetxController {
       purchaseItems.clear();
       purchasePaymentSplits.clear();
       Get.back();
+      final priceNames = result.recalculatedPriceProductNames;
+      final costOnlyNames = result.updatedWeightedCostOnlyProductNames;
+      final parts = <String>[];
+      if (priceNames.isNotEmpty) {
+        parts.add(
+          'Precios de venta actualizados (nuevo costo): ${priceNames.join(', ')}.',
+        );
+      }
+      if (costOnlyNames.isNotEmpty) {
+        parts.add(
+          'Costo por caja actualizado sin cambiar precios: ${costOnlyNames.join(', ')}.',
+        );
+      }
+      final extra = parts.isEmpty ? '' : '\n\n${parts.join('\n')}';
       CustomSnackbar.showSuccess(
         title: 'Éxito',
-        message: 'Inventario actualizado',
+        message: 'Inventario actualizado.$extra',
       );
     } catch (e) {
       LoggerService.error(

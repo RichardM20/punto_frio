@@ -2,7 +2,9 @@
 
 Normas **estables de ingeniería** para este repo. El **estado del producto, backlog y decisiones funcionales** viven en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) en la raíz del proyecto.
 
-**Última revisión:** 11 de abril de 2026.
+**Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
+
+**Última revisión:** 12 de abril de 2026.
 
 ---
 

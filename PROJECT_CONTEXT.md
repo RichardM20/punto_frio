@@ -1,7 +1,7 @@
 # 📘 CONTEXTO DEL PROYECTO — inventario productos
 
 **Documento principal** de contexto funcional, estado implementado/pendiente y backlog. Actualizarlo cuando cambie el producto o las prioridades. Las **normas de arquitectura, carpetas, capas y tamaño de archivos** están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).  
-**Última revisión:** 11 de abril de 2026.
+**Última revisión:** 12 de abril de 2026.
 
 **Roadmap futuro — pantalla de reportes / dashboard** (ventas y compras por día/semana/mes, KPIs, evolución hacia utilidad): [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
 
@@ -22,6 +22,19 @@ Resumen de decisiones y piezas añadidas o alineadas en este frente (para onboar
 - **Historial — hojas de detalle de venta/compra:** **`RoundedDraggableSheetShell`** + **`SheetDragHandle`** (`rounded_draggable_sheet_shell.dart`): márgenes, esquinas redondeadas, barrita superior, **título fijo** y cuerpo en **`Expanded`** con scroll. **`DetailSaleModal`** y **`PurchaseDetailSheet`** usan este shell, **`CustomScrollView`** + **`DocumentLineDetailCard`**; apertura con **`Get.bottomSheet`** `isScrollControlled: true` y **`backgroundColor: Colors.transparent`** (`history_sale_card` / `purchase_card`). Pie **Cerrar** con **`OutlinedPrimaryButton`** y **`clearDetails()`** en ambos controladores de historial.
 - **Modelos de línea de detalle (historial):** **`SaleDetailModel`** y **`PurchaseDetailModel`** exponen **`presentationLabel`** (`UnitType`), **`temperatureDisplayLabel`** (`Temperature.label`), **`historyDetailMetaLine`** (frases explícitas: presentación, temperatura, cantidad en presentación, impacto en inventario). **`DocumentLineDetailCard`** (`document_line_detail_card.dart`) muestra nombre + monto y parte **`metaLine`** por el separador **` · `** en **chips** (`_DetailMetaChip`). **`HistoryDetailSectionTitle`** para títulos de sección dentro del scroll (p. ej. productos).
 - **Layout resúmenes de carrito:** en **`DetailSumaryCart`** y **`SalesSummary`**, las listas van con **`ListView.builder(shrinkWrap: true, physics: NeverScrollableScrollPhysics())`** dentro del **`SingleChildScrollView`** — **no** usar **`Expanded`** / **`Flexible`** como hijo directo de un **`Column`** dentro de scroll sin altura acotada (evita asserts del render tree).
+
+### Promedio ponderado al comprar, precios y vista previa (implementado)
+
+- **Dominio:** `lib/data/models/weighted_average_pricing.dart` — `weightedUnitCostCop` (promedio mitad arriba), `costPerBoxCOPFromUnitCostCop`, `buildSuggestedPricesMap`, `maybeWeightedPricingAfterPurchase`; **`kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices`** (500 COP): solo escribe `prices` si `|Δ costo por caja| ≥` umbral y el switch de UI lo permite; siempre puede persistirse el nuevo **`costPerBoxCOP`** cuando el promedio difiere (**disparador B**). Con `costPerBoxCOP == 0` y stock previo, **`C_u = 0`** en la fórmula.
+- **Vista previa (DTO):** `purchase_weighted_preview.dart` — `PurchaseWeightedPreviewRow`, `PurchaseWeightedPreviewRetailEffect`, `buildWeightedPurchasePreview` (mismas reglas que servidor para estimación local).
+- **Contrato compra:** `RegisterPurchaseParams` — `applyWeightedRetailPrices`, `weightedMinCostPerBoxDeltaCopForRetailPrices`; `RegisterPurchaseResult` — `recalculatedPriceProductNames`, `updatedWeightedCostOnlyProductNames` (snackbar post-confirmación).
+- **Agregación por SKU en el ticket:** `StockMovementService.aggregatePurchaseLineTotalsByProduct` (unidades + COP de línea antes de un solo `update` por producto).
+- **Firestore:** `PurchaseFirestoreService.registerPurchase` — lectura de productos únicos **antes** de escrituras; `update` con `stockUnits` + opcional `costPerBoxCOP` / `prices`.
+- **Controller:** `PurchaseController` — `computeWeightedPurchasePreview()` mezcla **`InventoryController.products`** (stock/costo en vivo) con carrito; **`applyWeightedRetailPricesOnPurchase`** enlazado al switch del resumen.
+- **UI resumen (`DetailSumaryCart`):** switch «Actualizar precios de venta con el nuevo costo» (texto con umbral 500 COP); **`PurchaseWeightedPreviewSection`** — tarjeta compacta con resumen global, lista **solo de productos cuyo costo por caja cambiaría**; cada fila abre **`showPurchaseWeightedPreviewProductDialog`**; pie con cantidad de productos del carrito **sin** cambio de costo.
+- **Modal de detalle:** `showPurchaseWeightedPreviewProductDialog` en `purchase_weighted_preview_section.dart` — cabecera con nombre + **etiquetas** de tendencia (**Costo:** sube / baja / igual / sin cambio; **Precios:** suben / bajan / suben y bajan / igual / sin cambio, según agregado de las 6 celdas); cuerpo con stock, línea de costo con icono, texto de efecto; **tabla** Presentación × temperatura con columnas **Actual** y **Nuevo** (`.toCOP`) cuando hay recálculo de precios. **Sin tabla de precios**, el `Dialog` usa **`Column` `mainAxisSize.min`** para no dejar altura vacía; **con tabla**, cuerpo en scroll con tope 620 px.
+- **Tests:** `test/weighted_average_pricing_test.dart`, `test/purchase_weighted_preview_test.dart`.
+- **Evolutivo pendiente:** flag por producto «precios bloqueados»; umbral COP editable desde ajustes (hoy constante en código).
 
 ---
 
@@ -96,6 +109,8 @@ Resumen aquí; **detalle normativo** (nuevo módulo, límites de líneas, checkl
 
 **Compras:** documento raíz con `total_cost`, detalle en subcolección reutilizando la misma convención que detalle de ventas (`collectionNameSalesDetail`); cada línea incluye `units_added` (incremento de stock).
 
+**Compra y costo referencial:** promedio ponderado por `productId` (líneas del mismo SKU fusionadas), disparadores B/C, persistencia de `costPerBoxCOP` y reglas de `prices` descritas arriba en **Promedio ponderado al comprar…**; feedback en `RegisterPurchaseResult`.
+
 ---
 
 ## 🗂️ Estructura de carpetas (referencia)
@@ -121,7 +136,7 @@ lib/
 │   ├── financial/              # FinancialAccountsController, FinancialAccountsSection, diálogos cuenta, AccountChip
 │   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct, product_form_page_detail)
 │   ├── sales/                  # history_sales_page, HistoryController, carrito/resumen/historial (widgets asociados)
-│   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, widgets carrito/resumen
+│   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, carrito/resumen, purchase_weighted_preview_section (+ modal)
 │   ├── debts/                  # placeholder (barrel mínimo; feature pendiente)
 │   └── transactions/           # reservado (barrel mínimo; sin implementación aún)
 ├── firebase_options.dart
@@ -157,10 +172,10 @@ lib/
 
 - Surtido con costo por línea, validación de ítems, **uno o dos tramos** desde resumen (misma UX que ventas).
 - **`RegisterPurchaseParams`:** carrito, usuario, **`paymentSplits`**.
-- **`PurchaseFirestoreService.registerPurchase`:** transacción con saldo **por tramo**, incremento de `stockUnits`, decrementos de `current_balance` por cuenta, tramos en subcolección **`payment_splits`** (no array en el padre en docs nuevos).
+- **`PurchaseFirestoreService.registerPurchase`:** transacción con saldo **por tramo**, lectura de productos únicos del carrito, **un** `update` por producto (`stockUnits` + opcional `costPerBoxCOP`/`prices` si aplica promedio ponderado), decrementos de `current_balance` por cuenta, tramos en subcolección **`payment_splits`** (no array en el padre en docs nuevos). Retorna `RegisterPurchaseResult` para mensaje de precios recalculados.
 - **`PurchaseFirestoreService`:** `getPurchases`, **`getPurchaseDetails(purchaseId)`** (subcolección `details`), **`getPurchasePaymentSplits(purchaseId)`**.
 - **`PurchaseRepository`:** `getPurchases` → `List<PurchaseModel>`, `getPurchaseDetails` → `List<PurchaseDetailModel>`, **`getPurchasePaymentSplits`** (mapas solo en servicio).
-- **UI compras:** flujo de registro con widgets de carrito/resumen (**`AddPurchaseProduct`**, banners de resumen/revisión, **`PurchaseReviewSummaryBar`**, **`DetailSumaryCart`** — lista `shrinkWrap` dentro de scroll, sin `Expanded` ilegal), etc. **UI historial compras:** **`PurchaseHistoryController`** (`InventoryBinding`), **`PurchaseHistoryPage`**, tarjetas **`PurchaseCard`**, **`PurchaseDetailSheet`** (mismo patrón visual que detalle de venta); entrada desde **`PurchasePage`** (AppBar historial).
+- **UI compras:** flujo de registro con widgets de carrito/resumen (**`AddPurchaseProduct`**, banners de resumen/revisión, **`PurchaseReviewSummaryBar`**, **`DetailSumaryCart`** — lista `shrinkWrap` dentro de scroll, sin `Expanded` ilegal; switch actualizar precios; **`PurchaseWeightedPreviewSection`** + **`showPurchaseWeightedPreviewProductDialog`**: resumen compacto de productos con cambio de costo, detalle en modal con tabla Actual/Nuevo y etiquetas de tendencia). **UI historial compras:** **`PurchaseHistoryController`** (`InventoryBinding`), **`PurchaseHistoryPage`**, tarjetas **`PurchaseCard`**, **`PurchaseDetailSheet`** (mismo patrón visual que detalle de venta); entrada desde **`PurchasePage`** (AppBar historial).
 
 ### Finanzas
 
@@ -187,6 +202,7 @@ lib/
 - **Reportes de utilidad neta**; descuento en métricas de ingresos.
 - **Roles** (dueño/ayudante), exportaciones PDF/CSV, tests automatizados.
 - Informes agregados que distingan ventas con `payment_mode` / múltiples filas por `payment_splits`.
+- **Post–promedio ponderado:** pendiente flag por producto «precios bloqueados» y umbral COP configurable en UI (hoy 500 fijo en `kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices`).
 
 ---
 
@@ -219,7 +235,8 @@ lib/
 | Producto / stock UI | `product_model.dart` — `costPerBoxCOP`, umbrales, desglose 24/6/unidad, `needsRestock`, márgenes `grossMarginCOP`. |
 | Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `build_stock_breakdown_table.dart`, `build_margin_matrix.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
 | Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + doc + subcolección **`payment_splits`** + `details`; **`getSalePaymentSplits`**. `payment_split.dart` — **`validateForSale`** (sin suma = total). `sales_controller.dart` — **`salePaymentsMatchTotal`** (solo 1–2 tramos). |
-| Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase`, `getPurchases`, `getPurchaseDetails`; validación de saldo. |
+| Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase` (promedio ponderado costo/precios), `getPurchases`, `getPurchaseDetails`; validación de saldo. `weighted_average_pricing.dart`, `purchase_weighted_preview.dart`, `register_purchase_params.dart` (`RegisterPurchaseResult`), `StockMovementService.aggregatePurchaseLineTotalsByProduct`. |
+| Vista previa compra | `purchase_weighted_preview_section.dart` — `PurchaseWeightedPreviewSection`, `showPurchaseWeightedPreviewProductDialog`; `PurchaseController.computeWeightedPurchasePreview`. |
 | Modelos compra | `purchase_models.dart` (`PurchaseModel`), `purchase_detail_model.dart` (`PurchaseDetailModel`). |
 | Historial compras UI | `purchase_history_page.dart`, `purchase_history_controller.dart`, `purchase_card.dart`, `purchase_detail_sheet.dart` (`RoundedDraggableSheetShell`, `DetailPaymentSplitsList`, `DocumentLineDetailCard`, `PurchaseDetailModel.historyDetailMetaLine`). |
 | Selector pago + cuenta | `payment_method_account_selector.dart` (core), usa `FinancialAccountsController`. |
@@ -259,13 +276,13 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 ### Prioridad baja
 
 - [ ] Dashboard ejecutivo, export PDF/CSV, roles dueño/ayudante (fases 4–5 en [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md)).
-- [ ] Tests stock/moneda; revisión de índices Firestore para históricos.
+- [ ] Ampliar tests (stock/moneda, más casos de compra); revisión de índices Firestore para históricos. *Base:* `weighted_average_pricing_test.dart`, `purchase_weighted_preview_test.dart`.
 - [ ] `toFirestore` en `FinancialAccountModel` si se edita cuenta desde cliente sin servicio dedicado.
 - [ ] Ledger `financial_movements` solo si aparecen ajustes sin venta/compra.
 
 ### Ya cubierto (no reabrir como tarea nueva)
 
-Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` (centrado inventario + métricas panel cuentas), **`PaymentMethodAccountSelector`**, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`PurchaseModel` / `PurchaseDetailModel`** (incl. `historyDetailMetaLine`), **`getPurchases` / `getPurchaseDetails`**, historial compras/ventas con **filtro por día** y **`pickCalendarDayForFilter`**, modales de detalle con **`RoundedDraggableSheetShell`** y líneas en **`DocumentLineDetailCard`**, modal de tramo con **total/restante sugerido**, **`flutter_localizations` + `initializeDateFormatting('es')` en `main`**, **`SaleModel`** con descuento y cuenta, **`SalesController`** sin exigir suma de pagos = total, **inventario: `CardInventoryProduct` + `product_form_page_detail` + desglose por presentación + badge reabastecer + grid uniforme**, **módulo `financial/`** separado de **`home/`**, **shell `HomePage` con rail / bottom bar responsivo**, widgets de **historial ventas** (`HistorySaleCard`, lista, banner día) y **compras** (tarjetas, carrito/resumen en flujo de registro, layout scroll seguro en `SalesSummary` / `DetailSumaryCart`), **`FinancialFirestoreService.watchActiveAccounts` → mapas**, documentación `///` en capas tocadas.
+Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` (centrado inventario + métricas panel cuentas), **`PaymentMethodAccountSelector`**, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`PurchaseModel` / `PurchaseDetailModel`** (incl. `historyDetailMetaLine`), **`getPurchases` / `getPurchaseDetails`**, historial compras/ventas con **filtro por día** y **`pickCalendarDayForFilter`**, modales de detalle con **`RoundedDraggableSheetShell`** y líneas en **`DocumentLineDetailCard`**, modal de tramo con **total/restante sugerido**, **`flutter_localizations` + `initializeDateFormatting('es')` en `main`**, **`SaleModel`** con descuento y cuenta, **`SalesController`** sin exigir suma de pagos = total, **inventario: `CardInventoryProduct` + `product_form_page_detail` + desglose por presentación + badge reabastecer + grid uniforme**, **módulo `financial/`** separado de **`home/`**, **shell `HomePage` con rail / bottom bar responsivo**, widgets de **historial ventas** (`HistorySaleCard`, lista, banner día) y **compras** (tarjetas, carrito/resumen en flujo de registro, layout scroll seguro en `SalesSummary` / `DetailSumaryCart`), **promedio ponderado al comprar** (`weighted_average_pricing`, transacción compra, vista previa + modal, tests unitarios base), **`FinancialFirestoreService.watchActiveAccounts` → mapas**, documentación `///` en capas tocadas.
 
 ---
 
