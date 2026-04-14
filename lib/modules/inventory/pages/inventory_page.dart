@@ -36,10 +36,7 @@ class InventoryPage extends GetView<InventoryController> {
                     'Gestiona cuentas y saldos aquí. Para ver y buscar productos, '
                     'usa la pestaña «Productos» en el menú.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade800,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade800),
                   ),
                 ),
               ),

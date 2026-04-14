@@ -4,13 +4,13 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 ///
 /// Los documentos viven en la subcolección de detalle bajo cada compra; los campos
 /// coinciden con la escritura en [PurchaseFirestoreService.registerPurchase]
-/// (`units_added`, `subtotal`, presentación, temperatura).
+/// (`units_added`, `total_cost`, presentación, temperatura).
 class PurchaseDetailModel {
   final String id;
   final String productId;
   final String productName;
   final int quantity;
-  final int subtotal;
+  final int totalCost;
   final String temperature;
   final String unitType;
 
@@ -23,7 +23,7 @@ class PurchaseDetailModel {
     required this.productId,
     required this.productName,
     required this.quantity,
-    required this.subtotal,
+    required this.totalCost,
     required this.temperature,
     required this.unitType,
     required this.unitsAdded,
@@ -37,7 +37,7 @@ class PurchaseDetailModel {
       productId: data['product_id'] as String? ?? '',
       productName: data['product_name'] as String? ?? '',
       quantity: (data['quantity'] as num?)?.toInt() ?? 0,
-      subtotal: (data['subtotal'] as num?)?.toInt() ?? 0,
+      totalCost: (data['total_cost'] as num?)?.toInt() ?? 0,
       temperature: data['temperature'] as String? ?? '',
       unitType: data['unit_type'] as String? ?? '',
       unitsAdded: (data['units_added'] as num?)?.toInt() ?? 0,

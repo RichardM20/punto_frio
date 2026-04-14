@@ -1,11 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/widgets/app_version_label.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Muestra quién tiene la sesión abierta; se actualiza con [AuthFirebaseService.authStateChanges].
 class LoggedUserIndicator extends StatelessWidget {
-  const LoggedUserIndicator.rail({super.key}) : _layout = _LoggedUserLayout.rail;
+  const LoggedUserIndicator.rail({super.key})
+    : _layout = _LoggedUserLayout.rail;
 
   const LoggedUserIndicator.mobileBar({super.key})
     : _layout = _LoggedUserLayout.mobileBar;
@@ -57,6 +59,9 @@ class _RailBody extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
+          const AppVersionLabel(
+            style: TextStyle(fontSize: 11, color: Colors.white),
+          ),
         ],
       ),
     );
@@ -89,6 +94,9 @@ class _MobileBarBody extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+            ),
+            const AppVersionLabel(
+              style: TextStyle(fontSize: 10, color: Colors.white),
             ),
           ],
         ),

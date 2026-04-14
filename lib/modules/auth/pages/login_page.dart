@@ -100,6 +100,7 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: () => Get.toNamed(Routes.REGISTER),
                   child: const Text('¿No tienes cuenta? Regístrate aquí'),
                 ),
+                const AppVersionLabel(),
               ],
             ),
           ),

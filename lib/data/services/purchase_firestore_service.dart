@@ -179,7 +179,7 @@ class PurchaseFirestoreService {
             'quantity': item.quantity,
             'unit_type': item.unitType.value,
             'temperature': item.temperature.value,
-            'subtotal': item.subtotal,
+            'total_cost': item.cost,
             'units_added': item.unitsToDeduct,
           });
         }

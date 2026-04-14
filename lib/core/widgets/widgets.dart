@@ -1,4 +1,5 @@
 export 'logged_user_indicator.dart';
+export 'app_version_label.dart';
 export 'custom_dropdown_hide_underline.dart';
 export 'custom_snackbars.dart';
 export 'custom_text_field.dart';

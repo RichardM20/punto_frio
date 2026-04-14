@@ -43,6 +43,7 @@ class HomePage extends GetView<HomeController> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const LoggedUserIndicator.mobileBar(),
+
                   HomeBottomNavigationBar(
                     currentIndex: controller.currentIndex.value,
                     onTap: controller.changeIndex,
