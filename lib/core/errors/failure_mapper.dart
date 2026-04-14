@@ -9,6 +9,11 @@ class FailureMapper {
 
   /// Mapea cualquier objeto lanzado a un [AppFailure] estable para la UI.
   static AppFailure fromAny(Object error, {StackTrace? stackTrace}) {
+    final unboxed = _tryUnboxConvertedFutureError(error);
+    if (unboxed != null && !identical(unboxed.error, error)) {
+      return fromAny(unboxed.error, stackTrace: unboxed.stackTrace ?? stackTrace);
+    }
+
     debugPrint('[FailureMapper] error: $error, stackTrace: $stackTrace');
     if (error is AppFailure) {
       return error;
@@ -91,5 +96,30 @@ class FailureMapper {
 
   static String _cleanExceptionPrefix(String raw) {
     return raw.replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
+  }
+
+  /// En Web, Firestore puede encapsular errores Dart en "converted Future".
+  ///
+  /// Si aparece ese contenedor, recupera `error` y `stack` internos para poder
+  /// mapear el fallo real (p. ej. [ValidationFailure]) y no un "UnknownFailure".
+  static ({Object error, StackTrace? stackTrace})?
+  _tryUnboxConvertedFutureError(Object error) {
+    final raw = error.toString();
+    if (!raw.contains('converted Future')) return null;
+
+    try {
+      final dynamic boxed = error;
+      final dynamic innerError = boxed.error;
+      final dynamic innerStack = boxed.stack;
+      if (innerError is! Object) return null;
+      return (
+        error: innerError,
+        stackTrace: innerStack is StackTrace
+            ? innerStack
+            : (innerStack is String ? StackTrace.fromString(innerStack) : null),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }
