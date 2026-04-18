@@ -45,6 +45,10 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: LayoutService.dialogMaxWidth(context),
+        vertical: 24,
+      ),
       backgroundColor: Colors.white,
       title: Text(
         'Surtir ${widget.product.name}',
@@ -76,17 +80,22 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
         ],
       ),
       actions: [
-        PrimaryButton(
-          label: 'AGREGAR',
-          icon: Icons.add_shopping_cart,
-          onPressed: _addProductToPurchase,
+        SizedBox(
+          width: 140,
+          child: PrimaryButton(
+            label: 'AGREGAR',
+            icon: Icons.add_shopping_cart,
+            onPressed: _addProductToPurchase,
+          ),
         ),
-        const SizedBox(height: 12),
 
-        OutlinedPrimaryButton(
-          label: 'CANCELAR',
-          icon: Icons.close,
-          onPressed: Get.back,
+        SizedBox(
+          width: 140,
+          child: OutlinedPrimaryButton(
+            label: 'CANCELAR',
+            icon: Icons.close,
+            onPressed: Get.back,
+          ),
         ),
       ],
     );

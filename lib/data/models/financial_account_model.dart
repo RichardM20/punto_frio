@@ -56,27 +56,15 @@ class FinancialAccountModel {
     return 'FinancialAccountModel(id: $id, name: $name, accountType: $accountType, currentBalance: $currentBalance, isActive: $isActive, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
+  /// Igualdad por **solo** [id]: el saldo y las fechas cambian con el stream de
+  /// Firestore; si [==] incluyera esos campos, [DropdownButton] rompería al no
+  /// encontrar el [value] entre los `DropdownMenuItem` tras una actualización.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is FinancialAccountModel &&
-        other.id == id &&
-        other.name == name &&
-        other.accountType == accountType &&
-        other.currentBalance == currentBalance &&
-        other.isActive == isActive &&
-        other.createdAt == createdAt &&
-        other.updatedAt == updatedAt;
+    return other is FinancialAccountModel && other.id == id;
   }
 
   @override
-  int get hashCode {
-    return id.hashCode ^
-        name.hashCode ^
-        accountType.hashCode ^
-        currentBalance.hashCode ^
-        isActive.hashCode ^
-        createdAt.hashCode ^
-        updatedAt.hashCode;
-  }
+  int get hashCode => id.hashCode;
 }

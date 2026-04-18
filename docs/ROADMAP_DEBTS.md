@@ -19,11 +19,23 @@
 | Cierre | Si `remaining_amount == 0`, cerrar deuda y crear documento en `sales` con lineas fiadas y pagos acumulados. |
 | Historial | Ver detalle de deuda: lineas, abonos, estado, fecha creacion/cierre y venta asociada. |
 
+**Ya en código (MVP funcional + refactor transversal):**
+- Constantes Firestore `debtors`, `debts`, `lines`, `payments` y modelos/DTOs en `lib/data/models/`.
+- `DebtFirestoreService`: `createDebtor`, `watchDebtors`, `watchDebts`, `createDebt` (stock + deuda), `registerDebtPayment` (cuenta + cierre + venta ledger en una transacción; **lecturas antes de escrituras**), `getDebtMap`, `getDebtLines`, `getDebtPayments`.
+- `DebtRepository` tipado; `DebtsController`, `CreateDebtController`, `DebtDetailController`.
+- UI: pestaña **Deudores** en el home, `DebtsPage`, `CreateDebtPage`, `DebtDetailPage`; rutas `Routes.DEBT_CREATE`, `Routes.DEBT_DETAIL` / `Routes.debtDetailPath`; bindings `CreateDebtBinding`, `DebtDetailBinding`, `_ensureDebtDependencies`.
+- Helpers compartidos y `recordSaleLedgerOnly`: [`docs/REFACTOR_TRANSACCIONES_CUENTAS_Y_VENTAS.md`](REFACTOR_TRANSACCIONES_CUENTAS_Y_VENTAS.md) §8.
+- Test: `test/debt_flow_fake_firestore_test.dart`.
+
+**Pendiente típico de despliegue:** reglas e índices Firestore para las colecciones nuevas (y query `payments` por `created_at` si la consola lo exige). Fase 5 del roadmap (pulido UX, filtros avanzados, edición de deudor, etc.) sigue abierta.
+
 ---
 
 ## 2. Arquitectura y capas (obligatorio)
 
 Flujo: **Controller -> Repository -> Service -> Firestore**
+
+**Refactor transversal (cuentas, stock, shape de `sales`):** antes de duplicar validaciones de `financial_accounts` o la escritura de ventas, seguir la guía [`docs/REFACTOR_TRANSACCIONES_CUENTAS_Y_VENTAS.md`](REFACTOR_TRANSACCIONES_CUENTAS_Y_VENTAS.md) (helpers compartidos y venta sin segundo descuento de inventario).
 
 ### 2.1 Modelos (`lib/data/models/`)
 - `DebtorModel` (deudor).

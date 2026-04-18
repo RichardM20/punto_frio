@@ -10,7 +10,7 @@ class HomeNavDestination {
   final String label;
 }
 
-/// Destinos del shell principal: inventario, productos, ventas, compras.
+/// Destinos del shell principal: inventario, productos, ventas, compras, deudores.
 const List<HomeNavDestination> kHomeNavDestinations = [
   HomeNavDestination(icon: Icons.inventory, label: 'Inventario'),
   HomeNavDestination(icon: Icons.grid_view, label: 'Productos'),

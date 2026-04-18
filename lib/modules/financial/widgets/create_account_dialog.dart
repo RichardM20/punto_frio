@@ -100,16 +100,22 @@ class _CreateAccountDialogContentState
         ),
       ),
       actions: [
-        PrimaryButton(
-          label: 'GUARDAR',
-          icon: Icons.save,
-          onPressed: _createAccount,
+        SizedBox(
+          width: 140,
+          child: PrimaryButton(
+            label: 'GUARDAR',
+            icon: Icons.save,
+            onPressed: _createAccount,
+          ),
         ),
-        const SizedBox(height: 12),
-        OutlinedPrimaryButton(
-          label: 'CANCELAR',
-          icon: Icons.close,
-          onPressed: () => Get.back(),
+
+        SizedBox(
+          width: 140,
+          child: OutlinedPrimaryButton(
+            label: 'CANCELAR',
+            icon: Icons.close,
+            onPressed: () => Get.back(),
+          ),
         ),
       ],
     );

@@ -13,6 +13,15 @@ abstract class Routes {
   static const PRODUCTFORMPAGE = '/product_form_page';
   static const BALANCE_TRANSFER = '/balance_transfer';
   static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
+
+  /// Alta de fiado (deudor + líneas).
+  static const DEBT_CREATE = '/debt_create';
+
+  /// Detalle de deuda; parámetro de ruta [debtId].
+  static const DEBT_DETAIL = '/debt_detail/:debtId';
+
+  /// Ruta concreta para navegar al detalle de la deuda [debtId].
+  static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
 }
 
 abstract class AppPages {
@@ -41,6 +50,18 @@ abstract class AppPages {
       name: Routes.BALANCE_TRANSFER_HISTORY,
       page: () => const BalanceTransferHistoryPage(),
       binding: BalanceTransferHistoryBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.DEBT_CREATE,
+      page: () => const CreateDebtPage(),
+      binding: CreateDebtBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.DEBT_DETAIL,
+      page: () => const DebtDetailPage(),
+      binding: DebtDetailBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

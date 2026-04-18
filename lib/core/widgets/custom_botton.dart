@@ -24,12 +24,11 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: Icon(icon),
-        label: Text(
-          isLoading ? 'Cargando...' : label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.1,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isLoading ? 'Cargando...' : label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
         ),
         style: ElevatedButton.styleFrom(
@@ -71,12 +70,11 @@ class OutlinedPrimaryButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: isLoading ? null : onPressed,
         icon: Icon(icon),
-        label: Text(
-          isLoading ? 'Cargando...' : label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.1,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isLoading ? 'Cargando...' : label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
         ),
         style: OutlinedButton.styleFrom(

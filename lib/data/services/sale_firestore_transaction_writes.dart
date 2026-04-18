@@ -1,0 +1,73 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:punto_frio_donde_angel/data/models/save_sale_params.dart';
+import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
+
+/// Escritura transaccional del documento de venta, tramos y detalle de líneas.
+///
+/// Usado por [SalesFirestoreService.saveSale] y por [SalesFirestoreService.recordSaleLedgerOnly]
+/// para no duplicar el shape de `sales` / `payment_splits` / `details`.
+class SaleFirestoreTransactionWrites {
+  SaleFirestoreTransactionWrites._();
+
+  /// Persiste cabecera, subcolección [collectionNamePaymentSplits] y [collectionNameSalesDetail].
+  ///
+  /// Si [deductStockFromProducts] es `true`, aplica `stockUnits` negativo por línea en
+  /// [collectionNameProduct] (misma semántica que venta normal).
+  static void writeSaleDocumentsInTransaction({
+    required Transaction transaction,
+    required FirebaseFirestore fs,
+    required DocumentReference<Map<String, dynamic>> saleRef,
+    required SaveSaleParams params,
+    required bool deductStockFromProducts,
+  }) {
+    final items = params.items;
+
+    transaction.set(saleRef, {
+      'id': saleRef.id,
+      'user_id': params.userId,
+      'user_name': params.userName,
+      'subtotal_before_discount': params.subtotalBeforeDiscount,
+      'discount_amount': params.discountAmount,
+      'total': params.total,
+      'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
+      'date': FieldValue.serverTimestamp(),
+      'items_count': items.length,
+      'description': items
+          .map((e) => '${e.quantity}x ${e.product.name}')
+          .join(', '),
+    });
+
+    for (var i = 0; i < params.paymentSplits.length; i++) {
+      final splitRef = saleRef
+          .collection(collectionNamePaymentSplits)
+          .doc();
+      transaction.set(splitRef, {
+        ...params.paymentSplits[i].toFirestoreMap(),
+        'sort_order': i,
+      });
+    }
+
+    for (final item in items) {
+      final detailRef = saleRef.collection(collectionNameSalesDetail).doc();
+      final productRef = fs.collection(collectionNameProduct).doc(item.product.id);
+
+      transaction.set(detailRef, {
+        'id': detailRef.id,
+        'product_id': item.product.id,
+        'product_name': item.product.name,
+        'quantity': item.quantity,
+        'unit_type': item.unitType.value,
+        'temperature': item.temperature.value,
+        'subtotal': item.subtotal,
+        'units_deducted': item.unitsToDeduct,
+      });
+
+      if (deductStockFromProducts) {
+        transaction.update(productRef, {
+          'stockUnits': FieldValue.increment(-item.unitsToDeduct),
+        });
+      }
+    }
+  }
+}

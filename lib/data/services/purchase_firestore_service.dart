@@ -5,6 +5,7 @@ import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart
 
 import '../mappers/product_firestore_mapper.dart';
 import '../models/models.dart';
+import 'financial_account_transaction_helpers.dart';
 import 'firebase_service.dart';
 
 /// Registro de compras/surtido: stock, documento de compra y egreso de una o dos cuentas.
@@ -87,43 +88,13 @@ class PurchaseFirestoreService {
 
         final accountRefs = <DocumentReference<Map<String, dynamic>>>[];
         for (final split in params.paymentSplits) {
-          final trimmedId = split.financialAccountId.trim();
-          final accountRef = fs
-              .collection(collectionNameFinancialAccounts)
-              .doc(trimmedId);
-          final accountSnap = await transaction.get(accountRef);
-          if (!accountSnap.exists) {
-            throw const ValidationFailure('La cuenta financiera no existe.');
-          }
-          final accData = accountSnap.data()!;
-          if (accData['is_active'] != true) {
-            throw const ValidationFailure(
-              'La cuenta financiera no está activa.',
-            );
-          }
-          final accUserId = accData['user_id'] as String?;
-          if (accUserId != null &&
-              accUserId.isNotEmpty &&
-              accUserId != params.userId) {
-            throw const ValidationFailure(
-              'La cuenta no pertenece a este usuario.',
-            );
-          }
-          final accType = AccountType.fromValue(
-            accData['account_type'] as String? ?? 'cash',
-          );
-          final splitType = AccountType.fromValue(split.paymentMethod);
-          if (accType != splitType) {
-            throw const ValidationFailure(
-              'El tipo de cuenta no coincide con el método de pago del tramo.',
-            );
-          }
-          final balance = (accData['current_balance'] as num?)?.toInt() ?? 0;
-          if (balance < split.amountCop) {
-            throw const ValidationFailure(
-              'Saldo insuficiente en una de las cuentas para esta compra.',
-            );
-          }
+          final accountRef =
+              await FinancialAccountTransactionHelpers.assertAccountReadableForPurchaseDebit(
+                transaction: transaction,
+                fs: fs,
+                split: split,
+                userId: params.userId,
+              );
           accountRefs.add(accountRef);
         }
 
@@ -219,12 +190,11 @@ class PurchaseFirestoreService {
         }
 
         for (var i = 0; i < params.paymentSplits.length; i++) {
-          transaction.update(accountRefs[i], {
-            'current_balance': FieldValue.increment(
-              -params.paymentSplits[i].amountCop,
-            ),
-            'updated_at': FieldValue.serverTimestamp(),
-          });
+          FinancialAccountTransactionHelpers.decrementAccountBalance(
+            transaction,
+            accountRefs[i],
+            params.paymentSplits[i].amountCop,
+          );
         }
       });
 
