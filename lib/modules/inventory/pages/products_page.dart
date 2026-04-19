@@ -55,7 +55,9 @@ class ProductsPage extends GetView<InventoryController> {
               }
               if (controller.filteredProducts.isEmpty) {
                 return const Center(
-                  child: Text('No hay productos que coincidan con la búsqueda.'),
+                  child: Text(
+                    'No hay productos que coincidan con la búsqueda.',
+                  ),
                 );
               }
 
@@ -69,9 +71,12 @@ class ProductsPage extends GetView<InventoryController> {
                   children: controller.filteredProducts.map((product) {
                     return SizedBox(
                       width: LayoutService.inventoryMobileCardMaxWidth,
-                      child: CardInventoryProduct(
-                        product: product,
-                        expandInGridCell: false,
+                      child: GestureDetector(
+                        onTap: () => Get.to(ProductFormPage(product: product)),
+                        child: CardInventoryProduct(
+                          product: product,
+                          expandInGridCell: false,
+                        ),
                       ),
                     );
                   }).toList(),

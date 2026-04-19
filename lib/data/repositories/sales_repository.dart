@@ -22,7 +22,7 @@ class SalesRepository {
   ///
   /// [onDate] **null** = todas las ventas; un día = solo ese día calendario local.
   Future<List<SaleModel>> getSales({DateTime? onDate}) async {
-    final raw = await _salesService.getSales(onDate: onDate);
+    final raw = await _salesService.getSales(onDate: onDate, userId: userId);
     return raw.map(SaleModel.fromFirestore).toList();
   }
 

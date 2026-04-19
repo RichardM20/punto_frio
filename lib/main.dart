@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/modules.dart';
 import 'core/core.dart';
 import 'firebase_options.dart';
 
@@ -58,6 +59,10 @@ class MyApp extends StatelessWidget {
       ),
       getPages: AppPages.pages,
       initialRoute: Routes.LOGIN,
+      unknownRoute: GetPage(
+        name: Routes.LOGIN,
+        page: () => LoginPage(),
+      ),
       initialBinding: MainBindings(),
     );
   }
