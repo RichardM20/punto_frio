@@ -46,7 +46,10 @@ class PurchaseRepository {
   ///
   /// Lanza: Repropaga errores del servicio ([AppFailure]).
   Future<List<PurchaseModel>> getPurchases({DateTime? onDate}) async {
-    final raw = await _purchaseService.getPurchases(onDate: onDate);
+    final raw = await _purchaseService.getPurchases(
+      onDate: onDate,
+      userId: userId,
+    );
     return raw.map(PurchaseModel.fromFirestore).toList();
   }
 

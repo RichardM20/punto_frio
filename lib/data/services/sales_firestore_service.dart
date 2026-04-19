@@ -190,17 +190,21 @@ class SalesFirestoreService {
   /// Lanza [AppFailure] mapeado si falla la consulta.
   ///
   /// Nota: El filtro por día puede requerir índice compuesto `date` + `orderBy` en consola Firebase.
-  Future<List<Map<String, dynamic>>> getSales({DateTime? onDate}) async {
+  Future<List<Map<String, dynamic>>> getSales({
+    DateTime? onDate,
+    required String userId,
+  }) async {
     try {
       final col = _firebaseService.firestore.collection(collectionNameSales);
+      final base = col.where('user_id', isEqualTo: userId);
       late final QuerySnapshot<Map<String, dynamic>> snapshot;
 
       if (onDate == null) {
-        snapshot = await col.orderBy('date', descending: true).get();
+        snapshot = await base.orderBy('date', descending: true).get();
       } else {
         final start = DateTime(onDate.year, onDate.month, onDate.day);
         final end = start.add(const Duration(days: 1));
-        snapshot = await col
+        snapshot = await base
             .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
             .where('date', isLessThan: Timestamp.fromDate(end))
             .orderBy('date', descending: true)

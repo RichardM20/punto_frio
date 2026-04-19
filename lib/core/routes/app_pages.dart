@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/middleware/auth_middleware.dart';
@@ -17,6 +18,11 @@ abstract class Routes {
 
 abstract class AppPages {
   static final pages = [
+    GetPage(
+      name: Routes.INITIAL,
+      page: () => const SizedBox.shrink(),
+      middlewares: [AuthMiddleware()],
+    ),
     GetPage(
       name: Routes.LOGIN,
       page: () => LoginPage(),
