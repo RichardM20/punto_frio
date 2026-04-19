@@ -77,10 +77,6 @@ class PurchasePage extends GetView<PurchaseController> {
   }
 
   void _showAddDialog(BuildContext context, ProductModel product) {
-
-    Get.dialog(
-      AddPurchaseProduct(product: product),
-    );
+    Get.dialog(AddPurchaseProduct(product: product));
   }
-
 }
