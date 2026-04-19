@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
-/// Un abono en el historial del detalle de deuda.
+/// Abono en historial: reutiliza [DocumentLineDetailCard] y fechas centralizadas.
 class DebtPaymentListTileCard extends StatelessWidget {
   const DebtPaymentListTileCard({super.key, required this.payment});
 
@@ -10,13 +10,16 @@ class DebtPaymentListTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(payment.amountCop.toCOP),
-        subtitle: Text(
-          '${payment.financialAccountName} · ${formatShortDateTime(payment.createdAt)}',
-        ),
-      ),
+    final typeLabel =
+        AccountType.fromValue(payment.financialAccountType).displayName;
+    final meta =
+        '${payment.paymentMethodLabel} · $typeLabel · ${formatShortDateTime(payment.createdAt)}';
+
+    return DocumentLineDetailCard(
+      productName: payment.financialAccountName,
+      metaLine: meta,
+      amountCopFormatted: payment.amountCop.toCOP,
+      amountColor: Colors.green.shade700,
     );
   }
 }

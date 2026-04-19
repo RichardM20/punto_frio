@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
-/// Línea de producto fiado persistida en detalle de deuda.
+/// Línea de producto fiado en detalle: reutiliza [DocumentLineDetailCard].
 class DebtLineListTileCard extends StatelessWidget {
   const DebtLineListTileCard({super.key, required this.line});
 
@@ -10,14 +10,15 @@ class DebtLineListTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(line.productNameSnapshot),
-        subtitle: Text(
-          '${line.unitType.label} · ${line.temperature.label} · cant. ${line.quantity}',
-        ),
-        trailing: Text(line.lineTotalCop.toCOP),
-      ),
+    final theme = Theme.of(context);
+    final meta =
+        '${line.unitType.label} · ${line.temperature.label} · Cant. ${line.quantity} · ${line.unitPriceCop.toCOP}/u';
+
+    return DocumentLineDetailCard(
+      productName: line.productNameSnapshot,
+      metaLine: meta,
+      amountCopFormatted: line.lineTotalCop.toCOP,
+      amountColor: theme.colorScheme.primary,
     );
   }
 }

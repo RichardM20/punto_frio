@@ -69,16 +69,11 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
     if (debt == null) return;
     if (amount > debt.remainingAmountCop) {
       CustomSnackbar.showFailure(
-        const ValidationFailure(
-          'El monto supera el saldo pendiente.',
-        ),
+        const ValidationFailure('El monto supera el saldo pendiente.'),
       );
       return;
     }
-    final split = PaymentSplit.fromAccount(
-      account: acc,
-      amountCop: amount,
-    );
+    final split = PaymentSplit.fromAccount(account: acc, amountCop: amount);
     final ok = await widget.controller.registerPayment(
       RegisterDebtPaymentParams(
         debtId: widget.controller.debtId,
@@ -96,14 +91,12 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final theme = Theme.of(context);
-    final insetBottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Registrar abono',
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20, 14, 20, 12 + insetBottom),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -125,6 +118,8 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
               );
             }),
             PriceInputField(
+              padding: EdgeInsets.zero,
+
               controller: _amountC,
               labelText: 'Monto (COP)',
               showCurrencyPrefix: false,

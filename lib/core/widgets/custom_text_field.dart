@@ -50,6 +50,8 @@ class CustomTextField extends StatelessWidget {
           ? [FilteringTextInputFormatter.digitsOnly]
           : null,
       onChanged: onChanged,
+      onTapOutside: (event) => FocusScope.of(context).unfocus(),
+
       decoration: InputDecoration(
         suffixIcon: suffixIcon,
         suffixText: suffixText,
@@ -90,6 +92,8 @@ class CustomMultilineTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      onTapOutside: (event) => FocusScope.of(context).unfocus(),
+
       keyboardType: TextInputType.multiline,
       minLines: minLines,
       maxLines: maxLines,
@@ -147,6 +151,7 @@ class PriceInputField extends StatelessWidget {
         keyboardType: TextInputType.number,
         inputFormatters: _copFormatters,
         onChanged: onChanged,
+        onTapOutside: (event) => FocusScope.of(context).unfocus(),
         decoration: InputDecoration(
           labelText: labelText,
           hintText: hintText,
@@ -154,7 +159,7 @@ class PriceInputField extends StatelessWidget {
           prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           filled: true,
-          fillColor: Colors.grey.shade50,
+          fillColor: Colors.transparent,
         ),
         validator:
             validator ??
