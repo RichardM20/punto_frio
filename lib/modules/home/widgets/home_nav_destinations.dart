@@ -10,7 +10,8 @@ class HomeNavDestination {
   final String label;
 }
 
-/// Destinos del shell principal: inventario, productos, ventas, compras, deudores.
+/// Destinos del shell principal: inventario, productos, ventas, compras.
+/// Fiados/deudores se abren desde la tarjeta **Deudores** en [InventoryPage].
 const List<HomeNavDestination> kHomeNavDestinations = [
   HomeNavDestination(icon: Icons.inventory, label: 'Inventario'),
   HomeNavDestination(icon: Icons.grid_view, label: 'Productos'),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -52,72 +51,36 @@ class _CreateAccountDialogContentState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: Colors.white,
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: LayoutService.dialogMaxWidth(context),
-        vertical: 24,
-      ),
-      title: const Text('Nueva cuenta'),
-      content: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: LayoutService.dialogMaxW(context),
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              spacing: 12,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CustomTextField(
-                  controller: nameCtrl,
-                  label: 'Nombre',
-                  hintText: 'Ej: Caja principal',
-                ),
-                CustomDropdownHideUnderline(
-                  initialValue: type,
-                  label: 'Tipo',
-                  items: AccountType.values
-                      .map(
-                        (t) => DropdownMenuItem(
-                          value: t,
-                          child: Text(t.displayName),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) =>
-                      setState(() => type = v ?? AccountType.cash),
-                ),
-                PriceInputField(
-                  padding: EdgeInsets.zero,
-                  controller: balanceCtrl,
-                  labelText: 'Saldo inicial (COP)',
-                  validator: (_) => null,
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-      actions: [
-        SizedBox(
-          width: 140,
-          child: PrimaryButton(
-            label: 'GUARDAR',
-            icon: Icons.save,
-            onPressed: _createAccount,
+    return CustomAlertDialog(
+      title: 'Nueva',
+      onSave: _createAccount,
+      content: Column(
+        spacing: 12,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomTextField(
+            controller: nameCtrl,
+            label: 'Nombre',
+            hintText: 'Ej: Caja principal',
           ),
-        ),
-
-        SizedBox(
-          width: 140,
-          child: OutlinedPrimaryButton(
-            label: 'CANCELAR',
-            icon: Icons.close,
-            onPressed: () => Get.back(),
+          CustomDropdownHideUnderline(
+            initialValue: type,
+            label: 'Tipo',
+            items: AccountType.values
+                .map(
+                  (t) => DropdownMenuItem(value: t, child: Text(t.displayName)),
+                )
+                .toList(),
+            onChanged: (v) => setState(() => type = v ?? AccountType.cash),
           ),
-        ),
-      ],
+          PriceInputField(
+            padding: EdgeInsets.zero,
+            controller: balanceCtrl,
+            labelText: 'Saldo inicial (COP)',
+            validator: (_) => null,
+          ),
+        ],
+      ),
     );
   }
 }

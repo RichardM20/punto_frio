@@ -21,7 +21,13 @@ class CreateDebtDraftLineCard extends StatelessWidget {
     final cs = theme.colorScheme;
 
     return Card(
-      elevation: 1,
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.06),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
         child: Column(

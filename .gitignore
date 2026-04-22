@@ -32,6 +32,9 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+# Cursor local MCP config (contains local/private settings)
+.cursor/mcp.json
+.cursor/**/mcp.json
 
 # Symbolication related
 app.*.symbols

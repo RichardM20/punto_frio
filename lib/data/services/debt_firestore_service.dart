@@ -84,21 +84,32 @@ class DebtFirestoreService {
           throw const ValidationFailure('La cantidad debe ser mayor que cero.');
         }
         if (line.unitPriceCop <= 0) {
-          throw const ValidationFailure('El precio pactado debe ser mayor que cero.');
+          throw const ValidationFailure(
+            'El precio pactado debe ser mayor que cero.',
+          );
         }
       }
 
-      final cartItems = params.lines.map((e) => e.toCartItemForStockValidation()).toList();
+      final cartItems = params.lines
+          .map((e) => e.toCartItemForStockValidation())
+          .toList();
       _stockMovementService.validateItems(cartItems);
-      final unitsByProduct = _stockMovementService.aggregateUnitsByProduct(cartItems);
-      final totalAmount = params.lines.fold<int>(0, (a, b) => a + b.lineTotalCop);
+      final unitsByProduct = _stockMovementService.aggregateUnitsByProduct(
+        cartItems,
+      );
+      final totalAmount = params.lines.fold<int>(
+        0,
+        (a, b) => a + b.lineTotalCop,
+      );
 
       return await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
 
         final currentStockByProduct = <String, int>{};
         for (final productId in unitsByProduct.keys) {
-          final productRef = fs.collection(collectionNameProduct).doc(productId);
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(productId);
           final snap = await transaction.get(productRef);
           if (!snap.exists) {
             throw ValidationFailure('Producto no encontrado: $productId');
@@ -132,7 +143,9 @@ class DebtFirestoreService {
             'sort_order': i,
           });
 
-          final productRef = fs.collection(collectionNameProduct).doc(line.product.id);
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(line.product.id);
           transaction.update(productRef, {
             'stockUnits': FieldValue.increment(-line.unitsToDeduct),
           });
@@ -165,16 +178,32 @@ class DebtFirestoreService {
     }
   }
 
-  /// Registra abono, acredita cuenta y, si liquida, escribe venta **ledger** en la misma transacción.
+  /// Registra un abono en una sola transacción Firestore.
+  ///
+  /// Siempre: valida deuda abierta y monto, escribe el doc en `payments`, acredita la
+  /// cuenta del tramo con [FinancialAccountTransactionHelpers.incrementAccountBalance].
+  ///
+  /// Si el abono deja saldo **> 0**: solo actualiza totales en la cabecera de la deuda.
+  ///
+  /// Si el abono **liquida** (`remaining == 0`): antes de escribir, lee en la misma
+  /// transacción todos los abonos previos y las líneas (requisito de Firestore: lecturas
+  /// antes de escrituras); construye [SaveSaleParams] y llama a
+  /// [SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction] con
+  /// `deductStockFromProducts: false` (el stock ya salió al crear el fiado; el dinero
+  /// ya entró por abonos). Consolida tramos con [consolidateSplitsForSaleLedger].
   Future<void> registerDebtPayment(RegisterDebtPaymentParams params) async {
     try {
       if (params.amountCop <= 0) {
-        throw const ValidationFailure('El monto del abono debe ser mayor que cero.');
+        throw const ValidationFailure(
+          'El monto del abono debe ser mayor que cero.',
+        );
       }
 
       await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
-        final debtRef = fs.collection(collectionNameDebts).doc(params.debtId.trim());
+        final debtRef = fs
+            .collection(collectionNameDebts)
+            .doc(params.debtId.trim());
         final debtSnap = await transaction.get(debtRef);
         if (!debtSnap.exists) {
           throw const ValidationFailure('La deuda no existe.');
@@ -186,7 +215,9 @@ class DebtFirestoreService {
         }
         final owner = debtData['user_id'] as String? ?? '';
         if (owner.isNotEmpty && owner != params.userId) {
-          throw const ValidationFailure('La deuda no pertenece a este usuario.');
+          throw const ValidationFailure(
+            'La deuda no pertenece a este usuario.',
+          );
         }
 
         final remaining =
@@ -197,10 +228,8 @@ class DebtFirestoreService {
           );
         }
 
-        final paidBefore =
-            (debtData['paid_amount_cop'] as num?)?.toInt() ?? 0;
-        final total =
-            (debtData['total_amount_cop'] as num?)?.toInt() ?? 0;
+        final paidBefore = (debtData['paid_amount_cop'] as num?)?.toInt() ?? 0;
+        final total = (debtData['total_amount_cop'] as num?)?.toInt() ?? 0;
         final newPaid = paidBefore + params.amountCop;
         final newRemaining = total - newPaid;
 
@@ -213,33 +242,37 @@ class DebtFirestoreService {
               userId: params.userId,
             );
 
-        final existingPaymentIds = (debtData['payment_document_ids'] as List?)
+        final existingPaymentIds =
+            (debtData['payment_document_ids'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             <String>[];
 
-        final lineIds = (debtData['line_document_ids'] as List?)
+        final lineIds =
+            (debtData['line_document_ids'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             <String>[];
 
-        /// Todas las lecturas deben completarse antes de cualquier escritura (Firestore).
+        // Firestore: todas las lecturas de la transacción antes de las escrituras.
         final priorPaymentSnaps = <DocumentSnapshot<Map<String, dynamic>>>[];
         final lineSnaps = <DocumentSnapshot<Map<String, dynamic>>>[];
         if (newRemaining == 0) {
           for (final pid in existingPaymentIds) {
-            final pRef = debtRef.collection(collectionNameDebtPayments).doc(pid);
+            final pRef = debtRef
+                .collection(collectionNameDebtPayments)
+                .doc(pid);
             priorPaymentSnaps.add(await transaction.get(pRef));
           }
           for (final lineId in lineIds) {
-            final lineRef =
-                debtRef.collection(collectionNameDebtLines).doc(lineId);
+            final lineRef = debtRef
+                .collection(collectionNameDebtLines)
+                .doc(lineId);
             lineSnaps.add(await transaction.get(lineRef));
           }
         }
 
-        final paymentRef =
-            debtRef.collection(collectionNameDebtPayments).doc();
+        final paymentRef = debtRef.collection(collectionNameDebtPayments).doc();
         transaction.set(paymentRef, {
           'id': paymentRef.id,
           'amount_cop': params.amountCop,
@@ -247,6 +280,7 @@ class DebtFirestoreService {
           'payment_method_label': paymentSplit.paymentMethodLabel,
           'financial_account_id': paymentSplit.financialAccountId,
           'financial_account_name': paymentSplit.financialAccountName,
+          // Mismo valor que `payment_method` (cash|bank); nombre legacy en esquema.
           'financial_account_type': paymentSplit.paymentMethod,
           'created_at': FieldValue.serverTimestamp(),
         });
@@ -267,10 +301,14 @@ class DebtFirestoreService {
           return;
         }
 
+        // --- Liquidación: venta solo registro (sin stock ni nueva acreditación total). ---
         if (lineIds.isEmpty) {
-          throw const ValidationFailure('La deuda no tiene líneas registradas.');
+          throw const ValidationFailure(
+            'La deuda no tiene líneas registradas.',
+          );
         }
 
+        // Incluye el abono actual + histórico; luego ≤2 tramos para validateForSale.
         final paymentSplitsForLedger = <PaymentSplit>[paymentSplit];
         for (final pSnap in priorPaymentSnaps) {
           if (pSnap.exists && pSnap.data() != null) {
@@ -280,12 +318,14 @@ class DebtFirestoreService {
           }
         }
 
-        final consolidated =
-            consolidateSplitsForSaleLedger(paymentSplitsForLedger);
+        final consolidated = consolidateSplitsForSaleLedger(
+          paymentSplitsForLedger,
+        );
         PaymentSplit.validateForSale(splits: consolidated);
 
         final userName = (debtData['user_name'] as String?) ?? '';
 
+        // [CartItemModel] para el writer de venta: un solo precio por línea (histórico fiado).
         final saleItems = <CartItemModel>[];
         for (final lineSnap in lineSnaps) {
           if (!lineSnap.exists || lineSnap.data() == null) continue;
@@ -310,7 +350,9 @@ class DebtFirestoreService {
         }
 
         if (saleItems.isEmpty) {
-          throw const ValidationFailure('No se pudieron leer las líneas de la deuda.');
+          throw const ValidationFailure(
+            'No se pudieron leer las líneas de la deuda.',
+          );
         }
 
         final saleRef = fs.collection(collectionNameSales).doc();
@@ -373,7 +415,9 @@ class DebtFirestoreService {
           .orderBy('sort_order')
           .get();
       return snap.docs
-          .map((d) => <String, dynamic>{...d.data(), 'id': d.data()['id'] ?? d.id})
+          .map(
+            (d) => <String, dynamic>{...d.data(), 'id': d.data()['id'] ?? d.id},
+          )
           .toList();
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);
@@ -390,7 +434,9 @@ class DebtFirestoreService {
           .orderBy('created_at', descending: true)
           .get();
       return snap.docs
-          .map((d) => <String, dynamic>{...d.data(), 'id': d.data()['id'] ?? d.id})
+          .map(
+            (d) => <String, dynamic>{...d.data(), 'id': d.data()['id'] ?? d.id},
+          )
           .toList();
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);

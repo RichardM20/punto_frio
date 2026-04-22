@@ -6,15 +6,9 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
 
 /// Abre la hoja para registrar un abono (misma envoltura que otros bottom sheets del proyecto).
-void openRegisterDebtPaymentSheet(
-  BuildContext context,
-  DebtDetailController controller,
-) {
-  final d = controller.debt.value;
-  if (d == null || d.status != DebtStatus.open) return;
-
+void openRegisterDebtPaymentSheet() {
   Get.bottomSheet<void>(
-    RegisterDebtPaymentSheet(controller: controller),
+    RegisterDebtPaymentSheet(),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
   );
@@ -22,9 +16,7 @@ void openRegisterDebtPaymentSheet(
 
 /// Contenido del abono: superficie opaca, título fijo y pie con acción principal.
 class RegisterDebtPaymentSheet extends StatefulWidget {
-  const RegisterDebtPaymentSheet({super.key, required this.controller});
-
-  final DebtDetailController controller;
+  const RegisterDebtPaymentSheet({super.key});
 
   @override
   State<RegisterDebtPaymentSheet> createState() =>
@@ -35,6 +27,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
   late final TextEditingController _amountC;
   late final Rx<AccountType> _paymentMethod;
   late final Rxn<FinancialAccountModel> _selectedAccount;
+  final DebtDetailController controller = DebtDetailController.to;
 
   @override
   void initState() {
@@ -50,6 +43,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
     super.dispose();
   }
 
+  /// Valida cuenta y monto, delega en [DebtDetailController.registerPayment] y cierra la hoja si OK.
   Future<void> _submit() async {
     final acc = _selectedAccount.value;
     if (acc == null) {
@@ -65,7 +59,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
       );
       return;
     }
-    final debt = widget.controller.debt.value;
+    final debt = controller.debt.value;
     if (debt == null) return;
     if (amount > debt.remainingAmountCop) {
       CustomSnackbar.showFailure(
@@ -74,16 +68,17 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
       return;
     }
     final split = PaymentSplit.fromAccount(account: acc, amountCop: amount);
-    final ok = await widget.controller.registerPayment(
+    final ok = await controller.registerPayment(
       RegisterDebtPaymentParams(
-        debtId: widget.controller.debtId,
-        userId: widget.controller.userId,
+        debtId: controller.debtId,
+        userId: controller.userId,
         amountCop: amount,
         split: split,
       ),
     );
-    if (mounted && ok) {
+    if (ok) {
       Get.back<void>();
+      CustomSnackbar.showSuccess(title: 'Listo', message: 'Abono registrado');
     }
   }
 
@@ -100,9 +95,10 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
+          spacing: 12,
           children: [
             Obx(() {
-              final debt = widget.controller.debt.value;
+              final debt = controller.debt.value;
               if (debt == null) {
                 return const SizedBox.shrink();
               }
@@ -117,6 +113,14 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
                 ),
               );
             }),
+
+            PaymentMethodAccountSelector(
+              paymentMethod: _paymentMethod,
+              selectedAccount: _selectedAccount,
+              onSelectAccount: (a) => _selectedAccount.value = a,
+              accountDropdownLabel: 'Cuenta de ingreso',
+            ),
+
             PriceInputField(
               padding: EdgeInsets.zero,
 
@@ -124,20 +128,16 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
               labelText: 'Monto (COP)',
               showCurrencyPrefix: false,
             ),
-            const SizedBox(height: 12),
-            PaymentMethodAccountSelector(
-              paymentMethod: _paymentMethod,
-              selectedAccount: _selectedAccount,
-              onSelectAccount: (a) => _selectedAccount.value = a,
-              accountDropdownLabel: 'Cuenta de ingreso',
-            ),
           ],
         ),
       ),
-      footer: PrimaryButton(
-        label: 'Registrar',
-        icon: Icons.save,
-        onPressed: _submit,
+      footer: Obx(
+        () => PrimaryButton(
+          isLoading: controller.isSubmitting.value,
+          label: 'Registrar',
+          icon: Icons.save,
+          onPressed: _submit,
+        ),
       ),
     );
   }

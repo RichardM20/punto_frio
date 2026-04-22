@@ -8,7 +8,7 @@ import 'package:punto_frio_donde_angel/data/services/firebase_service.dart'
     as names;
 
 /// Pruebas de [FinancialFirestoreService.transferBalance] con Firestore falso
-/// (sin red ni emulador), alineadas con [docs/ROADMAP_BALANCE_TRANSFERS.md].
+/// (sin red ni emulador); criterios de producto en `PROJECT_CONTEXT.md`.
 void main() {
   const userId = 'user_1';
 

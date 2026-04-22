@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/balance_transfer/widgets/transfer_card.dart';
 
-/// Widgets del módulo de transferencias de saldo ([docs/ROADMAP_BALANCE_TRANSFERS.md]).
+/// Widgets del módulo de transferencias de saldo (ver `PROJECT_CONTEXT.md`).
 void main() {
   testWidgets('TransferCard muestra cuentas, monto COP y registrado por', (tester) async {
     final transfer = BalanceTransferRecord(

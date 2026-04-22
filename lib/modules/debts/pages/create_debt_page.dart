@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_debtor_block.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_dialogs.dart';
+import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_limit_reminder_card.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_lines_block.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_summary_bar.dart';
 
@@ -11,29 +10,46 @@ import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_summary
 class CreateDebtPage extends GetView<CreateDebtController> {
   const CreateDebtPage({super.key});
 
+  static const _canvasBackground = Color(0xFFF8F9FC);
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final bottomInset =
+        MediaQuery.of(context).padding.bottom + 100; // espacio sobre barra fija
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuevo fiado')),
+      backgroundColor: _canvasBackground,
+      appBar: AppBar(
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shadowColor: Colors.black.withValues(alpha: 0.05),
+        scrolledUnderElevation: 2,
+        iconTheme: IconThemeData(color: cs.primary),
+        title: Text(
+          'Nuevo fiado',
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: cs.primary,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Column(
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const CreateDebtDebtorBlock(),
-                  const SizedBox(height: 22),
-                  const CreateDebtLinesBlock(),
-                  const SizedBox(height: 8),
-                  OutlinedPrimaryButton(
-                    label: 'Agregar producto',
-                    icon: Icons.add_circle_outline,
-                    onPressed: () =>
-                        showCreateDebtAddLineDialog(context, controller),
-                  ),
-                  const SizedBox(height: 24),
+                  CreateDebtDebtorBlock(),
+                  SizedBox(height: 24),
+                  CreateDebtLinesBlock(),
+                  SizedBox(height: 24),
+                  CreateDebtLimitReminderCard(),
                 ],
               ),
             ),

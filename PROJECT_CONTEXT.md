@@ -4,11 +4,11 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 13 de abril de 2026.
+**Última revisión:** 21 de abril de 2026.
 
 **Roadmap futuro — pantalla de reportes / dashboard** (ventas y compras por día/semana/mes, KPIs, evolución hacia utilidad): [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
 
-**Roadmap — transferencias de saldo entre cuentas** (banco ↔ caja sin venta/compra, transacción atómica, capas Controller → Repository → Service): [`docs/ROADMAP_BALANCE_TRANSFERS.md`](docs/ROADMAP_BALANCE_TRANSFERS.md).
+**Transferencias de saldo** (`balance_transfers`): implementadas; criterios y verificación en la sección *Finanzas* más abajo y en [`docs/firestore_rules_balance_transfers.md`](docs/firestore_rules_balance_transfers.md).
 
 ---
 
@@ -45,7 +45,7 @@ Resumen de decisiones y piezas añadidas o alineadas en este frente (para onboar
 
 ## 🎯 Objetivo evolutivo
 
-Evolucionar la app de inventario y ventas hacia operación diaria robusta, control financiero, trazabilidad de stock e inteligencia de márgenes. Prioridad inmediata: costos en producto, saldos de cuenta alineados con venta/compra, deudas/fiados.
+Evolucionar la app de inventario y ventas hacia operación diaria robusta, control financiero, trazabilidad de stock e inteligencia de márgenes. Prioridad inmediata: reportes/dashboard y pulido de fiados/reglas en nube donde aplique.
 
 ---
 
@@ -60,14 +60,14 @@ Aplicación de gestión para un negocio de bebidas:
 - **Cuentas financieras** (`financial_accounts`): catálogo en panel **Inventario** (y contexto **Productos** vía home) — alta, listado en vivo, **total en cuentas activas**, **transferencia de saldo entre cuentas activas** (UI «Transferir saldo» / historial «Historial», colección `balance_transfers`, transacción atómica saldos + registro), baja con **transferencia transaccional** del saldo a otra cuenta (`deactivateAccount` → origen en 0, `is_active: false`).
 - Ventas y compras guardan **pago** en Firestore: subcolección **`payment_splits`** bajo cada documento (un doc por tramo, `sort_order`; escritura nueva) más campos **legacy del primer tramo** en el padre (`payment_method`, `financial_account_*`, `payment_mode`). Documentos antiguos pueden seguir trayendo el array `payment_splits` en el padre; el historial fusiona subcolección + fallback. Mixto = **efectivo + banco**, cuentas distintas. En **compra**, la suma de tramos debe coincidir con el costo total; en **venta**, la app permite confirmar sin exigir esa igualdad (ver contexto reciente). `current_balance` se actualiza **por cuenta** en la **misma transacción** que el stock.
 - UI pensada para **web**: `LayoutService.maxContentWidth`, métricas `financialAccountsLayoutForWidth` / `FinancialAccountsLayoutMetrics` para el panel de cuentas (`Wrap` vs carrusel, padding); `CustomDropdownHideUnderline` donde aplique; **`AddPaymentSplitSheet`** para añadir tramos en resumen de venta/compra. Tarjetas de inventario usan **`StackFit.expand`** para que todas las celdas del grid tengan el mismo ancho visual.
-- **Shell principal (`HomePage`):** cuatro destinos — **Inventario** (panel de cuentas en `InventoryPage`), **Productos** (listado/grid + búsqueda por nombre en `ProductsPage`), Ventas, Compras. Con ancho **> 600 px** se usa **`HomeNavigationRail`** + contenido; con **≤ 600 px** solo el cuerpo y **`HomeBottomNavigationBar`**. Destinos centralizados en **`home_nav_destinations.dart`**.
+- **Shell principal (`HomePage`):** cuatro destinos — **Inventario** (panel de cuentas + tarjeta **Deudores** → `DebtsPage`), **Productos** (listado/grid + búsqueda por nombre en `ProductsPage`), Ventas, Compras. Con ancho **> 600 px** se usa **`HomeNavigationRail`** + contenido; con **≤ 600 px** solo el cuerpo y **`HomeBottomNavigationBar`**. Destinos centralizados en **`home_nav_destinations.dart`**.
 - **Módulo `financial/`** (separado de `home/`): controlador de cuentas, sección en inventario/productos, diálogos de alta/baja y **`AccountChip`**. **Módulo `balance_transfer/`**: formulario **`BalanceTransferPage`**, historial **`BalanceTransferHistoryPage`**, **`TransferCard`**, controladores **`BalanceTransferController`** / **`BalanceTransferHistoryController`**; rutas **`Routes.BALANCE_TRANSFER`** y **`Routes.BALANCE_TRANSFER_HISTORY`**. **Bindings** GetX en **`lib/core/bindings.dart`**: **`BalanceTransferBinding`**, **`BalanceTransferHistoryBinding`** (y helper `_ensureFinancialDependenciesForBalanceTransfer`), alineado con [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (bindings en `core/`). En **core**, **`PaymentMethodAccountSelector`** unifica método de pago (`AccountType`) + cuenta filtrada por tipo para resúmenes de venta y compra; en transferencias se usa **`CustomDropdownHideUnderline`** sobre todas las cuentas activas (fase 1 del roadmap: cualquier par activo).
 
 ---
 
 ## 🔄 Flujo funcional principal
 
-- **Inventario** (`InventoryPage`): panel **Cuentas** (saldos, transferencias, historial, nueva cuenta). **Productos** (`ProductsPage`): grid de `CardInventoryProduct`, **`CustomTextField`** para filtrar por nombre (`InventoryController.filterProducts`), FAB «Nueva Cerveza»; cuerpo centrado al ancho máximo donde aplique.
+- **Inventario** (`InventoryPage`): panel **Cuentas** (saldos, transferencias, historial, nueva cuenta); tarjeta **Deudores** → **`DebtsPage`** (fiados: listado, filtros, búsqueda, acceso a alta y detalle). **Productos** (`ProductsPage`): grid de `CardInventoryProduct`, **`CustomTextField`** para filtrar por nombre (`InventoryController.filterProducts`), FAB «Nueva Cerveza»; cuerpo centrado al ancho máximo donde aplique.
 - Venta: carrito → resumen con **uno o dos métodos de pago** (montos en COP por tramo; la UI no exige que sumen el total con descuento), descuento → persistencia (`SaveSaleParams` con `List<PaymentSplit>`) y descuento de stock + acreditación en **una o dos cuentas** en **una transacción**.
 - Compra: ítems con costo → **uno o dos tramos de pago** → registro (`RegisterPurchaseParams` con `payment_splits`), suma de stock y débito en **una transacción** (rechazo si saldo insuficiente **en la cuenta de cada tramo**).
 - Historial de ventas: pantalla **`HistoryPage`** con resumen del día, **filtro por día** (`pickCalendarDayForFilter` + `HistoryController.filterDay` / `loadSalesForDay`), pull-to-refresh, detalle en **bottom sheet** (`DetailSaleModal`: shell redondeado + scroll, líneas vía `getSaleDetails` como **`DocumentLineDetailCard`** con **`historyDetailMetaLine`**, **Pago** vía `getSalePaymentSplits` + fallback del `SaleModel`). Al cerrar: **`HistoryController.clearDetails()`**. `SaleModel` incluye `paymentSplits` (padre), `defersPaymentSplitDetail` si el mixto está solo en subcolección, y compatibilidad con array legacy.
@@ -133,7 +133,7 @@ lib/
 │   ├── inventory/              # inventoty_page (panel cuentas + grid, CardInventoryProduct, product_form_page_detail)
 │   ├── sales/                  # history_sales_page, HistoryController, carrito/resumen/historial (widgets asociados)
 │   ├── purchase/               # purchase_page, purchase_history_*, PurchaseHistoryController, detail sheet, carrito/resumen, purchase_weighted_preview_section (+ modal)
-│   ├── debts/                  # placeholder (barrel mínimo; feature pendiente)
+│   ├── debts/                  # DebtsPage, CreateDebtPage, DebtDetailPage; controllers; widgets (listado, líneas, abonos, debt_detail/*)
 │   └── transactions/           # reservado (barrel mínimo; sin implementación aún)
 ├── firebase_options.dart
 └── main.dart
@@ -179,7 +179,7 @@ lib/
 - **`FinancialRepository`:** **`transferBalance`**, **`getBalanceTransfers`** → **`BalanceTransferRecord`**; modelos **`TransferBalanceParams`**, **`BalanceTransferRecord`** (`fromMap` / `fromFirestore`).
 - **`FinancialAccountsController`** en **`lib/modules/financial/`** (`totalBalanceAcrossAccounts`), UI **`FinancialAccountsSection`** (chips **Historial** → **`Routes.BALANCE_TRANSFER_HISTORY`**, **Transferir saldo** → **`Routes.BALANCE_TRANSFER`**), diálogos **`CreateAccountDialog`** / **`DeleteAccountDialog`**, **`AccountChip`**. Módulo **`lib/modules/balance_transfer/`** — formulario e historial; **`InventoryBinding.clearUserSessionDependencies`** incluye **`BalanceTransferController`** y **`BalanceTransferHistoryController`**.
 
-#### Verificación frente a [`docs/ROADMAP_BALANCE_TRANSFERS.md`](docs/ROADMAP_BALANCE_TRANSFERS.md) y reglas `.cursor`
+#### Verificación — transferencias de saldo (MVP cerrado; reglas en `docs/firestore_rules_balance_transfers.md`)
 
 | Ítem roadmap | Estado | Notas |
 |--------------|--------|--------|
@@ -199,6 +199,16 @@ lib/
 
 **Alineación `.cursor/rules`:** **`flutter-architecture.mdc`** — capas, `///` en servicio/repo/controladores tocados, `.toCOP`, `fromMap`/`fromFirestore`. **`ui-custom-widgets-reuse.mdc`** (módulo transferencias) — **`CustomTextField`**, **`CustomMultilineTextField`**, **`PrimaryButton`**, **`CustomDropdownHideUnderline`** en **`BalanceTransferPage`**; fechas en historial vía **`formatShortDateTime`** en **`TransferCard`** (`core/utils/date_format_utils.dart`).
 
+### Deudas / fiados (implementado — MVP)
+
+- **Firestore:** colecciones `debtors`, `debts`; subcolecciones `lines` y `payments` bajo cada deuda (`firebase_service.dart`: `collectionNameDebtors`, `collectionNameDebts`, `collectionNameDebtLines`, `collectionNameDebtPayments`).
+- **Servicio:** `DebtFirestoreService` — `createDebtor`, `watchDebtors`, `watchDebts`, `createDebt` (transacción: stock + cabecera + líneas), `registerDebtPayment` (abono + cuenta + cierre + venta ledger si saldo 0), `getDebtMap`, `getDebtLines`, `getDebtPayments`.
+- **Repositorio:** `DebtRepository`; **controllers:** `DebtsController`, `CreateDebtController`, `DebtDetailController` (sin Firebase directo).
+- **UI:** `DebtsPage` (filtros Todos / Con saldo / Pagados, búsqueda), `CreateDebtPage` (deudor + líneas con precio pactado, recordatorios/resumen), `DebtDetailPage` (hero/estadísticas, líneas, historial de abonos, **`RegisterDebtPaymentSheet`** con `PaymentMethodAccountSelector` y **`RoundedDraggableSheetShell`**). Widgets modularizados en `modules/debts/widgets/` y `widgets/debt_detail/`.
+- **Ventas consolidadas:** al liquidar al 100 %, `recordSaleLedgerOnly` en `SalesFirestoreService` escribe `sales` + `details` + `payment_splits` **sin** volver a descontar stock ni acreditar cuentas (helpers: `financial_account_transaction_helpers.dart`, `sale_firestore_transaction_writes.dart` — ver [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
+- **Tests:** `test/debt_flow_fake_firestore_test.dart`.
+- **Pendiente típico de operación:** reglas e índices Firestore en consola para `debtors`/`debts` si aún no están desplegados; evolutivos de producto (edición de deudor, anulación de deuda abierta, etc.) siguen en backlog si se priorizan.
+
 ### Home (contenedor de app)
 
 - **`HomeController`** + **`HomePage`**: conmutación de índice entre pantallas; **`HomeNavigationRail`**, **`HomeBottomNavigationBar`**, **`HomeNavDestinations`**. Sin lógica de cuentas (movida al módulo **`financial`**).
@@ -214,7 +224,7 @@ lib/
 - Sugerencia de precio por **margen objetivo** (UI) y uso de costo en reportes agregados.
 - Índice Firestore si la query por día (`sales` / `purchases`) falla en consola.
 - **Conciliación / dashboard financiero ampliado** (totales del día desde `sales`/`purchases`) — plan por fases en [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
-- **Deudas/fiados** (módulo completo).
+- **Evolutivo fiados:** edición avanzada de deudor, anulación de deuda abierta con política de stock, reglas/índices en Firebase si faltan en un entorno.
 - **Anulación de ventas** con reversión de stock (y reverso de saldo en cuenta cuando aplique).
 - **Reportes de utilidad neta**; descuento en métricas de ingresos.
 - **Roles** (dueño/ayudante), exportaciones PDF/CSV; ampliar cobertura de tests más allá de promedio ponderado, compra y **transferencias de saldo** (servicios/flows restantes).
@@ -230,6 +240,7 @@ lib/
 - Auth y errores: **hecho** base.
 - Costos y precios en producto: **costo por caja + márgenes en formulario hecho**; reporting agregado pendiente.
 - Caja/cuentas: catálogo + UI + transferencia en baja **hecho**; **transferencia entre cuentas activas** (`balance_transfers`) **hecho**; movimiento de saldo con venta/compra **hecho**.
+- Fiados/deudas: **MVP hecho** (crear deuda con descuento de stock, abonos a cuenta, cierre y venta ledger); reglas en nube y UX fina según entorno.
 - Descuento por venta: **hecho**; en reportes: **pendiente**.
 - Inventario: desglose caja/sixpack/unidad y alerta visual de reabastecer **hecho**.
 
@@ -263,6 +274,7 @@ lib/
 | DTOs persistencia | `save_sale_params.dart`, `register_purchase_params.dart`. |
 | Historial ventas (modelo + UI + query) | `sales_models.dart` (`SaleModel`, `paymentSplits`, `defersPaymentSplitDetail`), `sale_detail_model.dart` (`historyDetailMetaLine`, presentación/temperatura), `history_sale_card.dart`, `detail_sale_modal.dart` (`RoundedDraggableSheetShell`, `DetailPaymentSplitsList`, `DocumentLineDetailCard`), `HistoryController` (`loadDetails`, `paymentSplits`, `clearDetails`), `SalesRepository.getSales` / **`getSalePaymentSplits`**, `sales_firestore_service` (`getSales`, **`getSalePaymentSplits`**). |
 | Finanzas | `financial_firestore_service.dart` (`transferBalance`, `getBalanceTransfers`, streams), `financial_repository.dart`, `transfer_balance_params.dart`, `balance_transfer_record.dart`, `modules/financial/*`, `modules/balance_transfer/*` (incl. `BalanceTransferHistoryController`), `app_pages` (`Routes.BALANCE_TRANSFER`, `Routes.BALANCE_TRANSFER_HISTORY`). |
+| Deudas / fiados | `debt_firestore_service.dart`, `debt_repository.dart`, modelos de deuda en `lib/data/models/`, `modules/debts/*`, rutas `DEBT_CREATE` / `DEBT_DETAIL`, `sales_firestore_service.dart` (`recordSaleLedgerOnly`), `test/debt_flow_fake_firestore_test.dart`. |
 | Auth rutas | `auth_middleware.dart`, `auth_repository.dart`. |
 | Reportes / dashboard (futuro) | Roadmap por fases: [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md) — queries por rango, agregados, módulo UI. |
 
@@ -279,7 +291,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [x] Campos y UI de costo/margen en producto: **`costPerBoxCOP`**, **`targetMarginPercentAmbient`** / **`targetMarginPercentCold`**, sugerencias en **`BuildPriceMatrix`** (`costo / (1 − %/100)`, margen sobre precio). Tabla **`BuildMarginMatrix`**. Pendiente: reportes agregados.
 - [x] Integrar `current_balance` en la escritura de venta (transacción unificada).
 - [x] Integrar `current_balance` en la escritura de compra (transacción unificada).
-- [ ] Módulo deudas/fiados (modelos, servicio, repositorio, UI, opción en venta).
+- [x] Módulo deudas/fiados (modelos, servicio, repositorio, UI desde Inventario; cierre con venta ledger). *Opcional futuro:* atajo desde flujo de venta en caja.
 - [x] Transferencias de saldo entre cuentas activas (`balance_transfers`, UI Inventario, reglas documentadas en `docs/firestore_rules_balance_transfers.md`).
 - [ ] Estandarizar try/catch + `FailureMapper` en todos los servicios que falten; mensajes UI uniformes.
 
@@ -301,7 +313,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 
 ### Ya cubierto (no reabrir como tarea nueva)
 
-Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` (centrado inventario + métricas panel cuentas), **`PaymentMethodAccountSelector`**, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`PurchaseModel` / `PurchaseDetailModel`** (incl. `historyDetailMetaLine`), **`getPurchases` / `getPurchaseDetails`**, historial compras/ventas con **filtro por día** y **`pickCalendarDayForFilter`**, modales de detalle con **`RoundedDraggableSheetShell`** y líneas en **`DocumentLineDetailCard`**, modal de tramo con **total/restante sugerido**, **`flutter_localizations` + `initializeDateFormatting('es')` en `main`**, **`SaleModel`** con descuento y cuenta, **`SalesController`** sin exigir suma de pagos = total, **inventario: `CardInventoryProduct` + `product_form_page_detail` + desglose por presentación + badge reabastecer + grid uniforme**, **módulo `financial/`** separado de **`home/`**, **shell `HomePage` con rail / bottom bar responsivo**, widgets de **historial ventas** (`HistorySaleCard`, lista, banner día) y **compras** (tarjetas, carrito/resumen en flujo de registro, layout scroll seguro en `SalesSummary` / `DetailSumaryCart`), **promedio ponderado al comprar** (`weighted_average_pricing`, transacción compra, vista previa + modal, tests unitarios base), **`FinancialFirestoreService.watchActiveAccounts` → mapas**, documentación `///` en capas tocadas.
+Auth base, `AppFailure`/`FailureMapper`, Logger, StockMovement, descuento venta, catálogo cuentas con total y baja+transferencia, trazabilidad pago en venta/compra (códigos + etiquetas), `CustomDropdownHideUnderline`, `LayoutService` (centrado inventario + métricas panel cuentas), **`PaymentMethodAccountSelector`**, **`SaveSaleParams` / `RegisterPurchaseParams`**, **`PurchaseModel` / `PurchaseDetailModel`** (incl. `historyDetailMetaLine`), **`getPurchases` / `getPurchaseDetails`**, historial compras/ventas con **filtro por día** y **`pickCalendarDayForFilter`**, modales de detalle con **`RoundedDraggableSheetShell`** y líneas en **`DocumentLineDetailCard`**, modal de tramo con **total/restante sugerido**, **`flutter_localizations` + `initializeDateFormatting('es')` en `main`**, **`SaleModel`** con descuento y cuenta, **`SalesController`** sin exigir suma de pagos = total, **inventario: `CardInventoryProduct` + `product_form_page_detail` + desglose por presentación + badge reabastecer + grid uniforme**, **módulo `financial/`** separado de **`home/`**, **shell `HomePage` con rail / bottom bar responsivo**, widgets de **historial ventas** (`HistorySaleCard`, lista, banner día) y **compras** (tarjetas, carrito/resumen en flujo de registro, layout scroll seguro en `SalesSummary` / `DetailSumaryCart`), **promedio ponderado al comprar** (`weighted_average_pricing`, transacción compra, vista previa + modal, tests unitarios base), **`FinancialFirestoreService.watchActiveAccounts` → mapas**, **módulo `debts/`** (listado/alta/detalle, abonos, `recordSaleLedgerOnly`, helpers transaccionales de cuenta/venta en `docs/ARCHITECTURE.md`), documentación `///` en capas tocadas.
 
 ---
 

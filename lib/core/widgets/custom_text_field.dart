@@ -58,9 +58,12 @@ class CustomTextField extends StatelessWidget {
         labelText: label,
         hintText: hintText,
         prefixIcon: icon != null ? Icon(icon) : null,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
         filled: true,
-        fillColor: Colors.grey.shade50,
+        fillColor: Colors.white,
       ),
       // Validación por defecto si no se pasa una personalizada
       validator:

@@ -120,7 +120,7 @@ class SalesFirestoreService {
   /// acreditar cuentas financieras.
   ///
   /// Caso de uso: liquidación de deuda fiada cuando el stock ya salió al crear la deuda y
-  /// el dinero ya entró por abonos ([docs/ROADMAP_DEBTS.md]).
+  /// el dinero ya entró por abonos (módulo deudas; ver `PROJECT_CONTEXT.md`).
   ///
   /// Valida [SaveSaleParams.items] y [SaveSaleParams.paymentSplits] igual que [saveSale],
   /// pero omite lecturas de producto y cuentas y no muta `stockUnits` ni `current_balance`.

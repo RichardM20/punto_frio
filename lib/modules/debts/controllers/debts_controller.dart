@@ -16,9 +16,16 @@ class DebtsController extends GetxController {
 
   final DebtRepository _repository;
 
+  /// Lista reactiva tal como llega del stream (sin filtrar).
   final debtList = <DebtModel>[].obs;
+
+  /// Texto del campo de búsqueda (sincronizado con [searchController]).
   final searchQuery = ''.obs;
+
+  /// Filtro por estado de deuda en pantalla.
   final filter = DebtListFilter.all.obs;
+
+  /// Campo «Buscar por deudor»; al cambiar el texto actualiza [searchQuery].
   final searchController = TextEditingController();
 
   StreamSubscription<List<DebtModel>>? _debtsSub;

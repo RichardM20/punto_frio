@@ -28,6 +28,7 @@ List<PaymentSplit> consolidateSplitsForSaleLedger(List<PaymentSplit> parts) {
   if (out.length <= 2) return out;
 
   out.sort((a, b) => b.amountCop.compareTo(a.amountCop));
+  // [PaymentSplit.validateForSale] admite como máximo 2 tramos: ir fusionando los de menor monto.
   while (out.length > 2) {
     final a = out[out.length - 2];
     final b = out[out.length - 1];

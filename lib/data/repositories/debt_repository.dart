@@ -41,7 +41,7 @@ class DebtRepository {
         );
   }
 
-  /// Crea un deudor y devuelve su id.
+  /// Crea un deudor para el [userId] de sesión y devuelve su id.
   Future<String> createDebtor({required String name, String phone = ''}) {
     return _service.createDebtor(userId: _userId, name: name, phone: phone);
   }

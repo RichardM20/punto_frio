@@ -25,3 +25,4 @@ export 'debt_model.dart';
 export 'create_debt_line_input.dart';
 export 'create_debt_params.dart';
 export 'register_debt_payment_params.dart';
+export 'debt_payment_amounts.dart';

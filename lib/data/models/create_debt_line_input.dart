@@ -26,7 +26,10 @@ class CreateDebtLineInput {
   /// Subtotal pactado de la línea (COP).
   int get lineTotalCop => unitPriceCop * quantity;
 
-  /// Ítem de carrito alineado con [StockMovementService] (subtotal forzado vía precios).
+  /// Ítem de carrito para [StockMovementService.validateItems] / agregación por producto.
+  ///
+  /// Clona [product] y fija en [prices] la clave `presentación_temperatura` con [unitPriceCop]
+  /// para que el subtotal del carrito coincida con el pactado en fiado.
   CartItemModel toCartItemForStockValidation() {
     final priceKey = '${unitType.value}_${temperature.value}';
     final prices = Map<String, int>.from(product.prices);

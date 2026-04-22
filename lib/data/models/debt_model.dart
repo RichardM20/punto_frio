@@ -37,6 +37,8 @@ class DebtModel {
   final int linesCount;
 
   /// Mapa Firestore + [id] del path.
+  ///
+  /// Si el mapa trae `id` no vacío se usa; si no, se usa [id] (p. ej. id del path del doc).
   factory DebtModel.fromMap(Map<String, dynamic> m, String id) {
     final lineIds = m['line_document_ids'];
     final payIds = m['payment_document_ids'];

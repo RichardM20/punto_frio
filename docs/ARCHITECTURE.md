@@ -4,7 +4,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 13 de abril de 2026.
+**Última revisión:** 21 de abril de 2026.
 
 ---
 
@@ -49,12 +49,36 @@ Aquí va lo **compartido** entre módulos:
 
 - **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
 - **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
-- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra).
+- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra; **`CustomAlertDialog`** para diálogos de confirmación/alerts alineados al tema).
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
 
 Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/widgets/`, no en `core/`.
+
+---
+
+## Helpers transaccionales (cuentas y documento de venta)
+
+Para no duplicar validación de `financial_accounts` ni el shape de `sales` entre ventas, compras y **fiados**:
+
+| Pieza | Ubicación | Rol |
+|-------|-----------|-----|
+| Cuenta en transacción | `lib/data/services/financial_account_transaction_helpers.dart` | Lectura/validación de cuenta activa y pertenencia; `increment`/`decrement` de `current_balance` + `updated_at` dentro de una `Transaction`. |
+| Escritura venta en transacción | `lib/data/services/sale_firestore_transaction_writes.dart` | Cabecera `sales`, subcolecciones `payment_splits` y `details`; flag **`deductStockFromProducts`** para omitir descuento de stock cuando el inventario ya salió (p. ej. fiado). |
+| Venta solo registro contable | `SalesFirestoreService.recordSaleLedgerOnly` | Misma validación de ítems y tramos que `saveSale`, pero **sin** mutar `stockUnits` ni cuentas (dinero ya ingresó por abonos del fiado). |
+
+Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `DebtFirestoreService`) siguen siendo quienes abren `runTransaction` y ordenan lecturas/escrituras según reglas de Firestore.
+
+---
+
+## Módulo `debts/` (fiados)
+
+- **Rutas:** `Routes.DEBT_CREATE`, `Routes.DEBT_DETAIL` / `Routes.debtDetailPath(id)` en `app_pages.dart`; middleware de auth.
+- **Bindings:** `CreateDebtBinding`, `DebtDetailBinding`; dependencias de datos en `lib/core/bindings.dart` (`DebtRepository`, `DebtFirestoreService`, etc.).
+- **Capas:** `DebtsController`, `CreateDebtController`, `DebtDetailController` → `DebtRepository` → `DebtFirestoreService` (sin Firebase en controllers).
+- **Entrada UX:** desde **Inventario**, tarjeta **Deudores** (`InventoryPage` → `DebtsPage`); alta con `Get.toNamed(Routes.DEBT_CREATE)`.
+- **Widgets del módulo:** bajo `lib/modules/debts/widgets/` (listado, formulario de deudor, líneas de fiado, resumen, hoja de abono, detalle modular en `widgets/debt_detail/`). Reutilizar `core/widgets` (`CustomTextField`, `PrimaryButton` / `OutlinedPrimaryButton`, `PaymentMethodAccountSelector`, `RoundedDraggableSheetShell`, etc.).
 
 ---
 
@@ -109,7 +133,7 @@ Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP l
    - **Servicios Firestore con transacciones:** donde aplique, tests con **`fake_cloud_firestore`** inyectando `FirebaseService` con `FirebaseFirestore` falso (ver `test/financial_transfer_balance_fake_firestore_test.dart`), o mocks del repositorio si el contrato es suficiente.
 2. **Documentación de producto:** si cambió alcance, backlog o estado implementado, actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md).
 3. **Firestore:** si hay colecciones o reglas nuevas o cambiadas, actualizar el documento de reglas correspondiente en `docs/` (p. ej. `docs/firestore_rules_*.md`) y dejar reflejados índices compuestos necesarios.
-4. **Roadmaps / diseño:** si la feature se guió por un archivo en `docs/` (p. ej. `ROADMAP_*.md`), marcar criterios cumplidos o dejar nota de seguimiento en ese documento o en `PROJECT_CONTEXT.md`.
+4. **Roadmaps / diseño:** si la feature tenía guía en `docs/` (p. ej. `ROADMAP_*.md`), al cerrar el MVP actualizar **`PROJECT_CONTEXT.md`** (y conservar o sustituir el roadmap según acuerdo del equipo). Roadmaps ya cumplidos pueden retirarse de `docs/` si el estado quedó reflejado en contexto y arquitectura.
 5. **Revisión de capas:** rutas, bindings, barrel del módulo y ausencia de Firebase en controllers (releer checklist *Nuevo módulo* arriba).
 
 ---
