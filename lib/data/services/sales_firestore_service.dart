@@ -4,7 +4,9 @@ import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
 
 import '../models/models.dart';
+import 'financial_account_transaction_helpers.dart';
 import 'firebase_service.dart';
+import 'sale_firestore_transaction_writes.dart';
 
 /// Persistencia y consultas de ventas en Firestore.
 ///
@@ -62,37 +64,13 @@ class SalesFirestoreService {
 
         final accountRefs = <DocumentReference<Map<String, dynamic>>>[];
         for (final split in params.paymentSplits) {
-          final trimmedId = split.financialAccountId.trim();
-          final accountRef = fs
-              .collection(collectionNameFinancialAccounts)
-              .doc(trimmedId);
-          final accountSnap = await transaction.get(accountRef);
-          if (!accountSnap.exists) {
-            throw const ValidationFailure('La cuenta financiera no existe.');
-          }
-          final accData = accountSnap.data()!;
-          if (accData['is_active'] != true) {
-            throw const ValidationFailure(
-              'La cuenta financiera no está activa.',
-            );
-          }
-          final accUserId = accData['user_id'] as String?;
-          if (accUserId != null &&
-              accUserId.isNotEmpty &&
-              accUserId != params.userId) {
-            throw const ValidationFailure(
-              'La cuenta no pertenece a este usuario.',
-            );
-          }
-          final accType = AccountType.fromValue(
-            accData['account_type'] as String? ?? 'cash',
-          );
-          final splitType = AccountType.fromValue(split.paymentMethod);
-          if (accType != splitType) {
-            throw const ValidationFailure(
-              'El tipo de cuenta no coincide con el método de pago del tramo.',
-            );
-          }
+          final accountRef =
+              await FinancialAccountTransactionHelpers.assertAccountReadableForSaleCredit(
+                transaction: transaction,
+                fs: fs,
+                split: split,
+                userId: params.userId,
+              );
           accountRefs.add(accountRef);
         }
 
@@ -115,61 +93,53 @@ class SalesFirestoreService {
         );
 
         final saleRef = fs.collection(collectionNameSales).doc();
-        transaction.set(saleRef, {
-          'id': saleRef.id,
-          'user_id': params.userId,
-          'user_name': params.userName,
-          'subtotal_before_discount': params.subtotalBeforeDiscount,
-          'discount_amount': params.discountAmount,
-          'total': params.total,
-          'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
-          'date': FieldValue.serverTimestamp(),
-          'items_count': items.length,
-          'description': items
-              .map((e) => '${e.quantity}x ${e.product.name}')
-              .join(', '),
-        });
+        SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction(
+          transaction: transaction,
+          fs: fs,
+          saleRef: saleRef,
+          params: params,
+          deductStockFromProducts: true,
+        );
 
         for (var i = 0; i < params.paymentSplits.length; i++) {
-          final splitRef = saleRef
-              .collection(collectionNamePaymentSplits)
-              .doc();
-          transaction.set(splitRef, {
-            ...params.paymentSplits[i].toFirestoreMap(),
-            'sort_order': i,
-          });
+          FinancialAccountTransactionHelpers.incrementAccountBalance(
+            transaction,
+            accountRefs[i],
+            params.paymentSplits[i].amountCop,
+          );
         }
+      });
+    } on AppFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
 
-        for (final item in items) {
-          final detailRef = saleRef.collection(collectionNameSalesDetail).doc();
-          final productRef = fs
-              .collection(collectionNameProduct)
-              .doc(item.product.id);
+  /// Registra documento de venta, detalle y `payment_splits` **sin** descontar inventario ni
+  /// acreditar cuentas financieras.
+  ///
+  /// Caso de uso: liquidación de deuda fiada cuando el stock ya salió al crear la deuda y
+  /// el dinero ya entró por abonos (módulo deudas; ver `PROJECT_CONTEXT.md`).
+  ///
+  /// Valida [SaveSaleParams.items] y [SaveSaleParams.paymentSplits] igual que [saveSale],
+  /// pero omite lecturas de producto y cuentas y no muta `stockUnits` ni `current_balance`.
+  Future<void> recordSaleLedgerOnly(SaveSaleParams params) async {
+    try {
+      final items = params.items;
+      _stockMovementService.validateItems(items);
+      PaymentSplit.validateForSale(splits: params.paymentSplits);
 
-          transaction.set(detailRef, {
-            'id': detailRef.id,
-            'product_id': item.product.id,
-            'product_name': item.product.name,
-            'quantity': item.quantity,
-            'unit_type': item.unitType.value,
-            'temperature': item.temperature.value,
-            'subtotal': item.subtotal,
-            'units_deducted': item.unitsToDeduct,
-          });
-
-          transaction.update(productRef, {
-            'stockUnits': FieldValue.increment(-item.unitsToDeduct),
-          });
-        }
-
-        for (var i = 0; i < params.paymentSplits.length; i++) {
-          transaction.update(accountRefs[i], {
-            'current_balance': FieldValue.increment(
-              params.paymentSplits[i].amountCop,
-            ),
-            'updated_at': FieldValue.serverTimestamp(),
-          });
-        }
+      await _firebaseService.runTransaction((transaction) async {
+        final fs = _firebaseService.firestore;
+        final saleRef = fs.collection(collectionNameSales).doc();
+        SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction(
+          transaction: transaction,
+          fs: fs,
+          saleRef: saleRef,
+          params: params,
+          deductStockFromProducts: false,
+        );
       });
     } on AppFailure {
       rethrow;

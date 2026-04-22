@@ -24,7 +24,10 @@ Future<PaymentSplit?> showAddPaymentSplitDialog({
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 420, maxHeight: Get.height * 0.9),
+        constraints: BoxConstraints(
+          maxWidth: LayoutService.dialogMaxW(Get.context!),
+          maxHeight: Get.height * 0.9,
+        ),
         child: SingleChildScrollView(
           child: AddPaymentSplitSheet(
             lockedAccountType: lockedAccountType,
@@ -158,7 +161,7 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
             bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -347,20 +350,20 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                 ),
                 const SizedBox(height: 20),
                 Row(
+                  spacing: 12,
                   children: [
-                    Expanded(
-                      child: OutlinedPrimaryButton(
-                        label: 'Cancelar',
-                        icon: Icons.close,
-                        onPressed: () => Get.back<void>(),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: PrimaryButton(
                         label: 'Agregar',
                         icon: Icons.add,
                         onPressed: list.isEmpty ? null : _submit,
+                      ),
+                    ),
+                    Expanded(
+                      child: OutlinedPrimaryButton(
+                        label: 'Cancelar',
+                        icon: Icons.close,
+                        onPressed: () => Get.back<void>(),
                       ),
                     ),
                   ],

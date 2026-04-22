@@ -11,6 +11,18 @@ const collectionNamePurchases = 'purchases';
 const collectionNameFinancialAccounts = 'financial_accounts';
 const collectionNameBalanceTransfers = 'balance_transfers';
 
+/// Deudores (fiadores) por usuario.
+const collectionNameDebtors = 'debtors';
+
+/// Deudas abiertas o cerradas; líneas y abonos en subcolecciones.
+const collectionNameDebts = 'debts';
+
+/// Líneas de producto fiado bajo un documento de [collectionNameDebts].
+const collectionNameDebtLines = 'lines';
+
+/// Abonos parciales bajo un documento de [collectionNameDebts].
+const collectionNameDebtPayments = 'payments';
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de

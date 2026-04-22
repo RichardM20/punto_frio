@@ -26,12 +26,15 @@ pesos colombianos (COP).
 --------------------------------------------------------------------------------
 
 2.1  En pantallas anchas (por ejemplo en computador) verás un menú lateral
-     con tres secciones: Inventario, Ventas y Compras.
+     con cuatro secciones: Inventario, Productos, Ventas y Compras.
 
 2.2  En el teléfono, la misma navegación aparece abajo como barra con iconos.
 
 2.3  Toca o haz clic en el ícono o nombre de cada sección para cambiar de
      pantalla.
+
+2.4  Fiados (deudores) no son un quinto ítem del menú principal: se entran
+     desde la pantalla Inventario, tarjeta «Deudores» (ver sección 9).
 
 
 --------------------------------------------------------------------------------
@@ -55,9 +58,18 @@ pesos colombianos (COP).
 3.3  Cuentas financieras (arriba en inventario)
      - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
      - Puedes crear una cuenta nueva con nombre y tipo.
+     - Puedes transferir saldo entre dos cuentas activas (chip «Transferir
+       saldo») y ver el historial de transferencias (chip «Historial») cuando
+       estén disponibles en tu versión.
      - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
+
+3.3.1  Tarjeta «Deudores» (fiados)
+     - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
+       tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
+       listado de fiados (deudas por cliente). Desde ahí puedes crear un fiado
+       nuevo o abrir el detalle de una deuda (ver sección 9).
 
 3.4  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.
@@ -176,13 +188,52 @@ pesos colombianos (COP).
 
 
 --------------------------------------------------------------------------------
-9. QUÉ AÚN NO HACE LA APP (referencia)
+9. FIADOS (DEUDORES)
+--------------------------------------------------------------------------------
+
+9.1  Cómo entrar
+     - Inventario → tarjeta «Deudores».
+
+9.2  Listado
+     - Ves las deudas con filtros (por ejemplo Todos / Con saldo / Pagados) y
+       un campo para buscar por nombre del deudor.
+     - Botón para crear un «Nuevo fiado».
+
+9.3  Crear un fiado
+     - Indica o crea el deudor (nombre y, si quieres, teléfono).
+     - Agrega líneas: producto, presentación y temperatura, cantidad y precio
+       pactado por línea (el total del fiado es la suma de las líneas).
+     - Al confirmar, el inventario baja en ese momento (como una salida de
+       mercancía fiada). Revisa stock antes de guardar.
+
+9.4  Detalle de una deuda
+     - Verás totales (total pactado, abonado, pendiente), las líneas fiadas y
+       el historial de abonos.
+     - Si aún hay saldo pendiente, puedes «Registrar abono»: indicas monto en
+       COP, método (efectivo o banco) y la cuenta financiera donde ingresa el
+       dinero. Ese abono suma al saldo de la cuenta elegida y reduce lo que
+       debe el cliente.
+
+9.5  Cuando se paga todo
+     - Cuando el saldo pendiente llega a cero, la deuda queda cerrada y el
+       sistema deja constancia tipo venta en el historial comercial (para
+       trazabilidad), sin volver a descontar inventario (ya se descontó al
+       crear el fiado).
+
+9.6  Despliegue
+     - Si no puedes guardar fiados o abonos, puede faltar configuración en la
+       nube (reglas de seguridad de Firebase) para tu usuario; consulta con
+       quien administra el proyecto.
+
+
+--------------------------------------------------------------------------------
+10. QUÉ AÚN NO HACE LA APP (referencia)
 --------------------------------------------------------------------------------
 
 Algunas funciones están planeadas pero no implementadas aún, por ejemplo:
-módulo completo de deudas/fiados, anulación de ventas con reverso de stock,
-reportes/dashboard agregados y exportaciones. Si no ves una opción en pantalla,
-es probable que siga en desarrollo.
+anulación de ventas con reverso de stock, reportes/dashboard agregados y
+exportaciones. Si no ves una opción en pantalla, es probable que siga en
+desarrollo.
 
 
 ================================================================================

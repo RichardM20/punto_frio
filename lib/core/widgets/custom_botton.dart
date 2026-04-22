@@ -18,24 +18,28 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final bg = color ?? Colors.amber.shade700;
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton.icon(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         icon: Icon(icon),
-        label: Text(
-          isLoading ? 'Cargando...' : label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.1,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isLoading ? 'Cargando...' : label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: color ?? Colors.amber.shade700,
+          backgroundColor: bg,
           foregroundColor: Colors.white,
-          elevation: 3,
+          disabledBackgroundColor: cs.surfaceContainerHighest,
+          disabledForegroundColor: cs.onSurface.withValues(alpha: 0.38),
+          elevation: onPressed == null && !isLoading ? 0 : 3,
+          shadowColor: Colors.black.withValues(alpha: 0.18),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -71,12 +75,11 @@ class OutlinedPrimaryButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: isLoading ? null : onPressed,
         icon: Icon(icon),
-        label: Text(
-          isLoading ? 'Cargando...' : label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.1,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isLoading ? 'Cargando...' : label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
         ),
         style: OutlinedButton.styleFrom(

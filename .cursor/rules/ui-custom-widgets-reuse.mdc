@@ -26,6 +26,7 @@ Antes de implementar o editar UI en `modules/`, valida primero si existe un widg
 - Acciones principales/secundarias: preferir `PrimaryButton` / `OutlinedPrimaryButton`.
 - Selectores compactos: preferir `CustomDropdownHideUnderline`.
 - Mensajes de error/exito: usar `CustomSnackbar`.
+- Confirmaciones y alertas con copy consistente: preferir `CustomAlertDialog` (`lib/core/widgets/custom_alert_dialog.dart`) antes de `AlertDialog` ad-hoc.
 - Fechas/horas en UI: usar helpers de `date_format_utils.dart` en lugar de `DateFormat` inline.
 
 ## Ejemplos
