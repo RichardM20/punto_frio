@@ -35,6 +35,9 @@ class SalesController extends GetxController {
   /// Campo de texto del descuento; se sincroniza con [discountAmount] en [updateDiscount].
   final TextEditingController discountController = TextEditingController();
 
+  /// Texto de búsqueda activo para filtrar productos por nombre en ventas.
+  final RxString productSearchQuery = ''.obs;
+
   /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
   final RxBool isProcessing = false.obs;
 
@@ -150,6 +153,24 @@ class SalesController extends GetxController {
 
   /// Monto final a cobrar: [subtotalBeforeDiscount] menos [effectiveDiscount].
   int get total => subtotalBeforeDiscount - effectiveDiscount;
+
+  /// Actualiza el texto de búsqueda para ubicar productos en la grilla de ventas.
+  void updateProductSearchQuery(String query) {
+    productSearchQuery.value = query.trim().toLowerCase();
+  }
+
+  /// Filtra y ordena alfabéticamente (A-Z) los [source] para la UI de ventas.
+  List<ProductModel> filterProductsForSale(List<ProductModel> source) {
+    final query = productSearchQuery.value;
+    final filtered = query.isEmpty
+        ? source
+        : source.where((p) => p.name.toLowerCase().contains(query)).toList();
+    filtered.sort(
+      (a, b) =>
+          a.name.trim().toLowerCase().compareTo(b.name.trim().toLowerCase()),
+    );
+    return filtered;
+  }
 
   /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
   void updateDiscount(String rawValue) {

@@ -150,13 +150,14 @@ class InventoryController extends GetxController {
   /// Método para filtrar productos por nombre
   void filterProducts(String query) {
     _lowStockFilterActive = false;
+    final normalizedQuery = query.trim().toLowerCase();
     if (query.isEmpty) {
-      filteredProducts.assignAll(products);
+      filteredProducts.assignAll(_sortProductsByName(products));
     } else {
       filteredProducts.assignAll(
-        products
-            .where((p) => p.name.toLowerCase().contains(query.toLowerCase()))
-            .toList(),
+        _sortProductsByName(
+          products.where((p) => p.name.toLowerCase().contains(normalizedQuery)),
+        ),
       );
     }
   }
@@ -168,7 +169,18 @@ class InventoryController extends GetxController {
         : products
             .where((p) => p.name.toLowerCase().contains(q))
             .toList();
-    filteredProducts.assignAll(base.where((p) => p.needsRestock).toList());
+    filteredProducts.assignAll(
+      _sortProductsByName(base.where((p) => p.needsRestock)),
+    );
+  }
+
+  /// Ordena productos por nombre de forma alfabética (A-Z) en frontend.
+  List<ProductModel> _sortProductsByName(Iterable<ProductModel> source) {
+    final sorted = source.toList();
+    sorted.sort(
+      (a, b) => a.name.trim().toLowerCase().compareTo(b.name.trim().toLowerCase()),
+    );
+    return sorted;
   }
 
   /// Filtra los productos por stock

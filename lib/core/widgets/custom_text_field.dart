@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 
 class CustomTextField extends StatelessWidget {
-  final TextEditingController controller;
+  final TextEditingController? controller;
   final String label;
   final IconData? icon;
   final bool isNumber;
@@ -20,7 +20,7 @@ class CustomTextField extends StatelessWidget {
   final void Function(String)? onChanged;
   const CustomTextField({
     super.key,
-    required this.controller,
+    this.controller,
     required this.label,
     this.icon,
     this.isNumber = false,

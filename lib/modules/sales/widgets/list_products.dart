@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 class ListProducts extends GetView<SalesController> {
@@ -11,82 +12,230 @@ class ListProducts extends GetView<SalesController> {
     final inventoryExtra = InventoryController.to;
 
     return Expanded(
-      child: Row(
+      child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+            child: CustomTextField(
+              label: 'Buscar producto',
+              hintText: 'Escribe para filtrar por nombre',
+              icon: Icons.search,
+              validator: (_) => null,
+              onChanged: controller.updateProductSearchQuery,
+            ),
+          ),
           Expanded(
-            flex: 2,
-            child: Obx(() {
-              if (inventoryExtra.products.isEmpty) {
-                return const Center(
-                  child: Text('No hay productos en inventario'),
-                );
-              }
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final int crossAxisCount =
-                      LayoutService.crossAxisCountForWidth(
-                        constraints.maxWidth,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Obx(() {
+                    if (inventoryExtra.products.isEmpty) {
+                      return const Center(
+                        child: Text('No hay productos en inventario'),
                       );
-                  return GridView.builder(
-                    padding: EdgeInsets.only(
-                      left: 10,
-                      right: 10,
-                      top: 10,
-                      bottom: 160,
-                    ),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount:
-                          crossAxisCount, // Ajustable para Web/Mobile
-                      childAspectRatio: 1,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                    ),
-                    itemCount: inventoryExtra.products.length,
-                    itemBuilder: (context, index) {
-                      final product = inventoryExtra.products[index];
-                      return InkWell(
-                        onTap: () => controller.addToCart(
-                          product: product,
-                          temp: controller.selectedTemp.value,
-                          type: controller.selectedType.value,
+                    }
+                    final visibleProducts = controller.filterProductsForSale(
+                      inventoryExtra.products.toList(),
+                    );
+                    if (visibleProducts.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No hay productos que coincidan con la búsqueda',
                         ),
-                        child: Card(
-                          color: Colors.amber.shade50,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.sports_bar,
-                                color: Colors.amber,
-                                size: 40,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  product.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Stock: ${product.stockUnits}',
-                                style: const TextStyle(fontSize: 10),
-                              ),
-                            ],
+                      );
+                    }
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final int crossAxisCount =
+                            LayoutService.crossAxisCountForWidth(
+                              constraints.maxWidth,
+                            );
+                        return GridView.builder(
+                          padding: EdgeInsets.only(
+                            left: 10,
+                            right: 10,
+                            top: 10,
+                            bottom: 160,
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              );
-            }),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount:
+                                    crossAxisCount, // Ajustable para Web/Mobile
+                                childAspectRatio: .95,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                              ),
+                          itemCount: visibleProducts.length,
+                          itemBuilder: (context, index) {
+                            final product = visibleProducts[index];
+                            return InkWell(
+                              onTap: () => controller.addToCart(
+                                product: product,
+                                temp: controller.selectedTemp.value,
+                                type: controller.selectedType.value,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              child: _SaleProductCard(
+                                product: product,
+                                selectedType: controller.selectedType.value,
+                                selectedTemp: controller.selectedTemp.value,
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  }),
+                ),
+              ],
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SaleProductCard extends StatelessWidget {
+  const _SaleProductCard({
+    required this.product,
+    required this.selectedType,
+    required this.selectedTemp,
+  });
+
+  final ProductModel product;
+  final UnitType selectedType;
+  final Temperature selectedTemp;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCold = selectedTemp == Temperature.cold;
+    final selectedPrice = product.getPrice(selectedType, isCold);
+
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 2.5,
+      color: Colors.grey.shade100,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 100,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: _ProductCardImage(imageUrl: product.imageUrl),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.blueGrey.shade50.withValues(alpha: 0.95),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        'STOCK: ${product.stockUnits}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.blueGrey.shade700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: Text(
+                      (product.name).capitalizeFirst ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2D2D2D),
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    selectedPrice <= 0 ? 'Sin precio' : selectedPrice.toCOP,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: selectedPrice <= 0
+                          ? Colors.blueGrey.shade300
+                          : const Color(0xFF4D67B2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProductCardImage extends StatelessWidget {
+  const _ProductCardImage({required this.imageUrl});
+
+  final String? imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;
+    if (hasImage) {
+      return Image.network(
+        imageUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _fallbackImage(),
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return const Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        },
+      );
+    }
+    return _fallbackImage();
+  }
+
+  Widget _fallbackImage() {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.amber.shade50, Colors.amber.shade200],
+        ),
+      ),
+      child: Icon(Icons.sports_bar, size: 60, color: Colors.amber.shade700),
     );
   }
 }
