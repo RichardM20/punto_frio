@@ -60,6 +60,7 @@ class _LoginPageState extends State<LoginPage> {
                   controller: emailController,
                   label: 'Correo electrónico',
                   icon: Icons.email_outlined,
+                  keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 16),
 

@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 
 import 'firebase_service.dart';
@@ -45,12 +46,23 @@ class ProductFirestoreService {
   Future<void> updateProduct({
     required String productId,
     required Map<String, dynamic> data,
+    required String userId,
   }) async {
     try {
-      await _firebaseService.firestore
+      final ref = _firebaseService.firestore
           .collection(collectionNameProduct)
-          .doc(productId)
-          .update(data);
+          .doc(productId);
+      final snap = await ref.get();
+      if (!snap.exists) {
+        throw const ValidationFailure('El producto no existe.');
+      }
+      final owner = (snap.data()?['user_id'] as String? ?? '').trim();
+      if (owner.isNotEmpty && owner != userId) {
+        throw const ValidationFailure(
+          'No puedes actualizar un producto de otro usuario.',
+        );
+      }
+      await ref.update(data);
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }

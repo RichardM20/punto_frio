@@ -71,7 +71,6 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
     final ok = await controller.registerPayment(
       RegisterDebtPaymentParams(
         debtId: controller.debtId,
-        userId: controller.userId,
         amountCop: amount,
         split: split,
       ),

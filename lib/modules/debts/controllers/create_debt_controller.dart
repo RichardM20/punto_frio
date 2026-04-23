@@ -1,12 +1,8 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-import 'package:punto_frio_donde_angel/core/widgets/custom_snackbars.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/data/repositories/debt_repository.dart';
-import 'package:punto_frio_donde_angel/data/services/auth_firebase_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Alta de deuda: deudor + líneas fiadas.
 class CreateDebtController extends GetxController {
@@ -15,13 +11,10 @@ class CreateDebtController extends GetxController {
   /// [preselectedDebtorId] opcional (p. ej. query de ruta).
   CreateDebtController({
     required DebtRepository debtRepository,
-    required AuthFirebaseService authService,
     this.preselectedDebtorId,
-  }) : _debtRepository = debtRepository,
-       _authService = authService;
+  }) : _debtRepository = debtRepository;
 
   final DebtRepository _debtRepository;
-  final AuthFirebaseService _authService;
   final String? preselectedDebtorId;
 
   /// Deudores del usuario (stream).
@@ -122,21 +115,14 @@ class CreateDebtController extends GetxController {
         }
       }
       final name = debtor?.name ?? '';
-      final uid = _authService.currentUser?.uid ?? '';
-      final uname = _authService.currentUser?.displayName ?? '';
       final debtId = await _debtRepository.createDebt(
         CreateDebtParams(
-          userId: uid,
-          userName: uname,
           debtorId: did,
           debtorName: name,
           lines: lines.toList(),
         ),
       );
-      CustomSnackbar.showSuccess(
-        title: 'Deuda creada',
-        message: 'El inventario se actualizó.',
-      );
+
       selectedDebtorId.value = '';
       lines.clear();
       return debtId;

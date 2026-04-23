@@ -74,7 +74,11 @@ class DebtFirestoreService {
   }
 
   /// Crea deuda con líneas, descuenta [stockUnits] en la misma transacción.
-  Future<String> createDebt(CreateDebtParams params) async {
+  Future<String> createDebt(
+    CreateDebtParams params, {
+    required String userId,
+    required String userName,
+  }) async {
     try {
       if (params.lines.isEmpty) {
         throw const ValidationFailure('Agrega al menos un producto al fiado.');
@@ -153,8 +157,8 @@ class DebtFirestoreService {
 
         transaction.set(debtRef, {
           'id': debtRef.id,
-          'user_id': params.userId,
-          'user_name': params.userName,
+          'user_id': userId,
+          'user_name': userName,
           'debtor_id': params.debtorId,
           'debtor_name': params.debtorName.trim(),
           'status': DebtStatus.open.value,
@@ -191,7 +195,10 @@ class DebtFirestoreService {
   /// [SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction] con
   /// `deductStockFromProducts: false` (el stock ya salió al crear el fiado; el dinero
   /// ya entró por abonos). Consolida tramos con [consolidateSplitsForSaleLedger].
-  Future<void> registerDebtPayment(RegisterDebtPaymentParams params) async {
+  Future<void> registerDebtPayment({
+    required String userId,
+    required RegisterDebtPaymentParams params,
+  }) async {
     try {
       if (params.amountCop <= 0) {
         throw const ValidationFailure(
@@ -213,12 +220,6 @@ class DebtFirestoreService {
         if (status != DebtStatus.open) {
           throw const ValidationFailure('Esta deuda ya está cerrada.');
         }
-        final owner = debtData['user_id'] as String? ?? '';
-        if (owner.isNotEmpty && owner != params.userId) {
-          throw const ValidationFailure(
-            'La deuda no pertenece a este usuario.',
-          );
-        }
 
         final remaining =
             (debtData['remaining_amount_cop'] as num?)?.toInt() ?? 0;
@@ -239,7 +240,7 @@ class DebtFirestoreService {
               transaction: transaction,
               fs: fs,
               split: paymentSplit,
-              userId: params.userId,
+              userId: userId,
             );
 
         final existingPaymentIds =
@@ -361,7 +362,7 @@ class DebtFirestoreService {
           subtotalBeforeDiscount: total,
           discountAmount: 0,
           total: total,
-          userId: params.userId,
+          userId: userId,
           userName: userName,
           paymentSplits: consolidated,
         );

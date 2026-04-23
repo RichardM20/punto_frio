@@ -1,20 +1,25 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Acceso a autenticación Firebase vía [AuthFirebaseService].
 class AuthRepository {
   final AuthFirebaseService _authService;
-
-  /// Stream del usuario actual (null si no hay sesión).
-  Stream<User?> get onAuthStateChanged => _authService.authStateChanges;
-
-  AuthRepository({required AuthFirebaseService authService})
-    : _authService = authService;
+  final UserSessionStorageService _userSessionStorage;
+  AuthRepository({
+    required AuthFirebaseService authService,
+    required UserSessionStorageService userSessionStorage,
+  }) : _authService = authService,
+       _userSessionStorage = userSessionStorage;
 
   /// Inicia sesión con correo y contraseña; retorna el [User] o relanza el error.
   Future<User?> login(String email, String password) async {
     try {
       final credential = await _authService.signIn(email, password);
+      _userSessionStorage.saveSessionUser(
+        userId: credential.user?.uid ?? '',
+        userName: credential.user?.displayName ?? '',
+      );
       return credential.user;
     } catch (e) {
       rethrow;
@@ -25,6 +30,10 @@ class AuthRepository {
   Future<User?> signUp(AuthModel authModel) async {
     try {
       final credential = await _authService.signUp(authModel.toJson());
+      _userSessionStorage.saveSessionUser(
+        userId: credential.user?.uid ?? '',
+        userName: credential.user?.displayName ?? '',
+      );
       return credential.user;
     } catch (e) {
       rethrow;

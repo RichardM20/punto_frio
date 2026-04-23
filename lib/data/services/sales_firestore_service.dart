@@ -84,6 +84,12 @@ class SalesFirestoreService {
             throw ValidationFailure('Producto no encontrado: $productId');
           }
           final pdata = productSnap.data()!;
+          final owner = (pdata['user_id'] as String? ?? '').trim();
+          if (owner.isNotEmpty && owner != params.userId) {
+            throw ValidationFailure(
+              'Producto no autorizado para este usuario: $productId ${pdata['name']}',
+            );
+          }
           currentStockByProduct[productId] =
               (pdata['stockUnits'] as num?)?.toInt() ?? 0;
         }

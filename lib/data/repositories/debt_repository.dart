@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/services/user_session_storage_service.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/data/services/debt_firestore_service.dart';
 
@@ -6,54 +7,59 @@ class DebtRepository {
   /// Construye el repositorio con el servicio y el [userId] de la sesión.
   DebtRepository({
     required DebtFirestoreService debtFirestoreService,
-    required String userId,
+    required UserSessionStorageService userSessionStorage,
   }) : _service = debtFirestoreService,
-       _userId = userId;
+       _userSessionStorage = userSessionStorage;
 
   final DebtFirestoreService _service;
-  final String _userId;
+  final UserSessionStorageService _userSessionStorage;
 
   /// Deudores del usuario actual (stream en vivo).
   Stream<List<DebtorModel>> watchDebtors() {
-    return _service.watchDebtors(_userId).map(
+    return _service
+        .watchDebtors(_userSessionStorage.userId)
+        .map(
           (list) => list
-              .map(
-                (m) => DebtorModel.fromMap(
-                  m,
-                  m['id'] as String? ?? '',
-                ),
-              )
+              .map((m) => DebtorModel.fromMap(m, m['id'] as String? ?? ''))
               .toList(),
         );
   }
 
   /// Deudas del usuario (stream en vivo).
   Stream<List<DebtModel>> watchDebts() {
-    return _service.watchDebts(_userId).map(
+    return _service
+        .watchDebts(_userSessionStorage.userId)
+        .map(
           (list) => list
-              .map(
-                (m) => DebtModel.fromMap(
-                  m,
-                  m['id'] as String? ?? '',
-                ),
-              )
+              .map((m) => DebtModel.fromMap(m, m['id'] as String? ?? ''))
               .toList(),
         );
   }
 
   /// Crea un deudor para el [userId] de sesión y devuelve su id.
   Future<String> createDebtor({required String name, String phone = ''}) {
-    return _service.createDebtor(userId: _userId, name: name, phone: phone);
+    return _service.createDebtor(
+      userId: _userSessionStorage.userId,
+      name: name,
+      phone: phone,
+    );
   }
 
   /// Crea una deuda con descuento de inventario.
   Future<String> createDebt(CreateDebtParams params) {
-    return _service.createDebt(params);
+    return _service.createDebt(
+      params,
+      userId: _userSessionStorage.userId,
+      userName: _userSessionStorage.userName,
+    );
   }
 
   /// Registra un abono (y cierra con venta ledger si liquida).
   Future<void> registerDebtPayment(RegisterDebtPaymentParams params) {
-    return _service.registerDebtPayment(params);
+    return _service.registerDebtPayment(
+      userId: _userSessionStorage.userId,
+      params: params,
+    );
   }
 
   /// Cabecera de deuda o null.

@@ -1,3 +1,5 @@
+import 'package:punto_frio_donde_angel/core/core.dart';
+
 import '../models/models.dart';
 import '../services/services.dart';
 
@@ -8,13 +10,11 @@ class PurchaseRepository {
   /// [userId] / [userName] - Auditoría en el documento de compra.
   PurchaseRepository({
     required PurchaseFirestoreService purchaseService,
-    required this.userId,
-    required this.userName,
-  }) : _purchaseService = purchaseService;
-
+    required UserSessionStorageService userSessionStorage,
+  }) : _purchaseService = purchaseService,
+       _userSessionStorage = userSessionStorage;
+  final UserSessionStorageService _userSessionStorage;
   final PurchaseFirestoreService _purchaseService;
-  final String userId;
-  final String userName;
 
   /// Persiste compra completa delegando en [PurchaseFirestoreService.registerPurchase].
   ///
@@ -29,14 +29,15 @@ class PurchaseRepository {
     required List<PaymentSplit> paymentSplits,
     bool applyWeightedRetailPrices = true,
   }) async {
+    final params = RegisterPurchaseParams(
+      items: items,
+      paymentSplits: paymentSplits,
+      applyWeightedRetailPrices: applyWeightedRetailPrices,
+    );
     return _purchaseService.registerPurchase(
-      RegisterPurchaseParams(
-        items: items,
-        userId: userId,
-        userName: userName,
-        paymentSplits: paymentSplits,
-        applyWeightedRetailPrices: applyWeightedRetailPrices,
-      ),
+      params,
+      userId: _userSessionStorage.userId,
+      userName: _userSessionStorage.userName,
     );
   }
 
@@ -48,7 +49,7 @@ class PurchaseRepository {
   Future<List<PurchaseModel>> getPurchases({DateTime? onDate}) async {
     final raw = await _purchaseService.getPurchases(
       onDate: onDate,
-      userId: userId,
+      userId: _userSessionStorage.userId,
     );
     return raw.map(PurchaseModel.fromFirestore).toList();
   }

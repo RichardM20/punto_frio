@@ -38,7 +38,7 @@ class InventoryPage extends GetView<InventoryController> {
                   children: [
                     InkWell(
                       onTap: () {
-                        Get.to(DebtsPage());
+                        Get.to(() => DebtsPage());
                       },
                       child: Container(
                         height: 120,

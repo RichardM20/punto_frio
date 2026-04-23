@@ -1,27 +1,34 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
 
 /// Nombres de colecciones Firestore usados por la app (convención snake_case en docs).
-const collectionNameProduct = 'products';
-const collectionNameSales = 'sales';
-const collectionNameSalesDetail = 'details';
-const collectionNamePaymentSplits = 'payment_splits';
-const collectionNamePurchases = 'purchases';
-const collectionNameFinancialAccounts = 'financial_accounts';
-const collectionNameBalanceTransfers = 'balance_transfers';
+const _debugCollectionPrefix = 'pruebas_';
+
+String _collectionName(String baseName) {
+  return kDebugMode ? '$_debugCollectionPrefix$baseName' : baseName;
+}
+
+final collectionNameProduct = _collectionName('products');
+final collectionNameSales = _collectionName('sales');
+final collectionNameSalesDetail = _collectionName('details');
+final collectionNamePaymentSplits = _collectionName('payment_splits');
+final collectionNamePurchases = _collectionName('purchases');
+final collectionNameFinancialAccounts = _collectionName('financial_accounts');
+final collectionNameBalanceTransfers = _collectionName('balance_transfers');
 
 /// Deudores (fiadores) por usuario.
-const collectionNameDebtors = 'debtors';
+final collectionNameDebtors = _collectionName('debtors');
 
 /// Deudas abiertas o cerradas; líneas y abonos en subcolecciones.
-const collectionNameDebts = 'debts';
+final collectionNameDebts = _collectionName('debts');
 
 /// Líneas de producto fiado bajo un documento de [collectionNameDebts].
-const collectionNameDebtLines = 'lines';
+final collectionNameDebtLines = _collectionName('lines');
 
 /// Abonos parciales bajo un documento de [collectionNameDebts].
-const collectionNameDebtPayments = 'payments';
+final collectionNameDebtPayments = _collectionName('payments');
 
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///

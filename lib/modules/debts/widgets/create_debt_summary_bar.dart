@@ -11,6 +11,10 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
     final id = await controller.submitDebt();
     if (id != null && context.mounted) {
       Get.back<void>();
+      CustomSnackbar.showSuccess(
+        title: 'Deuda creada',
+        message: 'El inventario se actualizó.',
+      );
       Get.toNamed<void>(Routes.debtDetailPath(id));
     }
   }
@@ -114,7 +118,7 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
                   const SizedBox(height: 14),
                   PrimaryButton(
                     isLoading: controller.isSubmitting.value,
-                    label: 'Confirmar fiado',
+                    label: 'Confirmar',
                     icon: Icons.check_circle_outline,
                     color: cs.primary,
                     onPressed: canSubmit ? () => _submitDebt(context) : null,

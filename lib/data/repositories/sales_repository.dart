@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -10,19 +11,21 @@ class SalesRepository {
   /// [userId] / [userName] - Inyectados para auditoría en `saveSale`.
   SalesRepository({
     required SalesFirestoreService salesService,
-    required this.userId,
-    required this.userName,
-  }) : _salesService = salesService;
+    required UserSessionStorageService userSessionStorage,
+  }) : _salesService = salesService,
+       _userSessionStorage = userSessionStorage;
 
   final SalesFirestoreService _salesService;
-  final String userId;
-  final String userName;
+  final UserSessionStorageService _userSessionStorage;
 
   /// Ventas ordenadas por fecha descendente como [SaleModel].
   ///
   /// [onDate] **null** = todas las ventas; un día = solo ese día calendario local.
   Future<List<SaleModel>> getSales({DateTime? onDate}) async {
-    final raw = await _salesService.getSales(onDate: onDate, userId: userId);
+    final raw = await _salesService.getSales(
+      onDate: onDate,
+      userId: _userSessionStorage.userId,
+    );
     return raw.map(SaleModel.fromFirestore).toList();
   }
 
@@ -72,8 +75,8 @@ class SalesRepository {
           subtotalBeforeDiscount: subtotalBeforeDiscount,
           discountAmount: discountAmount,
           total: total,
-          userId: userId,
-          userName: userName,
+          userId: _userSessionStorage.userId,
+          userName: _userSessionStorage.userName,
           paymentSplits: paymentSplits,
         ),
       );

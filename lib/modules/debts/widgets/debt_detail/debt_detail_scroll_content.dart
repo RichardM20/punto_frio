@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_all_lines_sheet.dart';
+import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_all_payments_sheet.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_hero_and_stats.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_payment_history_tile.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_product_line_tile.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_section_heading.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail_section_empty.dart';
+
+/// Cantidad máxima de elementos visibles por sección en el detalle principal.
+///
+/// Cuando hay más elementos se habilita navegación a hojas completas:
+/// - Productos: "Ver todo".
+/// - Abonos: "Ver más".
+const _kDebtDetailPreviewLimit = 3;
 
 /// Cuerpo con pull-to-refresh: hero, estadísticas, productos e historial de abonos.
 class DebtDetailScrollContent extends StatelessWidget {
@@ -27,7 +36,7 @@ class DebtDetailScrollContent extends StatelessWidget {
     final cs = theme.colorScheme;
     final lines = controller.lines;
     final payments = controller.payments;
-    final bottomPad = showAbonoFab ? 100.0 : 28.0;
+    final bottomPad = showAbonoFab ? 150.0 : 28.0;
 
     return RefreshIndicator(
       onRefresh: () => controller.refreshDetails(showLoadingOverlay: false),
@@ -35,58 +44,77 @@ class DebtDetailScrollContent extends StatelessWidget {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DebtDetailHeroCard(debt: debt),
-            const SizedBox(height: 18),
-            DebtDetailQuickStatsRow(
-              debt: debt,
-              lineCount: lines.length,
-              paymentCount: payments.length,
-            ),
-            const SizedBox(height: 28),
-            DebtDetailSectionHeading(
-              icon: Icons.inventory_2_outlined,
-              title: 'Productos fiados',
-              trailing: lines.isEmpty
-                  ? null
-                  : TextButton(
-                      onPressed: () => openDebtDetailAllLinesSheet(
-                        context: context,
-                        lines: lines,
-                        debtCreatedAt: debt.createdAt,
-                      ),
-                      child: Text(
-                        'Ver todo',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w700,
+        child: Obx(
+          () => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DebtDetailHeroCard(debt: debt),
+              const SizedBox(height: 18),
+              DebtDetailQuickStatsRow(
+                debt: debt,
+                lineCount: lines.length,
+                paymentCount: payments.length,
+              ),
+              const SizedBox(height: 28),
+              DebtDetailSectionHeading(
+                icon: Icons.inventory_2_outlined,
+                title: 'Productos fiados',
+                trailing: lines.length <= _kDebtDetailPreviewLimit
+                    ? null
+                    : TextButton(
+                        onPressed: () => openDebtDetailAllLinesSheet(
+                          context: context,
+                          lines: lines,
+                          debtCreatedAt: debt.createdAt,
+                        ),
+                        child: Text(
+                          'Ver todo',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-            ),
-            if (lines.isEmpty)
-              const DebtDetailSectionEmpty(
-                message: 'No hay líneas de producto en esta deuda.',
-                icon: Icons.inventory_2_outlined,
-              )
-            else
-              ...lines.map(
-                (l) => DebtDetailProductLineTile(
-                  line: l,
-                  subtitle: debtDetailLineSubtitle(l, debt.createdAt),
-                ),
               ),
-            const SizedBox(height: 28),
-            const DebtDetailSectionHeading(
-              icon: Icons.history,
-              title: 'Historial de abonos',
-            ),
-            _PaymentsGroupedPanel(
-              payments: payments,
-            ),
-          ],
+              if (lines.isEmpty)
+                const DebtDetailSectionEmpty(
+                  message: 'No hay líneas de producto en esta deuda.',
+                  icon: Icons.inventory_2_outlined,
+                )
+              else
+                ...lines
+                    .take(_kDebtDetailPreviewLimit)
+                    .map(
+                      (l) => DebtDetailProductLineTile(
+                        line: l,
+                        subtitle: debtDetailLineSubtitle(l, debt.createdAt),
+                      ),
+                    ),
+              const SizedBox(height: 28),
+              DebtDetailSectionHeading(
+                icon: Icons.history,
+                title: 'Historial de abonos',
+                trailing: payments.length <= _kDebtDetailPreviewLimit
+                    ? null
+                    : TextButton(
+                        onPressed: () => openDebtDetailAllPaymentsSheet(
+                          context: context,
+                          payments: payments,
+                        ),
+                        child: Text(
+                          'Ver más',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+              ),
+              _PaymentsGroupedPanel(
+                payments: payments.take(_kDebtDetailPreviewLimit).toList(),
+              ),
+            ],
+          ),
         ),
       ),
     );

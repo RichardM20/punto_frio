@@ -17,8 +17,6 @@ class RegisterPurchaseParams {
   /// [weightedMinCostPerBoxDeltaCopForRetailPrices] - Umbral fase C; `0` recalcula precios ante cualquier cambio de caja.
   const RegisterPurchaseParams({
     required this.items,
-    required this.userId,
-    required this.userName,
     required this.paymentSplits,
     this.applyWeightedRetailPrices = true,
     this.weightedMinCostPerBoxDeltaCopForRetailPrices =
@@ -26,8 +24,6 @@ class RegisterPurchaseParams {
   });
 
   final List<CartItemModel> items;
-  final String userId;
-  final String userName;
 
   /// Tramos desde los que se debita el costo; saldo validado por cuenta en el servicio.
   final List<PaymentSplit> paymentSplits;

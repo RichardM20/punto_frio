@@ -47,6 +47,7 @@ class CustomSnackbar {
   static String _titleForFailure(AppFailure failure) {
     if (failure is NetworkFailure) return 'Conexión';
     if (failure is PermissionFailure) return 'Permisos';
+    if (failure is AuthFailure) return 'Autenticación';
     if (failure is ValidationFailure) return 'Validación';
     if (failure is StockFailure) return 'Inventario';
     if (failure is UnknownFailure) return 'Error';

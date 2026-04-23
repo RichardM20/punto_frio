@@ -15,7 +15,7 @@ class DebtDetailHeroCard extends StatelessWidget {
     final onHero = cs.onPrimary;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(20),
       child: ColoredBox(
         color: cs.primary,
         child: Stack(
@@ -38,6 +38,7 @@ class DebtDetailHeroCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
                     'PENDIENTE',
@@ -71,8 +72,11 @@ class DebtDetailHeroCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.account_circle_outlined,
-                              size: 20, color: onHero),
+                          Icon(
+                            Icons.account_circle_outlined,
+                            size: 20,
+                            color: onHero,
+                          ),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -139,8 +143,7 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
             icon: Icons.payments_outlined,
             iconBackground: cs.errorContainer,
             iconColor: cs.onErrorContainer,
-            badgeLabel:
-                '$paymentCount ${paymentCount == 1 ? 'pago' : 'pagos'}',
+            badgeLabel: '$paymentCount ${paymentCount == 1 ? 'pago' : 'pagos'}',
             badgeColor: cs.error,
             caption: 'Total abonos',
             amount: debt.paidAmountCop.toCOP,

@@ -4,15 +4,11 @@ import 'create_debt_line_input.dart';
 class CreateDebtParams {
   /// Crea el DTO de alta de deuda.
   CreateDebtParams({
-    required this.userId,
-    required this.userName,
     required this.debtorId,
     required this.debtorName,
     required this.lines,
   });
 
-  final String userId;
-  final String userName;
   final String debtorId;
   final String debtorName;
   final List<CreateDebtLineInput> lines;

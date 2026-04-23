@@ -7,7 +7,13 @@ class MainBindings extends Bindings {
   @override
   void dependencies() {
     // Proveemos servicios de acceso a datos, repositorios y controlador raíz.
-    Get.lazyPut(() => AuthRepository(authService: Get.find()), fenix: true);
+    Get.lazyPut(
+      () => AuthRepository(
+        authService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
 
     Get.lazyPut(() => StockMovementService(), fenix: true);
     Get.lazyPut(() => FirebaseService(), fenix: true);
@@ -41,7 +47,13 @@ class MainBindings extends Bindings {
       fenix: true,
     );
 
-    Get.put(AuthController(authRepository: Get.find()), permanent: true);
+    Get.put(
+      AuthController(
+        authRepository: Get.find(),
+        userSessionStorageService: UserSessionStorageService.instance,
+      ),
+      permanent: true,
+    );
   }
 }
 
@@ -77,46 +89,42 @@ class InventoryBinding extends Bindings {
 
   @override
   void dependencies() {
-    //Se obtienen los datos del usuario desde firebase.
-    final authService = Get.find<AuthFirebaseService>();
-    final userId = authService.currentUser?.uid ?? '';
-    final userName = authService.currentUser?.displayName ?? '';
-
     // Garantiza que cada login construya repos/controladores con el usuario
     // actual y no con factories residuales de una sesión anterior.
     clearUserSessionDependencies();
 
     Get.lazyPut(
-      () => ProductRepository(productService: Get.find(), userId: userId),
+      () => ProductRepository(
+        productService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
       fenix: true,
     );
     Get.lazyPut(
       () => SalesRepository(
         salesService: Get.find(),
-        userId: userId,
-        userName: userName,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
     Get.lazyPut(
       () => PurchaseRepository(
         purchaseService: Get.find(),
-        userId: userId,
-        userName: userName,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
     Get.lazyPut(
       () => FinancialRepository(
         service: Get.find(),
-        userId: userId,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
     Get.lazyPut(
       () => DebtRepository(
         debtFirestoreService: Get.find(),
-        userId: userId,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
@@ -148,7 +156,6 @@ class CreateDebtBinding extends Bindings {
     Get.lazyPut(
       () => CreateDebtController(
         debtRepository: Get.find(),
-        authService: Get.find(),
         preselectedDebtorId: Get.parameters['debtorId'],
       ),
     );
@@ -160,12 +167,10 @@ class DebtDetailBinding extends Bindings {
   @override
   void dependencies() {
     _ensureDebtDependencies();
-    final auth = Get.find<AuthFirebaseService>();
     Get.lazyPut(
       () => DebtDetailController(
         debtId: Get.parameters['debtId'] ?? '',
         repository: Get.find(),
-        userId: auth.currentUser?.uid ?? '',
       ),
     );
   }
@@ -174,12 +179,10 @@ class DebtDetailBinding extends Bindings {
 void _ensureDebtDependencies() {
   _ensureFinancialDependenciesForBalanceTransfer();
   if (!Get.isRegistered<DebtRepository>()) {
-    final authService = Get.find<AuthFirebaseService>();
-    final userId = authService.currentUser?.uid ?? '';
     Get.lazyPut(
       () => DebtRepository(
         debtFirestoreService: Get.find(),
-        userId: userId,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
@@ -194,9 +197,7 @@ class BalanceTransferBinding extends Bindings {
   @override
   void dependencies() {
     _ensureFinancialDependenciesForBalanceTransfer();
-    Get.lazyPut(
-      () => BalanceTransferController(repository: Get.find()),
-    );
+    Get.lazyPut(() => BalanceTransferController(repository: Get.find()));
   }
 }
 
@@ -205,20 +206,16 @@ class BalanceTransferHistoryBinding extends Bindings {
   @override
   void dependencies() {
     _ensureFinancialDependenciesForBalanceTransfer();
-    Get.lazyPut(
-      () => BalanceTransferHistoryController(repository: Get.find()),
-    );
+    Get.lazyPut(() => BalanceTransferHistoryController(repository: Get.find()));
   }
 }
 
 void _ensureFinancialDependenciesForBalanceTransfer() {
   if (!Get.isRegistered<FinancialRepository>()) {
-    final authService = Get.find<AuthFirebaseService>();
-    final userId = authService.currentUser?.uid ?? '';
     Get.lazyPut(
       () => FinancialRepository(
         service: Get.find<FinancialFirestoreService>(),
-        userId: userId,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );

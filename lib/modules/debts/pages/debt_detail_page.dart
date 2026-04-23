@@ -43,7 +43,12 @@ class DebtDetailPage extends GetView<DebtDetailController> {
               )
             : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        body: DebtDetailPageBody(showAbonoFab: showAbonoFab),
+        body: Center(
+          child: Container(
+            constraints: BoxConstraints(maxWidth: 480),
+            child: DebtDetailPageBody(showAbonoFab: showAbonoFab),
+          ),
+        ),
       );
     });
   }

@@ -4,7 +4,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 21 de abril de 2026.
+**Última revisión:** 23 de abril de 2026.
 
 ---
 
@@ -79,6 +79,7 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 - **Capas:** `DebtsController`, `CreateDebtController`, `DebtDetailController` → `DebtRepository` → `DebtFirestoreService` (sin Firebase en controllers).
 - **Entrada UX:** desde **Inventario**, tarjeta **Deudores** (`InventoryPage` → `DebtsPage`); alta con `Get.toNamed(Routes.DEBT_CREATE)`.
 - **Widgets del módulo:** bajo `lib/modules/debts/widgets/` (listado, formulario de deudor, líneas de fiado, resumen, hoja de abono, detalle modular en `widgets/debt_detail/`). Reutilizar `core/widgets` (`CustomTextField`, `PrimaryButton` / `OutlinedPrimaryButton`, `PaymentMethodAccountSelector`, `RoundedDraggableSheetShell`, etc.).
+- **Detalle UX reciente:** en `DebtDetailScrollContent` se previsualizan hasta 3 productos y 3 abonos; el resto se abre en hojas completas (`debt_detail_all_lines_sheet.dart`, `debt_detail_all_payments_sheet.dart`) con acción fija **Cerrar** en `footer`.
 
 ---
 

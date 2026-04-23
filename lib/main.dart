@@ -13,6 +13,11 @@ void main() async {
   configureWebUrlStrategy();
   await initializeDateFormatting('es');
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Carga la sesión del usuario y las preferencias
+  await PreferencesStorage.instance.loadFromStorage();
+  await UserSessionStorageService.instance.loadFromStorage();
+  // Inicializa el servicio de autenticación
   Get.put(AuthFirebaseService(), permanent: true);
 
   runApp(const MyApp());
@@ -33,10 +38,7 @@ class MyApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('es'),
-        Locale('en'),
-      ],
+      supportedLocales: const [Locale('es'), Locale('en')],
       theme: ThemeData(
         primarySwatch: Colors.blue,
         useMaterial3: true,
@@ -59,10 +61,7 @@ class MyApp extends StatelessWidget {
       ),
       getPages: AppPages.pages,
       initialRoute: Routes.LOGIN,
-      unknownRoute: GetPage(
-        name: Routes.LOGIN,
-        page: () => LoginPage(),
-      ),
+      unknownRoute: GetPage(name: Routes.LOGIN, page: () => LoginPage()),
       initialBinding: MainBindings(),
     );
   }

@@ -5,25 +5,6 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 class AuthFirebaseService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  /// Cambios de sesión: usuario logueado o `null`.
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-
-  /// Usuario autenticado actual, si existe.
-  User? get currentUser => _auth.currentUser;
-
-  /// Texto para mostrar en la UI: [User.displayName], [User.email] o «Usuario».
-  ///
-  /// [user] - Si se omite, usa [currentUser] (útil con [authStateChanges]).
-  String sessionDisplayLabel([User? user]) {
-    final u = user ?? currentUser;
-    if (u == null) return 'Usuario';
-    final name = u.displayName?.trim();
-    if (name != null && name.isNotEmpty) return name;
-    final email = u.email?.trim();
-    if (email != null && email.isNotEmpty) return email;
-    return 'Usuario';
-  }
-
   /// Iniciar sesión con correo y contraseña
   Future<UserCredential> signIn(String email, String password) async {
     try {
@@ -49,7 +30,6 @@ class AuthFirebaseService {
 
       // Forzamos la recarga para que el cambio de nombre sea visible de inmediato
       await credential.user?.reload();
-
       return credential;
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);

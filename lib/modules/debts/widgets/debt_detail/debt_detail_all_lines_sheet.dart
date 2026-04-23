@@ -5,6 +5,9 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_product_line_tile.dart';
 
 /// Abre la hoja con el listado completo de productos fiados.
+///
+/// Incluye botón fijo "Cerrar" en [RoundedDraggableSheetShell.footer] para
+/// mantener la acción disponible sin depender del scroll del listado.
 void openDebtDetailAllLinesSheet({
   required BuildContext context,
   required List<DebtLineModel> lines,
@@ -16,7 +19,7 @@ void openDebtDetailAllLinesSheet({
         final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
         return RoundedDraggableSheetShell(
           maxHeight: maxHeight,
-          title: 'Productos fiados',
+          title: 'Productos',
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
@@ -26,6 +29,11 @@ void openDebtDetailAllLinesSheet({
                   subtitle: debtDetailLineSubtitle(line, debtCreatedAt),
                 ),
             ],
+          ),
+          footer: PrimaryButton(
+            label: 'Cerrar',
+            icon: Icons.close,
+            onPressed: Get.back,
           ),
         );
       },

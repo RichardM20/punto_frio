@@ -1,3 +1,5 @@
+import 'package:punto_frio_donde_angel/core/core.dart';
+
 import '../models/models.dart';
 import '../services/services.dart';
 
@@ -8,11 +10,12 @@ class FinancialRepository {
   /// [userId] - Usuario de Firebase Auth; filtra y escribe `user_id` en documentos.
   FinancialRepository({
     required FinancialFirestoreService service,
-    required this.userId,
-  }) : _service = service;
+    required UserSessionStorageService userSessionStorage,
+  }) : _service = service,
+       _userSessionStorage = userSessionStorage;
 
   final FinancialFirestoreService _service;
-  final String userId;
+  final UserSessionStorageService _userSessionStorage;
 
   /// Cuentas activas en tiempo real, como entidades de dominio.
   ///
@@ -20,9 +23,9 @@ class FinancialRepository {
   ///
   /// Mapeo: cada mapa del servicio (incluye `id`) pasa por [FinancialAccountModel.fromMap].
   Stream<List<FinancialAccountModel>> watchActiveAccounts() {
-    return _service.watchActiveAccounts(userId).map(
-          (maps) => maps.map(FinancialAccountModel.fromMap).toList(),
-        );
+    return _service
+        .watchActiveAccounts(_userSessionStorage.userId)
+        .map((maps) => maps.map(FinancialAccountModel.fromMap).toList());
   }
 
   /// Delega la creación de cuenta en Firestore.
@@ -41,7 +44,7 @@ class FinancialRepository {
     int initialBalance = 0,
   }) {
     return _service.createAccount(
-      userId: userId,
+      userId: _userSessionStorage.userId,
       name: name,
       accountType: accountType,
       initialBalance: initialBalance,
@@ -62,7 +65,7 @@ class FinancialRepository {
     String? transferToAccountId,
   }) {
     return _service.deactivateAccount(
-      userId: userId,
+      userId: _userSessionStorage.userId,
       fromAccountId: fromAccountId,
       transferToAccountId: transferToAccountId,
     );
@@ -91,7 +94,7 @@ class FinancialRepository {
         fromAccountId: fromAccountId,
         toAccountId: toAccountId,
         amountCop: amountCop,
-        userId: userId,
+        userId: _userSessionStorage.userId,
         performedByName: performedByName,
         note: note,
       ),
@@ -101,8 +104,13 @@ class FinancialRepository {
   /// Historial de transferencias de saldo del usuario autenticado.
   ///
   /// Retorna una lista ordenada por `created_at` descendente.
-  Future<List<BalanceTransferRecord>> getBalanceTransfers({int limit = 100}) async {
-    final maps = await _service.getBalanceTransfers(userId: userId, limit: limit);
+  Future<List<BalanceTransferRecord>> getBalanceTransfers({
+    int limit = 100,
+  }) async {
+    final maps = await _service.getBalanceTransfers(
+      userId: _userSessionStorage.userId,
+      limit: limit,
+    );
     return maps.map(BalanceTransferRecord.fromMap).toList();
   }
 }

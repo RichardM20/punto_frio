@@ -12,14 +12,11 @@ class DebtDetailController extends GetxController {
   DebtDetailController({
     required this.debtId,
     required DebtRepository repository,
-    required this.userId,
   }) : _repository = repository;
 
   /// Id del documento `debts/{debtId}`.
   final String debtId;
 
-  /// `user_id` de Auth; se envía al registrar abonos.
-  final String userId;
   final DebtRepository _repository;
 
   /// Cabecera actual o null si aún no cargó / no existe.

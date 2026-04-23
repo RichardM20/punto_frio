@@ -35,7 +35,7 @@ class _AddDebtLineDialogState extends State<_AddDebtLineDialog> {
   final priceC = TextEditingController();
 
   late ProductModel _chosen;
-  UnitType _unit = UnitType.unit;
+  UnitType _unit = UnitType.box;
   Temperature _temperature = Temperature.cold;
 
   @override
@@ -84,7 +84,7 @@ class _AddDebtLineDialogState extends State<_AddDebtLineDialog> {
   @override
   Widget build(BuildContext context) {
     return CustomAlertDialog(
-      title: 'Producto fiado',
+      title: 'Producto',
       content: SingleChildScrollView(
         child: Column(
           spacing: 12,

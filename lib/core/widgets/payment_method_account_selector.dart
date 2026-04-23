@@ -9,6 +9,12 @@ import '../../modules/financial/controllers/financial_accounts_controller.dart';
 ///
 /// Usar en resumen de **venta** y **compra** para mantener UI y reglas alineadas
 /// con [FinancialAccountsController.accountsOfType].
+///
+/// Comportamiento documentado:
+/// - Al cambiar método de pago, limpia la cuenta seleccionada para evitar
+///   valores huérfanos en el dropdown de cuentas.
+/// - Si la cuenta reactiva actual deja de pertenecer al tipo elegido,
+///   la normaliza a `null` en el siguiente frame.
 class PaymentMethodAccountSelector extends StatelessWidget {
   const PaymentMethodAccountSelector({
     super.key,
@@ -52,6 +58,9 @@ class PaymentMethodAccountSelector extends StatelessWidget {
             onChanged: (v) {
               if (v != null) {
                 paymentMethod.value = v;
+                // Al cambiar el método, la cuenta previa puede quedar fuera del
+                // nuevo listado y provocar error de valor inválido en el dropdown.
+                onSelectAccount(null);
               }
             },
           ),
@@ -60,6 +69,14 @@ class PaymentMethodAccountSelector extends StatelessWidget {
         Obx(() {
           final fin = FinancialAccountsController.to;
           final list = fin.accountsOfType(paymentMethod.value);
+          final current = selectedAccount.value;
+          final safeSelected = list.contains(current) ? current : null;
+          if (current != null && safeSelected == null) {
+            // Sincroniza estado externo cuando la cuenta ya no pertenece al tipo elegido.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              onSelectAccount(null);
+            });
+          }
           if (list.isEmpty) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -72,7 +89,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
           }
           return CustomDropdownHideUnderline(
             label: accountDropdownLabel,
-            initialValue: selectedAccount.value,
+            initialValue: safeSelected,
             items: list
                 .map(
                   (a) => DropdownMenuItem(

@@ -1,7 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/widgets/app_version_label.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Muestra quién tiene la sesión abierta; se actualiza con [AuthFirebaseService.authStateChanges].
@@ -16,19 +14,11 @@ class LoggedUserIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = Get.find<AuthFirebaseService>();
-    return StreamBuilder<User?>(
-      stream: auth.authStateChanges,
-      initialData: auth.currentUser,
-      builder: (context, snapshot) {
-        final user = snapshot.data ?? auth.currentUser;
-        final label = auth.sessionDisplayLabel(user);
-        return switch (_layout) {
-          _LoggedUserLayout.rail => _RailBody(label: label),
-          _LoggedUserLayout.mobileBar => _MobileBarBody(label: label),
-        };
-      },
-    );
+    final label = UserSessionStorageService.instance.userName;
+    return switch (_layout) {
+      _LoggedUserLayout.rail => _RailBody(label: label),
+      _LoggedUserLayout.mobileBar => _MobileBarBody(label: label),
+    };
   }
 }
 

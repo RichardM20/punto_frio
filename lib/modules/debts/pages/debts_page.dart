@@ -116,7 +116,7 @@ class DebtsPage extends GetView<DebtsController> {
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                ).copyWith(bottom: 60),
+                ).copyWith(bottom: 140),
                 itemCount: list.length,
                 itemBuilder: (context, i) {
                   final debt = list[i];

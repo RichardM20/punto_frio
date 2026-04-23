@@ -62,8 +62,10 @@ class PurchaseFirestoreService {
   /// en alguna cuenta; tipo de cuenta incoherente con el método del tramo; producto del carrito
   /// sin documento en inventario.
   Future<RegisterPurchaseResult> registerPurchase(
-    RegisterPurchaseParams params,
-  ) async {
+    RegisterPurchaseParams params, {
+    required String userId,
+    required String userName,
+  }) async {
     try {
       final items = params.items;
       _stockMovementService.validateItems(items);
@@ -93,7 +95,7 @@ class PurchaseFirestoreService {
                 transaction: transaction,
                 fs: fs,
                 split: split,
-                userId: params.userId,
+                userId: userId,
               );
           accountRefs.add(accountRef);
         }
@@ -117,8 +119,8 @@ class PurchaseFirestoreService {
         final purchaseRef = fs.collection(collectionNamePurchases).doc();
         transaction.set(purchaseRef, {
           'id': purchaseRef.id,
-          'user_id': params.userId,
-          'user_name': params.userName,
+          'user_id': userId,
+          'user_name': userName,
           'total_cost': totalCost,
           'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
           'date': FieldValue.serverTimestamp(),
