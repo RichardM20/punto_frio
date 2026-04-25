@@ -1,12 +1,12 @@
 ================================================================================
-  GUÍA DE USO — Inventary Beer App (inventario y ventas de bebidas)
+  GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
 presentación (unidad, sixpack, caja) y temperatura, registrar compras con
-costo, y controlar cuentas de efectivo y banco. Los montos se manejan en
-pesos colombianos (COP).
+costo, controlar cuentas de efectivo y banco, y administrar fiados por
+deudor. Los montos se manejan en pesos colombianos (COP).
 
 --------------------------------------------------------------------------------
 1. PRIMER ACCESO
@@ -36,6 +36,10 @@ pesos colombianos (COP).
 2.4  Fiados (deudores) no son un quinto ítem del menú principal: se entran
      desde la pantalla Inventario, tarjeta «Deudores» (ver sección 9).
 
+2.5  En Inventario también existe acceso rápido al módulo de Productos
+     (listado completo con búsqueda por nombre), separado del listado visual
+     de tarjetas del inventario.
+
 
 --------------------------------------------------------------------------------
 3. INVENTARIO
@@ -64,6 +68,11 @@ pesos colombianos (COP).
      - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
+
+3.3.2  Transferencias de saldo (recomendación práctica)
+     - Usa «Transferir saldo» cuando muevas dinero entre caja y banco para que
+       el historial financiero quede cuadrado.
+     - Usa «Historial» para consultar fecha, cuentas origen/destino y monto.
 
 3.3.1  Tarjeta «Deudores» (fiados)
      - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
@@ -106,6 +115,8 @@ pesos colombianos (COP).
      - La app permite confirmar la venta con uno o dos tramos aunque la suma
        no coincida exactamente con el total con descuento; revisa siempre los
        montos antes de confirmar.
+     - En el modal para agregar tramo puedes ver cuánto llevas asignado y el
+       restante sugerido para terminar de distribuir el cobro.
 
 4.7  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
      la misma operación.
@@ -153,6 +164,8 @@ pesos colombianos (COP).
        cuenta).
      - En compras la suma de los montos de los tramos debe coincidir con el
        costo total de la compra; si no, la app no dejará confirmar.
+     - Igual que en ventas, al agregar tramos puedes usar el restante sugerido
+       para completar el total de manera más rápida.
 
 6.6  Confirma la compra. El stock sube y se descuenta el dinero de las cuentas
      indicadas (si hay saldo suficiente en cada una).
@@ -203,12 +216,19 @@ pesos colombianos (COP).
      - Indica o crea el deudor (nombre y, si quieres, teléfono).
      - Agrega líneas: producto, presentación y temperatura, cantidad y precio
        pactado por línea (el total del fiado es la suma de las líneas).
-     - Al confirmar, el inventario baja en ese momento (como una salida de
-       mercancía fiada). Revisa stock antes de guardar.
+     - Antes de guardar aparece un modal de confirmación con resumen:
+       deudor, líneas, unidades a descontar y total en COP.
+     - Ese mismo modal muestra impacto en inventario por producto
+       (stock actual -> stock proyectado) para evitar errores de selección.
+     - Al confirmar en ese modal, el inventario baja en ese momento (como una
+       salida de mercancía fiada).
 
 9.4  Detalle de una deuda
      - Verás totales (total pactado, abonado, pendiente), las líneas fiadas y
        el historial de abonos.
+     - En la vista principal se muestra una vista previa corta; si hay muchos
+       productos o abonos, usa «Ver todo» / «Ver más» para abrir las listas
+       completas.
      - Si aún hay saldo pendiente, puedes «Registrar abono»: indicas monto en
        COP, método (efectivo o banco) y la cuenta financiera donde ingresa el
        dinero. Ese abono suma al saldo de la cuenta elegida y reduce lo que
