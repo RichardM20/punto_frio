@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
+import 'package:punto_frio_donde_angel/modules/debts/widgets/debts_widgets.dart';
 
 /// Barra inferior: total pactado, líneas y confirmación.
 class CreateDebtSummaryBar extends GetView<CreateDebtController> {
   const CreateDebtSummaryBar({super.key});
 
-  void _submitDebt(BuildContext context) async {
+  Future<void> _submitDebt(BuildContext context) async {
     final id = await controller.submitDebt();
     if (id != null && context.mounted) {
+      if (Get.isDialogOpen ?? false) {
+        Get.back<void>();
+      }
       Get.back<void>();
       CustomSnackbar.showSuccess(
         title: 'Deuda creada',
@@ -17,6 +21,46 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
       );
       Get.toNamed<void>(Routes.debtDetailPath(id));
     }
+  }
+
+  String _selectedDebtorName() {
+    return controller.debtors
+            .firstWhereOrNull(
+              (debtor) => debtor.id == controller.selectedDebtorId.value.trim(),
+            )
+            ?.name ??
+        '';
+  }
+
+  Future<void> _confirmAndSubmitDebt(BuildContext context) async {
+    final debtorName = _selectedDebtorName();
+
+    final stockPreview = StockMovementService().buildStockPreview(
+      controller.lines,
+    );
+    final totalUnitsToDeduct = stockPreview.fold<int>(
+      0,
+      (sum, item) => sum + item.unitsToDeduct,
+    );
+    final lines = controller.lines.toList();
+
+    await Get.dialog<void>(
+      Obx(
+        () => CustomAlertDialog(
+          title: 'Confirmar deuda',
+          saveButtonLabel: 'CONFIRMAR',
+          isLoading: controller.isSubmitting.value,
+          onSave: () => _submitDebt(context),
+          content: CreateDebtConfirmationDialogContent(
+            debtorName: debtorName,
+            lines: lines,
+            stockPreview: stockPreview,
+            totalAmountCop: controller.draftTotalCop,
+            totalUnitsToDeduct: totalUnitsToDeduct,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -121,7 +165,9 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
                     label: 'Confirmar',
                     icon: Icons.check_circle_outline,
                     color: cs.primary,
-                    onPressed: canSubmit ? () => _submitDebt(context) : null,
+                    onPressed: canSubmit
+                        ? () => _confirmAndSubmitDebt(context)
+                        : null,
                   ),
                 ],
               ),

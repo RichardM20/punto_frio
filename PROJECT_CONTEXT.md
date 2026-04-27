@@ -4,7 +4,7 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 21 de abril de 2026.
+**Última revisión:** 25 de abril de 2026.
 
 **Roadmap futuro — pantalla de reportes / dashboard** (ventas y compras por día/semana/mes, KPIs, evolución hacia utilidad): [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md).
 
@@ -31,6 +31,7 @@ Resumen de decisiones y piezas añadidas o alineadas en este frente (para onboar
 - **Historial — hojas de detalle de venta/compra:** **`RoundedDraggableSheetShell`** + **`SheetDragHandle`** (`rounded_draggable_sheet_shell.dart`): márgenes, esquinas redondeadas, barrita superior, **título fijo** y cuerpo en **`Expanded`** con scroll. **`DetailSaleModal`** y **`PurchaseDetailSheet`** usan este shell, **`CustomScrollView`** + **`DocumentLineDetailCard`**; apertura con **`Get.bottomSheet`** `isScrollControlled: true` y **`backgroundColor: Colors.transparent`** (`history_sale_card` / `purchase_card`). Pie **Cerrar** con **`OutlinedPrimaryButton`** y **`clearDetails()`** en ambos controladores de historial.
 - **Modelos de línea de detalle (historial):** **`SaleDetailModel`** y **`PurchaseDetailModel`** exponen **`presentationLabel`** (`UnitType`), **`temperatureDisplayLabel`** (`Temperature.label`), **`historyDetailMetaLine`** (frases explícitas: presentación, temperatura, cantidad en presentación, impacto en inventario). **`DocumentLineDetailCard`** (`document_line_detail_card.dart`) muestra nombre + monto y parte **`metaLine`** por el separador **` · `** en **chips** (`_DetailMetaChip`). **`HistoryDetailSectionTitle`** para títulos de sección dentro del scroll (p. ej. productos).
 - **Layout resúmenes de carrito:** en **`DetailSumaryCart`** y **`SalesSummary`**, las listas van con **`ListView.builder(shrinkWrap: true, physics: NeverScrollableScrollPhysics())`** dentro del **`SingleChildScrollView`** — **no** usar **`Expanded`** / **`Flexible`** como hijo directo de un **`Column`** dentro de scroll sin altura acotada (evita asserts del render tree).
+- **Fiados — confirmación previa al alta de deuda:** en **`CreateDebtSummaryBar`** el botón **Confirmar** abre `CustomAlertDialog` antes de persistir. El modal muestra deudor, líneas (producto/presentación/cantidad/unidades a descontar/total), impacto de inventario por producto (`stock actual -> proyectado`), total de unidades a descontar y total COP; solo tras confirmar ejecuta `submitDebt`. El preview de inventario se centralizó en **`StockMovementService.buildStockPreview`** con DTO **`ProductStockPreview`**; contenido del modal en **`CreateDebtConfirmationDialogContent`**.
 
 ### Promedio ponderado al comprar, precios y vista previa (implementado)
 
@@ -209,6 +210,7 @@ lib/
 - **Servicio:** `DebtFirestoreService` — `createDebtor`, `watchDebtors`, `watchDebts`, `createDebt` (transacción: stock + cabecera + líneas), `registerDebtPayment` (abono + cuenta + cierre + venta ledger si saldo 0), `getDebtMap`, `getDebtLines`, `getDebtPayments`.
 - **Repositorio:** `DebtRepository`; **controllers:** `DebtsController`, `CreateDebtController`, `DebtDetailController` (sin Firebase directo).
 - **UI:** `DebtsPage` (filtros Todos / Con saldo / Pagados, búsqueda), `CreateDebtPage` (deudor + líneas con precio pactado, recordatorios/resumen), `DebtDetailPage` (hero/estadísticas, líneas, historial de abonos, **`RegisterDebtPaymentSheet`** con `PaymentMethodAccountSelector` y **`RoundedDraggableSheetShell`**). Widgets modularizados en `modules/debts/widgets/` y `widgets/debt_detail/`.
+- **Confirmación anti-error humano (UI):** antes de crear deuda se muestra modal de confirmación con `CustomAlertDialog` y resumen de impacto en stock; confirmación explícita requerida para ejecutar `createDebt`.
 - **Ventas consolidadas:** al liquidar al 100 %, `recordSaleLedgerOnly` en `SalesFirestoreService` escribe `sales` + `details` + `payment_splits` **sin** volver a descontar stock ni acreditar cuentas (helpers: `financial_account_transaction_helpers.dart`, `sale_firestore_transaction_writes.dart` — ver [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
 - **Tests:** `test/debt_flow_fake_firestore_test.dart`.
 - **Pendiente típico de operación:** reglas e índices Firestore en consola para `debtors`/`debts` si aún no están desplegados; evolutivos de producto (edición de deudor, anulación de deuda abierta, etc.) siguen en backlog si se priorizan.
@@ -279,6 +281,7 @@ lib/
 | Historial ventas (modelo + UI + query) | `sales_models.dart` (`SaleModel`, `paymentSplits`, `defersPaymentSplitDetail`), `sale_detail_model.dart` (`historyDetailMetaLine`, presentación/temperatura), `history_sale_card.dart`, `detail_sale_modal.dart` (`RoundedDraggableSheetShell`, `DetailPaymentSplitsList`, `DocumentLineDetailCard`), `HistoryController` (`loadDetails`, `paymentSplits`, `clearDetails`), `SalesRepository.getSales` / **`getSalePaymentSplits`**, `sales_firestore_service` (`getSales`, **`getSalePaymentSplits`**). |
 | Finanzas | `financial_firestore_service.dart` (`transferBalance`, `getBalanceTransfers`, streams), `financial_repository.dart`, `transfer_balance_params.dart`, `balance_transfer_record.dart`, `modules/financial/*`, `modules/balance_transfer/*` (incl. `BalanceTransferHistoryController`), `app_pages` (`Routes.BALANCE_TRANSFER`, `Routes.BALANCE_TRANSFER_HISTORY`). |
 | Deudas / fiados | `debt_firestore_service.dart`, `debt_repository.dart`, modelos de deuda en `lib/data/models/`, `modules/debts/*`, rutas `DEBT_CREATE` / `DEBT_DETAIL`, `sales_firestore_service.dart` (`recordSaleLedgerOnly`), `test/debt_flow_fake_firestore_test.dart`. |
+| Confirmación de deuda (UI) | `modules/debts/widgets/create_debt_summary_bar.dart`, `modules/debts/widgets/create_debt_confirmation_dialog_content.dart`, `core/widgets/custom_alert_dialog.dart`, `core/services/stock_movement_service.dart` (`buildStockPreview`), `data/models/product_stock_preview.dart`. |
 | Auth rutas | `auth_middleware.dart`, `auth_repository.dart`. |
 | Reportes / dashboard (futuro) | Roadmap por fases: [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md) — queries por rango, agregados, módulo UI. |
 

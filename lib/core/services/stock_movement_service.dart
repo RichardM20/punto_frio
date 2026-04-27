@@ -121,4 +121,39 @@ class StockMovementService {
       }
     }
   }
+
+  /// Construye un preview del inventario después de aplicar las líneas de deuda.
+  ///
+  /// Recorre cada línea de deuda y construye un preview del inventario para cada producto.
+  ///
+  /// [lines] - Lista de líneas de deuda a procesar
+  ///
+  /// Retorna una lista de [ProductStockPreview] con el nombre del producto, el stock actual y el stock proyectado.
+  ///
+  /// Ejemplo:
+  /// ```dart
+  /// final lines = [CreateDebtLineInput(product: product, unitsToDeduct: 10)];
+  /// final preview = buildStockPreview(lines); // [ProductStockPreview(productName: 'Producto 1', currentStockUnits: 100, unitsToDeduct: 10)]
+  /// ```
+  List<ProductStockPreview> buildStockPreview(List<CreateDebtLineInput> lines) {
+    final byProduct = <String, ProductStockPreview>{};
+    for (final line in lines) {
+      final productId = line.product.id;
+      final previous = byProduct[productId];
+      if (previous == null) {
+        byProduct[productId] = ProductStockPreview(
+          productName: line.product.name,
+          currentStockUnits: line.product.stockUnits,
+          unitsToDeduct: line.unitsToDeduct,
+        );
+      } else {
+        byProduct[productId] = ProductStockPreview(
+          productName: previous.productName,
+          currentStockUnits: previous.currentStockUnits,
+          unitsToDeduct: previous.unitsToDeduct + line.unitsToDeduct,
+        );
+      }
+    }
+    return byProduct.values.toList();
+  }
 }
