@@ -8,3 +8,4 @@ export 'purchase_firestore_service.dart';
 export 'auth_firebase_service.dart';
 export 'financial_firestore_service.dart';
 export 'debt_firestore_service.dart';
+export 'operational_expense_firestore_service.dart';

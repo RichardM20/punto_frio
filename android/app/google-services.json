@@ -7,12 +7,17 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:407465001537:android:90b39e80260a143f3f7cc0",
+        "mobilesdk_app_id": "1:407465001537:android:d86508f6b5cf0eeb3f7cc0",
         "android_client_info": {
-          "package_name": "com.puntofriodondeangel.punto_frio_donde_angel"
+          "package_name": "com.angeldev.inventary_beer_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "407465001537-drvl0d0vetnhgviikududtcdnsi26o0r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ"
@@ -20,7 +25,55 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "407465001537-drvl0d0vetnhgviikududtcdnsi26o0r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "407465001537-ge868340frjj0tn0k3j7140kjau2ld62.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.puntofriodondeangel.puntoFrioDondeAngel"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:407465001537:android:90b39e80260a143f3f7cc0",
+        "android_client_info": {
+          "package_name": "com.puntofriodondeangel.punto_frio_donde_angel"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "407465001537-drvl0d0vetnhgviikududtcdnsi26o0r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "407465001537-drvl0d0vetnhgviikududtcdnsi26o0r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "407465001537-ge868340frjj0tn0k3j7140kjau2ld62.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.puntofriodondeangel.puntoFrioDondeAngel"
+              }
+            }
+          ]
         }
       }
     }

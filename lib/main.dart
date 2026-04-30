@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 import 'core/core.dart';
@@ -12,7 +13,12 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   configureWebUrlStrategy();
   await initializeDateFormatting('es');
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final packageInfo = await PackageInfo.fromPlatform();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.firebaseOptionsForNativePackage(
+      packageInfo.packageName,
+    ),
+  );
 
   // Carga la sesión del usuario y las preferencias
   await PreferencesStorage.instance.loadFromStorage();

@@ -1,4 +1,4 @@
-package com.puntofriodondeangel.punto_frio_donde_angel
+package com.angeldev.inventary_beer_app
 
 import io.flutter.embedding.android.FlutterActivity
 

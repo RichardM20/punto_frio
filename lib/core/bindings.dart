@@ -46,6 +46,10 @@ class MainBindings extends Bindings {
       ),
       fenix: true,
     );
+    Get.lazyPut(
+      () => OperationalExpenseFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
 
     Get.put(
       AuthController(
@@ -76,9 +80,13 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<PurchaseRepository>();
     _deleteIfPreparedOrRegistered<FinancialRepository>();
     _deleteIfPreparedOrRegistered<DebtRepository>();
+    _deleteIfPreparedOrRegistered<OperationalExpenseRepository>();
     _deleteIfPreparedOrRegistered<DebtsController>();
     _deleteIfPreparedOrRegistered<CreateDebtController>();
     _deleteIfPreparedOrRegistered<DebtDetailController>();
+    _deleteIfPreparedOrRegistered<SuppliersController>();
+    _deleteIfPreparedOrRegistered<CreateSupplierController>();
+    _deleteIfPreparedOrRegistered<SupplierDetailController>();
   }
 
   static void _deleteIfPreparedOrRegistered<T>() {
@@ -128,6 +136,13 @@ class InventoryBinding extends Bindings {
       ),
       fenix: true,
     );
+    Get.lazyPut(
+      () => OperationalExpenseRepository(
+        service: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
     Get.lazyPut(() => HomeController(), fenix: true);
 
     Get.put(
@@ -145,6 +160,7 @@ class InventoryBinding extends Bindings {
       fenix: true,
     );
     Get.lazyPut(() => DebtsController(repository: Get.find()), fenix: true);
+    Get.lazyPut(() => SuppliersController(repository: Get.find()), fenix: true);
   }
 }
 
@@ -185,6 +201,50 @@ void _ensureDebtDependencies() {
         userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
+    );
+  }
+}
+
+void _ensureSupplierDependencies() {
+  if (!Get.isRegistered<OperationalExpenseRepository>()) {
+    Get.lazyPut(
+      () => OperationalExpenseRepository(
+        service: Get.find<OperationalExpenseFirestoreService>(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [SuppliersPage].
+class SuppliersBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(() => SuppliersController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [CreateSupplierPage].
+class CreateSupplierBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(() => CreateSupplierController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [SupplierDetailPage].
+class SupplierDetailBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(
+      () => SupplierDetailController(
+        supplierId: Get.parameters['supplierId'] ?? '',
+        repository: Get.find(),
+      ),
     );
   }
 }
