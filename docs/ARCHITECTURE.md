@@ -4,7 +4,9 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 25 de abril de 2026.
+**Última revisión:** 27 de abril de 2026.
+
+**Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (debug):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
 ---
 
@@ -84,13 +86,26 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ---
 
+## Módulo `operational_expenses/` (proveedores)
+
+- **Rutas:** `Routes.SUPPLIERS`, `Routes.SUPPLIER_CREATE`, `Routes.SUPPLIER_DETAIL` / `Routes.supplierDetailPath(id)` en `app_pages.dart`; middleware de auth donde aplique al resto de rutas protegidas.
+- **Bindings:** `SuppliersBinding`, `CreateSupplierBinding`, `SupplierDetailBinding`; dependencias en `lib/core/bindings.dart` (`OperationalExpenseFirestoreService`, `OperationalExpenseRepository`, helper `_ensureSupplierDependencies`).
+- **Capas:** `SuppliersController`, `CreateSupplierController`, `SupplierDetailController` → `OperationalExpenseRepository` → `OperationalExpenseFirestoreService` (sin Firebase en controllers).
+- **Datos:** colección raíz `suppliers` y subcolección `balance_movements` bajo cada proveedor; nombres efectivos vía `collectionNameSuppliers` y `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (incluyen prefijo de entorno en debug — ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
+- **Entrada UX:** pantalla **Inventario** → `InventoryQuickActionsSection` → **Proveedores** (misma familia visual que el acceso a deudores).
+- **Widgets del módulo:** bajo `lib/modules/operational_expenses/widgets/` (listado, resumen, filtros de periodo, sección de movimientos, hoja de registro de movimiento). Reutilizar patrones de `core/widgets` alineados al detalle de fiados donde el roadmap lo exija.
+
+El registro de **gastos operativos** con débito en cuentas (`operational_expenses`) puede añadirse en el mismo módulo o servicio según evolución del producto; estado y reglas en [`ROADMAP_OPERATIONAL_EXPENSES.md`](ROADMAP_OPERATIONAL_EXPENSES.md).
+
+---
+
 ## Convenciones de nombre
 
 - Servicios Firestore: `*FirestoreService`.
 - Repositorios: `*Repository`.
 - Controladores: `*Controller`.
 - Modelos: `*Model`.
-- Nombres de colección / constantes centralizadas: `firebase_service.dart` (o el archivo que centralice paths).
+- Nombres de colección / constantes centralizadas: `firebase_service.dart` (o el archivo que centralice paths); en **debug** pueden llevar prefijo `pruebas_` — [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 - Rutas: `Routes.*` en `app_pages.dart`.
 - Montos en UI: extensión **`.toCOP`** (`CurrencyExtension`).
 
@@ -148,6 +163,8 @@ Cuando el código estable viva en la rama acordada (p. ej. **`developer`**) y se
 2. El script **incrementa** la línea **`version:`** en [`pubspec.yaml`](../pubspec.yaml): sube el **patch** semántico (`major.minor.patch`) y el **build number** tras `+` (p. ej. `1.0.2+3` → `1.0.3+4`).
 3. A continuación ejecuta `flutter pub get`, **`flutter build apk --release`**, **`flutter build web --release`** y **`firebase deploy --only hosting`**.
 4. **Commitear** el cambio de `pubspec.yaml` (y `pubspec.lock` si aplica) **después** del script si se versiona ese release en el historial de Git, o seguir el flujo interno del equipo (tag, PR solo de versión, etc.).
+
+**Android con flavors:** el proyecto define `prod` y `developer`. Para un APK alineado con la app de producción en tiendas, usar **`flutter build apk --release --flavor prod`** (y revisar si el script anterior debe pasar a incluir `--flavor prod` — ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
 
 No mezclar en el mismo paso la integración de features y el bump de versión si el equipo prefiere PR de código primero y **release** como paso explícito posterior.
 

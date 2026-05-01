@@ -6,6 +6,13 @@
 
 ---
 
+## Estado de implementacion en el repo
+
+- **Proveedores (cuentas por pagar):** **implementado.** La guia original mencionaba una coleccion aparte `supplier_balances`; en codigo el saldo vive en el documento de **`suppliers`** (`outstanding_balance_cop`). Historial en subcoleccion **`balance_movements`** con `movement_type` `new_debt` / `payment`, **nota obligatoria**, `balance_before_cop` / `balance_after_cop`. Servicio `OperationalExpenseFirestoreService`, repositorio `OperationalExpenseRepository`, pantallas y bindings descritos en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Constantes: `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (respetan prefijo `pruebas_` en `kDebugMode`).
+- **Gasto operativo** (documento en `operational_expenses` + decremento de `financial_accounts`): **pendiente** (sin pantalla de alta/lista de gastos en el modulo todavia).
+
+---
+
 ## Objetivo
 
 Permitir registrar **gastos que no son compra de mercancia** (servicios, transporte, mantenimiento, hielo/insumos, otros) con **fecha**, **categoria**, **monto** y **cuenta de la que sale el pago**, de forma que:
@@ -197,9 +204,9 @@ No duplicar logica de periodos: compartir utilidad de rangos de fechas (core o h
 ### Fase 2
 
 - Anulacion controlada (`void`) con reversa de saldo.
-- Gestion de saldo por proveedor: nuevo saldo a deber + abono con nota obligatoria.
-- Historiales separados: abonos y nuevos saldos a deber.
-- Homologacion visual/UX de proveedor con modulo de deuda/deudor.
+- ~~Gestion de saldo por proveedor: nuevo saldo a deber + abono con nota obligatoria.~~ **Hecho** (proveedores + movimientos + UI).
+- ~~Historiales separados: abonos y nuevos saldos a deber.~~ **Hecho** (filtros por tipo y periodo en detalle).
+- ~~Homologacion visual/UX de proveedor con modulo de deuda/deudor.~~ **Parcial / en curso** segun revision de producto.
 - Enlace desde el dashboard de inteligencia financiera ("Ver gastos del periodo").
 
 ### Fase 3 (opcional)
