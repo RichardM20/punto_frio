@@ -19,7 +19,9 @@ class DefaultFirebaseOptions {
   static bool isDeveloperNativeId(String packageOrBundleId) =>
       packageOrBundleId.endsWith('.dev');
 
-  /// [packageName] is [PackageInfo.packageName] (Android applicationId or iOS bundle id).
+  /// [packageName] es [PackageInfo.packageName]: Android `applicationId` (prod o …`.dev`)
+  /// o bundle iOS (`…inventary-beer-app` / `…inventary-beer-app.dev`). Elige Firebase
+  /// [android]/[androidDeveloper] o [ios]/[iosDeveloper] según termine en `.dev`.
   static FirebaseOptions firebaseOptionsForNativePackage(String packageName) {
     if (kIsWeb) {
       return web;
@@ -69,6 +71,7 @@ class DefaultFirebaseOptions {
     measurementId: 'G-3QZD3DQ96G',
   );
 
+  /// Flavor `prod`: `com.angeldev.inventary_beer_app` (`google-services.json`).
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ',
     appId: '1:407465001537:android:d86508f6b5cf0eeb3f7cc0',
@@ -77,16 +80,16 @@ class DefaultFirebaseOptions {
     storageBucket: 'inventario-cerveza.firebasestorage.app',
   );
 
-  /// Registrada en Firebase con `applicationId` …`inventary_beer_app.dev`.
-  /// Tras `flutterfire configure` o alta manual, alinear [appId] con `google-services.json`.
+  /// Flavor `developer`: `com.angeldev.inventary_beer_app.dev` (ver `google-services.json`).
   static const FirebaseOptions androidDeveloper = FirebaseOptions(
     apiKey: 'AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ',
-    appId: '1:407465001537:android:90b39e80260a143f3f7cc1',
+    appId: '1:407465001537:android:317cec92a5f9e6d03f7cc0',
     messagingSenderId: '407465001537',
     projectId: 'inventario-cerveza',
     storageBucket: 'inventario-cerveza.firebasestorage.app',
   );
 
+  /// Flavor `prod`: `com.angeldev.inventary-beer-app` (`GoogleService-Info.plist`).
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
     appId: '1:407465001537:ios:d4373891bdb60dd43f7cc0',
@@ -96,10 +99,10 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.angeldev.inventary-beer-app',
   );
 
-  /// Registrada en Firebase con bundle `…inventary-beer-app.dev` (iOS sin `_`; ver guión en el segmento).
+  /// Flavor `developer`: bundle `com.angeldev.inventary-beer-app.dev` (`GoogleService-Info-Developer.plist`).
   static const FirebaseOptions iosDeveloper = FirebaseOptions(
     apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
-    appId: '1:407465001537:ios:388659af253ea4d33f7cc1',
+    appId: '1:407465001537:ios:0896627396159eda3f7cc0',
     messagingSenderId: '407465001537',
     projectId: 'inventario-cerveza',
     storageBucket: 'inventario-cerveza.firebasestorage.app',

@@ -905,6 +905,8 @@
 				DEVELOPMENT_TEAM = V3769L7S76;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Inventary Beer App (dev)";
+				INFOPLIST_KEY_CFBundleName = "Inventary Beer App (dev)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -928,6 +930,8 @@
 				DEVELOPMENT_TEAM = V3769L7S76;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Inventary Beer App (dev)";
+				INFOPLIST_KEY_CFBundleName = "Inventary Beer App (dev)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -950,6 +954,8 @@
 				DEVELOPMENT_TEAM = V3769L7S76;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Inventary Beer App (dev)";
+				INFOPLIST_KEY_CFBundleName = "Inventary Beer App (dev)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
