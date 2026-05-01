@@ -19,9 +19,14 @@ abstract class Routes {
 
   /// Detalle de deuda; parámetro de ruta [debtId].
   static const DEBT_DETAIL = '/debt_detail/:debtId';
+  static const SUPPLIERS = '/suppliers';
+  static const SUPPLIER_CREATE = '/supplier_create';
+  static const SUPPLIER_DETAIL = '/supplier_detail/:supplierId';
 
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
+  static String supplierDetailPath(String supplierId) =>
+      '/supplier_detail/$supplierId';
 }
 
 abstract class AppPages {
@@ -67,6 +72,24 @@ abstract class AppPages {
       name: Routes.DEBT_DETAIL,
       page: () => const DebtDetailPage(),
       binding: DebtDetailBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.SUPPLIERS,
+      page: () => const SuppliersPage(),
+      binding: SuppliersBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.SUPPLIER_CREATE,
+      page: () => const CreateSupplierPage(),
+      binding: CreateSupplierBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.SUPPLIER_DETAIL,
+      page: () => const SupplierDetailPage(),
+      binding: SupplierDetailBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

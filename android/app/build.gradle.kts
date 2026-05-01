@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.puntofriodondeangel.punto_frio_donde_angel"
+    namespace = "com.angeldev.inventary_beer_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -23,14 +23,24 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.puntofriodondeangel.punto_frio_donde_angel"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.angeldev.inventary_beer_app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    flavorDimensions += "app"
+    productFlavors {
+        create("prod") {
+            dimension = "app"
+            isDefault = true
+        }
+        create("developer") {
+            dimension = "app"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Inventary Beer App (Dev)")
+        }
     }
 
     buildTypes {

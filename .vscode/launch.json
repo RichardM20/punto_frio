@@ -1,0 +1,109 @@
+{
+  // Web: --flavor no cambia bundle; Firebase web es una sola app en firebase_options (web).
+  //
+  // --- Comandos completos: APK (Android) y web ---
+  // APK release (por defecto release), salida bajo build/app/outputs/flutter-apk/:
+  //   flutter build apk --flavor prod -t lib/main.dart
+  //   flutter build apk --flavor developer -t lib/main.dart
+  // APK debug:
+  //   flutter build apk --debug --flavor prod -t lib/main.dart
+  //   flutter build apk --debug --flavor developer -t lib/main.dart
+  // APK por ABI (APKs más pequeños; nombres app-*-release.apk):
+  //   flutter build apk --flavor prod -t lib/main.dart --split-per-abi
+  //   flutter build apk --flavor developer -t lib/main.dart --split-per-abi
+  // Web (release por defecto), salida en build/web/:
+  //   flutter build web -t lib/main.dart
+  // Web profile (p. ej. para medir rendimiento):
+  //   flutter build web -t lib/main.dart --profile
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (prod)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "prod"
+      ]
+    },
+    {
+      "name": "Flutter (developer)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "developer"
+      ]
+    },
+    {
+      "name": "Flutter (prod, profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "prod"
+      ]
+    },
+    {
+      "name": "Flutter (developer, profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "developer"
+      ]
+    },
+    {
+      "name": "Flutter Web Chrome (prod)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--flavor",
+        "prod"
+      ]
+    },
+    {
+      "name": "Flutter Web Chrome (developer)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--flavor",
+        "developer"
+      ]
+    },
+    {
+      "name": "Flutter Web Chrome (prod, profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--flavor",
+        "prod"
+      ]
+    },
+    {
+      "name": "Flutter Web Chrome (developer, profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--flavor",
+        "developer"
+      ]
+    }
+  ]
+}

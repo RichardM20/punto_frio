@@ -1,8 +1,15 @@
 ---
-description: Arquitectura Flutter/GetX/Firebase, capas, módulos y convenciones (inventario productos)
-alwaysApply: true
+description: Arquitectura Flutter (capas, Firestore, cierre de módulo)
+globs:
+  - lib/**/*.dart
+  - test/**/*.dart
+  - integration_test/**/*.dart
+  - docs/**/*.md
+  - PROJECT_CONTEXT.md
+  - pubspec.yaml
+  - analysis_options.yaml
+alwaysApply: false
 ---
-
 # Proyecto inventario productos
 
 Seguir siempre la guía normativa del repositorio:

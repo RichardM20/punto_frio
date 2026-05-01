@@ -15,6 +15,27 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  /// Android/iOS package or bundle id used for flavor `developer` (suffix `.dev`).
+  static bool isDeveloperNativeId(String packageOrBundleId) =>
+      packageOrBundleId.endsWith('.dev');
+
+  /// [packageName] es [PackageInfo.packageName]: Android `applicationId` (prod o …`.dev`)
+  /// o bundle iOS (`…inventary-beer-app` / `…inventary-beer-app.dev`). Elige Firebase
+  /// [android]/[androidDeveloper] o [ios]/[iosDeveloper] según termine en `.dev`.
+  static FirebaseOptions firebaseOptionsForNativePackage(String packageName) {
+    if (kIsWeb) {
+      return web;
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return isDeveloperNativeId(packageName) ? androidDeveloper : android;
+      case TargetPlatform.iOS:
+        return isDeveloperNativeId(packageName) ? iosDeveloper : ios;
+      default:
+        return currentPlatform;
+    }
+  }
+
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -25,15 +46,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -56,20 +71,61 @@ class DefaultFirebaseOptions {
     measurementId: 'G-3QZD3DQ96G',
   );
 
+  /// Flavor `prod`: `com.angeldev.inventary_beer_app` (`google-services.json`).
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ',
-    appId: '1:407465001537:android:90b39e80260a143f3f7cc0',
+    appId: '1:407465001537:android:d86508f6b5cf0eeb3f7cc0',
     messagingSenderId: '407465001537',
     projectId: 'inventario-cerveza',
     storageBucket: 'inventario-cerveza.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
-    appId: '1:407465001537:ios:388659af253ea4d33f7cc0',
+  /// Flavor `developer`: `com.angeldev.inventary_beer_app.dev` (ver `google-services.json`).
+  static const FirebaseOptions androidDeveloper = FirebaseOptions(
+    apiKey: 'AIzaSyCai-2CgnA7GWp5uKjQd0l4_iNfxaxdFmQ',
+    appId: '1:407465001537:android:317cec92a5f9e6d03f7cc0',
     messagingSenderId: '407465001537',
     projectId: 'inventario-cerveza',
     storageBucket: 'inventario-cerveza.firebasestorage.app',
-    iosBundleId: 'com.puntofriodondeangel.puntoFrioDondeAngel',
   );
+
+  /// Flavor `prod`: `com.angeldev.inventary-beer-app` (`GoogleService-Info.plist`).
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
+    appId: '1:407465001537:ios:d4373891bdb60dd43f7cc0',
+    messagingSenderId: '407465001537',
+    projectId: 'inventario-cerveza',
+    storageBucket: 'inventario-cerveza.firebasestorage.app',
+    iosBundleId: 'com.angeldev.inventary-beer-app',
+  );
+
+  /// Flavor `developer`: bundle `com.angeldev.inventary-beer-app.dev` (`GoogleService-Info-Developer.plist`).
+  static const FirebaseOptions iosDeveloper = FirebaseOptions(
+    apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
+    appId: '1:407465001537:ios:0896627396159eda3f7cc0',
+    messagingSenderId: '407465001537',
+    projectId: 'inventario-cerveza',
+    storageBucket: 'inventario-cerveza.firebasestorage.app',
+    iosBundleId: 'com.angeldev.inventary-beer-app.dev',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyBjhDVblb-xFgDte82okhebl_fwmamkhJE',
+    appId: '1:407465001537:ios:d4373891bdb60dd43f7cc0',
+    messagingSenderId: '407465001537',
+    projectId: 'inventario-cerveza',
+    storageBucket: 'inventario-cerveza.firebasestorage.app',
+    iosBundleId: 'com.angeldev.inventary-beer-app',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyA76dwO653gFHMEAY49MbgUW3XIsmgOeoc',
+    appId: '1:407465001537:web:2ba25232f0bf9be93f7cc0',
+    messagingSenderId: '407465001537',
+    projectId: 'inventario-cerveza',
+    authDomain: 'inventario-cerveza.firebaseapp.com',
+    storageBucket: 'inventario-cerveza.firebasestorage.app',
+    measurementId: 'G-GQ5D2X31SX',
+  );
+
 }

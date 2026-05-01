@@ -30,6 +30,14 @@ final collectionNameDebtLines = _collectionName('lines');
 /// Abonos parciales bajo un documento de [collectionNameDebts].
 final collectionNameDebtPayments = _collectionName('payments');
 
+/// Proveedores del usuario para gestión de saldos por pagar.
+final collectionNameSuppliers = _collectionName('suppliers');
+
+/// Historial de movimientos de saldo bajo un documento de [collectionNameSuppliers].
+final collectionNameSupplierBalanceMovements = _collectionName(
+  'balance_movements',
+);
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de

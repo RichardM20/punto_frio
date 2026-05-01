@@ -1,12 +1,24 @@
 ---
-description: Reusar widgets UI de core antes de crear UI nueva
-globs: lib/modules/**/*.dart
+description: UI reusable, rutas GetX y bindings al crear pantallas
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/**/*.dart
+  - lib/core/utils/**/*.dart
+  - lib/core/routes/**/*.dart
+  - lib/core/bindings.dart
 alwaysApply: false
 ---
 
 # Reutilizacion de widgets UI
 
 Antes de implementar o editar UI en `modules/`, valida primero si existe un widget reusable en `lib/core/widgets/` y usalo.
+
+## Nuevas pantallas (rutas y bindings)
+
+Al añadir una pantalla que forme parte de la navegación de la app (GetX), no dejar solo el `Page` en el módulo:
+
+- **`lib/core/routes/app_pages.dart`**: constante en `Routes`, entrada en `AppPages.pages` con `GetPage` (`page`, `binding` y/o `middlewares` siguiendo el mismo criterio que pantallas similares; rutas con argumento tipo `/:id` y helper `static String xxxPath(...)` si aplica).
+- **`lib/core/bindings.dart`**: clase `NombreBinding extends Bindings` con los `Get.lazyPut` / `Get.put` necesarios para los controllers de esa pantalla (y dependencias inyectadas como en otras pantallas del repo). Referenciar ese binding en el `GetPage` correspondiente.
 
 ## Checklist obligatorio
 
@@ -16,8 +28,11 @@ Antes de implementar o editar UI en `modules/`, valida primero si existe un widg
 - Si no existe equivalente, justificar en el PR/descripcion por que se usa widget nativo.
 - Si un patron se repite en 2+ modulos, extraerlo a `core/widgets`.
 - Si no existe equivalente pero el patron es reutilizable (se usaria en otro modulo), crear widget custom en `lib/core/widgets/` y exportarlo en `widgets.dart`.
+- Si dentro de una pantalla se repiten bloques visuales (tarjetas, accesos rápidos, celdas, filas), identificar ese patrón al crear el componente y modularizarlo en `widgets/` del módulo o en `core/widgets` si es transversal.
+- Todo componente nuevo debe evaluarse para adaptación web desde el inicio (layout responsive con `LayoutBuilder`/constraints, evitando tamaños rígidos sin fallback).
+- Si aparece lógica repetible de soporte UI (rangos de fecha, filtros de periodo, mapeos de presentación), extraerla a `utils/` reutilizable (`core/utils` si es transversal, o `modules/<modulo>/utils` si es de dominio).
 - Si hay formato de fecha/hora repetido, centralizarlo en `lib/core/utils/date_format_utils.dart` y reutilizar helpers; evitar `DateFormat(...)` directo en modulos.
-- Antes de cerrar una UI nueva, validar explicitamente: "que widgets custom reutilice" y "que widget reusable nuevo se creo (si aplica)".
+- Antes de cerrar una UI nueva, validar explicitamente: "que widgets custom reutilice", "que widget reusable nuevo se creo (si aplica)", y que **ruta + binding** quedaron registrados si la pantalla es navegable por la app.
 
 ## Preferencias del proyecto
 
