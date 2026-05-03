@@ -2,7 +2,7 @@
 
 **Estado en proyecto operativo:** reglas equivalentes al fragmento siguiente **ya están desplegadas** en Firebase; este archivo sigue siendo la referencia para revisiones y nuevos entornos.
 
-La app escribe en la colección **`balance_transfers`** (constante `collectionNameBalanceTransfers` en `lib/data/services/firebase_service.dart`). Los documentos incluyen al menos: `user_id`, `from_account_id`, `to_account_id`, `amount_cop`, `performed_by_name`, `created_at`, y opcionalmente `note`, `from_account_name`, `to_account_name`.
+La app escribe en la colección **`balance_transfers`** (getter `collectionNameBalanceTransfers` en `lib/data/services/firebase_service.dart`; sin prefijo `pruebas_` en prod). Los documentos incluyen al menos: `user_id`, `from_account_id`, `to_account_id`, `amount_cop`, `performed_by_name`, `created_at`, y opcionalmente `note`, `from_account_name`, `to_account_name`.
 
 **No sustituye** tu archivo completo de reglas del proyecto: copia el bloque `match` siguiente dentro de `match /databases/{database}/documents { ... }` y fusiónalo con las reglas existentes (`products`, `sales`, `financial_accounts`, etc.).
 

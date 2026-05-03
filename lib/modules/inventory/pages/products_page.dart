@@ -39,6 +39,7 @@ class ProductsPage extends GetView<InventoryController> {
               label: 'Buscar por nombre',
               hintText: 'Escribe para filtrar',
               icon: Icons.search,
+
               validator: (_) => null,
               onChanged: controller.filterProducts,
             ),

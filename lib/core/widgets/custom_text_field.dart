@@ -118,7 +118,7 @@ class PriceInputField extends StatelessWidget {
   const PriceInputField({
     super.key,
     required this.controller,
-    this.padding = const EdgeInsets.all(4.0),
+    this.padding = EdgeInsets.zero,
     this.labelText,
     this.hintText,
     this.prefixIcon,

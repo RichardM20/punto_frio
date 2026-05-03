@@ -10,7 +10,7 @@
 
 **Transferencias de saldo** (`balance_transfers`): implementadas; criterios y verificación en la sección *Finanzas* más abajo y en [`docs/firestore_rules_balance_transfers.md`](docs/firestore_rules_balance_transfers.md).
 
-**Flavors, Firebase y datos en debug:** Android/iOS con flavors **`prod`** y **`developer`** (IDs nativos, plist/json, inicialización por `packageName` en `main.dart`). Guía operativa única: **[`docs/FIREBASE_AND_FLAVORS.md`](docs/FIREBASE_AND_FLAVORS.md)**. En **`kDebugMode`**, las colecciones usan prefijo **`pruebas_`** (`firebase_service.dart`); si en depuración no hay datos, revisar que existan documentos bajo esos nombres o probar **release/profile**.
+**Flavors, Firebase y colecciones:** Android/iOS con flavors **`prod`** y **`developer`** (IDs nativos, plist/json, inicialización por `packageName` en `main.dart`). Guía operativa única: **[`docs/FIREBASE_AND_FLAVORS.md`](docs/FIREBASE_AND_FLAVORS.md)**. El prefijo **`pruebas_`** en nombres de colección (`firebase_service.dart`) aplica **solo en flavor `developer`** (sufijo `.dev` en el id nativo o `--dart-define=APP_FLAVOR=developer`); en **prod** se usan las colecciones sin prefijo. Si en developer no hay datos, revisar documentos bajo `pruebas_*` o el flavor activo.
 
 ---
 
@@ -227,7 +227,7 @@ lib/
 
 ### Proveedores / cuentas por pagar (`operational_expenses/`)
 
-- **Firestore:** colección **`suppliers`** (`collectionNameSuppliers` en `firebase_service.dart`) con `outstanding_balance_cop` en el documento del proveedor; subcolección **`balance_movements`** por proveedor (`collectionNameSupplierBalanceMovements`) con tipos `new_debt` / `payment`, nota obligatoria y campos `balance_before_cop` / `balance_after_cop`. Mismo prefijo **`pruebas_`** en debug que el resto de colecciones.
+- **Firestore:** colección **`suppliers`** (`collectionNameSuppliers` en `firebase_service.dart`) con `outstanding_balance_cop` en el documento del proveedor; subcolección **`balance_movements`** por proveedor (`collectionNameSupplierBalanceMovements`) con tipos `new_debt` / `payment`, nota obligatoria y campos `balance_before_cop` / `balance_after_cop`. Mismo prefijo **`pruebas_`** en flavor **developer** que el resto de colecciones.
 - **Capas:** `SuppliersController`, `CreateSupplierController`, `SupplierDetailController` → **`OperationalExpenseRepository`** → **`OperationalExpenseFirestoreService`** (transacciones en alta con saldo inicial y en `registerSupplierMovement`).
 - **UI / rutas:** `SuppliersPage`, `CreateSupplierPage`, `SupplierDetailPage`; bindings **`SuppliersBinding`**, **`CreateSupplierBinding`**, **`SupplierDetailBinding`** en `core/bindings.dart`; rutas **`Routes.SUPPLIERS`**, **`SUPPLIER_CREATE`**, **`SUPPLIER_DETAIL`**. Entrada desde **Inventario** (`InventoryQuickActionsSection`). Filtros de periodo **Día / Semana / Mes** en detalle (helper `supplier_period_range_utils.dart`).
 - **Alcance no implementado aún:** registro de **gastos operativos** con débito en `financial_accounts` y colección `operational_expenses` — ver [`docs/ROADMAP_OPERATIONAL_EXPENSES.md`](docs/ROADMAP_OPERATIONAL_EXPENSES.md).

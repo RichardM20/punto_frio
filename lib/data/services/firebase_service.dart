@@ -1,44 +1,77 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/firebase_options.dart';
 
 /// Nombres de colecciones Firestore usados por la app (convención snake_case en docs).
 const _debugCollectionPrefix = 'pruebas_';
 
-String _collectionName(String baseName) {
-  return kDebugMode ? '$_debugCollectionPrefix$baseName' : baseName;
+/// `flutter run --dart-define=APP_FLAVOR=prod|developer` (p. ej. VS Code `launch.json`).
+/// Si queda vacío, el prefijo `pruebas_` depende solo del sufijo `.dev` en [nativePackageName].
+const String _appFlavorFromDefine = String.fromEnvironment(
+  'APP_FLAVOR',
+  defaultValue: '',
+);
+
+String _nativePackageNameForCollections = '';
+
+/// Configura el prefijo `pruebas_` en nombres de colección según flavor / paquete nativo.
+///
+/// Llamar una vez en [main] tras [PackageInfo.fromPlatform] con [nativePackageName] =
+/// [PackageInfo.packageName]. En **web**, `--flavor` no cambia el bundle; conviene fijar
+/// también `--dart-define=APP_FLAVOR=developer|prod` en los lanzamientos (ver `launch.json`).
+void configureFirestoreCollectionNamesForApp({required String nativePackageName}) {
+  _nativePackageNameForCollections = nativePackageName.trim();
 }
 
-final collectionNameProduct = _collectionName('products');
-final collectionNameSales = _collectionName('sales');
-final collectionNameSalesDetail = _collectionName('details');
-final collectionNamePaymentSplits = _collectionName('payment_splits');
-final collectionNamePurchases = _collectionName('purchases');
-final collectionNameFinancialAccounts = _collectionName('financial_accounts');
-final collectionNameBalanceTransfers = _collectionName('balance_transfers');
+bool get _usePruebasCollectionPrefix {
+  switch (_appFlavorFromDefine) {
+    case 'developer':
+      return true;
+    case 'prod':
+      return false;
+    default:
+      return DefaultFirebaseOptions.isDeveloperNativeId(
+        _nativePackageNameForCollections,
+      );
+  }
+}
+
+String _collectionName(String baseName) {
+  return _usePruebasCollectionPrefix
+      ? '$_debugCollectionPrefix$baseName'
+      : baseName;
+}
+
+String get collectionNameProduct => _collectionName('products');
+String get collectionNameSales => _collectionName('sales');
+String get collectionNameSalesDetail => _collectionName('details');
+String get collectionNamePaymentSplits => _collectionName('payment_splits');
+String get collectionNamePurchases => _collectionName('purchases');
+String get collectionNameFinancialAccounts => _collectionName('financial_accounts');
+String get collectionNameBalanceTransfers => _collectionName('balance_transfers');
 
 /// Ingresos de saldo externos a una cuenta (`financial_accounts`), con nota obligatoria.
-final collectionNameAccountBalanceCredits = _collectionName('account_balance_credits');
+String get collectionNameAccountBalanceCredits =>
+    _collectionName('account_balance_credits');
 
 /// Deudores (fiadores) por usuario.
-final collectionNameDebtors = _collectionName('debtors');
+String get collectionNameDebtors => _collectionName('debtors');
 
 /// Deudas abiertas o cerradas; líneas y abonos en subcolecciones.
-final collectionNameDebts = _collectionName('debts');
+String get collectionNameDebts => _collectionName('debts');
 
 /// Líneas de producto fiado bajo un documento de [collectionNameDebts].
-final collectionNameDebtLines = _collectionName('lines');
+String get collectionNameDebtLines => _collectionName('lines');
 
 /// Abonos parciales bajo un documento de [collectionNameDebts].
-final collectionNameDebtPayments = _collectionName('payments');
+String get collectionNameDebtPayments => _collectionName('payments');
 
 /// Proveedores del usuario para gestión de saldos por pagar.
-final collectionNameSuppliers = _collectionName('suppliers');
+String get collectionNameSuppliers => _collectionName('suppliers');
 
 /// Historial de movimientos de saldo bajo un documento de [collectionNameSuppliers].
-final collectionNameSupplierBalanceMovements = _collectionName(
-  'balance_movements',
-);
+String get collectionNameSupplierBalanceMovements =>
+    _collectionName('balance_movements');
 
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///

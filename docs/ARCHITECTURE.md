@@ -6,7 +6,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Última revisión:** 2 de mayo de 2026.
 
-**Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (debug):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
+**Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
 ---
 
@@ -126,7 +126,7 @@ Ambos comparten **`FinancialRepository`** / **`FinancialFirestoreService`**, bin
 - Repositorios: `*Repository`.
 - Controladores: `*Controller`.
 - Modelos: `*Model`.
-- Nombres de colección / constantes centralizadas: `firebase_service.dart` (o el archivo que centralice paths); en **debug** pueden llevar prefijo `pruebas_` — [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
+- Nombres de colección centralizados en `firebase_service.dart` (getters); prefijo `pruebas_` solo en entorno **developer** — [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 - Rutas: `Routes.*` en `app_pages.dart`.
 - Montos en UI: extensión **`.toCOP`** (`CurrencyExtension`).
 
@@ -182,10 +182,10 @@ Cuando el código estable viva en la rama acordada (p. ej. **`developer`**) y se
 
 1. Desde la raíz del repo ejecutar: **`bash scripts/release_apk_and_web.sh`**.
 2. El script **incrementa** la línea **`version:`** en [`pubspec.yaml`](../pubspec.yaml): sube el **patch** semántico (`major.minor.patch`) y el **build number** tras `+` (p. ej. `1.0.2+3` → `1.0.3+4`).
-3. A continuación ejecuta `flutter pub get`, **`flutter build apk --release`**, **`flutter build web --release`** y **`firebase deploy --only hosting`**.
+3. A continuación ejecuta `flutter pub get`, build **release** con **prod** y **`--dart-define=APP_FLAVOR=prod`** (ver [`scripts/release_apk_and_web.sh`](../scripts/release_apk_and_web.sh)) y **`firebase deploy --only hosting`**.
 4. **Commitear** el cambio de `pubspec.yaml` (y `pubspec.lock` si aplica) **después** del script si se versiona ese release en el historial de Git, o seguir el flujo interno del equipo (tag, PR solo de versión, etc.).
 
-**Android con flavors:** el proyecto define `prod` y `developer`. Para un APK alineado con la app de producción en tiendas, usar **`flutter build apk --release --flavor prod`** (y revisar si el script anterior debe pasar a incluir `--flavor prod` — ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
+**Android con flavors:** el proyecto define `prod` y `developer`. El script de release usa **`flutter build apk --release --flavor prod --dart-define=APP_FLAVOR=prod`** (ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
 
 No mezclar en el mismo paso la integración de features y el bump de versión si el equipo prefiere PR de código primero y **release** como paso explícito posterior.
 

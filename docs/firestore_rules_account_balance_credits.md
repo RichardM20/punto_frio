@@ -2,7 +2,7 @@
 
 **Estado:** fragmento de referencia para desplegar en consola Firebase; fusionar con las reglas del proyecto. La app ya valida cuenta, monto y nota en transacción en el cliente.
 
-La app escribe en la colección **`account_balance_credits`** (constante `collectionNameAccountBalanceCredits` en `lib/data/services/firebase_service.dart`). Cada documento incluye al menos: `user_id`, `account_id`, `account_name`, `account_type`, `amount_cop`, `performed_by_name`, `note` (obligatoria), `created_at`.
+La app escribe en la colección **`account_balance_credits`** (getter `collectionNameAccountBalanceCredits` en `lib/data/services/firebase_service.dart`; sin prefijo `pruebas_` en prod). Cada documento incluye al menos: `user_id`, `account_id`, `account_name`, `account_type`, `amount_cop`, `performed_by_name`, `note` (obligatoria), `created_at`.
 
 **No sustituye** tu archivo completo de reglas: fusiona el bloque `match` con las reglas existentes.
 

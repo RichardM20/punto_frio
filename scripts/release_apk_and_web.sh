@@ -57,11 +57,11 @@ echo "    Version actualizada: ${CURRENT_VERSION} -> ${NEXT_VERSION}"
 echo "==> flutter pub get"
 flutter pub get
 
-echo "==> flutter build apk --release"
-flutter build apk --release
+echo "==> flutter build apk --release --flavor prod --dart-define=APP_FLAVOR=prod"
+flutter build apk --release --flavor prod --dart-define=APP_FLAVOR=prod
 
-echo "==> flutter build web --release"
-flutter build web --release
+echo "==> flutter build web --release --dart-define=APP_FLAVOR=prod"
+flutter build web --release --dart-define=APP_FLAVOR=prod
 
 echo "==> firebase deploy --only hosting"
 firebase deploy --only hosting

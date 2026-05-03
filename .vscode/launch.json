@@ -1,4 +1,7 @@
 {
+  // APP_FLAVOR: define si Firestore usa prefijo pruebas_* (developer) o no (prod).
+  // Debe coincidir con --flavor en cada configuración (ver docs/FIREBASE_AND_FLAVORS.md).
+  //
   // Web: --flavor no cambia bundle; Firebase web es una sola app en firebase_options (web).
   //
   // --- Comandos completos: APK (Android) y web ---
@@ -15,6 +18,10 @@
   //   flutter build web -t lib/main.dart
   // Web profile (p. ej. para medir rendimiento):
   //   flutter build web -t lib/main.dart --profile
+  //Release developer
+  // flutter run --release --flavor developer -t lib/main.dart
+  // Release prod
+  // flutter run --release --flavor prod -t lib/main.dart
   "version": "0.2.0",
   "configurations": [
     {
@@ -24,7 +31,20 @@
       "program": "lib/main.dart",
       "toolArgs": [
         "--flavor",
-        "prod"
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
+      ]
+    },
+    {
+      "name": "Flutter (prod release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--release",
+        "--flavor",
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
       ]
     },
     {
@@ -34,7 +54,20 @@
       "program": "lib/main.dart",
       "toolArgs": [
         "--flavor",
-        "developer"
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
+      ]
+    },
+    {
+      "name": "Flutter (developer release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--release",
+        "--flavor",
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
       ]
     },
     {
@@ -45,7 +78,8 @@
       "program": "lib/main.dart",
       "toolArgs": [
         "--flavor",
-        "prod"
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
       ]
     },
     {
@@ -56,7 +90,8 @@
       "program": "lib/main.dart",
       "toolArgs": [
         "--flavor",
-        "developer"
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
       ]
     },
     {
@@ -67,7 +102,8 @@
       "deviceId": "chrome",
       "toolArgs": [
         "--flavor",
-        "prod"
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
       ]
     },
     {
@@ -78,7 +114,8 @@
       "deviceId": "chrome",
       "toolArgs": [
         "--flavor",
-        "developer"
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
       ]
     },
     {
@@ -90,7 +127,8 @@
       "deviceId": "chrome",
       "toolArgs": [
         "--flavor",
-        "prod"
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
       ]
     },
     {
@@ -102,7 +140,8 @@
       "deviceId": "chrome",
       "toolArgs": [
         "--flavor",
-        "developer"
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
       ]
     }
   ]

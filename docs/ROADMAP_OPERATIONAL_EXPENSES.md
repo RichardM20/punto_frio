@@ -8,7 +8,7 @@
 
 ## Estado de implementacion en el repo
 
-- **Proveedores (cuentas por pagar):** **implementado.** La guia original mencionaba una coleccion aparte `supplier_balances`; en codigo el saldo vive en el documento de **`suppliers`** (`outstanding_balance_cop`). Historial en subcoleccion **`balance_movements`** con `movement_type` `new_debt` / `payment`, **nota obligatoria**, `balance_before_cop` / `balance_after_cop`. Servicio `OperationalExpenseFirestoreService`, repositorio `OperationalExpenseRepository`, pantallas y bindings descritos en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Constantes: `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (respetan prefijo `pruebas_` en `kDebugMode`).
+- **Proveedores (cuentas por pagar):** **implementado.** La guia original mencionaba una coleccion aparte `supplier_balances`; en codigo el saldo vive en el documento de **`suppliers`** (`outstanding_balance_cop`). Historial en subcoleccion **`balance_movements`** con `movement_type` `new_debt` / `payment`, **nota obligatoria**, `balance_before_cop` / `balance_after_cop`. Servicio `OperationalExpenseFirestoreService`, repositorio `OperationalExpenseRepository`, pantallas y bindings descritos en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Constantes: `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (respetan prefijo `pruebas_` solo en flavor `developer`; ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
 - **Gasto operativo** (documento en `operational_expenses` + decremento de `financial_accounts`): **pendiente** (sin pantalla de alta/lista de gastos en el modulo todavia).
 
 ---

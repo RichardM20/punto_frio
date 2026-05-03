@@ -14,6 +14,9 @@ void main() async {
   configureWebUrlStrategy();
   await initializeDateFormatting('es');
   final packageInfo = await PackageInfo.fromPlatform();
+  configureFirestoreCollectionNamesForApp(
+    nativePackageName: packageInfo.packageName,
+  );
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.firebaseOptionsForNativePackage(
       packageInfo.packageName,

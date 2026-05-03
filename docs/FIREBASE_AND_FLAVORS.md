@@ -2,7 +2,7 @@
 
 Documentación operativa de **identificadores de app**, **Firebase multi-app**, **inicialización en Dart** y **nombres de colección Firestore** en modo debug. Mantener alineado con `lib/firebase_options.dart`, `android/app/build.gradle.kts` y el proyecto Xcode.
 
-**Última revisión:** 27 de abril de 2026.
+**Última revisión:** 2 de mayo de 2026.
 
 ---
 
@@ -58,25 +58,31 @@ Tras registrar apps nuevas en la consola, **volver a descargar** `google-service
 ## Inicialización Firebase en Dart (`lib/main.dart`)
 
 1. `PackageInfo.fromPlatform()` → `packageName` (Android: `applicationId`; iOS: bundle id).
-2. `Firebase.initializeApp(options: DefaultFirebaseOptions.firebaseOptionsForNativePackage(packageName))`.
-3. `DefaultFirebaseOptions.isDeveloperNativeId` detecta sufijo **`.dev`** (válido en Android e iOS con los ids anteriores).
+2. `configureFirestoreCollectionNamesForApp(nativePackageName: packageName)` en `firebase_service.dart` — alinea el prefijo `pruebas_` en nombres de colección con flavor (ver sección siguiente).
+3. `Firebase.initializeApp(options: DefaultFirebaseOptions.firebaseOptionsForNativePackage(packageName))`.
+4. `DefaultFirebaseOptions.isDeveloperNativeId` detecta sufijo **`.dev`** (válido en Android e iOS con los ids anteriores).
 
 **Regla:** sin Firebase directo en controllers; solo `Firebase.initializeApp` en `main` y servicios que usan `FirebaseFirestore.instance` / Auth ya inicializados.
 
 ---
 
-## Firestore: prefijo `pruebas_` en modo debug
+## Firestore: prefijo `pruebas_` solo en flavor `developer`
 
-En `lib/data/services/firebase_service.dart`, `_collectionName(base)` devuelve:
+En `lib/data/services/firebase_service.dart`, `_collectionName(base)` devuelve **`pruebas_<base>`** solo cuando el entorno se considera **developer**; en **prod** devuelve **`<base>`** (p. ej. `products`).
 
-- **`pruebas_<base>`** si `kDebugMode == true` (p. ej. `pruebas_products`),
-- **`<base>`** en release/profile (p. ej. `products`).
+**Criterio (en orden):**
 
-**Efecto:** en depuración la app lee y escribe colecciones **distintas** a producción. Si los datos reales están solo en `products` y corres en **debug**, los streams pueden aparecer **vacíos** aunque Auth y `userId` funcionen.
+1. **`--dart-define=APP_FLAVOR=developer`** → siempre prefijo `pruebas_`.
+2. **`--dart-define=APP_FLAVOR=prod`** → nunca prefijo.
+3. Si no hay define: se usa [PackageInfo.packageName] pasado a `configureFirestoreCollectionNamesForApp` en `main` — prefijo si el id nativo termina en **`.dev`** ([`DefaultFirebaseOptions.isDeveloperNativeId`](../lib/firebase_options.dart)), coherente con el flavor **developer** en Android/iOS.
 
-El prefijo aplica a **cualquier** nombre resuelto por `_collectionName`, incluidas subcolecciones cuyo segmento se define así (p. ej. movimientos de proveedor bajo `pruebas_suppliers/{id}/pruebas_balance_movements` en debug).
+**Web:** `--flavor` no cambia el bundle; las configuraciones de `.vscode/launch.json` incluyen **`--dart-define=APP_FLAVOR=...`** para alinear Firestore con el flavor elegido.
 
-**Operación:** o bien poblar `pruebas_*` en el mismo proyecto, o probar release/profile, o alinear reglas/datos de entorno según política del equipo (cambiar esta lógica implica decisión explícita y actualizar este doc).
+**Efecto:** en **developer** la app puede leer/escribir colecciones `pruebas_*` distintas a producción. Si no hay datos bajo `pruebas_*`, los listados pueden verse vacíos aunque Auth funcione.
+
+El prefijo aplica a **cualquier** nombre resuelto por `_collectionName`, incluidas subcolecciones (p. ej. `pruebas_suppliers/{id}/pruebas_balance_movements` cuando aplica).
+
+**Operación:** poblar `pruebas_*` en el proyecto, usar flavor **prod** para ver datos sin prefijo, o alinear reglas/datos según política del equipo.
 
 ---
 
