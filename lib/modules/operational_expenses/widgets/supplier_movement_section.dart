@@ -10,10 +10,36 @@ class SupplierMovementSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     if (movements.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
-        child: Text('Sin registros para este periodo.'),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: Row(
+              children: [
+                Icon(Icons.inbox_outlined, color: cs.outline, size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Sin registros para este periodo.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
     return Column(
@@ -22,9 +48,20 @@ class SupplierMovementSection extends StatelessWidget {
             (movement) => Card(
               margin: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
-                title: Text(movement.amountCop.toCOP),
-                subtitle: Text(movement.note),
-                trailing: Text(formatShortDateTime(movement.movementDate)),
+                title: Text(
+                  movement.amountCop.toCOP,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(movement.note),
+                ),
+                trailing: Text(
+                  formatShortDateTime(movement.movementDate),
+                  style: theme.textTheme.labelSmall,
+                ),
               ),
             ),
           )

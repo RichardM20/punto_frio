@@ -206,7 +206,7 @@ No duplicar logica de periodos: compartir utilidad de rangos de fechas (core o h
 - Anulacion controlada (`void`) con reversa de saldo.
 - ~~Gestion de saldo por proveedor: nuevo saldo a deber + abono con nota obligatoria.~~ **Hecho** (proveedores + movimientos + UI).
 - ~~Historiales separados: abonos y nuevos saldos a deber.~~ **Hecho** (filtros por tipo y periodo en detalle).
-- ~~Homologacion visual/UX de proveedor con modulo de deuda/deudor.~~ **Parcial / en curso** segun revision de producto.
+- ~~Homologacion visual/UX de proveedor con modulo de deuda/deudor.~~ **Hecho** (hero + AppBar primario, confirmacion en alta, bottom sheet alineado a fiados, barra de acciones inferior, totales periodo + saldo actual).
 - Enlace desde el dashboard de inteligencia financiera ("Ver gastos del periodo").
 
 ### Fase 3 (opcional)

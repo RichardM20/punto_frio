@@ -4,6 +4,21 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/operational_expenses/operational_expenses.dart';
 
+/// Abre la hoja para registrar abono o nueva deuda de proveedor.
+void openRegisterSupplierMovementSheet({
+  required SupplierDetailController controller,
+  required SupplierMovementType movementType,
+}) {
+  Get.bottomSheet<void>(
+    RegisterSupplierMovementSheet(
+      controller: controller,
+      movementType: movementType,
+    ),
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+  );
+}
+
 /// Hoja modal para registrar abono o deuda nueva de proveedor.
 class RegisterSupplierMovementSheet extends StatefulWidget {
   const RegisterSupplierMovementSheet({
@@ -39,26 +54,45 @@ class _RegisterSupplierMovementSheetState
     super.dispose();
   }
 
-  Future _submit() async {
+  Future<void> _submit() async {
     final amount = extractNumbersOnly(_amountController.text) ?? 0;
+    if (amount <= 0) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure('Indica un monto mayor que cero.'),
+      );
+      return;
+    }
+    final note = _noteController.text.trim();
+    if (note.isEmpty) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure('La nota es obligatoria.'),
+      );
+      return;
+    }
+    final supplier = widget.controller.supplier.value;
+    if (supplier == null) return;
+    if (widget.movementType == SupplierMovementType.payment &&
+        amount > supplier.outstandingBalanceCop) {
+      CustomSnackbar.showFailure(
+        ValidationFailure(
+          'El abono (${amount.toCOP}) supera el saldo pendiente '
+          '(${supplier.outstandingBalanceCop.toCOP}).',
+        ),
+      );
+      return;
+    }
+
     final ok = await widget.controller.registerMovement(
       RegisterSupplierMovementParams(
         supplierId: widget.controller.supplierId,
         amountCop: amount,
-        note: _noteController.text.trim(),
+        note: note,
         movementType: widget.movementType,
       ),
     );
 
-    if (!ok) return;
-    if (mounted) {
-      Navigator.of(context).pop(true);
-
-      CustomSnackbar.showSuccess(
-        title: 'Movimiento registrado',
-        message: 'El saldo del proveedor se actualizó correctamente.',
-      );
-    }
+    if (!ok || !mounted) return;
+    Get.back(result: true);
   }
 
   @override
@@ -66,43 +100,54 @@ class _RegisterSupplierMovementSheetState
     final title = widget.movementType == SupplierMovementType.payment
         ? 'Registrar abono'
         : 'Registrar nueva deuda';
+    final maxH = MediaQuery.sizeOf(context).height * 0.62;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        MediaQuery.of(context).viewInsets.bottom + 16,
+    return RoundedDraggableSheetShell(
+      maxHeight: maxH,
+      title: title,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Obx(() {
+                final s = widget.controller.supplier.value;
+                if (s == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    widget.movementType == SupplierMovementType.payment
+                        ? 'Saldo pendiente: ${s.outstandingBalanceCop.toCOP}'
+                        : 'Tras guardar, el saldo aumentará en el monto indicado.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                );
+              }),
+              PriceInputField(
+                controller: _amountController,
+                labelText: 'Monto (COP)',
+                showCurrencyPrefix: false,
+              ),
+              const SizedBox(height: 12),
+              CustomMultilineTextField(
+                controller: _noteController,
+                label: 'Nota obligatoria',
+                hintText: 'Describe este movimiento',
+              ),
+            ],
+          ),
+        ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          PriceInputField(
-            controller: _amountController,
-            labelText: 'Monto (COP)',
-            showCurrencyPrefix: false,
-          ),
-          const SizedBox(height: 8),
-          CustomMultilineTextField(
-            controller: _noteController,
-            label: 'Nota obligatoria',
-            hintText: 'Describe este movimiento',
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => PrimaryButton(
-              label: 'Guardar',
-              icon: Icons.save_outlined,
-              isLoading: widget.controller.isSubmitting.value,
-              onPressed: widget.controller.isSubmitting.value ? null : _submit,
-            ),
-          ),
-        ],
+      footer: Obx(
+        () => PrimaryButton(
+          label: 'Guardar',
+          icon: Icons.save_outlined,
+          isLoading: widget.controller.isSubmitting.value,
+          onPressed: widget.controller.isSubmitting.value ? null : _submit,
+        ),
       ),
     );
   }

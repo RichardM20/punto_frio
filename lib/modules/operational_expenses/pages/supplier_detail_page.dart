@@ -8,98 +8,141 @@ import 'package:punto_frio_donde_angel/modules/operational_expenses/operational_
 class SupplierDetailPage extends GetView<SupplierDetailController> {
   const SupplierDetailPage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detalle de proveedor')),
-      body: ResponsivePageWidth(
-        child: Obx(() {
-          if (controller.loading.value) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final supplier = controller.supplier.value;
-          if (supplier == null) {
-            return const Center(child: Text('Proveedor no encontrado.'));
-          }
-          return RefreshIndicator(
-            onRefresh: () => controller.refreshDetail(showLoading: false),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(0, 12, 0, 120),
-              children: [
-                SupplierSummaryCard(
-                  supplier: supplier,
-                  debtPeriodTotalCop: controller.debtPeriodTotalCop,
-                  paymentPeriodTotalCop: controller.paymentPeriodTotalCop,
-                ),
-                const SizedBox(height: 10),
-                SupplierPeriodFilterRow(
-                  current: controller.periodFilter.value,
-                  onChanged: controller.changePeriod,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Historial de abonos',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-                const SizedBox(height: 6),
-                SupplierMovementSection(movements: controller.paymentMovements),
-                const SizedBox(height: 14),
-                const Text(
-                  'Historial de nuevas deudas',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-                const SizedBox(height: 6),
-                SupplierMovementSection(movements: controller.debtMovements),
-              ],
-            ),
-          );
-        }),
-      ),
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'new-debt-btn',
-            onPressed: () => _openRegisterMovementSheet(
-              context,
-              SupplierMovementType.newDebt,
-            ),
-            icon: const Icon(Icons.add_card),
-            label: const Text('Nueva deuda'),
-          ),
-          const SizedBox(height: 8),
-          FloatingActionButton.extended(
-            heroTag: 'new-payment-btn',
-            onPressed: () => _openRegisterMovementSheet(
-              context,
-              SupplierMovementType.payment,
-            ),
-            icon: const Icon(Icons.payments_outlined),
-            label: const Text('Registrar abono'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _openRegisterMovementSheet(
+  Future<void> _openMovementSheet(
     BuildContext context,
-    SupplierMovementType movementType,
+    SupplierMovementType type,
   ) async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => RegisterSupplierMovementSheet(
+    final saved = await Get.bottomSheet<bool?>(
+      RegisterSupplierMovementSheet(
         controller: controller,
-        movementType: movementType,
+        movementType: type,
       ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
     );
-    if (saved == true) {
+    if (saved == true && context.mounted) {
       CustomSnackbar.showSuccess(
         title: 'Movimiento registrado',
         message: 'El saldo del proveedor se actualizó correctamente.',
       );
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Obx(() {
+      final loading = controller.loading.value;
+      final supplier = controller.supplier.value;
+
+      return Scaffold(
+        backgroundColor: const Color(0xFFF8F9FC),
+        appBar: AppBar(
+          title: const Text('Detalle de proveedor'),
+          elevation: 0,
+          centerTitle: true,
+          backgroundColor: cs.primary,
+          foregroundColor: cs.onPrimary,
+          iconTheme: IconThemeData(color: cs.onPrimary),
+        ),
+        bottomNavigationBar: (!loading && supplier != null)
+            ? Material(
+                elevation: 12,
+                color: cs.surface,
+                surfaceTintColor: Colors.transparent,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedPrimaryButton(
+                            label: 'Nueva deuda',
+                            icon: Icons.add_card,
+                            onPressed: () => _openMovementSheet(
+                              context,
+                              SupplierMovementType.newDebt,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PrimaryButton(
+                            label: 'Abonar',
+                            icon: Icons.payments_outlined,
+                            color: cs.primary,
+                            onPressed: () => _openMovementSheet(
+                              context,
+                              SupplierMovementType.payment,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 480,
+                  maxHeight: constraints.maxHeight,
+                ),
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : supplier == null
+                    ? const Center(child: Text('Proveedor no encontrado.'))
+                    : RefreshIndicator(
+                        onRefresh: () =>
+                            controller.refreshDetail(showLoading: false),
+                        color: cs.primary,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          children: [
+                            SupplierDetailHeroSection(
+                              supplier: supplier,
+                              debtPeriodTotalCop:
+                                  controller.debtPeriodTotalCop,
+                              paymentPeriodTotalCop:
+                                  controller.paymentPeriodTotalCop,
+                            ),
+                            const SizedBox(height: 12),
+                            SupplierPeriodFilterRow(
+                              current: controller.periodFilter.value,
+                              onChanged: controller.changePeriod,
+                            ),
+                            const SizedBox(height: 20),
+                            SupplierDetailSectionHeading(
+                              icon: Icons.payments_outlined,
+                              title: 'Historial de abonos',
+                            ),
+                            SupplierMovementSection(
+                              movements: controller.paymentMovements,
+                            ),
+                            const SizedBox(height: 16),
+                            SupplierDetailSectionHeading(
+                              icon: Icons.add_card,
+                              title: 'Historial de nuevas deudas',
+                            ),
+                            SupplierMovementSection(
+                              movements: controller.debtMovements,
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            );
+          },
+        ),
+      );
+    });
   }
 }

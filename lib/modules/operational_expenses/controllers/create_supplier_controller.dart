@@ -17,12 +17,56 @@ class CreateSupplierController extends GetxController {
   final isSubmitting = false.obs;
 
   @override
+  void onInit() {
+    super.onInit();
+    void notify() => update();
+    nameController.addListener(notify);
+    phoneController.addListener(notify);
+    initialBalanceController.addListener(notify);
+    initialNoteController.addListener(notify);
+  }
+
+  @override
   void onClose() {
     nameController.dispose();
     phoneController.dispose();
     initialBalanceController.dispose();
     initialNoteController.dispose();
     super.onClose();
+  }
+
+  /// Condiciones para habilitar confirmación (mismas reglas que Firestore en preview).
+  bool get canSubmitDraft {
+    final name = nameController.text.trim();
+    if (name.isEmpty) return false;
+    final initialBalance =
+        extractNumbersOnly(initialBalanceController.text) ?? 0;
+    if (initialBalance > 0 && initialNoteController.text.trim().isEmpty) {
+      return false;
+    }
+    return true;
+  }
+
+  /// Muestra errores de validación previos al diálogo de confirmación.
+  bool validateForSubmit() {
+    if (canSubmitDraft) return true;
+    if (nameController.text.trim().isEmpty) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure('Indica el nombre del proveedor.'),
+      );
+      return false;
+    }
+    final initialBalance =
+        extractNumbersOnly(initialBalanceController.text) ?? 0;
+    if (initialBalance > 0 && initialNoteController.text.trim().isEmpty) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure(
+          'La nota del saldo inicial es obligatoria cuando hay saldo a deber.',
+        ),
+      );
+      return false;
+    }
+    return false;
   }
 
   /// Registra proveedor y retorna id cuando la operación se completa.
