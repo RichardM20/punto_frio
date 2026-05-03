@@ -5,6 +5,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 /// Longitud máxima de [TransferBalanceParams.performedByName] tras `trim` (Firestore / abuso).
 const int kBalanceTransferPerformedByNameMaxLength = 120;
 
+/// Longitud máxima de [CreditAccountBalanceParams.note] tras `trim`.
+const int kAccountBalanceCreditNoteMaxLength = 500;
+
 /// Acceso de bajo nivel a la colección [collectionNameFinancialAccounts].
 ///
 /// No devuelve modelos de dominio: mapas y transacciones para que el repositorio mapee
@@ -320,6 +323,117 @@ class FinancialFirestoreService {
     try {
       final snapshot = await _firebaseService.firestore
           .collection(collectionNameBalanceTransfers)
+          .where('user_id', isEqualTo: userId)
+          .orderBy('created_at', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Acredita [CreditAccountBalanceParams.amountCop] en una cuenta activa y persiste
+  /// un documento en [collectionNameAccountBalanceCredits] en la **misma** transacción.
+  ///
+  /// Valida monto `> 0`, cuenta existente, `is_active`, propiedad de [CreditAccountBalanceParams.userId],
+  /// [performedByName] no vacío (≤ [kBalanceTransferPerformedByNameMaxLength]) y
+  /// [note] no vacío (≤ [kAccountBalanceCreditNoteMaxLength]).
+  ///
+  /// Lanza [ValidationFailure] si alguna comprobación falla; [AppFailure] vía [FailureMapper] en otro caso.
+  Future<void> creditAccountBalance(CreditAccountBalanceParams params) async {
+    final accountId = params.accountId.trim();
+    if (accountId.isEmpty) {
+      throw const ValidationFailure('Selecciona una cuenta.');
+    }
+    if (params.amountCop <= 0) {
+      throw const ValidationFailure('El monto debe ser mayor que cero.');
+    }
+    final performedBy = params.performedByName.trim();
+    if (performedBy.isEmpty) {
+      throw const ValidationFailure(
+        'Indica el nombre de quien registra el ingreso.',
+      );
+    }
+    if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
+      throw ValidationFailure(
+        'El nombre no puede superar $kBalanceTransferPerformedByNameMaxLength caracteres.',
+      );
+    }
+    final noteTrimmed = params.note.trim();
+    if (noteTrimmed.isEmpty) {
+      throw const ValidationFailure(
+        'Escribe una nota que explique el motivo del ingreso.',
+      );
+    }
+    if (noteTrimmed.length > kAccountBalanceCreditNoteMaxLength) {
+      throw ValidationFailure(
+        'La nota no puede superar $kAccountBalanceCreditNoteMaxLength caracteres.',
+      );
+    }
+
+    try {
+      await _firebaseService.runTransaction((transaction) async {
+        final accountsCol = _firebaseService.firestore.collection(
+          collectionNameFinancialAccounts,
+        );
+        final creditsCol = _firebaseService.firestore.collection(
+          collectionNameAccountBalanceCredits,
+        );
+
+        final accountRef = accountsCol.doc(accountId);
+        final accountSnap = await transaction.get(accountRef);
+
+        if (!accountSnap.exists) {
+          throw const ValidationFailure('La cuenta no existe.');
+        }
+        final accountData = accountSnap.data()!;
+        if (accountData['is_active'] != true) {
+          throw const ValidationFailure('La cuenta no está activa.');
+        }
+        _assertAccountOwnedByUser(accountData, params.userId);
+
+        final accountName = (accountData['name'] as String?)?.trim() ?? '';
+        final accountType =
+            (accountData['account_type'] as String?)?.trim() ?? 'cash';
+
+        FinancialAccountTransactionHelpers.incrementAccountBalance(
+          transaction,
+          accountRef,
+          params.amountCop,
+        );
+
+        final creditRef = creditsCol.doc();
+        transaction.set(creditRef, {
+          'user_id': params.userId,
+          'account_id': accountId,
+          'account_name': accountName,
+          'account_type': accountType,
+          'amount_cop': params.amountCop,
+          'performed_by_name': performedBy,
+          'note': noteTrimmed,
+          'created_at': FieldValue.serverTimestamp(),
+        });
+      });
+    } on ValidationFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Consulta ingresos de saldo del usuario, ordenados por creación descendente.
+  ///
+  /// Retorna mapas con `id` inyectado para [AccountBalanceCreditRecord.fromMap].
+  Future<List<Map<String, dynamic>>> getAccountBalanceCredits({
+    required String userId,
+    int limit = 100,
+  }) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameAccountBalanceCredits)
           .where('user_id', isEqualTo: userId)
           .orderBy('created_at', descending: true)
           .limit(limit)

@@ -140,6 +140,12 @@ class FinancialAccountsSection extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               ActionChip(
+                                avatar: const Icon(Icons.add, size: 18),
+                                label: const Text('Ingresar saldo'),
+                                onPressed: () =>
+                                    Get.toNamed(Routes.ACCOUNT_BALANCE_CREDIT),
+                              ),
+                              ActionChip(
                                 avatar: const Icon(Icons.swap_horiz, size: 18),
                                 label: const Text('Transferir saldo'),
                                 onPressed: () =>

@@ -101,6 +101,25 @@ El registro de **gastos operativos** con débito en cuentas (`operational_expens
 
 ---
 
+## Módulos `balance_transfer/` e `account_balance_credit/` (cuentas financieras)
+
+Ambos comparten **`FinancialRepository`** / **`FinancialFirestoreService`**, bindings que llaman a **`_ensureFinancialDependenciesForBalanceTransfer`** (`FinancialAccountsController` + `FinancialRepository`), y acceso desde **`FinancialAccountsSection`** en Inventario/Productos.
+
+### `balance_transfer/`
+
+- **Propósito:** reubicar saldo entre dos cuentas activas **sin** crear dinero nuevo; el total «suma de cuentas» no cambia.
+- **Rutas:** `Routes.BALANCE_TRANSFER`, `Routes.BALANCE_TRANSFER_HISTORY`; bindings `BalanceTransferBinding`, `BalanceTransferHistoryBinding`.
+- **Persistencia:** colección **`balance_transfers`** (transacción con `increment`/`decrement` en cuentas). Reglas sugeridas: [`firestore_rules_balance_transfers.md`](firestore_rules_balance_transfers.md).
+
+### `account_balance_credit/`
+
+- **Propósito:** registrar **ingreso de saldo** (retiro bancario a caja, aporte, corrección) acreditando una cuenta activa; **nota obligatoria** para auditoría.
+- **Rutas:** `Routes.ACCOUNT_BALANCE_CREDIT`, `Routes.ACCOUNT_BALANCE_CREDIT_HISTORY`; bindings `AccountBalanceCreditBinding`, `AccountBalanceCreditHistoryBinding`. Los controllers del módulo se eliminan en **`InventoryBinding.clearUserSessionDependencies`** junto al resto de finanzas.
+- **Persistencia:** colección **`account_balance_credits`** en la misma transacción que **`FinancialAccountTransactionHelpers.incrementAccountBalance`**. Modelos: **`CreditAccountBalanceParams`**, **`AccountBalanceCreditRecord`**. Reglas sugeridas: [`firestore_rules_account_balance_credits.md`](firestore_rules_account_balance_credits.md).
+- **Tests:** transacción cubierta en **`test/account_balance_credit_fake_firestore_test.dart`** (`fake_cloud_firestore`).
+
+---
+
 ## Convenciones de nombre
 
 - Servicios Firestore: `*FirestoreService`.
@@ -149,7 +168,7 @@ Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP l
 1. **Tests:** `flutter test` en verde en la raíz del paquete.
    - **Modelos / lógica pura:** tests unitarios (`fromMap`, validaciones, cálculos) en `test/`.
    - **Widgets del módulo:** al menos pruebas de humo o de regresión sobre pantallas/widgets críticos (montos con `.toCOP`, campos obligatorios, estados vacíos). No montar `MyApp` completo si exige Firebase/Auth en GetX sin dobles: preferir `MaterialApp` + widget bajo prueba o inyección de fakes.
-   - **Servicios Firestore con transacciones:** donde aplique, tests con **`fake_cloud_firestore`** inyectando `FirebaseService` con `FirebaseFirestore` falso (ver `test/financial_transfer_balance_fake_firestore_test.dart`), o mocks del repositorio si el contrato es suficiente.
+   - **Servicios Firestore con transacciones:** donde aplique, tests con **`fake_cloud_firestore`** inyectando `FirebaseService` con `FirebaseFirestore` falso (ver `test/financial_transfer_balance_fake_firestore_test.dart`, `test/account_balance_credit_fake_firestore_test.dart`), o mocks del repositorio si el contrato es suficiente.
 2. **Documentación de producto:** si cambió alcance, backlog o estado implementado, actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md).
 3. **Firestore:** si hay colecciones o reglas nuevas o cambiadas, actualizar el documento de reglas correspondiente en `docs/` (p. ej. `docs/firestore_rules_*.md`) y dejar reflejados índices compuestos necesarios.
 4. **Roadmaps / diseño:** si la feature tenía guía en `docs/` (p. ej. `ROADMAP_*.md`), al cerrar el MVP actualizar **`PROJECT_CONTEXT.md`** (y conservar o sustituir el roadmap según acuerdo del equipo). Roadmaps ya cumplidos pueden retirarse de `docs/` si el estado quedó reflejado en contexto y arquitectura.

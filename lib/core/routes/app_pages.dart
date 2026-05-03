@@ -13,6 +13,8 @@ abstract class Routes {
   static const PRODUCTFORMPAGE = '/product_form_page';
   static const BALANCE_TRANSFER = '/balance_transfer';
   static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
+  static const ACCOUNT_BALANCE_CREDIT = '/account_balance_credit';
+  static const ACCOUNT_BALANCE_CREDIT_HISTORY = '/account_balance_credit_history';
 
   /// Alta de fiado (deudor + líneas).
   static const DEBT_CREATE = '/debt_create';
@@ -65,6 +67,18 @@ abstract class AppPages {
       name: Routes.BALANCE_TRANSFER_HISTORY,
       page: () => const BalanceTransferHistoryPage(),
       binding: BalanceTransferHistoryBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.ACCOUNT_BALANCE_CREDIT,
+      page: () => const AccountBalanceCreditPage(),
+      binding: AccountBalanceCreditBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.ACCOUNT_BALANCE_CREDIT_HISTORY,
+      page: () => const AccountBalanceCreditHistoryPage(),
+      binding: AccountBalanceCreditHistoryBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(

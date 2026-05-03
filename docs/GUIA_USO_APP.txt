@@ -63,6 +63,11 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 3.3  Cuentas financieras (arriba en inventario)
      - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
      - Puedes crear una cuenta nueva con nombre y tipo.
+     - Puedes registrar dinero que **entra** al negocio (chip «Ingresar saldo»):
+       eliges cuenta, monto, quién registra el movimiento y una **nota
+       obligatoria** (por ejemplo retiro en cajero, aporte). Eso sube el saldo
+       de esa cuenta y también el «total en cuentas». Desde la misma pantalla
+       puedes abrir el historial de esos ingresos con el ícono de reloj arriba.
      - Puedes transferir saldo entre dos cuentas activas (chip «Transferir
        saldo») y ver el historial de transferencias (chip «Historial») cuando
        estén disponibles en tu versión.
@@ -75,7 +80,14 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
        listado principal de deudores con fiados activos (ver sección 9).
 
-3.3.2  Transferencias de saldo (recomendación práctica)
+3.3.2  Ingresar saldo frente a transferir
+     - **Ingresar saldo** es para cuando el dinero **nuevo** entra al negocio
+       (saca plata del banco y la pones en caja, un aporte, un ajuste con
+       explicación). Aumenta el total de todas las cuentas.
+     - **Transferir saldo** solo mueve lo que ya estaba contabilizado de una
+       cuenta a otra; el total sumado no cambia.
+
+3.3.3  Transferencias de saldo (recomendación práctica)
      - Usa «Transferir saldo» cuando muevas dinero entre caja y banco para que
        el historial financiero quede cuadrado.
      - Usa «Historial» para consultar fecha, cuentas origen/destino y monto.

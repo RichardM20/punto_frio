@@ -73,6 +73,8 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<FinancialAccountsController>();
     _deleteIfPreparedOrRegistered<BalanceTransferController>();
     _deleteIfPreparedOrRegistered<BalanceTransferHistoryController>();
+    _deleteIfPreparedOrRegistered<AccountBalanceCreditController>();
+    _deleteIfPreparedOrRegistered<AccountBalanceCreditHistoryController>();
     _deleteIfPreparedOrRegistered<HomeController>();
 
     _deleteIfPreparedOrRegistered<ProductRepository>();
@@ -278,6 +280,26 @@ class BalanceTransferHistoryBinding extends Bindings {
   void dependencies() {
     _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(() => BalanceTransferHistoryController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [AccountBalanceCreditPage].
+class AccountBalanceCreditBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(() => AccountBalanceCreditController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [AccountBalanceCreditHistoryPage].
+class AccountBalanceCreditHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => AccountBalanceCreditHistoryController(repository: Get.find()),
+    );
   }
 }
 

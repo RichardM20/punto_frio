@@ -17,6 +17,9 @@ final collectionNamePurchases = _collectionName('purchases');
 final collectionNameFinancialAccounts = _collectionName('financial_accounts');
 final collectionNameBalanceTransfers = _collectionName('balance_transfers');
 
+/// Ingresos de saldo externos a una cuenta (`financial_accounts`), con nota obligatoria.
+final collectionNameAccountBalanceCredits = _collectionName('account_balance_credits');
+
 /// Deudores (fiadores) por usuario.
 final collectionNameDebtors = _collectionName('debtors');
 

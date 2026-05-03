@@ -111,4 +111,35 @@ class FinancialRepository {
     );
     return maps.map(BalanceTransferRecord.fromMap).toList();
   }
+
+  /// Ingresa saldo en una cuenta activa con nota obligatoria; registra en `account_balance_credits`.
+  ///
+  /// Lanza según [FinancialFirestoreService.creditAccountBalance].
+  Future<void> creditAccountBalance({
+    required String accountId,
+    required int amountCop,
+    required String performedByName,
+    required String note,
+  }) {
+    return _service.creditAccountBalance(
+      CreditAccountBalanceParams(
+        accountId: accountId,
+        amountCop: amountCop,
+        userId: _userSessionStorage.userId,
+        performedByName: performedByName,
+        note: note,
+      ),
+    );
+  }
+
+  /// Historial de ingresos de saldo (`account_balance_credits`).
+  Future<List<AccountBalanceCreditRecord>> getAccountBalanceCredits({
+    int limit = 100,
+  }) async {
+    final maps = await _service.getAccountBalanceCredits(
+      userId: _userSessionStorage.userId,
+      limit: limit,
+    );
+    return maps.map(AccountBalanceCreditRecord.fromMap).toList();
+  }
 }

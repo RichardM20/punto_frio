@@ -17,6 +17,8 @@ export 'financial_account_model.dart';
 export 'account_type.dart';
 export 'transfer_balance_params.dart';
 export 'balance_transfer_record.dart';
+export 'credit_account_balance_params.dart';
+export 'account_balance_credit_record.dart';
 export 'debt_status.dart';
 export 'debtor_model.dart';
 export 'debt_line_model.dart';
