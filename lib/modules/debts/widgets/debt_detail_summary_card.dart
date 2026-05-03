@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Resumen de cabecera en [DebtDetailPage]: fechas, montos y estado.
 class DebtDetailSummaryCard extends StatelessWidget {
@@ -62,7 +62,11 @@ class DebtDetailSummaryCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.receipt_long_outlined, size: 18, color: cs.primary),
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 18,
+                    color: cs.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -79,7 +83,10 @@ class DebtDetailSummaryCard extends StatelessWidget {
             ],
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Divider(height: 1, color: theme.dividerColor.withValues(alpha: 0.45)),
+              child: Divider(
+                height: 1,
+                color: theme.dividerColor.withValues(alpha: 0.45),
+              ),
             ),
             _SummaryAmountRow(
               label: 'Total pactado',
@@ -174,11 +181,14 @@ class _SummaryAmountRow extends StatelessWidget {
         ),
         Text(
           value,
-          style: (emphasize ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)
-              ?.copyWith(
-            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-            color: defaultColor,
-          ),
+          style:
+              (emphasize
+                      ? theme.textTheme.titleMedium
+                      : theme.textTheme.bodyLarge)
+                  ?.copyWith(
+                    fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
+                    color: defaultColor,
+                  ),
         ),
       ],
     );

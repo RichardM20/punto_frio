@@ -1,13 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
-import 'package:punto_frio_donde_angel/data/mappers/debt_payment_split_consolidation.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/data/services/financial_account_transaction_helpers.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
-import 'package:punto_frio_donde_angel/data/services/sale_firestore_transaction_writes.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Persistencia de deudores y deudas (fiados) en Firestore.
 class DebtFirestoreService {
@@ -182,6 +175,128 @@ class DebtFirestoreService {
     }
   }
 
+  /// Añade líneas a una deuda **abierta**: valida usuario, estado, stock y decrementa inventario en la misma transacción.
+  ///
+  /// Incrementa `total_amount_cop` y `remaining_amount_cop` en la suma de los nuevos subtotales; no modifica `paid_amount_cop`.
+  /// Las nuevas subcolección `lines` usan `sort_order` continuando tras `lines_count` actual del documento de cabecera.
+  Future<void> appendLinesToOpenDebt({
+    required String userId,
+    required String debtId,
+    required List<CreateDebtLineInput> lines,
+  }) async {
+    try {
+      final trimmedDebtId = debtId.trim();
+      if (trimmedDebtId.isEmpty) {
+        throw const ValidationFailure('Identificador de deuda inválido.');
+      }
+      if (lines.isEmpty) {
+        throw const ValidationFailure('Agrega al menos un producto.');
+      }
+      for (final line in lines) {
+        if (line.quantity <= 0) {
+          throw const ValidationFailure('La cantidad debe ser mayor que cero.');
+        }
+        if (line.unitPriceCop <= 0) {
+          throw const ValidationFailure(
+            'El precio pactado debe ser mayor que cero.',
+          );
+        }
+      }
+
+      final cartItems = lines
+          .map((e) => e.toCartItemForStockValidation())
+          .toList();
+      _stockMovementService.validateItems(cartItems);
+      final unitsByProduct = _stockMovementService.aggregateUnitsByProduct(
+        cartItems,
+      );
+      final deltaTotal = lines.fold<int>(0, (a, b) => a + b.lineTotalCop);
+
+      await _firebaseService.runTransaction((transaction) async {
+        final fs = _firebaseService.firestore;
+
+        final debtRef = fs.collection(collectionNameDebts).doc(trimmedDebtId);
+        final debtSnap = await transaction.get(debtRef);
+        if (!debtSnap.exists || debtSnap.data() == null) {
+          throw const ValidationFailure('La deuda no existe.');
+        }
+        final debtData = debtSnap.data()!;
+        final owner = ((debtData['user_id'] as String?) ?? '').trim();
+        if (owner != userId.trim()) {
+          throw const ValidationFailure(
+            'No tienes permiso para modificar esta deuda.',
+          );
+        }
+        final status = DebtStatus.fromString(debtData['status'] as String?);
+        if (status != DebtStatus.open) {
+          throw const ValidationFailure(
+            'Solo se pueden sumar productos a deudas abiertas.',
+          );
+        }
+
+        final currentStockByProduct = <String, int>{};
+        for (final productId in unitsByProduct.keys) {
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(productId);
+          final snap = await transaction.get(productRef);
+          if (!snap.exists) {
+            throw ValidationFailure('Producto no encontrado: $productId');
+          }
+          final pdata = snap.data()!;
+          currentStockByProduct[productId] =
+              (pdata['stockUnits'] as num?)?.toInt() ?? 0;
+        }
+        _stockMovementService.ensureEnoughStock(
+          currentStockByProduct: currentStockByProduct,
+          requiredUnitsByProduct: unitsByProduct,
+        );
+
+        final prevCount =
+            (debtData['lines_count'] as num?)?.toInt() ??
+            ((debtData['line_document_ids'] as List?)?.length ?? 0);
+
+        final newIds = <String>[];
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          final lineRef = debtRef.collection(collectionNameDebtLines).doc();
+          newIds.add(lineRef.id);
+          transaction.set(lineRef, {
+            'id': lineRef.id,
+            'product_id': line.product.id,
+            'product_name_snapshot': line.product.name,
+            'unit_type': line.unitType.value,
+            'temperature': line.temperature.value,
+            'quantity': line.quantity,
+            'units_discounted': line.unitsToDeduct,
+            'unit_price_cop': line.unitPriceCop,
+            'line_total_cop': line.lineTotalCop,
+            'sort_order': prevCount + i,
+          });
+
+          final productRef = fs
+              .collection(collectionNameProduct)
+              .doc(line.product.id);
+          transaction.update(productRef, {
+            'stockUnits': FieldValue.increment(-line.unitsToDeduct),
+          });
+        }
+
+        transaction.update(debtRef, {
+          'total_amount_cop': FieldValue.increment(deltaTotal),
+          'remaining_amount_cop': FieldValue.increment(deltaTotal),
+          'lines_count': prevCount + lines.length,
+          'line_document_ids': FieldValue.arrayUnion(newIds),
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      });
+    } on AppFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
   /// Registra un abono en una sola transacción Firestore.
   ///
   /// Siempre: valida deuda abierta y monto, escribe el doc en `payments`, acredita la
@@ -194,7 +309,9 @@ class DebtFirestoreService {
   /// antes de escrituras); construye [SaveSaleParams] y llama a
   /// [SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction] con
   /// `deductStockFromProducts: false` (el stock ya salió al crear el fiado; el dinero
-  /// ya entró por abonos). Consolida tramos con [consolidateSplitsForSaleLedger].
+  /// ya entró por abonos). La venta ledger usa `saleRecordedAt` = `created_at` de la
+  /// deuda para que el histórico de ventas refleje la fecha del fiado. Consolida
+  /// tramos con [consolidateSplitsForSaleLedger].
   Future<void> registerDebtPayment({
     required String userId,
     required RegisterDebtPaymentParams params,
@@ -357,6 +474,10 @@ class DebtFirestoreService {
         }
 
         final saleRef = fs.collection(collectionNameSales).doc();
+        // La venta ledger queda con la misma fecha contable que el alta del fiado.
+        final saleRecordedAt = dateTimeFromFirestoreField(
+          debtData['created_at'],
+        );
         final saleParams = SaveSaleParams(
           items: saleItems,
           subtotalBeforeDiscount: total,
@@ -365,6 +486,7 @@ class DebtFirestoreService {
           userId: userId,
           userName: userName,
           paymentSplits: consolidated,
+          saleRecordedAt: saleRecordedAt,
         );
 
         SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction(

@@ -1,10 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-
-import '../models/account_type.dart';
-import '../models/transfer_balance_params.dart';
-import 'firebase_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Longitud máxima de [TransferBalanceParams.performedByName] tras `trim` (Firestore / abuso).
 const int kBalanceTransferPerformedByNameMaxLength = 120;
@@ -29,12 +25,8 @@ class FinancialFirestoreService {
     String userId,
   ) {
     final owner = data['user_id'] as String?;
-    if (owner != null &&
-        owner.isNotEmpty &&
-        owner != userId) {
-      throw const ValidationFailure(
-        'Esta cuenta pertenece a otro usuario.',
-      );
+    if (owner != null && owner.isNotEmpty && owner != userId) {
+      throw const ValidationFailure('Esta cuenta pertenece a otro usuario.');
     }
   }
 
@@ -213,14 +205,18 @@ class FinancialFirestoreService {
       throw const ValidationFailure('Selecciona cuenta origen y destino.');
     }
     if (fromId == toId) {
-      throw const ValidationFailure('La cuenta destino debe ser distinta al origen.');
+      throw const ValidationFailure(
+        'La cuenta destino debe ser distinta al origen.',
+      );
     }
     if (params.amountCop <= 0) {
       throw const ValidationFailure('El monto debe ser mayor que cero.');
     }
     final performedBy = params.performedByName.trim();
     if (performedBy.isEmpty) {
-      throw const ValidationFailure('Indica el nombre de quien registra la transferencia.');
+      throw const ValidationFailure(
+        'Indica el nombre de quien registra la transferencia.',
+      );
     }
     if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
       throw ValidationFailure(
@@ -228,8 +224,9 @@ class FinancialFirestoreService {
       );
     }
     final noteTrimmed = params.note?.trim();
-    final noteToStore =
-        (noteTrimmed != null && noteTrimmed.isNotEmpty) ? noteTrimmed : null;
+    final noteToStore = (noteTrimmed != null && noteTrimmed.isNotEmpty)
+        ? noteTrimmed
+        : null;
 
     try {
       await _firebaseService.runTransaction((transaction) async {
@@ -267,7 +264,9 @@ class FinancialFirestoreService {
 
         final balance = (fromData['current_balance'] as num?)?.toInt() ?? 0;
         if (balance < params.amountCop) {
-          throw const ValidationFailure('Saldo insuficiente en la cuenta origen.');
+          throw const ValidationFailure(
+            'Saldo insuficiente en la cuenta origen.',
+          );
         }
 
         final fromName = (fromData['name'] as String?)?.trim() ?? '';

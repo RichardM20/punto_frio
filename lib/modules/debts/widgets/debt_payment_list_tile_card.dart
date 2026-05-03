@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Abono en historial: reutiliza [DocumentLineDetailCard] y fechas centralizadas.
 class DebtPaymentListTileCard extends StatelessWidget {
@@ -10,8 +10,9 @@ class DebtPaymentListTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typeLabel =
-        AccountType.fromValue(payment.financialAccountType).displayName;
+    final typeLabel = AccountType.fromValue(
+      payment.financialAccountType,
+    ).displayName;
     final meta =
         '${payment.paymentMethodLabel} · $typeLabel · ${formatShortDateTime(payment.createdAt)}';
 

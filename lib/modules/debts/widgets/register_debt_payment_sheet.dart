@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Abre la hoja para registrar un abono (misma envoltura que otros bottom sheets del proyecto).
 void openRegisterDebtPaymentSheet() {
@@ -43,8 +42,21 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
     super.dispose();
   }
 
-  /// Valida cuenta y monto, delega en [DebtDetailController.registerPayment] y cierra la hoja si OK.
+  /// Abono manual desde el campo de monto.
   Future<void> _submit() async {
+    final amount = extractNumbersOnly(_amountC.text) ?? 0;
+    await _registerPaymentAmount(amount);
+  }
+
+  /// Liquida el saldo pendiente con la cuenta ya elegida.
+  Future<void> _payTotalDebt() async {
+    final debt = controller.debt.value;
+    if (debt == null || debt.remainingAmountCop <= 0) return;
+    await _registerPaymentAmount(debt.remainingAmountCop);
+  }
+
+  /// Valida cuenta y monto; delega en [DebtDetailController.registerPayment] y cierra la hoja si OK.
+  Future<void> _registerPaymentAmount(int amountCop) async {
     final acc = _selectedAccount.value;
     if (acc == null) {
       CustomSnackbar.showFailure(
@@ -52,8 +64,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
       );
       return;
     }
-    final amount = extractNumbersOnly(_amountC.text) ?? 0;
-    if (amount <= 0) {
+    if (amountCop <= 0) {
       CustomSnackbar.showFailure(
         const ValidationFailure('Indica un monto válido.'),
       );
@@ -61,17 +72,17 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
     }
     final debt = controller.debt.value;
     if (debt == null) return;
-    if (amount > debt.remainingAmountCop) {
+    if (amountCop > debt.remainingAmountCop) {
       CustomSnackbar.showFailure(
         const ValidationFailure('El monto supera el saldo pendiente.'),
       );
       return;
     }
-    final split = PaymentSplit.fromAccount(account: acc, amountCop: amount);
+    final split = PaymentSplit.fromAccount(account: acc, amountCop: amountCop);
     final ok = await controller.registerPayment(
       RegisterDebtPaymentParams(
         debtId: controller.debtId,
-        amountCop: amount,
+        amountCop: amountCop,
         split: split,
       ),
     );
@@ -130,14 +141,36 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
           ],
         ),
       ),
-      footer: Obx(
-        () => PrimaryButton(
-          isLoading: controller.isSubmitting.value,
-          label: 'Registrar',
-          icon: Icons.save,
-          onPressed: _submit,
-        ),
-      ),
+      footer: Obx(() {
+        final loading = controller.isSubmitting.value;
+        final debt = controller.debt.value;
+        final pending = debt?.remainingAmountCop ?? 0;
+        final cs = Theme.of(context).colorScheme;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: OutlinedPrimaryButton(
+                isLoading: loading,
+                label: 'Pagar total',
+                icon: Icons.payments_outlined,
+                color: cs.primary,
+                onPressed: pending > 0 ? _payTotalDebt : null,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: PrimaryButton(
+                isLoading: loading,
+                label: 'Registrar',
+                icon: Icons.save,
+                color: cs.primary,
+                onPressed: _submit,
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 }

@@ -1,12 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
-
-import '../models/models.dart';
-import 'financial_account_transaction_helpers.dart';
-import 'firebase_service.dart';
-import 'sale_firestore_transaction_writes.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Persistencia y consultas de ventas en Firestore.
 ///

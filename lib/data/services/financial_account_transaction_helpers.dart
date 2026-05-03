@@ -1,9 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/data/models/account_type.dart';
-import 'package:punto_frio_donde_angel/data/models/payment_split.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Operaciones compartidas sobre [collectionNameFinancialAccounts] dentro de una
 /// [Transaction] de Firestore (validación + lectura previa a escritura).
@@ -21,10 +18,9 @@ class FinancialAccountTransactionHelpers {
   }
 
   static Future<
-      ({
-        DocumentReference<Map<String, dynamic>> ref,
-        Map<String, dynamic> data,
-      })> _readAndValidateAccountForSplit({
+    ({DocumentReference<Map<String, dynamic>> ref, Map<String, dynamic> data})
+  >
+  _readAndValidateAccountForSplit({
     required Transaction transaction,
     required FirebaseFirestore fs,
     required PaymentSplit split,
@@ -37,17 +33,11 @@ class FinancialAccountTransactionHelpers {
     }
     final accData = accountSnap.data()!;
     if (accData['is_active'] != true) {
-      throw const ValidationFailure(
-        'La cuenta financiera no está activa.',
-      );
+      throw const ValidationFailure('La cuenta financiera no está activa.');
     }
     final accUserId = accData['user_id'] as String?;
-    if (accUserId != null &&
-        accUserId.isNotEmpty &&
-        accUserId != userId) {
-      throw const ValidationFailure(
-        'La cuenta no pertenece a este usuario.',
-      );
+    if (accUserId != null && accUserId.isNotEmpty && accUserId != userId) {
+      throw const ValidationFailure('La cuenta no pertenece a este usuario.');
     }
     final accType = AccountType.fromValue(
       accData['account_type'] as String? ?? 'cash',

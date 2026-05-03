@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 import '../../financial/controllers/financial_accounts_controller.dart';
@@ -62,7 +61,9 @@ class BalanceTransferController extends GetxController {
     }
     if (from.id == to.id) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('La cuenta destino debe ser distinta al origen.'),
+        const ValidationFailure(
+          'La cuenta destino debe ser distinta al origen.',
+        ),
       );
       return;
     }
@@ -76,7 +77,9 @@ class BalanceTransferController extends GetxController {
     }
     if (amountCop > from.currentBalance) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('El monto supera el saldo disponible en el origen.'),
+        const ValidationFailure(
+          'El monto supera el saldo disponible en el origen.',
+        ),
       );
       return;
     }
@@ -84,7 +87,9 @@ class BalanceTransferController extends GetxController {
     final performedBy = performedByController.text.trim();
     if (performedBy.isEmpty) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('Indica el nombre de quien registra la transferencia.'),
+        const ValidationFailure(
+          'Indica el nombre de quien registra la transferencia.',
+        ),
       );
       return;
     }
@@ -113,7 +118,10 @@ class BalanceTransferController extends GetxController {
         performedByName: performedBy,
         note: note,
       );
-      LoggerService.success('BalanceTransferController', 'Transferencia registrada');
+      LoggerService.success(
+        'BalanceTransferController',
+        'Transferencia registrada',
+      );
       Get.back();
       CustomSnackbar.showSuccess(
         title: 'Listo',

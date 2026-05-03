@@ -1,12 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
-
-import '../mappers/product_firestore_mapper.dart';
-import '../models/models.dart';
-import 'financial_account_transaction_helpers.dart';
-import 'firebase_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Registro de compras/surtido: stock, documento de compra y egreso de una o dos cuentas.
 ///

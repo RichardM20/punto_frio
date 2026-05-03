@@ -1,14 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_all_lines_sheet.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_all_payments_sheet.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_hero_and_stats.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_payment_history_tile.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_product_line_tile.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_section_heading.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail_section_empty.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Cantidad máxima de elementos visibles por sección en el detalle principal.
 ///

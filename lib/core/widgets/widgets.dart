@@ -10,3 +10,4 @@ export 'payment_method_account_selector.dart';
 export 'rounded_draggable_sheet_shell.dart';
 export 'document_line_detail_card.dart';
 export 'custom_alert_dialog.dart';
+export 'product_autocomplete_field.dart';

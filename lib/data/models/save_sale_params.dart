@@ -15,6 +15,7 @@ class SaveSaleParams {
   /// [total] - Total cobrado (COP); debe coincidir con la suma de [paymentSplits].
   /// [userId] / [userName] - Quién registra la venta.
   /// [paymentSplits] - 1 o 2 tramos; con 2, obligatorio efectivo + banco y cuentas distintas.
+  /// [saleRecordedAt] - Si no es null, se guarda en `sales.date` (p. ej. liquidación de fiado = fecha de creación de la deuda).
   const SaveSaleParams({
     required this.items,
     required this.subtotalBeforeDiscount,
@@ -23,6 +24,7 @@ class SaveSaleParams {
     required this.userId,
     required this.userName,
     required this.paymentSplits,
+    this.saleRecordedAt,
   });
 
   final List<CartItemModel> items;
@@ -34,4 +36,7 @@ class SaveSaleParams {
 
   /// Tramos de pago (1 simple, 2 mixto); validados en el servicio Firestore.
   final List<PaymentSplit> paymentSplits;
+
+  /// Fecha de la venta en histórico; si es null se usa hora del servidor al persistir.
+  final DateTime? saleRecordedAt;
 }

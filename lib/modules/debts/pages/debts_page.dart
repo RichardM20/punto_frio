@@ -1,23 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/debts_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_list_item_card.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
-class FilterChipItem {
-  final String label;
-  final DebtListFilter value;
-
-  FilterChipItem({required this.label, required this.value});
-}
-
-final listFilters = [
-  FilterChipItem(label: 'Todos', value: DebtListFilter.all),
-  FilterChipItem(label: 'Con saldo', value: DebtListFilter.open),
-  FilterChipItem(label: 'Pagados', value: DebtListFilter.paid),
-];
-
-/// Listado de deudas con filtro y acceso al detalle.
+/// Listado de deudores con saldo (búsqueda global). El filtro por estado está en [DebtorDebtsPage].
 class DebtsPage extends GetView<DebtsController> {
   const DebtsPage({super.key});
 
@@ -38,66 +24,73 @@ class DebtsPage extends GetView<DebtsController> {
               validator: (_) => null,
             ),
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 16),
 
-          Container(
-            width: double.maxFinite,
-            height: 40,
-            constraints: BoxConstraints(maxWidth: 600),
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemBuilder: (context, index) {
-                final label = listFilters[index].label;
-                final value = listFilters[index].value;
+            child: Builder(
+              builder: (context) {
                 return Obx(() {
-                  final isSelected = controller.filter.value == value;
-                  return GestureDetector(
-                    onTap: () => controller.filter.value = value,
-                    child: AnimatedContainer(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      alignment: Alignment.center,
-                      duration: const Duration(milliseconds: 450),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.grey.shade300,
-                          width: 1,
-                        ),
-                        color: isSelected
-                            ? Colors.indigo
-                            : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(100),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, 4),
-                                ),
-                              ]
-                            : null,
+                  final total = controller.visibleOpenRemainingTotalCop;
+                  final theme = Theme.of(context);
+                  return Material(
+                    color: theme.colorScheme.surfaceContainerLowest,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black,
-                        ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.account_balance_wallet_outlined,
+                            color: theme.colorScheme.primary,
+                            size: 28,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Saldo total pendiente',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  total.toCOP,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
                 });
               },
-              separatorBuilder: (context, index) => const SizedBox(width: 10),
-              itemCount: listFilters.length,
             ),
           ),
-          SizedBox(height: 25),
+          SizedBox(height: 20),
 
           Container(
             margin: EdgeInsets.symmetric(horizontal: 16),
             width: double.maxFinite,
             child: Text(
-              "Deudores activos",
+              'Deudores con saldo',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
             ),
           ),
@@ -108,21 +101,26 @@ class DebtsPage extends GetView<DebtsController> {
               if (controller.debtList.isEmpty) {
                 return const Center(child: Text('No hay deudas registradas.'));
               }
-              final list = controller.visibleDebts;
-              if (list.isEmpty) {
-                return const Center(child: Text('Sin resultados.'));
+              final groups = controller.visibleDebtorGroups;
+              if (groups.isEmpty) {
+                return const Center(
+                  child: Text('Ningún deudor con saldo pendiente.'),
+                );
               }
               return ListView.separated(
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                 ).copyWith(bottom: 140),
-                itemCount: list.length,
+                itemCount: groups.length,
                 itemBuilder: (context, i) {
-                  final debt = list[i];
-                  return DebtListItemCard(
-                    debt: debt,
-                    onTap: () => Get.toNamed(Routes.debtDetailPath(debt.id)),
+                  final group = groups[i];
+                  return DebtorDebtGroupCard(
+                    group: group,
+                    onTap: () => Get.toNamed<void>(
+                      Routes.debtorDebtsPath(group.debtorId),
+                      parameters: {'debtorId': group.debtorId},
+                    ),
                   );
                 },
               );

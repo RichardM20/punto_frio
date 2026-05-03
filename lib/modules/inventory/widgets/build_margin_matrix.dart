@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Matriz de solo lectura que muestra el **margen bruto en COP** por cada celda de la matriz

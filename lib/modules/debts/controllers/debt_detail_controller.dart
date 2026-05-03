@@ -1,8 +1,6 @@
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-import 'package:punto_frio_donde_angel/core/widgets/custom_snackbars.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/data/repositories/debt_repository.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Detalle de una deuda: líneas, abonos y registro de pagos.
 class DebtDetailController extends GetxController {
@@ -33,6 +31,7 @@ class DebtDetailController extends GetxController {
 
   /// `true` mientras se persiste un abono.
   final isSubmitting = false.obs;
+
   @override
   void onInit() {
     super.onInit();

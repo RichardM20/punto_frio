@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_product_line_tile.dart';
 
 /// Abre la hoja con el listado completo de productos fiados.

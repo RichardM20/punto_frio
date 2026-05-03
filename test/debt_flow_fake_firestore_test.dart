@@ -117,4 +117,78 @@ void main() {
       expect(debtSnap.data()!['sale_id'], sales.docs.single.id);
     },
   );
+
+  test('deuda abierta: se pueden sumar líneas y se actualiza saldo sin abono extra', () async {
+    final fake = FakeFirebaseFirestore();
+
+    await fake.collection(names.collectionNameProduct).doc('p1').set({
+      'name': 'Prod',
+      'stockUnits': 24,
+      'minimumThreshold': 0,
+      'prices': {'unit_ambiente': 2000},
+    });
+
+    final svc = DebtFirestoreService(
+      firebaseService: FirebaseService(firestore: fake),
+      stockMovementService: StockMovementService(),
+    );
+
+    final debtorId = await svc.createDebtor(userId: userId, name: 'Cliente B');
+
+    final product = ProductModel(
+      id: 'p1',
+      name: 'Prod',
+      stockUnits: 24,
+      minimumThreshold: 0,
+      prices: const {'unit_ambiente': 2000},
+    );
+
+    final debtId = await svc.createDebt(
+      CreateDebtParams(
+        debtorId: debtorId,
+        debtorName: 'Cliente B',
+        lines: [
+          CreateDebtLineInput(
+            product: product,
+            unitType: UnitType.unit,
+            temperature: Temperature.ambient,
+            quantity: 1,
+            unitPriceCop: 3000,
+          ),
+        ],
+      ),
+      userId: userId,
+      userName: 'Tester',
+    );
+
+    expect((await fake.collection(names.collectionNameProduct).doc('p1').get())
+        .data()!['stockUnits'] as int, 23);
+
+    await svc.appendLinesToOpenDebt(
+      userId: userId,
+      debtId: debtId,
+      lines: [
+        CreateDebtLineInput(
+          product: product,
+          unitType: UnitType.sixpack,
+          temperature: Temperature.ambient,
+          quantity: 1,
+          unitPriceCop: 10000,
+        ),
+      ],
+    );
+
+    final debtSnap =
+        await fake.collection(names.collectionNameDebts).doc(debtId).get();
+    expect((debtSnap.data()!['total_amount_cop'] as num).toInt(), 13000);
+    expect((debtSnap.data()!['remaining_amount_cop'] as num).toInt(), 13000);
+    expect((debtSnap.data()!['paid_amount_cop'] as num).toInt(), 0);
+    expect(debtSnap.data()!['status'], 'open');
+    expect((debtSnap.data()!['lines_count'] as num).toInt(), 2);
+
+    // Tras sixpack x1 aún quedan 24 - 1 - 6 = 17 unidades.
+    final prodAfter =
+        await fake.collection(names.collectionNameProduct).doc('p1').get();
+    expect((prodAfter.data()!['stockUnits'] as num).toInt(), 17);
+  });
 }

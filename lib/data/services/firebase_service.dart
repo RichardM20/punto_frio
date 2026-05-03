@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Nombres de colecciones Firestore usados por la app (convención snake_case en docs).
 const _debugCollectionPrefix = 'pruebas_';

@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'package:punto_frio_donde_angel/data/models/save_sale_params.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Escritura transaccional del documento de venta, tramos y detalle de líneas.
 ///
@@ -31,7 +29,9 @@ class SaleFirestoreTransactionWrites {
       'discount_amount': params.discountAmount,
       'total': params.total,
       'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
-      'date': FieldValue.serverTimestamp(),
+      'date': params.saleRecordedAt != null
+          ? Timestamp.fromDate(params.saleRecordedAt!)
+          : FieldValue.serverTimestamp(),
       'items_count': items.length,
       'description': items
           .map((e) => '${e.quantity}x ${e.product.name}')
@@ -39,9 +39,7 @@ class SaleFirestoreTransactionWrites {
     });
 
     for (var i = 0; i < params.paymentSplits.length; i++) {
-      final splitRef = saleRef
-          .collection(collectionNamePaymentSplits)
-          .doc();
+      final splitRef = saleRef.collection(collectionNamePaymentSplits).doc();
       transaction.set(splitRef, {
         ...params.paymentSplits[i].toFirestoreMap(),
         'sort_order': i,
@@ -50,7 +48,9 @@ class SaleFirestoreTransactionWrites {
 
     for (final item in items) {
       final detailRef = saleRef.collection(collectionNameSalesDetail).doc();
-      final productRef = fs.collection(collectionNameProduct).doc(item.product.id);
+      final productRef = fs
+          .collection(collectionNameProduct)
+          .doc(item.product.id);
 
       transaction.set(detailRef, {
         'id': detailRef.id,

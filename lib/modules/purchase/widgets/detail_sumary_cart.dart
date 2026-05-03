@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
-import 'package:punto_frio_donde_angel/modules/purchase/controllers/purchase_controller.dart';
-import 'package:punto_frio_donde_angel/modules/purchase/widgets/purchase_weighted_preview_section.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
 
 class DetailSumaryCart extends GetView<PurchaseController> {
   const DetailSumaryCart({super.key});
@@ -161,7 +160,9 @@ class DetailSumaryCart extends GetView<PurchaseController> {
               Obx(
                 () => SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Actualizar precios de venta con el nuevo costo'),
+                  title: const Text(
+                    'Actualizar precios de venta con el nuevo costo',
+                  ),
                   subtitle: Text(
                     'Si está desactivado, solo se guarda el costo por caja (promedio). '
                     'Si está activado, los precios se recalculan solo si el cambio de costo '

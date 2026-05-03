@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debts_widgets.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Barra inferior: total pactado, líneas y confirmación.
 class CreateDebtSummaryBar extends GetView<CreateDebtController> {

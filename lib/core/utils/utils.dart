@@ -5,3 +5,5 @@ export 'app_version_utils.dart';
 export 'web_url_strategy.dart';
 export 'supplier_period_range_utils.dart';
 export 'input_formatters.dart';
+export 'product_search_text.dart';
+export 'product_autocomplete_options.dart';

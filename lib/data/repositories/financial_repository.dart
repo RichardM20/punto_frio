@@ -1,7 +1,5 @@
 import 'package:punto_frio_donde_angel/core/core.dart';
-
-import '../models/models.dart';
-import '../services/services.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Orquesta el catálogo de cuentas: mapea datos crudos del servicio a [FinancialAccountModel].
 class FinancialRepository {

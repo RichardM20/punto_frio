@@ -1,5 +1,4 @@
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Casos de uso de ventas: historial del día, detalle y confirmación de venta.

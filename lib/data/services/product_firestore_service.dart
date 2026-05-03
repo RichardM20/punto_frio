@@ -1,7 +1,5 @@
-import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/core/errors/failure_mapper.dart';
-
-import 'firebase_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Servicio Firestore enfocado en operaciones del catálogo de productos.
 class ProductFirestoreService {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
 class AccountChip extends StatelessWidget {

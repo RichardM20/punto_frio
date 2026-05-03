@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/simple/get_view.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_loading_view.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_not_found_view.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_scroll_content.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Cuerpo del detalle según estado de carga y datos.
 class DebtDetailPageBody extends GetView<DebtDetailController> {

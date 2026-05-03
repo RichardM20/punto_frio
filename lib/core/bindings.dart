@@ -164,6 +164,17 @@ class InventoryBinding extends Bindings {
   }
 }
 
+/// Dependencias para [DebtorDebtsPage] (fiados de un deudor; puede abrirse sin pasar por [DebtsPage]).
+class DebtorDebtsBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDebtDependencies();
+    if (!Get.isRegistered<DebtsController>()) {
+      Get.lazyPut(() => DebtsController(repository: Get.find()), fenix: true);
+    }
+  }
+}
+
 /// Dependencias para [CreateDebtPage] (puede abrirse sin pasar por el home).
 class CreateDebtBinding extends Bindings {
   @override

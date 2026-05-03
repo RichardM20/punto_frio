@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Resumen principal del proveedor en su detalle.
 class SupplierSummaryCard extends StatelessWidget {

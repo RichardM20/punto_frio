@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/modules/sales/controllers/history_sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_sale_card.dart';
+import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
 /// Lista del día con pull-to-refresh, estados vacío y carga.
 class HistorySalesList extends GetView<HistoryController> {

@@ -1,6 +1,5 @@
-import 'package:punto_frio_donde_angel/core/services/user_session_storage_service.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/data/services/debt_firestore_service.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Casos de uso de deudores y deudas para la UI.
 class DebtRepository {
@@ -51,6 +50,18 @@ class DebtRepository {
       params,
       userId: _userSessionStorage.userId,
       userName: _userSessionStorage.userName,
+    );
+  }
+
+  /// Suma líneas a una deuda abierta del usuario (stock y totales en la misma escritura backend).
+  Future<void> appendLinesToOpenDebt({
+    required String debtId,
+    required List<CreateDebtLineInput> lines,
+  }) {
+    return _service.appendLinesToOpenDebt(
+      userId: _userSessionStorage.userId,
+      debtId: debtId,
+      lines: lines,
     );
   }
 

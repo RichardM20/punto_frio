@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Línea de producto fiado en detalle: reutiliza [DocumentLineDetailCard].
 class DebtLineListTileCard extends StatelessWidget {

@@ -4,7 +4,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 27 de abril de 2026.
+**Última revisión:** 2 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (debug):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -52,6 +52,7 @@ Aquí va lo **compartido** entre módulos:
 - **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
 - **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
 - **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra; **`CustomAlertDialog`** para diálogos de confirmación/alerts alineados al tema).
+- **Búsqueda de producto:** **`ProductAutocompleteField`** (`product_autocomplete_field.dart`) — autocomplete por nombre con catálogo (`products`) o `optionsBuilder` custom; utilidades **`productsForAutocompleteOptions`** y **`foldSpanishSearch`** en `core/utils/` (export `utils.dart`).
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
@@ -67,7 +68,7 @@ Para no duplicar validación de `financial_accounts` ni el shape de `sales` entr
 | Pieza | Ubicación | Rol |
 |-------|-----------|-----|
 | Cuenta en transacción | `lib/data/services/financial_account_transaction_helpers.dart` | Lectura/validación de cuenta activa y pertenencia; `increment`/`decrement` de `current_balance` + `updated_at` dentro de una `Transaction`. |
-| Escritura venta en transacción | `lib/data/services/sale_firestore_transaction_writes.dart` | Cabecera `sales`, subcolecciones `payment_splits` y `details`; flag **`deductStockFromProducts`** para omitir descuento de stock cuando el inventario ya salió (p. ej. fiado). |
+| Escritura venta en transacción | `lib/data/services/sale_firestore_transaction_writes.dart` | Cabecera `sales`, subcolecciones `payment_splits` y `details`; flag **`deductStockFromProducts`** para omitir descuento de stock cuando el inventario ya salió (p. ej. fiado). Campo **`date`**: `Timestamp` si **`SaveSaleParams.saleRecordedAt`** viene informado (p. ej. liquidación de fiado = fecha de creación de la deuda); si no, `FieldValue.serverTimestamp()`. |
 | Venta solo registro contable | `SalesFirestoreService.recordSaleLedgerOnly` | Misma validación de ítems y tramos que `saveSale`, pero **sin** mutar `stockUnits` ni cuentas (dinero ya ingresó por abonos del fiado). |
 
 Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `DebtFirestoreService`) siguen siendo quienes abren `runTransaction` y ordenan lecturas/escrituras según reglas de Firestore.
@@ -76,13 +77,14 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ## Módulo `debts/` (fiados)
 
-- **Rutas:** `Routes.DEBT_CREATE`, `Routes.DEBT_DETAIL` / `Routes.debtDetailPath(id)` en `app_pages.dart`; middleware de auth.
-- **Bindings:** `CreateDebtBinding`, `DebtDetailBinding`; dependencias de datos en `lib/core/bindings.dart` (`DebtRepository`, `DebtFirestoreService`, etc.).
+- **Rutas:** `Routes.DEBT_CREATE`, `Routes.DEBT_DETAIL` / `Routes.debtDetailPath(id)`, **`Routes.DEBTOR_DEBTS`** / **`Routes.debtorDebtsPath(debtorId)`** en `app_pages.dart`; middleware de auth.
+- **Bindings:** `CreateDebtBinding`, `DebtDetailBinding`, **`DebtorDebtsBinding`**; dependencias en `lib/core/bindings.dart` (`DebtRepository`, `DebtFirestoreService`, etc.).
 - **Capas:** `DebtsController`, `CreateDebtController`, `DebtDetailController` → `DebtRepository` → `DebtFirestoreService` (sin Firebase en controllers).
-- **Entrada UX:** desde **Inventario**, tarjeta **Deudores** (`InventoryPage` → `DebtsPage`); alta con `Get.toNamed(Routes.DEBT_CREATE)`.
-- **Widgets del módulo:** bajo `lib/modules/debts/widgets/` (listado, formulario de deudor, líneas de fiado, resumen, hoja de abono, detalle modular en `widgets/debt_detail/`). Reutilizar `core/widgets` (`CustomTextField`, `PrimaryButton` / `OutlinedPrimaryButton`, `PaymentMethodAccountSelector`, `RoundedDraggableSheetShell`, etc.).
-- **Confirmación en alta de deuda (obligatoria por UX):** `CreateDebtSummaryBar` debe disparar confirmación previa con `CustomAlertDialog` antes de `submitDebt`, mostrando resumen legible del impacto (`líneas`, `unidades a descontar`, `stock proyectado`, `total COP`) para reducir errores de selección de producto.
-- **Detalle UX reciente:** en `DebtDetailScrollContent` se previsualizan hasta 3 productos y 3 abonos; el resto se abre en hojas completas (`debt_detail_all_lines_sheet.dart`, `debt_detail_all_payments_sheet.dart`) con acción fija **Cerrar** en `footer`.
+- **Entrada UX:** desde **Inventario**, **Deudores** → `DebtsPage` (agrupado por deudor, solo con saldo); detalle por deudor → `DebtorDebtsPage`; alta con `Routes.DEBT_CREATE`.
+- **Widgets del módulo:** `lib/modules/debts/widgets/` (listado agrupado, formulario, líneas con **`ProductAutocompleteField`**, detalle en `debt_detail/`). Core: `ProductAutocompleteField`, `productsForAutocompleteOptions`, `foldSpanishSearch`.
+- **Confirmación en alta de deuda:** `CreateDebtSummaryBar` + `CustomAlertDialog` antes de `submitDebt`.
+- **Detalle:** preview acotada + hojas «Ver todo» / «Ver más»; sin ampliar líneas desde detalle en UI actual.
+- **Detalle funcional:** [`MODULE_DEBTS.md`](MODULE_DEBTS.md).
 
 ---
 

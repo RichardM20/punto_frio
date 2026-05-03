@@ -19,12 +19,17 @@ abstract class Routes {
 
   /// Detalle de deuda; parámetro de ruta [debtId].
   static const DEBT_DETAIL = '/debt_detail/:debtId';
+
+  /// Lista todos los fiados (`debts`) de un deudor; parámetro [debtorId].
+  static const DEBTOR_DEBTS = '/debtor_debts/:debtorId';
   static const SUPPLIERS = '/suppliers';
   static const SUPPLIER_CREATE = '/supplier_create';
   static const SUPPLIER_DETAIL = '/supplier_detail/:supplierId';
 
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
+
+  static String debtorDebtsPath(String debtorId) => '/debtor_debts/$debtorId';
   static String supplierDetailPath(String supplierId) =>
       '/supplier_detail/$supplierId';
 }
@@ -72,6 +77,12 @@ abstract class AppPages {
       name: Routes.DEBT_DETAIL,
       page: () => const DebtDetailPage(),
       binding: DebtDetailBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.DEBTOR_DEBTS,
+      page: () => const DebtorDebtsPage(),
+      binding: DebtorDebtsBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(

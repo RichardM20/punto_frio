@@ -1,7 +1,5 @@
 import 'package:punto_frio_donde_angel/core/core.dart';
-
-import '../models/models.dart';
-import '../services/services.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Caso de uso de registro de compras (surtido) con contexto de usuario.
 class PurchaseRepository {

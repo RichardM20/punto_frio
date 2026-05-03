@@ -9,3 +9,4 @@ export 'debt_detail_payments_footer.dart';
 export 'debt_detail_product_line_tile.dart';
 export 'debt_detail_scroll_content.dart';
 export 'debt_detail_section_heading.dart';
+export 'debt_detail_all_payments_sheet.dart';

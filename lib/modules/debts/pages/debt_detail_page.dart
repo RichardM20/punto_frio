@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/debt_detail_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/debt_detail/debt_detail_page_body.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/register_debt_payment_sheet.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Detalle de una deuda: resumen, líneas, historial de abonos y registro de abono.
 class DebtDetailPage extends GetView<DebtDetailController> {

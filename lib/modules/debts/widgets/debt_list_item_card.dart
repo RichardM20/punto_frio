@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Fila de deuda en el listado principal (Deudores).
 class DebtListItemCard extends StatelessWidget {

@@ -1,6 +1,7 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
+  Última actualización: mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
@@ -69,16 +70,15 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
 
+3.3.1  Tarjeta «Deudores» (fiados)
+     - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
+       tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
+       listado principal de deudores con fiados activos (ver sección 9).
+
 3.3.2  Transferencias de saldo (recomendación práctica)
      - Usa «Transferir saldo» cuando muevas dinero entre caja y banco para que
        el historial financiero quede cuadrado.
      - Usa «Historial» para consultar fecha, cuentas origen/destino y monto.
-
-3.3.1  Tarjeta «Deudores» (fiados)
-     - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
-       tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
-       listado de fiados (deudas por cliente). Desde ahí puedes crear un fiado
-       nuevo o abrir el detalle de una deuda (ver sección 9).
 
 3.4  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.
@@ -207,40 +207,74 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 9.1  Cómo entrar
      - Inventario → tarjeta «Deudores».
 
-9.2  Listado
-     - Ves las deudas con filtros (por ejemplo Todos / Con saldo / Pagados) y
-       un campo para buscar por nombre del deudor.
-     - Botón para crear un «Nuevo fiado».
+9.2  Listado principal (después de tocar «Deudores»)
+     - Ves una fila por deudor que tenga fiados abiertos (con saldo pendiente).
+       Si un cliente no aparece aquí, es porque no tiene ningún fiado activo en
+       este momento.
+     - Campo para buscar por nombre del deudor.
+     - Una tarjeta resume el saldo total pendiente de todos los fiados abiertos
+       que ves en pantalla (según la búsqueda aplicada).
+     - Botón para «Nuevo fiado».
+     - En esta pantalla no están los filtros «Todos / Con saldo / Pagados»;
+       esos filtros aparecen al abrir un deudor concreto (siguiente paso).
 
-9.3  Crear un fiado
-     - Indica o crea el deudor (nombre y, si quieres, teléfono).
-     - Agrega líneas: producto, presentación y temperatura, cantidad y precio
-       pactado por línea (el total del fiado es la suma de las líneas).
-     - Antes de guardar aparece un modal de confirmación con resumen:
-       deudor, líneas, unidades a descontar y total en COP.
-     - Ese mismo modal muestra impacto en inventario por producto
-       (stock actual -> stock proyectado) para evitar errores de selección.
-     - Al confirmar en ese modal, el inventario baja en ese momento (como una
-       salida de mercancía fiada).
+9.3  Pantalla de un deudor (todos sus fiados)
+     - Al tocar una fila del listado principal entras a la vista donde se listan
+       todos los fiados de ese cliente: los que siguen con saldo y los que ya
+       pagó.
+     - Ahí puedes usar filtros: Con saldo, Pagados o Todos.
+     - Si tenías «Con saldo» y acabas de cobrar hasta dejar la cuenta en cero,
+       la app puede pasar sola a «Todos» para que no veas una lista vacía por
+       error.
+     - El encabezado puede mostrar el saldo pendiente sumando solo los fiados
+       abiertos de ese deudor.
+     - Toca un fiado concreto de la lista para abrir su detalle (totales, líneas,
+       abonos).
 
-9.4  Detalle de una deuda
-     - Verás totales (total pactado, abonado, pendiente), las líneas fiadas y
-       el historial de abonos.
-     - En la vista principal se muestra una vista previa corta; si hay muchos
-       productos o abonos, usa «Ver todo» / «Ver más» para abrir las listas
+9.4  Crear un fiado
+     - Indica un deudor ya registrado o créalo (nombre y, si quieres, teléfono).
+     - Agrega líneas de producto: en el campo de producto puedes escribir para
+       buscar; la app sugiere coincidencias por nombre. Elige presentación y
+       temperatura, cantidad y precio pactado por línea. El total del fiado es la
+       suma de las líneas.
+     - Antes de guardar aparece un modal de confirmación con resumen: deudor,
+       líneas, unidades a descontar y total en COP.
+     - Ese mismo modal muestra el impacto en inventario por producto (stock
+       actual → stock proyectado) para detectar errores antes de guardar.
+     - Al confirmar en ese modal, el inventario baja en ese momento (salida de
+       mercancía fiada).
+     - Cada vez que pulsas «Nuevo fiado» y guardas, se crea un fiado nuevo como
+       operación aparte. Si el mismo cliente tiene varios fiados abiertos a la
+       vez, en el listado principal sigues viendo una sola fila por él con el
+       total combinado; en la pantalla del deudor verás varias filas (una por
+       cada fiado).
+
+9.5  Detalle de un fiado
+     - Verás totales (total pactado, abonado, pendiente), las líneas fiadas y el
+       historial de abonos.
+     - En la vista principal del detalle hay una vista previa corta; si hay
+       muchos productos o abonos, usa «Ver todo» / «Ver más» para listas
        completas.
-     - Si aún hay saldo pendiente, puedes «Registrar abono»: indicas monto en
-       COP, método (efectivo o banco) y la cuenta financiera donde ingresa el
-       dinero. Ese abono suma al saldo de la cuenta elegida y reduce lo que
-       debe el cliente.
+     - No se pueden añadir líneas nuevas a un fiado ya guardado desde esta
+       pantalla: para nueva mercancía fiada usa «Nuevo fiado» (otra operación).
 
-9.5  Cuando se paga todo
-     - Cuando el saldo pendiente llega a cero, la deuda queda cerrada y el
-       sistema deja constancia tipo venta en el historial comercial (para
-       trazabilidad), sin volver a descontar inventario (ya se descontó al
-       crear el fiado).
+9.6  Cobrar (abonar)
+     - Con saldo pendiente, usa «Registrar abono». Elige cuenta de ingreso
+       (efectivo o banco) y el monto.
+     - Puedes usar «Pagar total» para liquidar de una vez lo que reste con la
+       cuenta seleccionada, o «Registrar» el monto que indiques en el campo.
+     - El dinero ingresa en la cuenta elegida y se descuenta de lo que debe el
+       cliente.
 
-9.6  Despliegue
+9.7  Cuando se paga todo
+     - Cuando el saldo pendiente llega a cero, el fiado queda cerrado y el
+       sistema registra una venta en el historial comercial solo para
+       trazabilidad contable, sin volver a descontar inventario (el stock ya
+       salió al crear el fiado). En el historial de ventas, la fecha de esa
+       venta corresponde a la fecha en que se creó el fiado, no necesariamente al
+       día del último abono.
+
+9.8  Despliegue
      - Si no puedes guardar fiados o abonos, puede faltar configuración en la
        nube (reglas de seguridad de Firebase) para tu usuario; consulta con
        quien administra el proyecto.

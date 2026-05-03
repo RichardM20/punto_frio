@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/utils/input_formatters.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 
@@ -177,9 +176,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
     // Crea la instancia del modelo con la información recolectada
     final newProduct = ProductModel(
-      id:
-          widget.product?.id ??
-          '', // Si es edición, conserva el ID de Firebase
+      id: widget.product?.id ?? '', // Si es edición, conserva el ID de Firebase
       name: _nameCtrl.text.trim(),
       stockUnits: int.parse(_stockCtrl.text),
       minimumThreshold: int.parse(_minimumThresholdCtrl.text),

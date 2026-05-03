@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_debtor_block.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_limit_reminder_card.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_lines_block.dart';
-import 'package:punto_frio_donde_angel/modules/debts/widgets/create_debt_summary_bar.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Formulario de nuevo fiado: deudor + líneas con precio pactado y total visible.
 class CreateDebtPage extends GetView<CreateDebtController> {
