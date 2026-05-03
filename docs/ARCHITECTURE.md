@@ -4,7 +4,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 2 de mayo de 2026.
+**Última revisión:** 3 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -56,6 +56,8 @@ Aquí va lo **compartido** entre módulos:
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
+
+**UI responsive (móvil + web):** toda pantalla nueva debe usar ancho disponible con `LayoutBuilder`/`MediaQuery`, acotar columnas anchas con `LayoutService.maxContentWidth`, y en formularios en vista ancha limitar la columna con `LayoutService.formColumnMaxWidth` y padding horizontal según ancho (ver `LayoutService.financialAccountsLayoutForWidth`). Detalle y checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc` (sección *Responsive móvil y web*).
 
 Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/widgets/`, no en `core/`.
 
@@ -158,6 +160,7 @@ Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**,
 4. **Datos:** si hay Firestore nuevo, añadir servicio en `lib/data/services/`, repositorio en `lib/data/repositories/`, modelos en `lib/data/models/`; mappers compartidos Map→modelo en `lib/data/mappers/` solo si evitan duplicar fábricas en servicios transaccionales o alinean criterio con el repo; **sin** Firebase en controllers.
 5. **Core solo si es transversal:** widget o util usado desde **varios** módulos → `lib/core/widgets/` o `lib/core/utils/`.
 6. **Documentación:** actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) si cambia alcance del producto o del backlog; añadir `///` en métodos públicos de services, repositories, models y controllers nuevos o tocados (especialmente stock y saldos).
+7. **UI móvil + web:** cumplir responsive según `LayoutService` y la regla *Responsive móvil y web* en `.cursor/rules/ui-custom-widgets-reuse.mdc` (probar anchos estrecho/medio/ancho).
 
 ---
 

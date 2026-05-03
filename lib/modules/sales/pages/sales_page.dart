@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 class SalesPage extends StatelessWidget {
@@ -20,22 +21,19 @@ class SalesPage extends StatelessWidget {
         ],
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: [
-            //Frias o caliente las cervezas.
-            BuildSelectedTemp(),
-            // Selector de Presentación (Unidad, Six, Caja)
-            BuildTypeSelector(),
-
-            // LISTA DE PRODUCTOS
-            ListProducts(),
-          ],
+      body: ResponsivePageWidth(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            children: [
+              BuildSelectedTemp(),
+              BuildTypeSelector(),
+              ListProducts(),
+            ],
+          ),
         ),
       ),
 
-      // BOTÓN FLOTANTE DE TOTAL (Resumen simplificado)
       bottomNavigationBar: BuildTotalBottonBar(),
     );
   }

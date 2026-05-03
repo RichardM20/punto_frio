@@ -34,6 +34,17 @@ class LayoutService {
   /// Ancho máximo del contenido principal en web / pantallas grandes.
   static const double maxContentWidth = 1200;
 
+  /// Ancho máximo de una columna de formulario (compra, ingreso de saldo, etc.) en vista ancha.
+  ///
+  /// Evita campos y desplegables demasiado anchos en escritorio; en móvil se usa todo el ancho útil.
+  static const double formColumnMaxWidth = 600;
+
+  /// Columna de login / registro (más estrecha que formularios de negocio).
+  static const double authFormMaxWidth = 450;
+
+  /// Listados de historial tipo tarjeta (transferencias, ingresos de saldo).
+  static const double historyListMaxWidth = 720;
+
   /// A partir de este ancho se considera vista “ancha” (tablet / escritorio): p. ej. centrar formularios.
   static const double wideLayoutBreakpoint = 640;
 

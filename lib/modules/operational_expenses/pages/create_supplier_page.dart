@@ -11,9 +11,9 @@ class CreateSupplierPage extends GetView<CreateSupplierController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Nuevo proveedor')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      body: ResponsiveScrollableForm(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CustomTextField(
               controller: controller.nameController,

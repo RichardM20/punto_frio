@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Formulario de nuevo fiado: deudor + líneas con precio pactado y total visible.
@@ -33,24 +34,43 @@ class CreateDebtPage extends GetView<CreateDebtController> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CreateDebtDebtorBlock(),
-                  SizedBox(height: 24),
-                  CreateDebtLinesBlock(),
-                  SizedBox(height: 24),
-                  CreateDebtLimitReminderCard(),
-                ],
+      body: ResponsivePageWidth(
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final wide =
+                      c.maxWidth >= LayoutService.wideLayoutBreakpoint;
+                  const formColumn = Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CreateDebtDebtorBlock(),
+                      SizedBox(height: 24),
+                      CreateDebtLinesBlock(),
+                      SizedBox(height: 24),
+                      CreateDebtLimitReminderCard(),
+                    ],
+                  );
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(0, 12, 0, 24 + bottomInset),
+                    child: wide
+                        ? Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: LayoutService.formColumnMaxWidth,
+                              ),
+                              child: formColumn,
+                            ),
+                          )
+                        : formColumn,
+                  );
+                },
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: const CreateDebtSummaryBar(),
     );

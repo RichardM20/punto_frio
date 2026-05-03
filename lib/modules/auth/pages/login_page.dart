@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -13,7 +14,6 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final controller = AuthController.to;
 
-  // Controladores de texto
   late final TextEditingController emailController;
   late final TextEditingController passwordController;
 
@@ -44,67 +44,56 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          constraints: BoxConstraints(maxWidth: 450),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Logo o Icono
-                Image.asset(AssetsUtils.logo, width: 250, height: 250),
-
-                // Campo Email
-                CustomTextField(
-                  controller: emailController,
-                  label: 'Correo electrónico',
-                  icon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 16),
-
-                // Campo Password
-                Obx(
-                  () => CustomTextField(
-                    label: 'Contraseña',
-                    icon: Icons.lock_outline,
-                    controller: passwordController,
-                    obscureText: controller.isObscure.value,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        controller.isObscure.value
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                      ),
-                      onPressed: controller.toggleObscure,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Botón Entrar
-                SizedBox(
-                  width: double.infinity,
-                  child: Obx(
-                    () => PrimaryButton(
-                      icon: Icons.login_outlined,
-                      onPressed: controller.isLoading.value ? null : login,
-                      label: 'Iniciar sesión',
-                      isLoading: controller.isLoading.value,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => Get.toNamed(Routes.REGISTER),
-                  child: const Text('¿No tienes cuenta? Regístrate aquí'),
-                ),
-                const AppVersionLabel(),
-              ],
+      body: ResponsiveScrollableForm(
+        alignment: kIsWeb ? Alignment.center : Alignment.topCenter,
+        narrowColumnMaxWidth: LayoutService.authFormMaxWidth,
+        verticalPadding: 24,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Image.asset(AssetsUtils.logo, width: 250, height: 250),
+            CustomTextField(
+              controller: emailController,
+              label: 'Correo electrónico',
+              icon: Icons.email_outlined,
+              keyboardType: TextInputType.emailAddress,
             ),
-          ),
+            const SizedBox(height: 16),
+            Obx(
+              () => CustomTextField(
+                label: 'Contraseña',
+                icon: Icons.lock_outline,
+                controller: passwordController,
+                obscureText: controller.isObscure.value,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    controller.isObscure.value
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: controller.toggleObscure,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: Obx(
+                () => PrimaryButton(
+                  icon: Icons.login_outlined,
+                  onPressed: controller.isLoading.value ? null : login,
+                  label: 'Iniciar sesión',
+                  isLoading: controller.isLoading.value,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => Get.toNamed(Routes.REGISTER),
+              child: const Text('¿No tienes cuenta? Regístrate aquí'),
+            ),
+            const AppVersionLabel(),
+          ],
         ),
       ),
     );

@@ -72,9 +72,10 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
           return Text(name);
         }),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      body: ResponsivePageWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Obx(() {
             // Leer el Rx aquí (no solo en itemBuilder): si no, GetX no registra
             // observables y lanza «improper use of Obx».
@@ -83,7 +84,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
               height: 55,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
                 itemBuilder: (context, index) {
                   final def = _debtorListFilters[index];
                   final isSelected = selectedFilter == def.value;
@@ -130,7 +131,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
             );
           }),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
             child: Obx(() {
               final all = debtsController.debtList
                   .where((d) => d.debtorId == _debtorId)
@@ -188,7 +189,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
             }),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
             child: Obx(
               () => Text(
                 _sectionTitle(_filterRx.value),
@@ -214,7 +215,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                 return Center(child: Text(_emptyMessage(filter)));
               }
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: const EdgeInsets.only(bottom: 24),
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemCount: filtered.length,
                 itemBuilder: (context, i) {
@@ -229,6 +230,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
             }),
           ),
         ],
+        ),
       ),
     );
   }

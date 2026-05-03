@@ -12,47 +12,49 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de proveedor')),
-      body: Obx(() {
-        if (controller.loading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final supplier = controller.supplier.value;
-        if (supplier == null) {
-          return const Center(child: Text('Proveedor no encontrado.'));
-        }
-        return RefreshIndicator(
-          onRefresh: () => controller.refreshDetail(showLoading: false),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
-            children: [
-              SupplierSummaryCard(
-                supplier: supplier,
-                debtPeriodTotalCop: controller.debtPeriodTotalCop,
-                paymentPeriodTotalCop: controller.paymentPeriodTotalCop,
-              ),
-              const SizedBox(height: 10),
-              SupplierPeriodFilterRow(
-                current: controller.periodFilter.value,
-                onChanged: controller.changePeriod,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Historial de abonos',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
-              const SizedBox(height: 6),
-              SupplierMovementSection(movements: controller.paymentMovements),
-              const SizedBox(height: 14),
-              const Text(
-                'Historial de nuevas deudas',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
-              const SizedBox(height: 6),
-              SupplierMovementSection(movements: controller.debtMovements),
-            ],
-          ),
-        );
-      }),
+      body: ResponsivePageWidth(
+        child: Obx(() {
+          if (controller.loading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final supplier = controller.supplier.value;
+          if (supplier == null) {
+            return const Center(child: Text('Proveedor no encontrado.'));
+          }
+          return RefreshIndicator(
+            onRefresh: () => controller.refreshDetail(showLoading: false),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 120),
+              children: [
+                SupplierSummaryCard(
+                  supplier: supplier,
+                  debtPeriodTotalCop: controller.debtPeriodTotalCop,
+                  paymentPeriodTotalCop: controller.paymentPeriodTotalCop,
+                ),
+                const SizedBox(height: 10),
+                SupplierPeriodFilterRow(
+                  current: controller.periodFilter.value,
+                  onChanged: controller.changePeriod,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Historial de abonos',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                const SizedBox(height: 6),
+                SupplierMovementSection(movements: controller.paymentMovements),
+                const SizedBox(height: 14),
+                const Text(
+                  'Historial de nuevas deudas',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                const SizedBox(height: 6),
+                SupplierMovementSection(movements: controller.debtMovements),
+              ],
+            ),
+          );
+        }),
+      ),
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.end,
