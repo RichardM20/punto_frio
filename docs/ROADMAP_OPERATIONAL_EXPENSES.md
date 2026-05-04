@@ -2,14 +2,14 @@
 
 **Relacionado:** utilidad neta y KPIs del dashboard en [`ROADMAP_REPORTS_DASHBOARD.md`](ROADMAP_REPORTS_DASHBOARD.md). **Arquitectura:** capas y transacciones en [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-**Ultima revision:** 27 de abril de 2026.
+**Ultima revision:** 4 de mayo de 2026.
 
 ---
 
 ## Estado de implementacion en el repo
 
-- **Proveedores (cuentas por pagar):** **implementado.** La guia original mencionaba una coleccion aparte `supplier_balances`; en codigo el saldo vive en el documento de **`suppliers`** (`outstanding_balance_cop`). Historial en subcoleccion **`balance_movements`** con `movement_type` `new_debt` / `payment`, **nota obligatoria**, `balance_before_cop` / `balance_after_cop`. Servicio `OperationalExpenseFirestoreService`, repositorio `OperationalExpenseRepository`, pantallas y bindings descritos en [`ARCHITECTURE.md`](ARCHITECTURE.md) y [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Constantes: `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (respetan prefijo `pruebas_` solo en flavor `developer`; ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
-- **Gasto operativo** (documento en `operational_expenses` + decremento de `financial_accounts`): **pendiente** (sin pantalla de alta/lista de gastos en el modulo todavia).
+- **Proveedores (registro de pagos / egresos):** **implementado.** Documento **`suppliers`**: `name`, `phone`, `email`, `user_id`, timestamps (sin saldo pendiente en el esquema actual). Subcolección **`balance_movements`**: solo **`movement_type` `payment`**; nota obligatoria; `financial_account_id` / `financial_account_name`; débito de **`financial_accounts.current_balance`** en la misma transacción. El enum conserva `new_debt` solo para lectura legacy en `fromString`. Servicio `OperationalExpenseFirestoreService.registerSupplierMovement`, repositorio, UI y bindings: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Tests: `test/supplier_payment_debits_account_fake_firestore_test.dart`, `test/create_supplier_controller_test.dart`.
+- **Gasto operativo** (colección `operational_expenses` + decremento de cuenta): **Fase 1 implementada** — listado con filtro Día/Semana/Mes, alta con categoría y cuenta, entrada Inventario «Gastos»; `test/operational_expense_register_fake_firestore_test.dart`. Pendiente: anulación (`voided`), índice compuesto en consola si Firebase lo exige para la query listado.
 
 ---
 
@@ -53,14 +53,14 @@ Permitir registrar **gastos que no son compra de mercancia** (servicios, transpo
 | BR-G05 | La **fecha contable** del gasto (para filtros y KPIs) puede ser distinta de `created_at`; por defecto "hoy" en zona horaria del dispositivo o regla unificada con ventas. |
 | BR-G06 | Las **deudas/fiados** no se mezclan con gastos operativos: son flujos distintos. |
 | BR-G07 | **Edicion:** MVP puede ser solo **alta + anulacion**; si se permite editar monto/fecha/cuenta, debe hacerse con **transaccion de compensacion** (reversion + nuevo documento) para auditoria. |
-| BR-G08 | Cada proveedor puede tener `outstanding_balance_cop` (saldo por pagar) y ese saldo se modifica con dos movimientos: **nuevo saldo a deber** (incrementa) y **abono** (disminuye). |
-| BR-G09 | Al registrar **nuevo saldo a deber** o **abono** es **obligatoria** una nota (`note`) que explique el motivo del movimiento; no se permite guardar en blanco. |
-| BR-G10 | Un abono no puede dejar el saldo del proveedor en negativo; si el abono es mayor al saldo actual, rechazar registro o exigir ajuste del valor. |
-| BR-G11 | El **detalle de proveedor** debe reutilizar el mismo patron de diseno/estructura UX del detalle de **deuda/deudor** para mantener consistencia visual y de interaccion. |
-| BR-G12 | El alta de un nuevo proveedor debe seguir el mismo lineamiento de formulario/flujo de **nueva deuda**, pero sin agregar productos (solo datos del proveedor y saldo inicial si aplica). |
-| BR-G13 | Si la categoria del gasto es `other`, la UI debe habilitar un campo adicional `other_category_note` para especificar el tipo de gasto; este campo es **opcional**. |
-| BR-G14 | En detalle de proveedor, al aplicar filtros `Dia/Semana/Mes`, se deben mostrar simultaneamente: (a) `saldo pendiente actual` (global, no depende del filtro) y (b) `total del periodo filtrado` (si depende del filtro). |
-| BR-G15 | Debe existir una pantalla de **listado de proveedores del usuario** con acceso al detalle de cada proveedor y visualizacion del **saldo total adeudado** (sumatoria global). |
+| BR-G08 | **Roadmap original (no implementado):** saldo por pagar por proveedor (`outstanding_balance_cop`) y movimientos `new_debt` / `payment` con before/after. **Producto actual:** solo **pagos** con débito en cuenta; sin saldo pendiente en Firestore para proveedores. |
+| BR-G09 | En **pago a proveedor** la nota (`note`) es **obligatoria** (servicio + UI). |
+| BR-G10 | **No aplica** en el modelo actual (no hay saldo proveedor que pueda quedar negativo). |
+| BR-G11 | **Cumplido (intención UX):** detalle proveedor alineado visualmente a fiados (hero, AppBar primaria, chips periodo como `DebtorDebtsPage`, bottom sheet registro). |
+| BR-G12 | **Cumplido:** alta proveedor con confirmación previa tipo fiado, sin productos. |
+| BR-G13 | Si la categoria del gasto es `other`, la UI habilita `other_category_note` (**opcional**). |
+| BR-G14 | **Parcial:** se muestra **total de pagos del periodo** filtrado (Día/Semana/Mes); **no** hay «saldo pendiente actual» de proveedor porque no existe en datos. |
+| BR-G15 | **Parcial:** listado de proveedores con acceso a detalle **sí**; **no** se muestra saldo adeudado global (no hay campo agregado). |
 
 ---
 
@@ -88,40 +88,21 @@ Indices compuestos sugeridos (segun queries reales):
 
 - `user_id` + `expense_date` (rango ascendente para listas y sumas).
 
-### Proveedores y saldo pendiente: `supplier_balances` + historial
+### Proveedores (implementado): `suppliers` + subcoleccion `balance_movements`
 
-Para soportar cuentas por pagar a proveedores dentro de este modulo:
+No se usa coleccion aparte `supplier_balances`. Bajo cada doc `suppliers/{supplierId}`:
 
-#### 1) Estado actual por proveedor: `supplier_balances`
-
-| Campo | Tipo | Descripcion |
+| Campo (movimiento) | Tipo | Descripcion |
 |-------|------|-------------|
-| `supplier_id` | string | Referencia al proveedor. |
-| `supplier_name` | string | Nombre denormalizado para listas. |
-| `user_id` | string | Dueno del registro. |
-| `outstanding_balance_cop` | int | Saldo total pendiente por pagar. |
-| `updated_at` | timestamp | Ultima modificacion del saldo. |
+| `movement_type` | string | Escritura nueva: solo `payment`. |
+| `amount_cop` | int | Monto del pago (COP, > 0). |
+| `note` | string | Obligatoria. |
+| `financial_account_id` | string | Cuenta debitada. |
+| `financial_account_name` | string | Denormalizado. |
+| `movement_date` | timestamp | Fecha contable. |
+| `created_at` | timestamp | Servidor. |
 
-#### 2) Historial de movimientos de saldo: `supplier_balance_movements`
-
-| Campo | Tipo | Descripcion |
-|-------|------|-------------|
-| `id` | string | Id del documento (opcional redundante). |
-| `user_id` | string | Dueno del movimiento. |
-| `supplier_id` | string | Proveedor afectado. |
-| `supplier_name` | string | Denormalizado para consulta rapida. |
-| `movement_type` | string | `new_debt` \| `payment` (nuevo saldo a deber o abono). |
-| `amount_cop` | int | Valor del movimiento en COP, siempre positivo. |
-| `note` | string | Nota obligatoria explicando el movimiento. |
-| `balance_before_cop` | int | Saldo previo del proveedor. |
-| `balance_after_cop` | int | Saldo resultante tras aplicar movimiento. |
-| `movement_date` | timestamp | Fecha contable del movimiento. |
-| `created_at` | timestamp | Fecha de registro en servidor. |
-
-Indices compuestos sugeridos:
-
-- `user_id` + `supplier_id` + `movement_date`.
-- `user_id` + `movement_type` + `movement_date` (si hay filtros por tipo).
+Indices: segun queries en `getSupplierMovements` (`movement_type` + rango `movement_date`); crear en consola si Firebase lo solicita.
 
 ---
 
@@ -136,18 +117,9 @@ Patron alineado a `PurchaseFirestoreService` / `FinancialFirestoreService`:
 
 Orden de lecturas/escrituras: respetar limites de Firestore (mismas buenas practicas que en compras).
 
-### Flujo transaccional para saldo pendiente por proveedor
+### Flujo transaccional pago a proveedor (implementado)
 
-Patron recomendado:
-
-1. Abrir `FirebaseService.runTransaction`.
-2. Leer documento de `supplier_balances` por `supplier_id` y validar ownership (`user_id`).
-3. Calcular `balance_before_cop` y `balance_after_cop` segun el tipo:
-   - `new_debt`: `after = before + amount_cop`.
-   - `payment`: `after = before - amount_cop` (rechazar si `after < 0`).
-4. Validar `note` no vacia para ambos tipos.
-5. Actualizar/crear `supplier_balances` con `outstanding_balance_cop = balance_after_cop`.
-6. Crear documento en `supplier_balance_movements` con snapshot before/after y nota obligatoria.
+Ver `OperationalExpenseFirestoreService.registerSupplierMovement`: validar proveedor y `user_id`, cuenta activa con saldo suficiente, `transaction.set` movimiento, `decrementAccountBalance` en la misma transaccion.
 
 ---
 
@@ -155,10 +127,10 @@ Patron recomendado:
 
 | Capa | Entregables |
 |------|-------------|
-| **Model** | `OperationalExpenseModel`, `OperationalExpenseCategory` (enum o strings constantes), params tipo `RegisterOperationalExpenseParams`. |
-| **Service** | `OperationalExpenseFirestoreService`: `registerExpense`, opcional `voidExpense` (reversion de saldo + marca `voided`). |
+| **Model** | Gastos: `OperationalExpenseModel`, `OperationalExpenseCategory`, `RegisterOperationalExpenseParams`. Proveedores: `SupplierModel`, `SupplierBalanceMovementModel`, `RegisterSupplierMovementParams`, `CreateSupplierParams`. |
+| **Service** | `OperationalExpenseFirestoreService`: `registerOperationalExpense`, `registerSupplierMovement`, `createSupplier`, lecturas/listados; opcional futuro `voidExpense` / anulación. |
 | **Repository** | `OperationalExpenseRepository`: expone casos de uso a controllers. |
-| **Controller** | Formulario (validacion), lista filtrada, estado de carga/errores GetX, casos de uso para `addSupplierDebt` / `registerSupplierPayment`, y adaptador de estado para detalle de proveedor homologado a deuda/deudor. |
+| **Controller** | Gastos: lista filtrada + alta. Proveedores: listado, alta, detalle + `registerMovement` → repositorio. Sin Firebase en controllers. |
 | **UI** | Pantalla lista + FAB o entrada desde dashboard; formulario con selector de cuenta (reutilizar patrones de `payment_method_account_selector` / cuentas existentes), alta de proveedor con patron de "nueva deuda" sin productos, y detalle de proveedor con el mismo lenguaje visual de deuda/deudor. Debe incluir acceso desde pantalla de inventario con patron visual equivalente al acceso de deudas. |
 | **Rutas / bindings** | Ruta nueva en `app_pages.dart`, binding en `bindings.dart` segun convencion del repo, y registro del acceso desde el menu/pantalla de inventario. |
 
@@ -171,16 +143,13 @@ Patron recomendado:
 1. **Lista de gastos:** cards o filas con fecha, categoria, descripcion, monto, cuenta; chips de filtro rapido **Dia / Semana / Mes**.
 2. **Registrar gasto:** descripcion, monto (formato COP), selector de categoria, selector de cuenta, fecha (DatePicker si no es hoy). Si se elige `Otros`, mostrar campo opcional "Especificar otro".
 3. **Detalle (opcional MVP+):** ver un gasto; boton anular si aplica politica BR-G07.
-4. **Proveedor - registrar movimiento de saldo:** formulario con proveedor, tipo (`Nuevo saldo a deber` / `Abono`), valor, fecha y **nota obligatoria**.
-5. **Historial de abonos de proveedor:** lista filtrable de movimientos `payment` con fecha, valor y nota.
-6. **Historial de nuevos saldos a deber:** lista filtrable de movimientos `new_debt` con fecha, valor y nota.
-7. **Detalle de proveedor:** debe replicar layout, jerarquia de informacion y acciones principales del detalle de deuda/deudor (encabezado de saldo, CTA primario, historial).
-8. **Nuevo proveedor:** mismo flujo visual de "nueva deuda" (campos, validaciones y confirmacion), excluyendo cualquier seleccion de productos.
-9. **Listado de proveedores:** pantalla con proveedores del usuario, saldo pendiente por proveedor, **saldo total adeudado** (sumatoria de todos) y acceso al detalle.
-10. **Totales en historiales filtrados:** en cada vista filtrada por `Dia/Semana/Mes` mostrar `Saldo pendiente actual` del proveedor y `Total del periodo` de la vista (abonos o nuevas deudas).
+4. **Proveedor — registrar pago:** monto, **nota obligatoria**, cuenta de egreso; solo tipo `payment`.
+5. **Historial de pagos:** lista por periodo (Día/Semana/Mes) con fecha, valor, nota y cuenta.
+6. **Detalle de proveedor:** hero + total del periodo + chips + historial + CTA **Registrar pago** (sheet `RoundedDraggableSheetShell`).
+7. **Nuevo proveedor:** confirmación previa; nombre, teléfono, email.
+8. **Listado de proveedores:** acceso a detalle (sin columna de saldo adeudado en el modelo actual).
 
-Mensajes de error claros: saldo insuficiente, cuenta inactiva, monto invalido.
-Para movimientos de proveedor: nota obligatoria, abono mayor al saldo pendiente, proveedor no valido.
+Mensajes de error claros: saldo insuficiente en cuenta, cuenta inactiva, monto inválido, nota vacía, proveedor no válido.
 
 ---
 
@@ -204,9 +173,9 @@ No duplicar logica de periodos: compartir utilidad de rangos de fechas (core o h
 ### Fase 2
 
 - Anulacion controlada (`void`) con reversa de saldo.
-- ~~Gestion de saldo por proveedor: nuevo saldo a deber + abono con nota obligatoria.~~ **Hecho** (proveedores + movimientos + UI).
-- ~~Historiales separados: abonos y nuevos saldos a deber.~~ **Hecho** (filtros por tipo y periodo en detalle).
-- ~~Homologacion visual/UX de proveedor con modulo de deuda/deudor.~~ **Hecho** (hero + AppBar primario, confirmacion en alta, bottom sheet alineado a fiados, barra de acciones inferior, totales periodo + saldo actual).
+- ~~**Proveedores:** ficha, listado, detalle, **solo pagos** con débito en cuenta, filtros periodo, tests Firestore.~~ **Hecho.**
+- ~~Homologación visual chips periodo / detalle con patrón fiados donde aplica.~~ **Hecho.**
+- **Evolutivo:** saldo por pagar por proveedor (`new_debt` + `outstanding_balance_cop`) quedó fuera del alcance actual; ver BR-G08.
 - Enlace desde el dashboard de inteligencia financiera ("Ver gastos del periodo").
 
 ### Fase 3 (opcional)
@@ -220,10 +189,10 @@ No duplicar logica de periodos: compartir utilidad de rangos de fechas (core o h
 
 Al terminar implementacion de Fase 1 como minimo:
 
-- [ ] `flutter test` verde en tests nuevos del servicio/repo.
-- [ ] Actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (alcance, entrada de menu si aplica).
-- [ ] Documentar coleccion y campos en comentarios `///` del servicio/modelo.
-- [ ] Validar con tests transaccionales (`fake_cloud_firestore`) que el historial de proveedor guarda `note`, `balance_before_cop` y `balance_after_cop`.
+- [x] `flutter test` verde en tests nuevos del servicio/repo (`operational_expense_register_fake_firestore_test`, `supplier_payment_debits_account_fake_firestore_test`, `create_supplier_controller_test`).
+- [x] Actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) y este roadmap.
+- [x] Documentar coleccion y campos en comentarios `///` del servicio (`OperationalExpenseFirestoreService`).
+- [x] Tests transaccionales proveedor: movimiento con `note`, cuenta, monto; débito en `financial_accounts`; sin campos legacy de saldo proveedor en escritura nueva.
 
 ---
 

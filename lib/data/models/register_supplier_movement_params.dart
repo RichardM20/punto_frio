@@ -8,6 +8,7 @@ class RegisterSupplierMovementParams {
     required this.amountCop,
     required this.note,
     required this.movementType,
+    this.financialAccountId = '',
     DateTime? movementDate,
   }) : movementDate = movementDate ?? DateTime.now();
 
@@ -15,5 +16,8 @@ class RegisterSupplierMovementParams {
   final int amountCop;
   final String note;
   final SupplierMovementType movementType;
+
+  /// Cuenta de la que sale el dinero del pago (obligatoria si [movementType] es pago).
+  final String financialAccountId;
   final DateTime movementDate;
 }

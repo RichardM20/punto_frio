@@ -41,7 +41,7 @@ class CustomAlertDialog extends StatelessWidget {
           child: OutlinedPrimaryButton(
             label: cancelButtonLabel ?? 'CANCELAR',
             icon: Icons.close,
-            onPressed: onCancel ?? () => Get.back(),
+            onPressed: isLoading ? null : (onCancel ?? () => Get.back()),
           ),
         ),
         SizedBox(

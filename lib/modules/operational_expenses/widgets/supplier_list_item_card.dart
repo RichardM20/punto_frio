@@ -15,7 +15,9 @@ class SupplierListItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasDebt = supplier.outstandingBalanceCop > 0;
+    final contact = supplier.phone.trim().isNotEmpty
+        ? supplier.phone.trim()
+        : supplier.email.trim();
     return GestureDetector(
       onTap: onTap,
       child: Card(
@@ -54,28 +56,16 @@ class SupplierListItemCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: hasDebt
-                              ? Colors.indigo.shade200
-                              : Colors.green.shade100,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          child: Text(
-                            (hasDebt ? 'Con saldo' : 'Al día').toUpperCase(),
-                            style: TextStyle(
-                              color: hasDebt ? Colors.indigo : Colors.green,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                            ),
+                      if (contact.isNotEmpty)
+                        Text(
+                          contact,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade700,
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ],
@@ -84,14 +74,6 @@ class SupplierListItemCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    supplier.outstandingBalanceCop.toCOP,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 16,
-                      color: Colors.indigo.shade700,
-                    ),
-                  ),
                   Text(
                     formatShortDateWithDayNameEs(supplier.createdAt),
                     style: TextStyle(

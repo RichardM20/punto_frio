@@ -14,7 +14,6 @@ class SupplierDetailController extends GetxController {
   final OperationalExpenseRepository _repository;
 
   final supplier = Rxn<SupplierModel>();
-  final debtMovements = <SupplierBalanceMovementModel>[].obs;
   final paymentMovements = <SupplierBalanceMovementModel>[].obs;
   final periodFilter = SupplierPeriodFilter.day.obs;
   final loading = true.obs;
@@ -33,25 +32,17 @@ class SupplierDetailController extends GetxController {
       final currentSupplier = await _repository.getSupplier(supplierId);
       supplier.value = currentSupplier;
       if (currentSupplier == null) {
-        debtMovements.clear();
         paymentMovements.clear();
         return;
       }
       final range = supplierRangeForFilter(periodFilter.value);
-      final debtsFuture = _repository.getSupplierMovements(
-        supplierId: supplierId,
-        movementType: SupplierMovementType.newDebt,
-        startInclusive: range.$1,
-        endExclusive: range.$2,
-      );
-      final paymentsFuture = _repository.getSupplierMovements(
+      final payments = await _repository.getSupplierMovements(
         supplierId: supplierId,
         movementType: SupplierMovementType.payment,
         startInclusive: range.$1,
         endExclusive: range.$2,
       );
-      debtMovements.assignAll(await debtsFuture);
-      paymentMovements.assignAll(await paymentsFuture);
+      paymentMovements.assignAll(payments);
     } catch (e, stack) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
     } finally {
@@ -81,12 +72,7 @@ class SupplierDetailController extends GetxController {
     }
   }
 
-  /// Total de nuevas deudas en el período activo.
-  int get debtPeriodTotalCop {
-    return debtMovements.fold(0, (sum, item) => sum + item.amountCop);
-  }
-
-  /// Total de abonos en el período activo.
+  /// Total de pagos en el período activo.
   int get paymentPeriodTotalCop {
     return paymentMovements.fold(0, (sum, item) => sum + item.amountCop);
   }

@@ -42,11 +42,4 @@ class SuppliersController extends GetxController {
         .toList();
   }
 
-  /// Sumatoria global del saldo pendiente en todos los proveedores cargados.
-  int get totalOutstandingCop {
-    return suppliers.fold(
-      0,
-      (sum, supplier) => sum + supplier.outstandingBalanceCop,
-    );
-  }
 }

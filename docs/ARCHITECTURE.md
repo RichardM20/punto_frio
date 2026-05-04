@@ -90,16 +90,19 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ---
 
-## Módulo `operational_expenses/` (proveedores)
+## Módulo `operational_expenses/` (proveedores y gastos)
 
-- **Rutas:** `Routes.SUPPLIERS`, `Routes.SUPPLIER_CREATE`, `Routes.SUPPLIER_DETAIL` / `Routes.supplierDetailPath(id)` en `app_pages.dart`; middleware de auth donde aplique al resto de rutas protegidas.
-- **Bindings:** `SuppliersBinding`, `CreateSupplierBinding`, `SupplierDetailBinding`; dependencias en `lib/core/bindings.dart` (`OperationalExpenseFirestoreService`, `OperationalExpenseRepository`, helper `_ensureSupplierDependencies`).
-- **Capas:** `SuppliersController`, `CreateSupplierController`, `SupplierDetailController` → `OperationalExpenseRepository` → `OperationalExpenseFirestoreService` (sin Firebase en controllers).
-- **Datos:** colección raíz `suppliers` y subcolección `balance_movements` bajo cada proveedor; nombres efectivos vía `collectionNameSuppliers` y `collectionNameSupplierBalanceMovements` en `firebase_service.dart` (incluyen prefijo de entorno en debug — ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
-- **Entrada UX:** pantalla **Inventario** → `InventoryQuickActionsSection` → **Proveedores** (misma familia visual que el acceso a deudores).
-- **Widgets del módulo:** bajo `lib/modules/operational_expenses/widgets/` (listado, resumen, filtros de periodo, sección de movimientos, hoja de registro de movimiento). Reutilizar patrones de `core/widgets` alineados al detalle de fiados donde el roadmap lo exija.
+- **Rutas proveedores:** `Routes.SUPPLIERS`, `Routes.SUPPLIER_CREATE`, `Routes.SUPPLIER_DETAIL` / `Routes.supplierDetailPath(id)`.
+- **Rutas gastos:** `Routes.OPERATIONAL_EXPENSES`, `Routes.OPERATIONAL_EXPENSE_REGISTER`.
+- **Bindings:** `SuppliersBinding`, `CreateSupplierBinding`, `SupplierDetailBinding`, `OperationalExpensesBinding`, `RegisterOperationalExpenseBinding` en `lib/core/bindings.dart` — `_ensureSupplierDependencies()` registra `OperationalExpenseFirestoreService` + `OperationalExpenseRepository`; **detalle proveedor**, **registro de pago** y **alta gasto** llaman además `_ensureFinancialDependenciesForBalanceTransfer()` para `FinancialAccountsController` / selector de cuenta.
+- **Capas:** `SuppliersController`, `CreateSupplierController`, `SupplierDetailController`, `OperationalExpensesListController`, `RegisterOperationalExpenseController` → `OperationalExpenseRepository` → `OperationalExpenseFirestoreService` (sin Firebase en controllers).
+- **Datos proveedores:** `suppliers` (ficha contacto; sin saldo pendiente en el documento) y subcolección `balance_movements` solo escrituras **`payment`** (monto, nota, cuenta, fecha); débito atómico en `financial_accounts`. Constantes `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements`.
+- **Datos gastos:** colección `operational_expenses` (`collectionNameOperationalExpenses`); registro con débito en cuenta en la misma transacción.
+- **Entrada UX:** **Inventario** → `InventoryQuickActionsSection` → **Proveedores** / **Gastos** (misma familia visual que deudores donde aplica).
+- **Widgets:** `lib/modules/operational_expenses/widgets/` — listado, hero detalle, `SupplierPeriodFilterRow` (chips alineados a `DebtorDebtsPage`), movimientos, `RegisterSupplierMovementSheet`, formulario gasto, etc.
+- **Tests:** `test/supplier_payment_debits_account_fake_firestore_test.dart`, `test/operational_expense_register_fake_firestore_test.dart`, `test/create_supplier_controller_test.dart`.
 
-El registro de **gastos operativos** con débito en cuentas (`operational_expenses`) puede añadirse en el mismo módulo o servicio según evolución del producto; estado y reglas en [`ROADMAP_OPERATIONAL_EXPENSES.md`](ROADMAP_OPERATIONAL_EXPENSES.md).
+Estado funcional y reglas de negocio históricas frente al roadmap: [`ROADMAP_OPERATIONAL_EXPENSES.md`](ROADMAP_OPERATIONAL_EXPENSES.md).
 
 ---
 

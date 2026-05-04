@@ -1,6 +1,6 @@
 import 'firestore_datetime_field.dart';
 
-/// Proveedor con saldo pendiente consolidado.
+/// Ficha de proveedor (contacto); los pagos se listan en subcolección de movimientos.
 class SupplierModel {
   /// Construye el proveedor.
   SupplierModel({
@@ -8,7 +8,7 @@ class SupplierModel {
     required this.userId,
     required this.name,
     required this.phone,
-    required this.outstandingBalanceCop,
+    required this.email,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -17,7 +17,7 @@ class SupplierModel {
   final String userId;
   final String name;
   final String phone;
-  final int outstandingBalanceCop;
+  final String email;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -30,8 +30,7 @@ class SupplierModel {
       userId: (map['user_id'] as String?) ?? '',
       name: (map['name'] as String?) ?? '',
       phone: (map['phone'] as String?) ?? '',
-      outstandingBalanceCop:
-          (map['outstanding_balance_cop'] as num?)?.toInt() ?? 0,
+      email: (map['email'] as String?) ?? '',
       createdAt:
           dateTimeFromFirestoreField(map['created_at']) ??
           DateTime.fromMillisecondsSinceEpoch(0),

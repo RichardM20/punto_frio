@@ -14,7 +14,8 @@ abstract class Routes {
   static const BALANCE_TRANSFER = '/balance_transfer';
   static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
   static const ACCOUNT_BALANCE_CREDIT = '/account_balance_credit';
-  static const ACCOUNT_BALANCE_CREDIT_HISTORY = '/account_balance_credit_history';
+  static const ACCOUNT_BALANCE_CREDIT_HISTORY =
+      '/account_balance_credit_history';
 
   /// Alta de fiado (deudor + líneas).
   static const DEBT_CREATE = '/debt_create';
@@ -27,6 +28,12 @@ abstract class Routes {
   static const SUPPLIERS = '/suppliers';
   static const SUPPLIER_CREATE = '/supplier_create';
   static const SUPPLIER_DETAIL = '/supplier_detail/:supplierId';
+
+  /// Gastos operativos (listado).
+  static const OPERATIONAL_EXPENSES = '/operational_expenses';
+
+  /// Alta de gasto operativo.
+  static const OPERATIONAL_EXPENSE_REGISTER = '/operational_expense_register';
 
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
@@ -102,19 +109,26 @@ abstract class AppPages {
     GetPage(
       name: Routes.SUPPLIERS,
       page: () => const SuppliersPage(),
-      binding: SuppliersBinding(),
+      bindings: [SuppliersBinding(), CreateSupplierBinding()],
       middlewares: [AuthMiddleware()],
     ),
-    GetPage(
-      name: Routes.SUPPLIER_CREATE,
-      page: () => const CreateSupplierPage(),
-      binding: CreateSupplierBinding(),
-      middlewares: [AuthMiddleware()],
-    ),
+
     GetPage(
       name: Routes.SUPPLIER_DETAIL,
       page: () => const SupplierDetailPage(),
       binding: SupplierDetailBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.OPERATIONAL_EXPENSES,
+      page: () => const OperationalExpensesPage(),
+      binding: OperationalExpensesBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.OPERATIONAL_EXPENSE_REGISTER,
+      page: () => const RegisterOperationalExpensePage(),
+      binding: RegisterOperationalExpenseBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

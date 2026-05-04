@@ -12,6 +12,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
     required this.title,
     required this.body,
     this.footer,
+    this.backgroundColor,
     this.horizontalMargin = 10,
     this.topRadius = 22,
     this.bottomRadius = 16,
@@ -28,6 +29,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
 
   /// Pie opcional (p. ej. botón cerrar), fijo abajo.
   final Widget? footer;
+  final Color? backgroundColor;
 
   final double horizontalMargin;
   final double topRadius;
@@ -36,7 +38,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final surface = theme.colorScheme.surface;
+    final surface = backgroundColor ?? theme.colorScheme.surface;
 
     return SafeArea(
       child: Padding(

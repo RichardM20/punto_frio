@@ -56,7 +56,12 @@ class SupplierMovementSection extends StatelessWidget {
                 ),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(movement.note),
+                  child: Text(
+                    movement.movementType == SupplierMovementType.payment &&
+                            movement.financialAccountName.isNotEmpty
+                        ? '${movement.note}\nCuenta: ${movement.financialAccountName}'
+                        : movement.note,
+                  ),
                 ),
                 trailing: Text(
                   formatShortDateTime(movement.movementDate),

@@ -1,9 +1,13 @@
 export 'controllers/suppliers_controller.dart';
 export 'controllers/create_supplier_controller.dart';
 export 'controllers/supplier_detail_controller.dart';
+export 'controllers/operational_expenses_list_controller.dart';
+export 'controllers/register_operational_expense_controller.dart';
 export 'pages/suppliers_page.dart';
 export 'pages/create_supplier_page.dart';
 export 'pages/supplier_detail_page.dart';
+export 'pages/operational_expenses_page.dart';
+export 'pages/register_operational_expense_page.dart';
 export 'widgets/supplier_list_item_card.dart';
 export 'widgets/supplier_detail_hero_section.dart';
 export 'widgets/supplier_period_filter_row.dart';

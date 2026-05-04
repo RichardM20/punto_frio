@@ -1,7 +1,7 @@
 import 'firestore_datetime_field.dart';
 import 'supplier_movement_type.dart';
 
-/// Movimiento histórico de saldo de un proveedor (deuda nueva o abono).
+/// Movimiento de pago al proveedor (histórico en Firestore).
 class SupplierBalanceMovementModel {
   /// Construye el movimiento.
   SupplierBalanceMovementModel({
@@ -12,8 +12,8 @@ class SupplierBalanceMovementModel {
     required this.movementType,
     required this.amountCop,
     required this.note,
-    required this.balanceBeforeCop,
-    required this.balanceAfterCop,
+    this.financialAccountId = '',
+    this.financialAccountName = '',
     required this.movementDate,
     required this.createdAt,
   });
@@ -25,8 +25,8 @@ class SupplierBalanceMovementModel {
   final SupplierMovementType movementType;
   final int amountCop;
   final String note;
-  final int balanceBeforeCop;
-  final int balanceAfterCop;
+  final String financialAccountId;
+  final String financialAccountName;
   final DateTime movementDate;
   final DateTime createdAt;
 
@@ -47,8 +47,10 @@ class SupplierBalanceMovementModel {
       ),
       amountCop: (map['amount_cop'] as num?)?.toInt() ?? 0,
       note: (map['note'] as String?) ?? '',
-      balanceBeforeCop: (map['balance_before_cop'] as num?)?.toInt() ?? 0,
-      balanceAfterCop: (map['balance_after_cop'] as num?)?.toInt() ?? 0,
+      financialAccountId:
+          (map['financial_account_id'] as String?)?.trim() ?? '',
+      financialAccountName:
+          (map['financial_account_name'] as String?)?.trim() ?? '',
       movementDate:
           dateTimeFromFirestoreField(map['movement_date']) ??
           DateTime.fromMillisecondsSinceEpoch(0),

@@ -48,6 +48,7 @@ class MyApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('es'), Locale('en')],
+      defaultTransition: Transition.cupertino,
       theme: ThemeData(
         primarySwatch: Colors.blue,
         useMaterial3: true,

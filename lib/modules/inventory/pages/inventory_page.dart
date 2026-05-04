@@ -43,6 +43,11 @@ class InventoryPage extends GetView<InventoryController> {
                       icon: Icons.storefront_outlined,
                       onTap: () => Get.toNamed(Routes.SUPPLIERS),
                     ),
+                    InventoryQuickActionItem(
+                      label: 'Gastos',
+                      icon: Icons.payments_outlined,
+                      onTap: () => Get.toNamed(Routes.OPERATIONAL_EXPENSES),
+                    ),
                   ],
                 ),
               ),

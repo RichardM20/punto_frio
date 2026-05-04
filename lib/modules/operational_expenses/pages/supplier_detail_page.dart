@@ -1,29 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/operational_expenses/operational_expenses.dart';
 
-/// Detalle del proveedor con historial de deudas y abonos por período.
+/// Detalle del proveedor con registro e historial de pagos por período.
 class SupplierDetailPage extends GetView<SupplierDetailController> {
   const SupplierDetailPage({super.key});
 
-  Future<void> _openMovementSheet(
-    BuildContext context,
-    SupplierMovementType type,
-  ) async {
+  Future<void> _openMovementSheet(BuildContext context) async {
     final saved = await Get.bottomSheet<bool?>(
-      RegisterSupplierMovementSheet(
-        controller: controller,
-        movementType: type,
-      ),
+      RegisterSupplierMovementSheet(controller: controller),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
     );
     if (saved == true && context.mounted) {
+      await controller.refreshDetail(showLoading: false);
       CustomSnackbar.showSuccess(
         title: 'Movimiento registrado',
-        message: 'El saldo del proveedor se actualizó correctamente.',
+        message: 'El pago se registró correctamente.',
       );
     }
   }
@@ -59,25 +53,11 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: OutlinedPrimaryButton(
-                            label: 'Nueva deuda',
-                            icon: Icons.add_card,
-                            onPressed: () => _openMovementSheet(
-                              context,
-                              SupplierMovementType.newDebt,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
                           child: PrimaryButton(
-                            label: 'Abonar',
+                            label: 'Registrar pago',
                             icon: Icons.payments_outlined,
                             color: cs.primary,
-                            onPressed: () => _openMovementSheet(
-                              context,
-                              SupplierMovementType.payment,
-                            ),
+                            onPressed: () => _openMovementSheet(context),
                           ),
                         ),
                       ],
@@ -99,44 +79,43 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
                     ? const Center(child: CircularProgressIndicator())
                     : supplier == null
                     ? const Center(child: Text('Proveedor no encontrado.'))
-                    : RefreshIndicator(
-                        onRefresh: () =>
-                            controller.refreshDetail(showLoading: false),
-                        color: cs.primary,
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                          children: [
-                            SupplierDetailHeroSection(
-                              supplier: supplier,
-                              debtPeriodTotalCop:
-                                  controller.debtPeriodTotalCop,
-                              paymentPeriodTotalCop:
-                                  controller.paymentPeriodTotalCop,
+                    : Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                            child: Column(
+                              children: [
+                                SupplierDetailHeroSection(
+                                  supplier: supplier,
+                                  paymentPeriodTotalCop:
+                                      controller.paymentPeriodTotalCop,
+                                ),
+                                const SizedBox(height: 12),
+                                SupplierPeriodFilterRow(
+                                  current: controller.periodFilter.value,
+                                  onChanged: controller.changePeriod,
+                                ),
+                                const SizedBox(height: 20),
+                                SupplierDetailSectionHeading(
+                                  icon: Icons.payments_outlined,
+                                  title: 'Historial de pagos',
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            SupplierPeriodFilterRow(
-                              current: controller.periodFilter.value,
-                              onChanged: controller.changePeriod,
+                          ),
+
+                          Flexible(
+                            child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              children: [
+                                SupplierMovementSection(
+                                  movements: controller.paymentMovements,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 20),
-                            SupplierDetailSectionHeading(
-                              icon: Icons.payments_outlined,
-                              title: 'Historial de abonos',
-                            ),
-                            SupplierMovementSection(
-                              movements: controller.paymentMovements,
-                            ),
-                            const SizedBox(height: 16),
-                            SupplierDetailSectionHeading(
-                              icon: Icons.add_card,
-                              title: 'Historial de nuevas deudas',
-                            ),
-                            SupplierMovementSection(
-                              movements: controller.debtMovements,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
               ),
             );

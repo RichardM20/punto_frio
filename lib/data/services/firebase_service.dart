@@ -19,7 +19,9 @@ String _nativePackageNameForCollections = '';
 /// Llamar una vez en [main] tras [PackageInfo.fromPlatform] con [nativePackageName] =
 /// [PackageInfo.packageName]. En **web**, `--flavor` no cambia el bundle; conviene fijar
 /// también `--dart-define=APP_FLAVOR=developer|prod` en los lanzamientos (ver `launch.json`).
-void configureFirestoreCollectionNamesForApp({required String nativePackageName}) {
+void configureFirestoreCollectionNamesForApp({
+  required String nativePackageName,
+}) {
   _nativePackageNameForCollections = nativePackageName.trim();
 }
 
@@ -47,8 +49,10 @@ String get collectionNameSales => _collectionName('sales');
 String get collectionNameSalesDetail => _collectionName('details');
 String get collectionNamePaymentSplits => _collectionName('payment_splits');
 String get collectionNamePurchases => _collectionName('purchases');
-String get collectionNameFinancialAccounts => _collectionName('financial_accounts');
-String get collectionNameBalanceTransfers => _collectionName('balance_transfers');
+String get collectionNameFinancialAccounts =>
+    _collectionName('financial_accounts');
+String get collectionNameBalanceTransfers =>
+    _collectionName('balance_transfers');
 
 /// Ingresos de saldo externos a una cuenta (`financial_accounts`), con nota obligatoria.
 String get collectionNameAccountBalanceCredits =>
@@ -72,6 +76,10 @@ String get collectionNameSuppliers => _collectionName('suppliers');
 /// Historial de movimientos de saldo bajo un documento de [collectionNameSuppliers].
 String get collectionNameSupplierBalanceMovements =>
     _collectionName('balance_movements');
+
+/// Gastos operativos (egreso en cuenta; no compra de mercancía).
+String get collectionNameOperationalExpenses =>
+    _collectionName('operational_expenses');
 
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///

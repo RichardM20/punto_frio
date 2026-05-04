@@ -33,8 +33,7 @@ class OperationalExpenseRepository {
       userId: _userSessionStorage.userId,
       name: params.name,
       phone: params.phone,
-      initialBalanceCop: params.initialBalanceCop,
-      initialNote: params.initialNote,
+      email: params.email,
     );
   }
 
@@ -51,6 +50,39 @@ class OperationalExpenseRepository {
     final raw = await _service.getSupplier(supplierId);
     if (raw == null) return null;
     return SupplierModel.fromMap(raw, raw['id'] as String? ?? supplierId);
+  }
+
+  /// Gastos del usuario en el rango `[startInclusive, endExclusive)` por `expense_date`.
+  Stream<List<OperationalExpenseModel>> watchOperationalExpenses({
+    required DateTime startInclusive,
+    required DateTime endExclusive,
+  }) {
+    return _service
+        .watchOperationalExpenses(
+          userId: _userSessionStorage.userId,
+          startInclusive: startInclusive,
+          endExclusive: endExclusive,
+        )
+        .map(
+          (maps) => maps
+              .map(
+                (m) => OperationalExpenseModel.fromMap(
+                  m,
+                  m['id'] as String? ?? '',
+                ),
+              )
+              .toList(),
+        );
+  }
+
+  /// Registra gasto y descuenta cuenta en una transacción.
+  Future<String> registerOperationalExpense(
+    RegisterOperationalExpenseParams params,
+  ) {
+    return _service.registerOperationalExpense(
+      userId: _userSessionStorage.userId,
+      params: params,
+    );
   }
 
   /// Lee historial por tipo y rango de fecha en detalle del proveedor.

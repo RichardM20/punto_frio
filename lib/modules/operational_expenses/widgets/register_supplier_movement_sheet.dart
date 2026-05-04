@@ -2,18 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 import 'package:punto_frio_donde_angel/modules/operational_expenses/operational_expenses.dart';
 
 /// Abre la hoja para registrar abono o nueva deuda de proveedor.
 void openRegisterSupplierMovementSheet({
   required SupplierDetailController controller,
-  required SupplierMovementType movementType,
 }) {
   Get.bottomSheet<void>(
-    RegisterSupplierMovementSheet(
-      controller: controller,
-      movementType: movementType,
-    ),
+    RegisterSupplierMovementSheet(controller: controller),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
   );
@@ -21,14 +18,9 @@ void openRegisterSupplierMovementSheet({
 
 /// Hoja modal para registrar abono o deuda nueva de proveedor.
 class RegisterSupplierMovementSheet extends StatefulWidget {
-  const RegisterSupplierMovementSheet({
-    super.key,
-    required this.controller,
-    required this.movementType,
-  });
+  const RegisterSupplierMovementSheet({super.key, required this.controller});
 
   final SupplierDetailController controller;
-  final SupplierMovementType movementType;
 
   @override
   State<RegisterSupplierMovementSheet> createState() =>
@@ -39,6 +31,7 @@ class _RegisterSupplierMovementSheetState
     extends State<RegisterSupplierMovementSheet> {
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
+  FinancialAccountModel? _account;
 
   @override
   void initState() {
@@ -69,15 +62,11 @@ class _RegisterSupplierMovementSheetState
       );
       return;
     }
-    final supplier = widget.controller.supplier.value;
-    if (supplier == null) return;
-    if (widget.movementType == SupplierMovementType.payment &&
-        amount > supplier.outstandingBalanceCop) {
+    if (widget.controller.supplier.value == null) return;
+    final selected = _account;
+    if (selected == null) {
       CustomSnackbar.showFailure(
-        ValidationFailure(
-          'El abono (${amount.toCOP}) supera el saldo pendiente '
-          '(${supplier.outstandingBalanceCop.toCOP}).',
-        ),
+        const ValidationFailure('Selecciona la cuenta de la que sale el pago.'),
       );
       return;
     }
@@ -87,7 +76,8 @@ class _RegisterSupplierMovementSheetState
         supplierId: widget.controller.supplierId,
         amountCop: amount,
         note: note,
-        movementType: widget.movementType,
+        movementType: SupplierMovementType.payment,
+        financialAccountId: selected.id,
       ),
     );
 
@@ -97,33 +87,49 @@ class _RegisterSupplierMovementSheetState
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.movementType == SupplierMovementType.payment
-        ? 'Registrar abono'
-        : 'Registrar nueva deuda';
+    const title = 'Registrar pago';
     final maxH = MediaQuery.sizeOf(context).height * 0.62;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: title,
+      backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: SingleChildScrollView(
           child: Column(
+            spacing: 12,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                'Indica monto, cuenta de egreso y una nota que describa el pago.',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+              ),
               Obx(() {
-                final s = widget.controller.supplier.value;
-                if (s == null) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    widget.movementType == SupplierMovementType.payment
-                        ? 'Saldo pendiente: ${s.outstandingBalanceCop.toCOP}'
-                        : 'Tras guardar, el saldo aumentará en el monto indicado.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                final list = FinancialAccountsController.to.accounts;
+                if (list.isEmpty) {
+                  return Text(
+                    'No hay cuentas activas. Crea una en Inventario.',
+                    style: TextStyle(color: Colors.orange.shade800),
+                  );
+                }
+                return CustomDropdownHideUnderline<FinancialAccountModel>(
+                  label: 'Cuenta (de la que sale el pago)',
+                  initialValue: _account,
+                  items: list
+                      .map(
+                        (a) => DropdownMenuItem(
+                          value: a,
+                          child: Text(
+                            '${a.name} · ${a.currentBalance.toCOP}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (a) => setState(() => _account = a),
                 );
               }),
               PriceInputField(
@@ -131,7 +137,6 @@ class _RegisterSupplierMovementSheetState
                 labelText: 'Monto (COP)',
                 showCurrencyPrefix: false,
               ),
-              const SizedBox(height: 12),
               CustomMultilineTextField(
                 controller: _noteController,
                 label: 'Nota obligatoria',
@@ -146,7 +151,9 @@ class _RegisterSupplierMovementSheetState
           label: 'Guardar',
           icon: Icons.save_outlined,
           isLoading: widget.controller.isSubmitting.value,
-          onPressed: widget.controller.isSubmitting.value ? null : _submit,
+          onPressed: (widget.controller.isSubmitting.value || _account == null)
+              ? null
+              : _submit,
         ),
       ),
     );

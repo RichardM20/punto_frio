@@ -19,7 +19,7 @@ class SupplierDetailSectionHeading extends StatelessWidget {
     final cs = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
       child: Row(
         children: [
           Icon(icon, size: 22, color: cs.primary),

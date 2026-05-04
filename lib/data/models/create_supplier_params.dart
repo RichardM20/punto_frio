@@ -4,12 +4,10 @@ class CreateSupplierParams {
   CreateSupplierParams({
     required this.name,
     this.phone = '',
-    this.initialBalanceCop = 0,
-    this.initialNote = '',
+    this.email = '',
   });
 
   final String name;
   final String phone;
-  final int initialBalanceCop;
-  final String initialNote;
+  final String email;
 }

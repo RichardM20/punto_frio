@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/operational_expenses/operational_expenses.dart';
 
-/// Listado de proveedores con saldo global adeudado.
+/// Listado de proveedores (ficha para registrar pagos).
 class SuppliersPage extends GetView<SuppliersController> {
   const SuppliersPage({super.key});
 
@@ -35,12 +35,12 @@ class SuppliersPage extends GetView<SuppliersController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Saldo total adeudado',
+                      'Proveedores registrados',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      controller.totalOutstandingCop.toCOP,
+                      '${controller.suppliers.length}',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -78,7 +78,7 @@ class SuppliersPage extends GetView<SuppliersController> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.toNamed(Routes.SUPPLIER_CREATE),
+        onPressed: openCreateSupplierSheet,
         icon: const Icon(Icons.add),
         label: const Text('Nuevo proveedor'),
       ),

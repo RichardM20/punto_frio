@@ -119,4 +119,60 @@ class FinancialAccountTransactionHelpers {
       'updated_at': FieldValue.serverTimestamp(),
     });
   }
+
+  /// Cuenta activa del usuario con [current_balance] ≥ [amountCop] (egreso genérico).
+  ///
+  /// No valida tipo de cuenta vs método de pago (a diferencia de compras/ventas).
+  static Future<({DocumentReference<Map<String, dynamic>> ref, String name})>
+  assertFinancialAccountForDebitWithSufficientBalance({
+    required Transaction transaction,
+    required FirebaseFirestore fs,
+    required String accountId,
+    required String userId,
+    required int amountCop,
+    required String insufficientBalanceMessage,
+  }) async {
+    final ref = financialAccountDoc(fs, accountId);
+    final snap = await transaction.get(ref);
+    if (!snap.exists || snap.data() == null) {
+      throw const ValidationFailure('La cuenta financiera no existe.');
+    }
+    final data = snap.data()!;
+    if (data['is_active'] != true) {
+      throw const ValidationFailure('La cuenta financiera no está activa.');
+    }
+    final accUserId = data['user_id'] as String?;
+    if (accUserId != null && accUserId.isNotEmpty && accUserId != userId) {
+      throw const ValidationFailure('La cuenta no pertenece a este usuario.');
+    }
+    final balance = (data['current_balance'] as num?)?.toInt() ?? 0;
+    if (balance < amountCop) {
+      throw ValidationFailure(insufficientBalanceMessage);
+    }
+    final name = (data['name'] as String?)?.trim() ?? '';
+    return (ref: ref, name: name.isEmpty ? 'Cuenta' : name);
+  }
+
+  /// Lee cuenta financiera para egreso de **gasto operativo**: existe, activa,
+  /// pertenece a [userId] y [current_balance] ≥ [amountCop].
+  ///
+  /// No valida tipo de cuenta vs método de pago (a diferencia de compras/ventas).
+  static Future<({DocumentReference<Map<String, dynamic>> ref, String name})>
+  assertFinancialAccountForOperationalExpenseDebit({
+    required Transaction transaction,
+    required FirebaseFirestore fs,
+    required String accountId,
+    required String userId,
+    required int amountCop,
+  }) async {
+    return assertFinancialAccountForDebitWithSufficientBalance(
+      transaction: transaction,
+      fs: fs,
+      accountId: accountId,
+      userId: userId,
+      amountCop: amountCop,
+      insufficientBalanceMessage:
+          'Saldo insuficiente en la cuenta para registrar este gasto.',
+    );
+  }
 }

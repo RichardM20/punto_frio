@@ -36,4 +36,7 @@ export 'supplier_balance_movement_model.dart';
 export 'create_supplier_params.dart';
 export 'register_supplier_movement_params.dart';
 export 'supplier_period_filter.dart';
+export 'operational_expense_category.dart';
+export 'register_operational_expense_params.dart';
+export 'operational_expense_model.dart';
 export 'firestore_datetime_field.dart';

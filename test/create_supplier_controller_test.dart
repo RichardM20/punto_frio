@@ -14,9 +14,7 @@ void main() {
 
   setUp(() {
     Get.testMode = true;
-    controller = CreateSupplierController(
-      repository: _FakeSupplierRepo(),
-    );
+    controller = CreateSupplierController(repository: _FakeSupplierRepo());
     controller.onInit();
   });
 
@@ -25,18 +23,10 @@ void main() {
     Get.reset();
   });
 
-  test('canSubmitDraft exige nombre y nota si hay saldo inicial', () {
+  test('canSubmitDraft exige nombre', () {
     expect(controller.canSubmitDraft, isFalse);
 
     controller.nameController.text = 'Distribuidora ACME';
-    controller.update();
-    expect(controller.canSubmitDraft, isTrue);
-
-    controller.initialBalanceController.text = '50000';
-    controller.update();
-    expect(controller.canSubmitDraft, isFalse);
-
-    controller.initialNoteController.text = 'Mercancía fiada';
     controller.update();
     expect(controller.canSubmitDraft, isTrue);
   });

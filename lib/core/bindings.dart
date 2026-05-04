@@ -89,6 +89,8 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<SuppliersController>();
     _deleteIfPreparedOrRegistered<CreateSupplierController>();
     _deleteIfPreparedOrRegistered<SupplierDetailController>();
+    _deleteIfPreparedOrRegistered<OperationalExpensesListController>();
+    _deleteIfPreparedOrRegistered<RegisterOperationalExpenseController>();
   }
 
   static void _deleteIfPreparedOrRegistered<T>() {
@@ -244,7 +246,33 @@ class CreateSupplierBinding extends Bindings {
   @override
   void dependencies() {
     _ensureSupplierDependencies();
-    Get.lazyPut(() => CreateSupplierController(repository: Get.find()));
+    Get.lazyPut(
+      () => CreateSupplierController(repository: Get.find()),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [OperationalExpensesPage].
+class OperationalExpensesBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(
+      () => OperationalExpensesListController(repository: Get.find()),
+    );
+  }
+}
+
+/// Dependencias para [RegisterOperationalExpensePage].
+class RegisterOperationalExpenseBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => RegisterOperationalExpenseController(repository: Get.find()),
+    );
   }
 }
 
@@ -253,6 +281,7 @@ class SupplierDetailBinding extends Bindings {
   @override
   void dependencies() {
     _ensureSupplierDependencies();
+    _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(
       () => SupplierDetailController(
         supplierId: Get.parameters['supplierId'] ?? '',

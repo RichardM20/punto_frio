@@ -12,76 +12,60 @@ class CreateSupplierController extends GetxController {
   final OperationalExpenseRepository _repository;
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
-  final initialBalanceController = TextEditingController();
-  final initialNoteController = TextEditingController();
+  final emailController = TextEditingController();
   final isSubmitting = false.obs;
+  final canSubmitDraft = false.obs;
 
   @override
   void onInit() {
     super.onInit();
-    void notify() => update();
-    nameController.addListener(notify);
-    phoneController.addListener(notify);
-    initialBalanceController.addListener(notify);
-    initialNoteController.addListener(notify);
+    nameController.addListener(onCanSubmitDraft);
   }
 
   @override
   void onClose() {
     nameController.dispose();
     phoneController.dispose();
-    initialBalanceController.dispose();
-    initialNoteController.dispose();
+    emailController.dispose();
     super.onClose();
   }
 
-  /// Condiciones para habilitar confirmación (mismas reglas que Firestore en preview).
-  bool get canSubmitDraft {
+  /// Condiciones mínimas para habilitar guardado.
+  void onCanSubmitDraft() {
     final name = nameController.text.trim();
-    if (name.isEmpty) return false;
-    final initialBalance =
-        extractNumbersOnly(initialBalanceController.text) ?? 0;
-    if (initialBalance > 0 && initialNoteController.text.trim().isEmpty) {
-      return false;
-    }
-    return true;
+    canSubmitDraft.value = name.isNotEmpty;
   }
 
   /// Muestra errores de validación previos al diálogo de confirmación.
   bool validateForSubmit() {
-    if (canSubmitDraft) return true;
     if (nameController.text.trim().isEmpty) {
       CustomSnackbar.showFailure(
         const ValidationFailure('Indica el nombre del proveedor.'),
       );
       return false;
     }
-    final initialBalance =
-        extractNumbersOnly(initialBalanceController.text) ?? 0;
-    if (initialBalance > 0 && initialNoteController.text.trim().isEmpty) {
+    final email = emailController.text.trim();
+    if (email.isNotEmpty && !GetUtils.isEmail(email)) {
       CustomSnackbar.showFailure(
-        const ValidationFailure(
-          'La nota del saldo inicial es obligatoria cuando hay saldo a deber.',
-        ),
+        const ValidationFailure('El email no tiene un formato válido.'),
       );
       return false;
     }
-    return false;
+    return true;
   }
 
   /// Registra proveedor y retorna id cuando la operación se completa.
   Future<String?> submit() async {
+    if (!validateForSubmit()) return null;
     isSubmitting.value = true;
     try {
-      final initialBalance =
-          extractNumbersOnly(initialBalanceController.text) ?? 0;
       final params = CreateSupplierParams(
         name: nameController.text.trim(),
         phone: phoneController.text.trim(),
-        initialBalanceCop: initialBalance,
-        initialNote: initialNoteController.text.trim(),
+        email: emailController.text.trim(),
       );
       final id = await _repository.createSupplier(params);
+      _clearForm();
       return id;
     } catch (e, stack) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
@@ -89,5 +73,12 @@ class CreateSupplierController extends GetxController {
     } finally {
       isSubmitting.value = false;
     }
+  }
+
+  void _clearForm() {
+    nameController.clear();
+    phoneController.clear();
+    emailController.clear();
+    update();
   }
 }
