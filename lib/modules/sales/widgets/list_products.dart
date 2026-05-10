@@ -4,6 +4,10 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
+/// Grilla filtrable de productos en registrar venta ([SalesPage]).
+///
+/// Cada tarjeta muestra precio según [SalesController.selectedTemp] /
+/// [SalesController.selectedType]; el botón agregar abre [openAddSaleLineSheet].
 class ListProducts extends GetView<SalesController> {
   const ListProducts({super.key});
 
@@ -29,7 +33,9 @@ class ListProducts extends GetView<SalesController> {
               children: [
                 Expanded(
                   flex: 2,
-                  child: Obx(() {
+                  child:                   Obx(() {
+                    controller.selectedTemp.value;
+                    controller.selectedType.value;
                     if (inventoryExtra.products.isEmpty) {
                       return const Center(
                         child: Text('No hay productos en inventario'),
@@ -69,18 +75,11 @@ class ListProducts extends GetView<SalesController> {
                           itemCount: visibleProducts.length,
                           itemBuilder: (context, index) {
                             final product = visibleProducts[index];
-                            return InkWell(
-                              onTap: () => controller.addToCart(
-                                product: product,
-                                temp: controller.selectedTemp.value,
-                                type: controller.selectedType.value,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              child: _SaleProductCard(
-                                product: product,
-                                selectedType: controller.selectedType.value,
-                                selectedTemp: controller.selectedTemp.value,
-                              ),
+                            return _SaleProductCard(
+                              product: product,
+                              selectedType: controller.selectedType.value,
+                              selectedTemp: controller.selectedTemp.value,
+                              onAdd: () => openAddSaleLineSheet(product),
                             );
                           },
                         );
@@ -102,11 +101,13 @@ class _SaleProductCard extends StatelessWidget {
     required this.product,
     required this.selectedType,
     required this.selectedTemp,
+    required this.onAdd,
   });
 
   final ProductModel product;
   final UnitType selectedType;
   final Temperature selectedTemp;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -158,9 +159,9 @@ class _SaleProductCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Flexible(
                     child: Text(
@@ -176,17 +177,44 @@ class _SaleProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    selectedPrice <= 0 ? 'Sin precio' : selectedPrice.toCOP,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: selectedPrice <= 0
-                          ? Colors.blueGrey.shade300
-                          : const Color(0xFF4D67B2),
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          selectedPrice <= 0 ? 'Sin precio' : selectedPrice.toCOP,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: selectedPrice <= 0
+                                ? Colors.blueGrey.shade300
+                                : const Color(0xFF4D67B2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Tooltip(
+                        message: 'Agregar al carrito',
+                        child: Material(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(10),
+                          child: InkWell(
+                            onTap: onAdd,
+                            borderRadius: BorderRadius.circular(10),
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: Icon(
+                                Icons.add_shopping_cart_outlined,
+                                size: 20,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -136,10 +136,16 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 4.1  Ve a la pestaña "Ventas".
 
-4.2  Elige la temperatura de venta (fría o clima) y la presentación con la que
-     vas a vender: unidad, sixpack o caja.
+4.2  En la lista de productos verás nombre, precio (según tu última elección en
+     esta pantalla) y stock. Pulsa el botón de agregar (carrito) en la tarjeta:
+     se abre una hoja deslizable. Primero elige la temperatura (fría o al clima)
+     y pulsa Continuar, o Cancelar para cerrar sin cambios. Después elige la
+     presentación (unidad, sixpack o caja) viendo el precio orientativo; puedes
+     volver con «Cambiar temperatura», cerrar con la X o confirmar.
 
-4.3  En la lista de productos, agrega al carrito las cantidades que vendes.
+4.3  Al pulsar Confirmar en ese segundo paso se agrega al carrito una línea con
+     la combinación temperatura/presentación elegida. En el carrito puedes
+     aumentar o disminuir cantidades por línea.
 
 4.4  Abre el resumen del carrito cuando estés listo.
 

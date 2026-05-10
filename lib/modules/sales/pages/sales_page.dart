@@ -26,8 +26,6 @@ class SalesPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Column(
             children: [
-              BuildSelectedTemp(),
-              BuildTypeSelector(),
               ListProducts(),
             ],
           ),

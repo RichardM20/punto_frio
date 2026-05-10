@@ -132,6 +132,15 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ---
 
+## Módulo `sales/` — alta de línea desde la grilla (`AddSaleLineSheet`)
+
+- **Pantalla:** `SalesPage` arma búsqueda + **`ListProducts`** (`lib/modules/sales/widgets/list_products.dart`) sin selectores globales de temperatura/presentación en el cuerpo principal.
+- **Sheet:** **`openAddSaleLineSheet`** / **`AddSaleLineSheet`** en `lib/modules/sales/widgets/add_sale_line_sheet.dart` (`Get.bottomSheet`, dos pasos): tarjetas de temperatura → **Continuar** / **Cancelar**; tarjetas de presentación con precios vía **`ProductModel.getPrice`** → **Confirmar** llama **`SalesController.addToCart`** y sincroniza **`selectedTemp`** / **`selectedType`** para alinear el precio mostrado en el grid.
+- **Implementación UI:** layout propio en ese archivo (cabecera con **X** en paso 2); reutiliza **`SheetDragHandle`** desde `core`; no usa **`RoundedDraggableSheetShell`** para poder variar pie y cabecera por paso.
+- **Dominio:** **`Temperature.ambient`** persiste igual; la clave de precios en modelo sigue siendo **`Caliente`** y la etiqueta «Al clima» es solo UI.
+
+---
+
 ## Módulo `operational_expenses/` (proveedores y gastos)
 
 - **Rutas proveedores:** `Routes.SUPPLIERS`, `Routes.SUPPLIER_CREATE`, `Routes.SUPPLIER_DETAIL` / `Routes.supplierDetailPath(id)`.

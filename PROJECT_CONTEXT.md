@@ -175,7 +175,7 @@ lib/
 - **`PaymentSplit`:** DTO inmutable de tramo; validación 1–2 tramos; **venta:** `validateForSale` sin exigir suma = total; **compra:** `validateForPurchase` exige suma = costo.
 - **`SaveSaleParams`:** ítems, montos, usuario, **`paymentSplits`** (lista 1–2); opcional **`saleRecordedAt`** para fijar `sales.date` (p. ej. liquidación de fiado = fecha de creación de la deuda); si es null, usa marca del servidor al persistir (`sale_firestore_transaction_writes.dart`).
 - Historial: **`HistoryController`** (`selectedRange`, **`loadSalesForRange`**, `loadSalesForDay` por compatibilidad, `refreshCurrentDay`, detalle **`loadDetails(SaleModel)`** → `paymentSplits` + líneas, **`clearDetails()`**); **`HistoryPage`** con **`PeriodSelector`** en banner, lista (**`HistorySaleCard`**: simple / mixto / *ver detalle* si `defersPaymentSplitDetail` / anomalía si &gt;2 tramos en array antiguo) y **`DetailSaleModal`** (shell redondeado, **`DetailPaymentSplitsList`**, **`SaleDetailModel.historyDetailMetaLine`** en chips).
-- Carrito de venta: ítems con **`BuildCartItem`** y selectores de presentación/temperatura existentes; coherencia visual con el resto del módulo.
+- Carrito de venta: ítems con **`BuildCartItem`**. En **`SalesPage`**, **`AddSaleLineSheet`** (hoja con tarjetas, **`openAddSaleLineSheet`** desde **`ListProducts`**) — paso temperatura («Al clima» + **Continuar** / **Cancelar**), paso presentación con precios (**`c/u`** vs **`total`**), chevron en caja y **Confirmar**; opción **Cambiar temperatura** y cierre (**X**). El grid muestra precio según **`SalesController.selectedTemp`** / **`selectedType`**.
 
 ### Compras
 
