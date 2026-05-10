@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -41,8 +40,7 @@ class _CreateAccountDialogContentState
       CustomSnackbar.showFailure(const ValidationFailure('Indica un nombre'));
       return;
     }
-    final bal =
-        int.tryParse(balanceCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final bal = extractNumbersOnly(balanceCtrl.text) ?? 0;
     await controller.createAccount(
       name: name,
       accountType: type,
@@ -52,60 +50,36 @@ class _CreateAccountDialogContentState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: LayoutService.dialogMaxWidth(context),
-        vertical: 24,
+    return CustomAlertDialog(
+      title: 'Nueva',
+      onSave: _createAccount,
+      content: Column(
+        spacing: 12,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomTextField(
+            controller: nameCtrl,
+            label: 'Nombre',
+            hintText: 'Ej: Caja principal',
+          ),
+          CustomDropdownHideUnderline(
+            initialValue: type,
+            label: 'Tipo',
+            items: AccountType.values
+                .map(
+                  (t) => DropdownMenuItem(value: t, child: Text(t.displayName)),
+                )
+                .toList(),
+            onChanged: (v) => setState(() => type = v ?? AccountType.cash),
+          ),
+          PriceInputField(
+            padding: EdgeInsets.zero,
+            controller: balanceCtrl,
+            labelText: 'Saldo inicial (COP)',
+            validator: (_) => null,
+          ),
+        ],
       ),
-      title: const Text('Nueva cuenta'),
-      content: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: LayoutService.dialogMaxW(context),
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre',
-                    hintText: 'Ej: Caja principal',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                CustomDropdownHideUnderline(
-                  initialValue: type,
-                  label: 'Tipo',
-                  items: AccountType.values
-                      .map(
-                        (t) => DropdownMenuItem(
-                          value: t,
-                          child: Text(t.displayName),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) =>
-                      setState(() => type = v ?? AccountType.cash),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: balanceCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Saldo inicial (COP)',
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Get.back(), child: const Text('CANCELAR')),
-        FilledButton(onPressed: _createAccount, child: const Text('GUARDAR')),
-      ],
     );
   }
 }

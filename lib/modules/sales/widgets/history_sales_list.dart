@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/modules/sales/controllers/history_sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_sale_card.dart';
+import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
 /// Lista del día con pull-to-refresh, estados vacío y carga.
 class HistorySalesList extends GetView<HistoryController> {
@@ -14,20 +13,17 @@ class HistorySalesList extends GetView<HistoryController> {
         return const Center(child: CircularProgressIndicator());
       }
       if (controller.sales.isEmpty) {
-        return RefreshIndicator(
-          onRefresh: controller.refreshCurrentDay,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              SizedBox(height: 120),
-              Center(child: Text('Sin ventas en este día')),
-            ],
-          ),
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            SizedBox(height: 120),
+            Center(child: Text('Sin ventas en este periodo')),
+          ],
         );
       }
 
       return RefreshIndicator(
-        onRefresh: controller.refreshCurrentDay,
+        onRefresh: controller.loadSalesForRange,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 16),

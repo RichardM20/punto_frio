@@ -1,12 +1,13 @@
 ================================================================================
-  GUÍA DE USO — Inventary Beer App (inventario y ventas de bebidas)
+  GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
+  Última actualización: 7 de mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
 presentación (unidad, sixpack, caja) y temperatura, registrar compras con
-costo, y controlar cuentas de efectivo y banco. Los montos se manejan en
-pesos colombianos (COP).
+costo, controlar cuentas de efectivo y banco, y administrar fiados por
+deudor. Los montos se manejan en pesos colombianos (COP).
 
 --------------------------------------------------------------------------------
 1. PRIMER ACCESO
@@ -26,12 +27,19 @@ pesos colombianos (COP).
 --------------------------------------------------------------------------------
 
 2.1  En pantallas anchas (por ejemplo en computador) verás un menú lateral
-     con tres secciones: Inventario, Ventas y Compras.
+     con cuatro secciones: Inventario, Productos, Ventas y Compras.
 
 2.2  En el teléfono, la misma navegación aparece abajo como barra con iconos.
 
 2.3  Toca o haz clic en el ícono o nombre de cada sección para cambiar de
      pantalla.
+
+2.4  Fiados (deudores) no son un quinto ítem del menú principal: se entran
+     desde la pantalla Inventario, tarjeta «Deudores» (ver sección 9).
+
+2.5  En Inventario también existe acceso rápido al módulo de Productos
+     (listado completo con búsqueda por nombre), separado del listado visual
+     de tarjetas del inventario.
 
 
 --------------------------------------------------------------------------------
@@ -54,12 +62,64 @@ pesos colombianos (COP).
 
 3.3  Cuentas financieras (arriba en inventario)
      - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
-     - Puedes crear una cuenta nueva con nombre y tipo.
+     - Puedes crear una cuenta nueva con el chip «Nueva cuenta» (esquina
+       derecha del bloque «Cuentas»).
+     - **Ingresar saldo** (chip debajo del carrusel de cuentas): registra dinero
+       que **entra** al negocio sin debitar otra cuenta registrada. Eliges
+       cuenta, monto, quién registra el movimiento y una **nota obligatoria**
+       (por ejemplo retiro en cajero, aporte). Eso sube el saldo de esa cuenta
+       y el «total en cuentas». El **historial de esos ingresos** está en la
+       misma pantalla «Ingresar saldo»: icono de **historial** en la barra
+       superior (no en el chip «Historial» del panel de cuentas).
+     - **Transferir saldo** mueve saldo entre dos cuentas activas; el total
+       sumado del negocio no cambia.
+     - El chip **Historial** (junto a Ingresar / Transferir) abre el
+       **historial de transferencias** entre cuentas, no el de ingresos de
+       saldo.
      - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
 
-3.4  Crear o editar un producto
+3.3.1  Tarjeta «Deudores» (fiados)
+     - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
+       tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
+       listado principal de deudores con fiados activos (ver sección 9).
+
+3.3.2  Ingresar saldo frente a transferir
+     - **Ingresar saldo** es para cuando el dinero **nuevo** entra al negocio
+       (saca plata del banco y la pones en caja, un aporte, un ajuste con
+       explicación). Aumenta el total de todas las cuentas.
+     - **Transferir saldo** solo mueve lo que ya estaba contabilizado de una
+       cuenta a otra; el total sumado no cambia.
+
+3.3.3  Transferencias de saldo (recomendación práctica)
+     - Usa «Transferir saldo» cuando muevas dinero entre caja y banco para que
+       el historial financiero quede cuadrado.
+     - Usa el chip «Historial» (junto a Ingresar / Transferir) para consultar
+       **transferencias**: fecha, cuentas origen/destino y monto.
+
+3.4  Proveedores y gastos operativos (desde Inventario)
+     - En la parte inferior de **Inventario**, fuera del bloque de cuentas,
+       hay accesos rápidos **Proveedores** y **Gastos**.
+     - **Proveedores:** listado de proveedores; puedes crear uno, abrir su
+       ficha y ver **Por pagar** (deuda total reconocida con ese proveedor).
+       El selector **Día / Semana / Mes** filtra el **historial de movimientos**
+       (pagos y altas de deuda); en **Día** puedes tocar el área de fechas
+       para elegir otro día. Botones **Agregar deuda** y **Registrar pago:**
+       ambos piden monto y **nota obligatoria**. La deuda **no** descuenta
+       ninguna cuenta; solo al **registrar pago** eliges la cuenta de egreso y
+       el sistema descuenta el saldo si alcanza. **Pagar total** rellena el
+       monto pendiente y registra en un paso (puedes editar la nota antes de
+       guardar si abres el formulario a mano).
+     - **Gastos:** listado de gastos operativos del periodo (mismo tipo de
+       filtro Día/Semana/Mes). El botón flotante **Registrar gasto** abre una
+       **hoja inferior** (no una pantalla completa): descripción, cuenta de la
+       que sale el pago, monto, categoría y fecha del gasto. Confirmar **Guardar
+       gasto** descuenta la cuenta y actualiza la lista del periodo. Estos
+       gastos **no** compran mercancía ni cambian inventario ni costos de
+       producto.
+
+3.5  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.
      - Completa nombre, stock si lo cargas manualmente, costo por caja (24
        unidades) y los precios de venta por presentación y temperatura (fría /
@@ -76,10 +136,16 @@ pesos colombianos (COP).
 
 4.1  Ve a la pestaña "Ventas".
 
-4.2  Elige la temperatura de venta (fría o clima) y la presentación con la que
-     vas a vender: unidad, sixpack o caja.
+4.2  En la lista de productos verás nombre, precio (según tu última elección en
+     esta pantalla) y stock. Pulsa el botón de agregar (carrito) en la tarjeta:
+     se abre una hoja deslizable. Primero elige la temperatura (fría o al clima)
+     y pulsa Continuar, o Cancelar para cerrar sin cambios. Después elige la
+     presentación (unidad, sixpack o caja) viendo el precio orientativo; puedes
+     volver con «Cambiar temperatura», cerrar con la X o confirmar.
 
-4.3  En la lista de productos, agrega al carrito las cantidades que vendes.
+4.3  Al pulsar Confirmar en ese segundo paso se agrega al carrito una línea con
+     la combinación temperatura/presentación elegida. En el carrito puedes
+     aumentar o disminuir cantidades por línea.
 
 4.4  Abre el resumen del carrito cuando estés listo.
 
@@ -94,6 +160,8 @@ pesos colombianos (COP).
      - La app permite confirmar la venta con uno o dos tramos aunque la suma
        no coincida exactamente con el total con descuento; revisa siempre los
        montos antes de confirmar.
+     - En el modal para agregar tramo puedes ver cuánto llevas asignado y el
+       restante sugerido para terminar de distribuir el cobro.
 
 4.7  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
      la misma operación.
@@ -106,8 +174,9 @@ pesos colombianos (COP).
 5.1  En la pantalla de ventas, toca el ícono de historial (reloj o lista) en
      la barra superior.
 
-5.2  Verás las ventas del día seleccionado. Puedes cambiar el día con el
-     selector de fecha.
+5.2  Verás las ventas del periodo elegido (día, semana o mes) y el total de ese
+     periodo. Usa las pastillas Día / Semana / Mes, las flechas o toca el rango
+     en modo Día para abrir el calendario y cambiar de periodo.
 
 5.3  Toca una venta para ver el detalle: productos, cantidades, presentación,
      temperatura, impacto en inventario y cómo se cobró.
@@ -141,6 +210,8 @@ pesos colombianos (COP).
        cuenta).
      - En compras la suma de los montos de los tramos debe coincidir con el
        costo total de la compra; si no, la app no dejará confirmar.
+     - Igual que en ventas, al agregar tramos puedes usar el restante sugerido
+       para completar el total de manera más rápida.
 
 6.6  Confirma la compra. El stock sube y se descuenta el dinero de las cuentas
      indicadas (si hay saldo suficiente en cada una).
@@ -153,7 +224,8 @@ pesos colombianos (COP).
 7.1  En la pantalla "Registrar Compra", toca el ícono de historial en la barra
      superior.
 
-7.2  Elige el día si aplica y revisa las compras registradas.
+7.2  Elige el periodo (día, semana o mes) como en el historial de ventas y
+     revisa las compras registradas y el total de ese periodo.
 
 7.3  Abre una compra para ver líneas de detalle y cómo se pagó.
 
@@ -176,16 +248,96 @@ pesos colombianos (COP).
 
 
 --------------------------------------------------------------------------------
-9. QUÉ AÚN NO HACE LA APP (referencia)
+9. FIADOS (DEUDORES)
+--------------------------------------------------------------------------------
+
+9.1  Cómo entrar
+     - Inventario → tarjeta «Deudores».
+
+9.2  Listado principal (después de tocar «Deudores»)
+     - Ves una fila por deudor que tenga fiados abiertos (con saldo pendiente).
+       Si un cliente no aparece aquí, es porque no tiene ningún fiado activo en
+       este momento.
+     - Campo para buscar por nombre del deudor.
+     - Una tarjeta resume el saldo total pendiente de todos los fiados abiertos
+       que ves en pantalla (según la búsqueda aplicada).
+     - Botón para «Nuevo fiado».
+     - En esta pantalla no están los filtros «Todos / Con saldo / Pagados»;
+       esos filtros aparecen al abrir un deudor concreto (siguiente paso).
+
+9.3  Pantalla de un deudor (todos sus fiados)
+     - Al tocar una fila del listado principal entras a la vista donde se listan
+       todos los fiados de ese cliente: los que siguen con saldo y los que ya
+       pagó.
+     - Ahí puedes usar filtros: Con saldo, Pagados o Todos.
+     - Si tenías «Con saldo» y acabas de cobrar hasta dejar la cuenta en cero,
+       la app puede pasar sola a «Todos» para que no veas una lista vacía por
+       error.
+     - El encabezado puede mostrar el saldo pendiente sumando solo los fiados
+       abiertos de ese deudor.
+     - Toca un fiado concreto de la lista para abrir su detalle (totales, líneas,
+       abonos).
+
+9.4  Crear un fiado
+     - Indica un deudor ya registrado o créalo (nombre y, si quieres, teléfono).
+     - Agrega líneas de producto: en el campo de producto puedes escribir para
+       buscar; la app sugiere coincidencias por nombre. Elige presentación y
+       temperatura, cantidad y precio pactado por línea. El total del fiado es la
+       suma de las líneas.
+     - Antes de guardar aparece un modal de confirmación con resumen: deudor,
+       líneas, unidades a descontar y total en COP.
+     - Ese mismo modal muestra el impacto en inventario por producto (stock
+       actual → stock proyectado) para detectar errores antes de guardar.
+     - Al confirmar en ese modal, el inventario baja en ese momento (salida de
+       mercancía fiada).
+     - Cada vez que pulsas «Nuevo fiado» y guardas, se crea un fiado nuevo como
+       operación aparte. Si el mismo cliente tiene varios fiados abiertos a la
+       vez, en el listado principal sigues viendo una sola fila por él con el
+       total combinado; en la pantalla del deudor verás varias filas (una por
+       cada fiado).
+
+9.5  Detalle de un fiado
+     - Verás totales (total pactado, abonado, pendiente), las líneas fiadas y el
+       historial de abonos.
+     - En la vista principal del detalle hay una vista previa corta; si hay
+       muchos productos o abonos, usa «Ver todo» / «Ver más» para listas
+       completas.
+     - No se pueden añadir líneas nuevas a un fiado ya guardado desde esta
+       pantalla: para nueva mercancía fiada usa «Nuevo fiado» (otra operación).
+
+9.6  Cobrar (abonar)
+     - Con saldo pendiente, usa «Registrar abono». Elige cuenta de ingreso
+       (efectivo o banco) y el monto.
+     - Puedes usar «Pagar total» para liquidar de una vez lo que reste con la
+       cuenta seleccionada, o «Registrar» el monto que indiques en el campo.
+     - El dinero ingresa en la cuenta elegida y se descuenta de lo que debe el
+       cliente.
+
+9.7  Cuando se paga todo
+     - Cuando el saldo pendiente llega a cero, el fiado queda cerrado y el
+       sistema registra una venta en el historial comercial solo para
+       trazabilidad contable, sin volver a descontar inventario (el stock ya
+       salió al crear el fiado). En el historial de ventas, la fecha de esa
+       venta corresponde a la fecha en que se creó el fiado, no necesariamente al
+       día del último abono.
+
+9.8  Despliegue
+     - Si no puedes guardar fiados o abonos, puede faltar configuración en la
+       nube (reglas de seguridad de Firebase) para tu usuario; consulta con
+       quien administra el proyecto.
+
+
+--------------------------------------------------------------------------------
+11. QUÉ AÚN NO HACE LA APP (referencia)
 --------------------------------------------------------------------------------
 
 Algunas funciones están planeadas pero no implementadas aún, por ejemplo:
-módulo completo de deudas/fiados, anulación de ventas con reverso de stock,
-reportes/dashboard agregados y exportaciones. Si no ves una opción en pantalla,
-es probable que siga en desarrollo.
+anulación de ventas con reverso de stock, reportes/dashboard agregados y
+exportaciones. Si no ves una opción en pantalla, es probable que siga en
+desarrollo.
 
 
 ================================================================================
-  Fin de la guía. Para detalles técnicos del proyecto, ver PROJECT_CONTEXT.md
-  y docs/ARCHITECTURE.md en el repositorio.
+  Fin de la guía. Texto en `docs/GUIA_USO_APP.txt`. Para detalles técnicos,
+  ver PROJECT_CONTEXT.md y docs/ARCHITECTURE.md en el repositorio.
 ================================================================================

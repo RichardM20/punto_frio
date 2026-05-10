@@ -65,13 +65,13 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
 
   /// Costo COP de [presentation] según texto actual de costo por caja.
   int _presentationCost(UnitType presentation) {
-    final box = int.tryParse(widget.costPerBoxController.text.trim()) ?? 0;
+    final box = extractNumbersOnly(widget.costPerBoxController.text) ?? 0;
     if (box <= 0) return 0;
     final unit = box ~/ 24;
     return unit * presentation.multiplier;
   }
 
-  /// % de margen bruto **sobre el precio de venta** para la columna (al clima vs fría).
+  /// % de margen bruto **sobre el precio de venta** para la columna (Caliente vs fría).
   int _marginPercent(bool coldColumn) {
     final raw = coldColumn
         ? widget.marginColdController.text
@@ -101,7 +101,7 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
             SizedBox(),
             Center(
               child: Text(
-                'AL CLIMA',
+                'CALIENTE',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -132,12 +132,13 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
           ),
         ),
         _buildPriceInputWithSuggestion(
-          widget.priceControllers[
-              '${keyPart.value}_${Temperature.ambient.value}']!,
+          widget
+              .priceControllers['${keyPart.value}_${Temperature.ambient.value}']!,
           _suggested(keyPart, false),
         ),
         _buildPriceInputWithSuggestion(
-          widget.priceControllers['${keyPart.value}_${Temperature.cold.value}']!,
+          widget
+              .priceControllers['${keyPart.value}_${Temperature.cold.value}']!,
           _suggested(keyPart, true),
         ),
       ],
@@ -166,7 +167,10 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
                 },
                 borderRadius: BorderRadius.circular(6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 4,
+                    horizontal: 2,
+                  ),
                   child: Text(
                     'Sug.: ${suggested.toCOP} · tocar para usar',
                     textAlign: TextAlign.center,

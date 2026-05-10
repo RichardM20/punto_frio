@@ -102,7 +102,7 @@ class PurchaseDetailSheet extends GetView<PurchaseHistoryController> {
                         return DocumentLineDetailCard(
                           productName: d.productName,
                           metaLine: d.historyDetailMetaLine,
-                          amountCopFormatted: d.subtotal.toCOP,
+                          amountCopFormatted: d.totalCost.toCOP,
                           amountColor: accent,
                         );
                       }, childCount: controller.details.length),

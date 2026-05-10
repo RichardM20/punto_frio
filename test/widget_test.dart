@@ -1,30 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/balance_transfer/widgets/transfer_card.dart';
 
-import 'package:punto_frio_donde_angel/main.dart';
-
+/// Widgets del módulo de transferencias de saldo (ver `PROJECT_CONTEXT.md`).
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('TransferCard muestra cuentas, monto COP y registrado por', (tester) async {
+    final transfer = BalanceTransferRecord(
+      id: '1',
+      userId: 'u',
+      fromAccountId: 'f',
+      toAccountId: 't',
+      amountCop: 50000,
+      performedByName: 'Ana',
+      fromAccountName: 'Banco',
+      toAccountName: 'Caja',
+      note: 'Retiro',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: TransferCard(transfer: transfer)),
+      ),
+    );
+    expect(find.textContaining('Banco -> Caja'), findsOneWidget);
+    expect(find.textContaining(r'$50.000'), findsOneWidget);
+    expect(find.text('Registrado por: Ana'), findsOneWidget);
+    expect(find.textContaining('Nota: Retiro'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('TransferCard sin fecha ni nombres usa ids y etiqueta de fecha', (tester) async {
+    final transfer = BalanceTransferRecord(
+      id: '1',
+      userId: 'u',
+      fromAccountId: 'acc_from',
+      toAccountId: 'acc_to',
+      amountCop: 1,
+      performedByName: 'X',
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: TransferCard(transfer: transfer))),
+    );
+    expect(find.text('Fecha pendiente'), findsOneWidget);
+    expect(find.textContaining('acc_from -> acc_to'), findsOneWidget);
   });
 }

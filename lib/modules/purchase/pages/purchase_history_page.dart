@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 /// Listado de compras del día con detalle en bottom sheet.
@@ -16,46 +17,47 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Column(
-            children: [
-              SummaryBanner(),
-              Expanded(
-                child: Obx(() {
-                  if (controller.isLoading.value) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (controller.purchases.isEmpty) {
-                    return RefreshIndicator(
-                      onRefresh: controller.refreshCurrentDay,
-                      child: ListView(
+      body: ResponsivePageWidth(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LayoutService.formColumnMaxWidth,
+            ),
+            child: Column(
+              children: [
+                SummaryBanner(),
+                Expanded(
+                  child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (controller.purchases.isEmpty) {
+                      return ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: const [
                           SizedBox(height: 120),
-                          Center(child: Text('Sin compras en este día')),
+                          Center(child: Text('Sin compras en este periodo')),
                         ],
+                      );
+                    }
+                    return RefreshIndicator(
+                      onRefresh: controller.loadPurchasesForRange,
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        itemCount: controller.purchases.length,
+                        itemBuilder: (context, index) {
+                          return PurchaseCard(
+                            purchase: controller.purchases[index],
+                            sheetMaxHeight: maxH,
+                          );
+                        },
                       ),
                     );
-                  }
-                  return RefreshIndicator(
-                    onRefresh: controller.refreshCurrentDay,
-                    child: ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(bottom: 16),
-                      itemCount: controller.purchases.length,
-                      itemBuilder: (context, index) {
-                        return PurchaseCard(
-                          purchase: controller.purchases[index],
-                          sheetMaxHeight: maxH,
-                        );
-                      },
-                    ),
-                  );
-                }),
-              ),
-            ],
+                  }),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,0 +1,67 @@
+---
+description: UI reusable, rutas GetX y bindings al crear pantallas
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/**/*.dart
+  - lib/core/utils/**/*.dart
+  - lib/core/routes/**/*.dart
+  - lib/core/bindings.dart
+alwaysApply: false
+---
+
+# Reutilizacion de widgets UI
+
+Antes de implementar o editar UI en `modules/`, valida primero si existe un widget reusable en `lib/core/widgets/` y usalo.
+
+## Nuevas pantallas (rutas y bindings)
+
+Al añadir una pantalla que forme parte de la navegación de la app (GetX), no dejar solo el `Page` en el módulo:
+
+- **`lib/core/routes/app_pages.dart`**: constante en `Routes`, entrada en `AppPages.pages` con `GetPage` (`page`, `binding` y/o `middlewares` siguiendo el mismo criterio que pantallas similares; rutas con argumento tipo `/:id` y helper `static String xxxPath(...)` si aplica).
+- **`lib/core/bindings.dart`**: clase `NombreBinding extends Bindings` con los `Get.lazyPut` / `Get.put` necesarios para los controllers de esa pantalla (y dependencias inyectadas como en otras pantallas del repo). Referenciar ese binding en el `GetPage` correspondiente.
+
+## Checklist obligatorio
+
+- Revisar `lib/core/widgets/widgets.dart` antes de crear campos/botones/listas nuevas.
+- Revisar `lib/core/utils/` antes de crear utilidades repetidas (ej. formato de fecha, parsing, labels).
+- Si existe equivalente, preferirlo sobre widgets base de Flutter.
+- Si no existe equivalente, justificar en el PR/descripcion por que se usa widget nativo.
+- Si un patron se repite en 2+ modulos, extraerlo a `core/widgets`.
+- Si no existe equivalente pero el patron es reutilizable (se usaria en otro modulo), crear widget custom en `lib/core/widgets/` y exportarlo en `widgets.dart`.
+- Si dentro de una pantalla se repiten bloques visuales (tarjetas, accesos rápidos, celdas, filas), identificar ese patrón al crear el componente y modularizarlo en `widgets/` del módulo o en `core/widgets` si es transversal.
+- Todo componente nuevo debe cumplir la sección **«Responsive móvil y web»** más abajo.
+
+## Responsive móvil y web (obligatorio en nuevos módulos y pantallas)
+
+Toda pantalla o flujo de UI nuevo debe comportarse bien en **teléfono**, **tablet** y **navegador** (ventanas estrechas y anchas).
+
+- **Ancho del viewport:** usar `LayoutBuilder` (o `MediaQuery.sizeOf`) para decisiones por ancho; no asumir solo móvil.
+- **Contenedor global:** acotar el cuerpo con `LayoutService.maxContentWidth` + `Align`/`Center` cuando el contenido sea una columna principal (evita filas interminables en monitores ultra anchos). Preferir widgets en `lib/core/widgets/responsive_layout.dart`: **`ResponsivePageWidth`** (padding 16/24 + tope ancho), **`ResponsiveScrollableForm`** (formularios con columna estrecha en vista ancha), **`ResponsiveMaxWidth`** (solo tope ancho, p. ej. si un hijo ya aplica padding horizontal).
+- **Formularios y listas densas:** en vista ancha (`>= LayoutService.wideLayoutBreakpoint`), limitar la columna de inputs con `LayoutService.formColumnMaxWidth` (o patrón equivalente documentado) y centrarla; en móvil usar todo el ancho útil con padding horizontal según ancho (p. ej. `LayoutService.financialAccountsLayoutForWidth` para `horizontalPadding` 16 vs 24).
+- **Scroll:** envolver en `SingleChildScrollView` / `CustomScrollView` cuando el teclado o contenido puedan desbordar (web y móvil).
+- **Evitar:** anchos fijos en píxeles para el layout raíz sin `Flexible`/`Expanded`; diálogos sin `LayoutService.dialogMaxW` cuando ya exista el helper.
+- **Cierre de UI:** probar al menos en un ancho estrecho (p. ej. 360 px), medio (~600) y ancho (1280+ px) (Chrome device toolbar o redimensionar ventana).
+- Si aparece lógica repetible de soporte UI (rangos de fecha, filtros de periodo, mapeos de presentación), extraerla a `utils/` reutilizable (`core/utils` si es transversal, o `modules/<modulo>/utils` si es de dominio).
+- Si hay formato de fecha/hora repetido, centralizarlo en `lib/core/utils/date_format_utils.dart` y reutilizar helpers; evitar `DateFormat(...)` directo en modulos.
+- Antes de cerrar una UI nueva, validar explicitamente: "que widgets custom reutilice", "que widget reusable nuevo se creo (si aplica)", y que **ruta + binding** quedaron registrados si la pantalla es navegable por la app.
+
+## Preferencias del proyecto
+
+- Inputs: preferir `CustomTextField` sobre `TextField`/`TextFormField` ad-hoc.
+- Montos en COP (precio, costo, saldo inicial, transferencia, tramos de pago, descuento en venta, etc.): usar siempre `PriceInputField` en `lib/core/widgets/custom_text_field.dart` (misma escala visual que `CustomTextField`: relleno gris, borde 10, texto al inicio; foco ámbar; `showCurrencyPrefix: false` si el label ya dice COP). Parsear con `extractNumbersOnly` en `lib/core/utils/input_formatters.dart`, no `int.tryParse` directo sobre el texto mostrado.
+- Acciones principales/secundarias: preferir `PrimaryButton` / `OutlinedPrimaryButton`.
+- Selectores compactos: preferir `CustomDropdownHideUnderline`.
+- Mensajes de error/exito: usar `CustomSnackbar`.
+- Confirmaciones y alertas con copy consistente: preferir `CustomAlertDialog` (`lib/core/widgets/custom_alert_dialog.dart`) antes de `AlertDialog` ad-hoc.
+- Fechas/horas en UI: usar helpers de `date_format_utils.dart` en lugar de `DateFormat` inline.
+
+## Ejemplos
+
+- Mal: crear `TextField` con decoracion repetida para formulario de modulo.
+- Bien: usar `CustomTextField(label: ..., controller: ...)`.
+- Mal: usar `FilledButton` manual para accion primaria de formulario.
+- Bien: usar `PrimaryButton(label: ..., icon: ..., onPressed: ...)`.
+- Bien (cuando falta reusable): crear `CustomMultilineTextField` en `core/widgets` si varios modulos necesitan notas/observaciones multilinea.
+- Bien: usar `formatHourAmPm(...)` / `formatShortDateTime(...)` desde `core/utils/date_format_utils.dart` para historial y tarjetas.
+- Mal: `TextField`/`CustomTextField` con `isNumber: true` para un monto COP que deba formatearse como moneda.
+- Bien: `PriceInputField(labelText: 'Monto (COP)', showCurrencyPrefix: false, ...)` y `extractNumbersOnly(controller.text)` al guardar o validar.

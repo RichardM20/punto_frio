@@ -31,6 +31,7 @@ class PurchaseController extends GetxController {
     return sum == totalPurchaseCost;
   }
 
+  /// Quita el tramo de pago en [index] si está en rango.
   void removePurchasePaymentSplit(int index) {
     if (index < 0 || index >= purchasePaymentSplits.length) return;
     purchasePaymentSplits.removeAt(index);
@@ -49,6 +50,7 @@ class PurchaseController extends GetxController {
     purchasePaymentSplits.refresh();
   }
 
+  /// Añade una línea al carrito de compra (presentación fija clima; costo por línea).
   void addProductToPurchase(
     ProductModel product,
     UnitType type,
@@ -77,6 +79,16 @@ class PurchaseController extends GetxController {
   int get totalPurchaseCost =>
       purchaseItems.fold(0, (sum, item) => sum + (item.cost ?? 0));
 
+  /// Limpia el borrador de compra local al cerrar el modal de resumen.
+  ///
+  /// Restablece ítems, tramos de pago y la preferencia de recálculo de precios
+  /// al valor por defecto del flujo (`true`).
+  void clearPurchaseDraft() {
+    purchaseItems.clear();
+    purchasePaymentSplits.clear();
+    applyWeightedRetailPricesOnPurchase.value = true;
+  }
+
   /// Vista previa local de costo/precios por producto (misma regla que el servicio de compra).
   ///
   /// Usa [InventoryController.products] para stock y costo actuales; si un id no está en
@@ -102,6 +114,7 @@ class PurchaseController extends GetxController {
     );
   }
 
+  /// Elimina la línea del carrito en [index].
   void removeItem(int index) {
     final productName = purchaseItems[index].product.name;
     LoggerService.warning(
@@ -169,8 +182,7 @@ class PurchaseController extends GetxController {
         'PurchaseController',
         'Compra completada exitosamente, costo total: $totalPurchaseCost',
       );
-      purchaseItems.clear();
-      purchasePaymentSplits.clear();
+      clearPurchaseDraft();
       Get.back();
       final priceNames = result.recalculatedPriceProductNames;
       final costOnlyNames = result.updatedWeightedCostOnlyProductNames;

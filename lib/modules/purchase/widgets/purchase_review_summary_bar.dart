@@ -8,11 +8,13 @@ import 'package:punto_frio_donde_angel/modules/purchase/widgets/detail_sumary_ca
 class PurchaseReviewSummaryBar extends GetView<PurchaseController> {
   const PurchaseReviewSummaryBar({super.key});
 
+  /// Abre el resumen de compra en bottom sheet.
+  ///
+  /// Nota de flujo: el borrador (ítems, tramos y toggle de precios) se limpia
+  /// desde [PurchaseController.clearPurchaseDraft] al confirmar compra o cuando
+  /// el flujo externo decida reiniciar el estado.
   void _showReviewModal() {
-    Get.bottomSheet(
-      const DetailSumaryCart(),
-      isScrollControlled: true,
-    );
+    Get.bottomSheet(const DetailSumaryCart(), isScrollControlled: true);
   }
 
   @override

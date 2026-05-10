@@ -6,9 +6,13 @@ class AuthController extends GetxController {
   static AuthController get to => Get.find<AuthController>();
 
   final AuthRepository _authRepository;
+  final UserSessionStorageService _userSessionStorageService;
 
-  AuthController({required AuthRepository authRepository})
-    : _authRepository = authRepository;
+  AuthController({
+    required AuthRepository authRepository,
+    required UserSessionStorageService userSessionStorageService,
+  }) : _authRepository = authRepository,
+       _userSessionStorageService = userSessionStorageService;
 
   // Observables para la UI
   final RxBool isLoading = false.obs;
@@ -20,7 +24,13 @@ class AuthController extends GetxController {
   /// Lógica de Inicio de Sesión
   Future<bool> login({required String email, required String password}) async {
     try {
-      if (!isValidLogin(email: email, password: password)) return false;
+      if (!isValidLogin(email: email, password: password)) {
+        CustomSnackbar.showFailure(
+          ValidationFailure('Email y contraseña no válidos'),
+        );
+
+        return false;
+      }
 
       LoggerService.info('AuthController', 'Iniciando sesión para: $email');
       isLoading.value = true;
@@ -80,16 +90,20 @@ class AuthController extends GetxController {
     }
   }
 
-  Future logout() async {
+  /// Cierra sesión en Firebase y limpia dependencias de inventario/ventas del GetX.
+  Future<void> logout() async {
     LoggerService.info('AuthController', 'Cerrando sesión del usuario');
     await _authRepository.logout();
+    _userSessionStorageService.clear();
+    InventoryBinding.clearUserSessionDependencies();
     LoggerService.success('AuthController', 'Sesión cerrada exitosamente');
   }
 
-  // Validaciones simples antes de llamar al repositorio
+  /// Comprueba email y contraseña no vacíos antes de [login].
   bool isValidLogin({required String email, required String password}) =>
       email.isNotEmpty && password.isNotEmpty;
 
+  /// Comprueba nombre, email y contraseña (mín. 6 caracteres) antes de [register].
   bool isValidRegister({
     required String name,
     required String email,

@@ -1,7 +1,9 @@
 Actúa como arquitecto de software experto en Flutter, Dart y Firebase. Proyecto: **inventario productos** (bebidas): inventario en `stockUnits`, precios por clave-valor, ventas/compras con multiplicadores 1 / 6 / 24.
 
-**Normas de arquitectura y carpetas (obligatorio seguir):** `docs/ARCHITECTURE.md` — capas Controller → Repository → Service, uso de `core/`, checklist para nuevos módulos, límites orientativos de líneas por `.dart`, `///`, `.toCOP`, `fromFirestore`.
+**Normas de arquitectura y carpetas (obligatorio seguir):** `docs/ARCHITECTURE.md` — capas Controller → Repository → Service, uso de `core/`, checklist para **nuevos módulos** y **cierre de módulo** (tests con `flutter test`, `fake_cloud_firestore` donde haya transacciones Firestore, actualización de `PROJECT_CONTEXT.md` y docs de reglas si aplica), límites orientativos de líneas por `.dart`, `///`, `.toCOP`, `fromFirestore`.
 
-**Estado del producto, backlog y contexto funcional:** `PROJECT_CONTEXT.md` en la raíz. Actualízalo cuando cambie alcance, features o prioridades (incluye anulación de ventas, deudas/fiados, reportes, errores según el cambio).
+**Estado del producto, backlog y contexto funcional:** `PROJECT_CONTEXT.md` en la raíz. Actualízalo cuando cambie alcance, features o prioridades (incluye anulación de ventas, evolutivo de fiados/deudas, reportes, errores según el cambio).
 
 **Reglas operativas:** no usar Firebase directo en controllers; documentar stock y transacciones en `///` donde toques servicios/repos/modelos/controllers.
+
+**UI/UX responsive:** nuevas pantallas y módulos deben funcionar en móvil y web (anchos variables): `LayoutService` (`maxContentWidth`, `formColumnMaxWidth`, breakpoints), `LayoutBuilder` y checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc` (*Responsive móvil y web*); resumen en `docs/ARCHITECTURE.md` (carpeta `core/` y checklist *Nuevo módulo*).

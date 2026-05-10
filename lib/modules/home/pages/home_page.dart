@@ -10,6 +10,7 @@ class HomePage extends GetView<HomeController> {
   Widget build(BuildContext context) {
     final List<Widget> screens = [
       const InventoryPage(),
+      const ProductsPage(),
       const SalesPage(),
       const PurchasePage(),
     ];
@@ -42,6 +43,7 @@ class HomePage extends GetView<HomeController> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const LoggedUserIndicator.mobileBar(),
+
                   HomeBottomNavigationBar(
                     currentIndex: controller.currentIndex.value,
                     onTap: controller.changeIndex,

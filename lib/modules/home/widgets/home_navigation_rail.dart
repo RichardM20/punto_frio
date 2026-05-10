@@ -27,12 +27,14 @@ class HomeNavigationRail extends StatelessWidget {
       labelType: NavigationRailLabelType.all,
       destinations: [
         for (final d in kHomeNavDestinations)
-          NavigationRailDestination(
-            icon: Icon(d.icon),
-            label: Text(d.label),
-          ),
+          NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
       ],
-      trailing: const LoggedUserIndicator.rail(),
+      trailing: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: const LoggedUserIndicator.rail(),
+      ),
+
+      trailingAtBottom: true,
     );
   }
 }

@@ -282,7 +282,7 @@ class CardInventoryProduct extends StatelessWidget {
           children: [
             const SizedBox(height: 22),
             Tooltip(
-              message: 'Precio al caliente',
+              message: 'Precio Caliente',
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(

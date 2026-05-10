@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/modules.dart';
 import 'core/core.dart';
 import 'firebase_options.dart';
 
@@ -11,7 +13,20 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   configureWebUrlStrategy();
   await initializeDateFormatting('es');
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final packageInfo = await PackageInfo.fromPlatform();
+  configureFirestoreCollectionNamesForApp(
+    nativePackageName: packageInfo.packageName,
+  );
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.firebaseOptionsForNativePackage(
+      packageInfo.packageName,
+    ),
+  );
+
+  // Carga la sesión del usuario y las preferencias
+  await PreferencesStorage.instance.loadFromStorage();
+  await UserSessionStorageService.instance.loadFromStorage();
+  // Inicializa el servicio de autenticación
   Get.put(AuthFirebaseService(), permanent: true);
 
   runApp(const MyApp());
@@ -32,12 +47,27 @@ class MyApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('es'),
-        Locale('en'),
-      ],
+      supportedLocales: const [Locale('es'), Locale('en')],
+      defaultTransition: Transition.cupertino,
       theme: ThemeData(
+        chipTheme: ChipThemeData(
+          shape: quickActionChipShape,
+          selectedColor: Colors.indigo,
+        ),
         primarySwatch: Colors.blue,
+        primaryColor: Colors.indigo,
+        colorScheme: ColorScheme(
+          brightness: Brightness.light,
+          primary: Colors.indigo,
+          onPrimary: Colors.white,
+          secondary: Colors.indigoAccent,
+          onSecondary: Colors.white,
+          error: Colors.red,
+          onError: Colors.white,
+          surface: Colors.white,
+          onSurface: Colors.black,
+          surfaceContainerHighest: Colors.grey.shade400,
+        ),
         useMaterial3: true,
         scaffoldBackgroundColor: Colors.white,
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -58,6 +88,7 @@ class MyApp extends StatelessWidget {
       ),
       getPages: AppPages.pages,
       initialRoute: Routes.LOGIN,
+      unknownRoute: GetPage(name: Routes.LOGIN, page: () => LoginPage()),
       initialBinding: MainBindings(),
     );
   }

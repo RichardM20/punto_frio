@@ -13,17 +13,10 @@ class InventoryPage extends GetView<InventoryController> {
         title: const Text('Inventario de Cervezas'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.low_priority),
-            onPressed: () {
-              // Aquí filtraremos visualmente los de bajo stock
-              controller.filterProductsByStock();
-            },
-          ),
-          IconButton(
             icon: const Icon(Icons.logout_outlined, color: Colors.red),
             onPressed: () async {
               await AuthController.to.logout();
-              Get.offAndToNamed(Routes.LOGIN);
+              Get.offAllNamed(Routes.LOGIN);
             },
           ),
         ],
@@ -33,49 +26,34 @@ class InventoryPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const FinancialAccountsSection(),
+
           Expanded(
-            child: Obx(() {
-              final products = controller.filteredProducts.isEmpty
-                  ? controller.products
-                  : controller.filteredProducts;
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (products.isEmpty) {
-                return const Center(
-                  child: Text('No hay productos registrados aún.'),
-                );
-              }
-
-              return SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 100),
-                physics: const ClampingScrollPhysics(),
-                child: Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.center,
-                  children: products.map((product) {
-                    return SizedBox(
-                      width: LayoutService.inventoryMobileCardMaxWidth,
-                      child: CardInventoryProduct(
-                        product: product,
-                        expandInGridCell: false,
-                      ),
-                    );
-                  }).toList(),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: SingleChildScrollView(
+                child: InventoryQuickActionsSection(
+                  actions: [
+                    InventoryQuickActionItem(
+                      label: 'Deudores',
+                      icon: Icons.receipt_long,
+                      onTap: () => Get.toNamed(Routes.DEBTS),
+                    ),
+                    InventoryQuickActionItem(
+                      label: 'Proveedores',
+                      icon: Icons.storefront_outlined,
+                      onTap: () => Get.toNamed(Routes.SUPPLIERS),
+                    ),
+                    InventoryQuickActionItem(
+                      label: 'Gastos',
+                      icon: Icons.payments_outlined,
+                      onTap: () => Get.toNamed(Routes.OPERATIONAL_EXPENSES),
+                    ),
+                  ],
                 ),
-              );
-            }),
+              ),
+            ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Get.toNamed(Routes.PRODUCTFORMPAGE);
-        },
-        label: const Text('Nueva Cerveza'),
-        icon: const Icon(Icons.add),
       ),
     );
   }

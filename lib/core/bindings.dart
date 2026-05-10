@@ -7,7 +7,13 @@ class MainBindings extends Bindings {
   @override
   void dependencies() {
     // Proveemos servicios de acceso a datos, repositorios y controlador raíz.
-    Get.lazyPut(() => AuthRepository(authService: Get.find()), fenix: true);
+    Get.lazyPut(
+      () => AuthRepository(
+        authService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
 
     Get.lazyPut(() => StockMovementService(), fenix: true);
     Get.lazyPut(() => FirebaseService(), fenix: true);
@@ -33,43 +39,111 @@ class MainBindings extends Bindings {
       () => FinancialFirestoreService(firebaseService: Get.find()),
       fenix: true,
     );
+    Get.lazyPut(
+      () => DebtFirestoreService(
+        firebaseService: Get.find(),
+        stockMovementService: Get.find(),
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => OperationalExpenseFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
 
-    Get.put(AuthController(authRepository: Get.find()), permanent: true);
+    Get.put(
+      AuthController(
+        authRepository: Get.find(),
+        userSessionStorageService: UserSessionStorageService.instance,
+      ),
+      permanent: true,
+    );
   }
 }
 
 class InventoryBinding extends Bindings {
+  /// Elimina dependencias ligadas al usuario autenticado actual para evitar
+  /// reusar estado o factories (fenix) al iniciar sesión con otra cuenta.
+  static void clearUserSessionDependencies() {
+    _deleteIfPreparedOrRegistered<InventoryController>();
+    _deleteIfPreparedOrRegistered<SalesController>();
+    _deleteIfPreparedOrRegistered<HistoryController>();
+    _deleteIfPreparedOrRegistered<PurchaseController>();
+    _deleteIfPreparedOrRegistered<PurchaseHistoryController>();
+    _deleteIfPreparedOrRegistered<FinancialAccountsController>();
+    _deleteIfPreparedOrRegistered<BalanceTransferController>();
+    _deleteIfPreparedOrRegistered<BalanceTransferHistoryController>();
+    _deleteIfPreparedOrRegistered<AccountBalanceCreditController>();
+    _deleteIfPreparedOrRegistered<AccountBalanceCreditHistoryController>();
+    _deleteIfPreparedOrRegistered<HomeController>();
+
+    _deleteIfPreparedOrRegistered<ProductRepository>();
+    _deleteIfPreparedOrRegistered<SalesRepository>();
+    _deleteIfPreparedOrRegistered<PurchaseRepository>();
+    _deleteIfPreparedOrRegistered<FinancialRepository>();
+    _deleteIfPreparedOrRegistered<DebtRepository>();
+    _deleteIfPreparedOrRegistered<OperationalExpenseRepository>();
+    _deleteIfPreparedOrRegistered<DebtsController>();
+    _deleteIfPreparedOrRegistered<CreateDebtController>();
+    _deleteIfPreparedOrRegistered<DebtDetailController>();
+    _deleteIfPreparedOrRegistered<SuppliersController>();
+    _deleteIfPreparedOrRegistered<CreateSupplierController>();
+    _deleteIfPreparedOrRegistered<SupplierDetailController>();
+    _deleteIfPreparedOrRegistered<OperationalExpensesListController>();
+    _deleteIfPreparedOrRegistered<RegisterOperationalExpenseController>();
+  }
+
+  static void _deleteIfPreparedOrRegistered<T>() {
+    if (Get.isRegistered<T>() || Get.isPrepared<T>()) {
+      Get.delete<T>(force: true);
+    }
+  }
+
   @override
   void dependencies() {
-    //Se obtienen los datos del usuario desde firebase.
-    final authService = Get.find<AuthFirebaseService>();
-    final userId = authService.currentUser?.uid ?? '';
-    final userName = authService.currentUser?.displayName ?? '';
+    // Garantiza que cada login construya repos/controladores con el usuario
+    // actual y no con factories residuales de una sesión anterior.
+    clearUserSessionDependencies();
 
     Get.lazyPut(
-      () => ProductRepository(productService: Get.find(), userId: userId),
+      () => ProductRepository(
+        productService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
       fenix: true,
     );
     Get.lazyPut(
       () => SalesRepository(
         salesService: Get.find(),
-        userId: userId,
-        userName: userName,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
     Get.lazyPut(
       () => PurchaseRepository(
         purchaseService: Get.find(),
-        userId: userId,
-        userName: userName,
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
     Get.lazyPut(
       () => FinancialRepository(
         service: Get.find(),
-        userId: userId,
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => DebtRepository(
+        debtFirestoreService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => OperationalExpenseRepository(
+        service: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
     );
@@ -88,6 +162,191 @@ class InventoryBinding extends Bindings {
     Get.lazyPut(
       () => PurchaseHistoryController(repository: Get.find()),
       fenix: true,
+    );
+    Get.lazyPut(() => DebtsController(repository: Get.find()), fenix: true);
+    Get.lazyPut(() => SuppliersController(repository: Get.find()), fenix: true);
+  }
+}
+
+/// Dependencias para [DebtorDebtsPage] (fiados de un deudor; puede abrirse sin pasar por [DebtsPage]).
+class DebtorDebtsBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDebtDependencies();
+    if (!Get.isRegistered<DebtsController>()) {
+      Get.lazyPut(() => DebtsController(repository: Get.find()), fenix: true);
+    }
+  }
+}
+
+/// Dependencias para [CreateDebtPage] (puede abrirse sin pasar por el home).
+class CreateDebtBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDebtDependencies();
+    Get.lazyPut(
+      () => CreateDebtController(
+        debtRepository: Get.find(),
+        preselectedDebtorId: Get.parameters['debtorId'],
+      ),
+    );
+  }
+}
+
+/// Dependencias para [DebtDetailPage].
+class DebtDetailBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDebtDependencies();
+    Get.lazyPut(
+      () => DebtDetailController(
+        debtId: Get.parameters['debtId'] ?? '',
+        repository: Get.find(),
+      ),
+    );
+  }
+}
+
+void _ensureDebtDependencies() {
+  _ensureFinancialDependenciesForBalanceTransfer();
+  if (!Get.isRegistered<DebtRepository>()) {
+    Get.lazyPut(
+      () => DebtRepository(
+        debtFirestoreService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+}
+
+void _ensureSupplierDependencies() {
+  if (!Get.isRegistered<OperationalExpenseRepository>()) {
+    Get.lazyPut(
+      () => OperationalExpenseRepository(
+        service: Get.find<OperationalExpenseFirestoreService>(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [SuppliersPage].
+class SuppliersBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(() => SuppliersController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [CreateSupplierPage].
+class CreateSupplierBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(
+      () => CreateSupplierController(repository: Get.find()),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [OperationalExpensesPage].
+class OperationalExpensesBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    Get.lazyPut(
+      () => OperationalExpensesListController(repository: Get.find()),
+    );
+  }
+}
+
+/// Dependencias para [RegisterOperationalExpenseSheet] / alta de gasto.
+class RegisterOperationalExpenseBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => RegisterOperationalExpenseController(repository: Get.find()),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [SupplierDetailPage].
+class SupplierDetailBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => SupplierDetailController(
+        supplierId: Get.parameters['supplierId'] ?? '',
+        repository: Get.find(),
+      ),
+    );
+  }
+}
+
+/// Dependencias para [BalanceTransferPage].
+///
+/// Garantiza [FinancialRepository] y [FinancialAccountsController] si la ruta se
+/// abre sin haber pasado por [InventoryBinding] (p. ej. deep-link autenticado).
+class BalanceTransferBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(() => BalanceTransferController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [BalanceTransferHistoryPage].
+class BalanceTransferHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(() => BalanceTransferHistoryController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [AccountBalanceCreditPage].
+class AccountBalanceCreditBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(() => AccountBalanceCreditController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [AccountBalanceCreditHistoryPage].
+class AccountBalanceCreditHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => AccountBalanceCreditHistoryController(repository: Get.find()),
+    );
+  }
+}
+
+void _ensureFinancialDependenciesForBalanceTransfer() {
+  if (!Get.isRegistered<FinancialRepository>()) {
+    Get.lazyPut(
+      () => FinancialRepository(
+        service: Get.find<FinancialFirestoreService>(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<FinancialAccountsController>()) {
+    Get.put(
+      FinancialAccountsController(repository: Get.find()),
+      permanent: true,
     );
   }
 }

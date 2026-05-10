@@ -34,6 +34,9 @@ class SalesController extends GetxController {
   /// Campo de texto del descuento; se sincroniza con [discountAmount] en [updateDiscount].
   final TextEditingController discountController = TextEditingController();
 
+  /// Texto de búsqueda activo para filtrar productos por nombre en ventas.
+  final RxString productSearchQuery = ''.obs;
+
   /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
   final RxBool isProcessing = false.obs;
 
@@ -150,10 +153,27 @@ class SalesController extends GetxController {
   /// Monto final a cobrar: [subtotalBeforeDiscount] menos [effectiveDiscount].
   int get total => subtotalBeforeDiscount - effectiveDiscount;
 
+  /// Actualiza el texto de búsqueda para ubicar productos en la grilla de ventas.
+  void updateProductSearchQuery(String query) {
+    productSearchQuery.value = query.trim().toLowerCase();
+  }
+
+  /// Filtra y ordena alfabéticamente (A-Z) los [source] para la UI de ventas.
+  List<ProductModel> filterProductsForSale(List<ProductModel> source) {
+    final query = productSearchQuery.value;
+    final filtered = query.isEmpty
+        ? source
+        : source.where((p) => p.name.toLowerCase().contains(query)).toList();
+    filtered.sort(
+      (a, b) =>
+          a.name.trim().toLowerCase().compareTo(b.name.trim().toLowerCase()),
+    );
+    return filtered;
+  }
+
   /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
   void updateDiscount(String rawValue) {
-    final normalized = rawValue.replaceAll(RegExp(r'[^0-9]'), '');
-    final parsed = int.tryParse(normalized) ?? 0;
+    final parsed = extractNumbersOnly(rawValue) ?? 0;
     discountAmount.value = parsed;
     _capDiscountToSubtotal();
     _syncDiscountInput();
@@ -171,19 +191,19 @@ class SalesController extends GetxController {
     final subtotal = subtotalBeforeDiscount;
     if (discountAmount.value > subtotal) {
       discountAmount.value = subtotal;
+      _syncDiscountInput();
     }
   }
 
   void _syncDiscountInput() {
-    final expected = discountAmount.value == 0
-        ? ''
-        : discountAmount.value.toString();
-    if (discountController.text != expected) {
-      discountController.value = TextEditingValue(
-        text: expected,
-        selection: TextSelection.collapsed(offset: expected.length),
-      );
-    }
+    final v = discountAmount.value;
+    final fromField = extractNumbersOnly(discountController.text) ?? 0;
+    if (fromField == v) return;
+    final expected = v == 0 ? '' : v.toString();
+    discountController.value = TextEditingValue(
+      text: expected,
+      selection: TextSelection.collapsed(offset: expected.length),
+    );
   }
 
   /// Persiste la venta y delega al repositorio el descuento de inventario.
@@ -259,6 +279,7 @@ class SalesController extends GetxController {
     }
   }
 
+  /// Libera [discountController] al destruir el controlador.
   @override
   void onClose() {
     discountController.dispose();

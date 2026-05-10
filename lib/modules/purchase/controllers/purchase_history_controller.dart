@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -11,12 +12,12 @@ class PurchaseHistoryController extends GetxController {
 
   PurchaseHistoryController({required PurchaseRepository repository})
     : _repository = repository,
-      filterDay = Rx<DateTime>(_dateOnly(DateTime.now()));
+      selectedRange = Rx<DateTimeRange>(initialDayRange());
 
   final PurchaseRepository _repository;
 
-  /// Día calendario seleccionado para filtrar (UI: header / date picker).
-  final Rx<DateTime> filterDay;
+  /// Rango activo **[inicio, fin)** para historial (compatible con [PeriodSelector]).
+  final Rx<DateTimeRange> selectedRange;
 
   final RxList<PurchaseModel> purchases = <PurchaseModel>[].obs;
   final RxList<PurchaseDetailModel> details = <PurchaseDetailModel>[].obs;
@@ -24,8 +25,7 @@ class PurchaseHistoryController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxBool isDetailLoading = false.obs;
 
-  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-
+  /// Carga compras del día actual al iniciar el controlador.
   @override
   void onInit() {
     super.onInit();
@@ -33,21 +33,23 @@ class PurchaseHistoryController extends GetxController {
       'PurchaseHistoryController',
       'Inicializando historial de compras',
     );
-    loadPurchasesForDay();
+    loadPurchasesForRange();
   }
 
-  /// Recarga compras del día indicado (hora local; solo usan año/mes/día).
+  /// Recarga compras del rango activo o del [range] recibido.
   ///
-  /// Sin [day], usa y mantiene [filterDay] actual.
-  Future<void> loadPurchasesForDay({DateTime? day}) async {
-    final normalized = day != null ? _dateOnly(day) : filterDay.value;
-    filterDay.value = normalized;
+  /// Convención: [DateTimeRange.end] es exclusivo para consultas Firestore.
+  Future<void> loadPurchasesForRange({DateTimeRange? range}) async {
+    selectedRange.value = range ?? selectedRange.value;
     isLoading.value = true;
     try {
-      purchases.value = await _repository.getPurchases(onDate: normalized);
+      purchases.value = await _repository.getPurchases(
+        startInclusive: selectedRange.value.start,
+        endExclusive: selectedRange.value.end,
+      );
       LoggerService.success(
         'PurchaseHistoryController',
-        'Compras cargadas: ${purchases.length} (día ${filterDay.value})',
+        'Compras cargadas: ${purchases.length} (rango ${selectedRange.value.start} - ${selectedRange.value.end})',
       );
     } catch (e) {
       LoggerService.error(
@@ -61,9 +63,7 @@ class PurchaseHistoryController extends GetxController {
     }
   }
 
-  /// Recarga el mismo día que la última consulta (pull-to-refresh).
-  Future<void> refreshCurrentDay() => loadPurchasesForDay();
-
+  /// Suma de [PurchaseModel.totalCost] del listado del rango cargado.
   int get dailyTotal =>
       purchases.fold(0, (sum, purchase) => sum + purchase.totalCost);
 
@@ -98,6 +98,7 @@ class PurchaseHistoryController extends GetxController {
     }
   }
 
+  /// Vacía detalle y tramos al cerrar el bottom sheet de compra.
   void clearDetails() {
     details.clear();
     paymentSplits.clear();

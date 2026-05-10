@@ -97,7 +97,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   /// Si cambia el texto del costo por caja o de cualquier % de margen bruto, vacía la matriz de precios.
   ///
-  /// Usa comparación por **string** (no solo `int` parseado). Listeners + [CustomTextField.onChanged]
+  /// Usa comparación por **string** (no solo `int` parseado). Listeners + [PriceInputField.onChanged]
   /// en [ProductFormPageDetail] para cubrir IME y distintas plataformas.
   void _onEconomicsInputsChanged() {
     final cost = _costPerBoxCtrl.text;
@@ -171,18 +171,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
     // Extrae los valores de los controladores de precios y los convierte a un Mapa de enteros
     final Map<String, int> pricesMap = {};
     _priceControllers.forEach((key, ctrl) {
-      pricesMap[key] = int.tryParse(ctrl.text) ?? 0;
+      pricesMap[key] = extractNumbersOnly(ctrl.text) ?? 0;
     });
 
     // Crea la instancia del modelo con la información recolectada
     final newProduct = ProductModel(
-      id:
-          widget.product?.id ??
-          '', // Si es edición, conserva el ID de Firebase
+      id: widget.product?.id ?? '', // Si es edición, conserva el ID de Firebase
       name: _nameCtrl.text.trim(),
       stockUnits: int.parse(_stockCtrl.text),
       minimumThreshold: int.parse(_minimumThresholdCtrl.text),
-      costPerBoxCOP: int.tryParse(_costPerBoxCtrl.text.trim()) ?? 0,
+      costPerBoxCOP: extractNumbersOnly(_costPerBoxCtrl.text) ?? 0,
       targetMarginPercentAmbient:
           int.tryParse(_marginAmbientCtrl.text.trim()) ?? 0,
       targetMarginPercentCold: int.tryParse(_marginColdCtrl.text.trim()) ?? 0,
