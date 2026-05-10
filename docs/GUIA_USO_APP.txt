@@ -168,8 +168,9 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 5.1  En la pantalla de ventas, toca el ícono de historial (reloj o lista) en
      la barra superior.
 
-5.2  Verás las ventas del día seleccionado. Puedes cambiar el día con el
-     selector de fecha.
+5.2  Verás las ventas del periodo elegido (día, semana o mes) y el total de ese
+     periodo. Usa las pastillas Día / Semana / Mes, las flechas o toca el rango
+     en modo Día para abrir el calendario y cambiar de periodo.
 
 5.3  Toca una venta para ver el detalle: productos, cantidades, presentación,
      temperatura, impacto en inventario y cómo se cobró.
@@ -217,7 +218,8 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 7.1  En la pantalla "Registrar Compra", toca el ícono de historial en la barra
      superior.
 
-7.2  Elige el día si aplica y revisa las compras registradas.
+7.2  Elige el periodo (día, semana o mes) como en el historial de ventas y
+     revisa las compras registradas y el total de ese periodo.
 
 7.3  Abre una compra para ver líneas de detalle y cómo se pagó.
 

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -8,19 +9,17 @@ class HistoryController extends GetxController {
 
   HistoryController({required SalesRepository repository})
     : _repository = repository,
-      filterDay = Rx<DateTime>(_dateOnly(DateTime.now()));
+      selectedRange = Rx<DateTimeRange>(initialDayRange());
 
   final SalesRepository _repository;
 
-  /// Día calendario seleccionado para filtrar (UI: header / date picker).
-  final Rx<DateTime> filterDay;
+  /// Rango activo **[inicio, fin)** para historial (compatible con [PeriodSelector]).
+  final Rx<DateTimeRange> selectedRange;
 
   final RxList<SaleModel> sales = <SaleModel>[].obs;
   final RxList<SaleDetailModel> details = <SaleDetailModel>[].obs;
   final RxList<PaymentSplit> paymentSplits = <PaymentSplit>[].obs;
   final RxBool isLoading = true.obs;
-
-  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// Carga ventas del día actual al iniciar el controlador.
   @override
@@ -30,19 +29,23 @@ class HistoryController extends GetxController {
       'HistoryController',
       'Inicializando controlador de historial de ventas',
     );
-    loadSalesForDay();
+    loadSalesForRange();
   }
 
-  /// Carga ventas del día indicado; sin [day] usa [filterDay] actual.
-  Future<void> loadSalesForDay({DateTime? day}) async {
-    final normalized = day != null ? _dateOnly(day) : filterDay.value;
-    filterDay.value = normalized;
+  /// Carga ventas del rango activo o del [range] recibido.
+  ///
+  /// Convención: [DateTimeRange.end] es exclusivo para consultas Firestore.
+  Future<void> loadSalesForRange({DateTimeRange? range}) async {
+    selectedRange.value = range ?? selectedRange.value;
     isLoading.value = true;
     try {
-      sales.value = await _repository.getSales(onDate: normalized);
+      sales.value = await _repository.getSales(
+        startInclusive: selectedRange.value.start,
+        endExclusive: selectedRange.value.end,
+      );
       LoggerService.success(
         'HistoryController',
-        'Ventas cargadas: ${sales.length} (día ${filterDay.value})',
+        'Ventas cargadas: ${sales.length} (rango ${selectedRange.value.start} - ${selectedRange.value.end})',
       );
     } catch (e) {
       LoggerService.error('HistoryController', 'Error cargando ventas', e);
@@ -52,10 +55,7 @@ class HistoryController extends GetxController {
     }
   }
 
-  /// Recarga el día seleccionado (pull-to-refresh).
-  Future<void> refreshCurrentDay() => loadSalesForDay();
-
-  /// Suma de [SaleModel.totalFinal] del listado del día cargado.
+  /// Suma de [SaleModel.totalFinal] del listado del rango cargado.
   int get dailyTotal => sales.fold(0, (sum, sale) => sum + sale.totalFinal);
 
   /// Carga líneas de detalle y tramos de pago (subcolección o fallback desde [sale]).

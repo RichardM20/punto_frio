@@ -148,38 +148,42 @@ class SalesFirestoreService {
     }
   }
 
-  /// Ventas ordenadas por `date` descendente; mismo criterio que [PurchaseFirestoreService.getPurchases].
+  /// Obtiene ventas del usuario en [collectionNameSales] dentro del rango de fechas del servidor
+  /// (`date`).
+  ///
+  /// **Filtro:** `user_id` = [userId] y `date` en **[startInclusive, endExclusive)** (fin exclusivo),
+  /// alineado con [PeriodSelector.onPeriodChanged], que devuelve inicio a medianoche del primer día
+  /// y fin como medianoche del día **siguiente** al último día del periodo (mismo criterio que
+  /// [PurchaseFirestoreService.getPurchases]).
+  ///
+  /// **Orden:** `date` descendente (más recientes primero).
   ///
   /// Parámetros:
-  /// [onDate] - Si es **null**, devuelve **todas** las ventas. Si está definido, filtra al **día
-  /// calendario** local (desde 00:00 hasta antes del día siguiente).
+  /// - [startInclusive] - Inclusivo; típicamente medianoche local del ancla del periodo.
+  /// - [endExclusive] - **Exclusivo**; mismo límite superior que el widget de periodo.
+  /// - [userId] - Propietario del inventario / ventas.
   ///
-  /// Retorna: Lista de mapas con campos del documento más `'id'`. Los timestamps `date` llegan
-  /// como [Timestamp] de Firestore.
+  /// Retorna: Lista de mapas (`data()` del doc + clave `'id'`). El campo `date` llega como [Timestamp].
   ///
-  /// Lanza [AppFailure] mapeado si falla la consulta.
+  /// Lanza [AppFailure] mapeado si falla la consulta (red, permisos, índice faltante).
   ///
-  /// Nota: El filtro por día puede requerir índice compuesto `date` + `orderBy` en consola Firebase.
+  /// Nota: puede requerirse índice compuesto en Firebase (`user_id` + `date` + `orderBy`) si la consola lo indica.
   Future<List<Map<String, dynamic>>> getSales({
-    DateTime? onDate,
+    required DateTime startInclusive,
+    required DateTime endExclusive,
     required String userId,
   }) async {
     try {
-      final col = _firebaseService.firestore.collection(collectionNameSales);
-      final base = col.where('user_id', isEqualTo: userId);
-      late final QuerySnapshot<Map<String, dynamic>> snapshot;
-
-      if (onDate == null) {
-        snapshot = await base.orderBy('date', descending: true).get();
-      } else {
-        final start = DateTime(onDate.year, onDate.month, onDate.day);
-        final end = start.add(const Duration(days: 1));
-        snapshot = await base
-            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where('date', isLessThan: Timestamp.fromDate(end))
-            .orderBy('date', descending: true)
-            .get();
-      }
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameSales)
+          .where('user_id', isEqualTo: userId)
+          .where(
+            'date',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startInclusive),
+          )
+          .where('date', isLessThan: Timestamp.fromDate(endExclusive))
+          .orderBy('date', descending: true)
+          .get();
 
       return snapshot.docs.map((doc) {
         return <String, dynamic>{...doc.data(), 'id': doc.id};

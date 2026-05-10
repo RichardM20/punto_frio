@@ -44,9 +44,13 @@ class PurchaseRepository {
   /// Retorna: Lista mapeada con [PurchaseModel.fromFirestore] (cada mapa incluye `id`).
   ///
   /// Lanza: Repropaga errores del servicio ([AppFailure]).
-  Future<List<PurchaseModel>> getPurchases({DateTime? onDate}) async {
+  Future<List<PurchaseModel>> getPurchases({
+    required DateTime startInclusive,
+    required DateTime endExclusive,
+  }) async {
     final raw = await _purchaseService.getPurchases(
-      onDate: onDate,
+      startInclusive: startInclusive,
+      endExclusive: endExclusive,
       userId: _userSessionStorage.userId,
     );
     return raw.map(PurchaseModel.fromFirestore).toList();

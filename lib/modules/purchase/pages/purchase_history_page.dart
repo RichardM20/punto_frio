@@ -32,19 +32,16 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (controller.purchases.isEmpty) {
-                      return RefreshIndicator(
-                        onRefresh: controller.refreshCurrentDay,
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: const [
-                            SizedBox(height: 120),
-                            Center(child: Text('Sin compras en este día')),
-                          ],
-                        ),
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(height: 120),
+                          Center(child: Text('Sin compras en este periodo')),
+                        ],
                       );
                     }
                     return RefreshIndicator(
-                      onRefresh: controller.refreshCurrentDay,
+                      onRefresh: controller.loadPurchasesForRange,
                       child: ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.only(bottom: 16),

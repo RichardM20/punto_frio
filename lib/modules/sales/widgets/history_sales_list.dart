@@ -13,20 +13,17 @@ class HistorySalesList extends GetView<HistoryController> {
         return const Center(child: CircularProgressIndicator());
       }
       if (controller.sales.isEmpty) {
-        return RefreshIndicator(
-          onRefresh: controller.refreshCurrentDay,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              SizedBox(height: 120),
-              Center(child: Text('Sin ventas en este día')),
-            ],
-          ),
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            SizedBox(height: 120),
+            Center(child: Text('Sin ventas en este periodo')),
+          ],
         );
       }
 
       return RefreshIndicator(
-        onRefresh: controller.refreshCurrentDay,
+        onRefresh: controller.loadSalesForRange,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 16),

@@ -20,9 +20,14 @@ class SalesRepository {
   /// Ventas ordenadas por fecha descendente como [SaleModel].
   ///
   /// [onDate] **null** = todas las ventas; un día = solo ese día calendario local.
-  Future<List<SaleModel>> getSales({DateTime? onDate}) async {
+  /// [startInclusive] / [endExclusive] = rango **[inicio, fin)** para filtros por periodo.
+  Future<List<SaleModel>> getSales({
+    required DateTime startInclusive,
+    required DateTime endExclusive,
+  }) async {
     final raw = await _salesService.getSales(
-      onDate: onDate,
+      startInclusive: startInclusive,
+      endExclusive: endExclusive,
       userId: _userSessionStorage.userId,
     );
     return raw.map(SaleModel.fromFirestore).toList();

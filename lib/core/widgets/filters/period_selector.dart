@@ -130,6 +130,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       _selectedPeriod = PeriodFilter.day;
       _selectedRange = DateTimeRange(start: picked, end: picked);
       callCallbackRange(_selectedRange);
+      setState(() {});
     }
   }
 

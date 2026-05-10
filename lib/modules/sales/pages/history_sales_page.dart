@@ -17,6 +17,7 @@ class HistoryPage extends GetView<HistoryController> {
               maxWidth: LayoutService.formColumnMaxWidth,
             ),
             child: const Column(
+              spacing: 12,
               children: [
                 HistoryDailySummaryBanner(),
                 Expanded(child: HistorySalesList()),

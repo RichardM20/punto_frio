@@ -4,7 +4,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 7 de mayo de 2026.
+**Última revisión:** 10 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -167,6 +167,19 @@ Y en la página:
 `onDaySelected: (day) => controller.changePeriod(PeriodFilter.day, DateTimeRange(start: day, end: day))`
 
 Estado funcional y reglas de negocio históricas frente al roadmap: [`ROADMAP_OPERATIONAL_EXPENSES.md`](ROADMAP_OPERATIONAL_EXPENSES.md).
+
+### Historial comercial (`sales` / `purchases`): `PeriodSelector` + rango en Firestore
+
+Las pantallas **Historial de ventas** (`HistoryPage`, módulo `sales/`) e **Historial de compras** (`PurchaseHistoryPage`, módulo `purchase/`) reutilizan el mismo widget **`PeriodSelector`** (`lib/core/widgets/filters/period_selector.dart`). El callback **`onPeriodChanged`** recibe un **`DateTimeRange`** cuyo **`end`** es **exclusivo** (medianoche del día siguiente al último día del periodo), alineado con **`initialDayRange()`** (`lib/core/utils/periods/supplier_period_range_utils.dart`).
+
+| Pieza | Ubicación | Rol |
+|-------|-----------|-----|
+| UI periodo + total | `HistoryDailySummaryBanner`, `SummaryBanner` | `PeriodSelector` + total COP del listado cargado (suma de `total_final` / `total_cost` según módulo). |
+| Controllers | `HistoryController`, `PurchaseHistoryController` | **`selectedRange`** (`Rx<DateTimeRange>`); **`loadSalesForRange`** / **`loadPurchasesForRange`** (y wrappers **`loadSalesForDay`** / **`loadPurchasesForDay`** si se necesita un día calendario explícito). |
+| Repositorio | `SalesRepository.getSales`, `PurchaseRepository.getPurchases` | Parámetros **`startInclusive`**, **`endExclusive`**; inyectan `userId` de sesión hacia el servicio. |
+| Servicio | `SalesFirestoreService.getSales`, `PurchaseFirestoreService.getPurchases` | Query: `user_id`, `date` ∈ **[startInclusive, endExclusive)**, `orderBy('date', descending: true)`. |
+
+**Índices Firestore:** al combinar `where` en `date` con `orderBy`, la consola puede pedir un índice compuesto (`user_id` + `date`).
 
 ---
 
