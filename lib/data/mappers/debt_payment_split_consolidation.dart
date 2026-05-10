@@ -1,4 +1,4 @@
-import 'package:punto_frio_donde_angel/data/models/payment_split.dart';
+import 'package:punto_frio_donde_angel/data/models/general/payment_split.dart';
 
 /// Fusiona tramos por cuenta + método hasta como máximo **dos** filas para cumplir
 /// [PaymentSplit.validateForSale] al generar el documento de venta de cierre de deuda.

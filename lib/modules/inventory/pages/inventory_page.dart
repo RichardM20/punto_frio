@@ -36,7 +36,7 @@ class InventoryPage extends GetView<InventoryController> {
                     InventoryQuickActionItem(
                       label: 'Deudores',
                       icon: Icons.receipt_long,
-                      onTap: () => Get.to(() => const DebtsPage()),
+                      onTap: () => Get.toNamed(Routes.DEBTS),
                     ),
                     InventoryQuickActionItem(
                       label: 'Proveedores',

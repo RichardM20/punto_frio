@@ -1,10 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/data/models/credit_account_balance_params.dart';
-import 'package:punto_frio_donde_angel/data/services/financial_firestore_service.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart'
+import 'package:punto_frio_donde_angel/data/models/financial/credit_account_balance_params.dart';
+import 'package:punto_frio_donde_angel/data/services/financial/financial_firestore_service.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart'
     as names;
 
 /// Pruebas de [FinancialFirestoreService.creditAccountBalance] con Firestore falso.

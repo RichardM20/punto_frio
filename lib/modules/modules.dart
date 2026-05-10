@@ -11,3 +11,4 @@ export 'financial/financial.dart';
 export 'balance_transfer/balance_transfer.dart';
 export 'account_balance_credit/account_balance_credit.dart';
 export 'operational_expenses/operational_expenses.dart';
+export 'supplier/supplier.dart';

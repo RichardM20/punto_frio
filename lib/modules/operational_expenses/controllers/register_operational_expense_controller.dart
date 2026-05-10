@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:intl/intl.dart';
-
-import '../../financial/controllers/financial_accounts_controller.dart';
+import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
 
 /// Alta de gasto operativo (egreso en cuenta; no compra de inventario).
 ///
@@ -44,9 +42,6 @@ class RegisterOperationalExpenseController extends GetxController {
     final d = expenseDate.value;
     return DateTime(d.year, d.month, d.day);
   }
-
-  String expenseDateLabel(String locale) =>
-      DateFormat.yMMMEd(locale).format(_expenseDateOnly);
 
   /// Selector de fecha contable (BR-G05).
   Future<void> pickExpenseDate(BuildContext context) async {
@@ -109,10 +104,7 @@ class RegisterOperationalExpenseController extends GetxController {
         ),
       );
       Get.back();
-      CustomSnackbar.showSuccess(
-        title: 'Listo',
-        message: 'Gasto registrado',
-      );
+      CustomSnackbar.showSuccess(title: 'Listo', message: 'Gasto registrado');
     } catch (e, stack) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
     } finally {

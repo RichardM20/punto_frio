@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/operational_expenses/controllers/create_supplier_controller.dart';
+import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 class _FakeSupplierRepo extends Fake implements OperationalExpenseRepository {
   @override

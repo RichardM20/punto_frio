@@ -1,7 +1,7 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
-  Última actualización: mayo de 2026.
+  Última actualización: 7 de mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
@@ -62,15 +62,20 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 3.3  Cuentas financieras (arriba en inventario)
      - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
-     - Puedes crear una cuenta nueva con nombre y tipo.
-     - Puedes registrar dinero que **entra** al negocio (chip «Ingresar saldo»):
-       eliges cuenta, monto, quién registra el movimiento y una **nota
-       obligatoria** (por ejemplo retiro en cajero, aporte). Eso sube el saldo
-       de esa cuenta y también el «total en cuentas». Desde la misma pantalla
-       puedes abrir el historial de esos ingresos con el ícono de reloj arriba.
-     - Puedes transferir saldo entre dos cuentas activas (chip «Transferir
-       saldo») y ver el historial de transferencias (chip «Historial») cuando
-       estén disponibles en tu versión.
+     - Puedes crear una cuenta nueva con el chip «Nueva cuenta» (esquina
+       derecha del bloque «Cuentas»).
+     - **Ingresar saldo** (chip debajo del carrusel de cuentas): registra dinero
+       que **entra** al negocio sin debitar otra cuenta registrada. Eliges
+       cuenta, monto, quién registra el movimiento y una **nota obligatoria**
+       (por ejemplo retiro en cajero, aporte). Eso sube el saldo de esa cuenta
+       y el «total en cuentas». El **historial de esos ingresos** está en la
+       misma pantalla «Ingresar saldo»: icono de **historial** en la barra
+       superior (no en el chip «Historial» del panel de cuentas).
+     - **Transferir saldo** mueve saldo entre dos cuentas activas; el total
+       sumado del negocio no cambia.
+     - El chip **Historial** (junto a Ingresar / Transferir) abre el
+       **historial de transferencias** entre cuentas, no el de ingresos de
+       saldo.
      - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
@@ -90,9 +95,31 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 3.3.3  Transferencias de saldo (recomendación práctica)
      - Usa «Transferir saldo» cuando muevas dinero entre caja y banco para que
        el historial financiero quede cuadrado.
-     - Usa «Historial» para consultar fecha, cuentas origen/destino y monto.
+     - Usa el chip «Historial» (junto a Ingresar / Transferir) para consultar
+       **transferencias**: fecha, cuentas origen/destino y monto.
 
-3.4  Crear o editar un producto
+3.4  Proveedores y gastos operativos (desde Inventario)
+     - En la parte inferior de **Inventario**, fuera del bloque de cuentas,
+       hay accesos rápidos **Proveedores** y **Gastos**.
+     - **Proveedores:** listado de proveedores; puedes crear uno, abrir su
+       ficha y ver **Por pagar** (deuda total reconocida con ese proveedor).
+       El selector **Día / Semana / Mes** filtra el **historial de movimientos**
+       (pagos y altas de deuda); en **Día** puedes tocar el área de fechas
+       para elegir otro día. Botones **Agregar deuda** y **Registrar pago:**
+       ambos piden monto y **nota obligatoria**. La deuda **no** descuenta
+       ninguna cuenta; solo al **registrar pago** eliges la cuenta de egreso y
+       el sistema descuenta el saldo si alcanza. **Pagar total** rellena el
+       monto pendiente y registra en un paso (puedes editar la nota antes de
+       guardar si abres el formulario a mano).
+     - **Gastos:** listado de gastos operativos del periodo (mismo tipo de
+       filtro Día/Semana/Mes). El botón flotante **Registrar gasto** abre una
+       **hoja inferior** (no una pantalla completa): descripción, cuenta de la
+       que sale el pago, monto, categoría y fecha del gasto. Confirmar **Guardar
+       gasto** descuenta la cuenta y actualiza la lista del periodo. Estos
+       gastos **no** compran mercancía ni cambian inventario ni costos de
+       producto.
+
+3.5  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.
      - Completa nombre, stock si lo cargas manualmente, costo por caja (24
        unidades) y los precios de venta por presentación y temperatura (fría /
@@ -293,7 +320,7 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 
 --------------------------------------------------------------------------------
-10. QUÉ AÚN NO HACE LA APP (referencia)
+11. QUÉ AÚN NO HACE LA APP (referencia)
 --------------------------------------------------------------------------------
 
 Algunas funciones están planeadas pero no implementadas aún, por ejemplo:
@@ -303,6 +330,6 @@ desarrollo.
 
 
 ================================================================================
-  Fin de la guía. Para detalles técnicos del proyecto, ver PROJECT_CONTEXT.md
-  y docs/ARCHITECTURE.md en el repositorio.
+  Fin de la guía. Texto en `docs/GUIA_USO_APP.txt`. Para detalles técnicos,
+  ver PROJECT_CONTEXT.md y docs/ARCHITECTURE.md en el repositorio.
 ================================================================================

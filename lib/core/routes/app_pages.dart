@@ -25,15 +25,13 @@ abstract class Routes {
 
   /// Lista todos los fiados (`debts`) de un deudor; parámetro [debtorId].
   static const DEBTOR_DEBTS = '/debtor_debts/:debtorId';
+  static const DEBTS = '/debts';
   static const SUPPLIERS = '/suppliers';
   static const SUPPLIER_CREATE = '/supplier_create';
   static const SUPPLIER_DETAIL = '/supplier_detail/:supplierId';
 
   /// Gastos operativos (listado).
   static const OPERATIONAL_EXPENSES = '/operational_expenses';
-
-  /// Alta de gasto operativo.
-  static const OPERATIONAL_EXPENSE_REGISTER = '/operational_expense_register';
 
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
@@ -89,6 +87,11 @@ abstract class AppPages {
       middlewares: [AuthMiddleware()],
     ),
     GetPage(
+      name: Routes.DEBTS,
+      page: () => const DebtsPage(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
       name: Routes.DEBT_CREATE,
       page: () => const CreateDebtPage(),
       binding: CreateDebtBinding(),
@@ -122,13 +125,10 @@ abstract class AppPages {
     GetPage(
       name: Routes.OPERATIONAL_EXPENSES,
       page: () => const OperationalExpensesPage(),
-      binding: OperationalExpensesBinding(),
-      middlewares: [AuthMiddleware()],
-    ),
-    GetPage(
-      name: Routes.OPERATIONAL_EXPENSE_REGISTER,
-      page: () => const RegisterOperationalExpensePage(),
-      binding: RegisterOperationalExpenseBinding(),
+      bindings: [
+        OperationalExpensesBinding(),
+        RegisterOperationalExpenseBinding(),
+      ],
       middlewares: [AuthMiddleware()],
     ),
   ];

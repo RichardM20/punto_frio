@@ -264,7 +264,7 @@ class OperationalExpensesBinding extends Bindings {
   }
 }
 
-/// Dependencias para [RegisterOperationalExpensePage].
+/// Dependencias para [RegisterOperationalExpenseSheet] / alta de gasto.
 class RegisterOperationalExpenseBinding extends Bindings {
   @override
   void dependencies() {
@@ -272,6 +272,7 @@ class RegisterOperationalExpenseBinding extends Bindings {
     _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(
       () => RegisterOperationalExpenseController(repository: Get.find()),
+      fenix: true,
     );
   }
 }

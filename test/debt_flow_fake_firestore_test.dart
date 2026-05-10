@@ -1,17 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
-import 'package:punto_frio_donde_angel/data/models/account_type.dart';
-import 'package:punto_frio_donde_angel/data/models/create_debt_line_input.dart';
-import 'package:punto_frio_donde_angel/data/models/create_debt_params.dart';
-import 'package:punto_frio_donde_angel/data/models/payment_split.dart';
-import 'package:punto_frio_donde_angel/data/models/presentation_enum.dart';
-import 'package:punto_frio_donde_angel/data/models/product_model.dart';
-import 'package:punto_frio_donde_angel/data/models/register_debt_payment_params.dart';
-import 'package:punto_frio_donde_angel/data/models/temperature.dart';
-import 'package:punto_frio_donde_angel/data/services/debt_firestore_service.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart'
+import 'package:punto_frio_donde_angel/data/models/models.dart';
+import 'package:punto_frio_donde_angel/data/services/debt/debt_firestore_service.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart'
     as names;
 
 void main() {

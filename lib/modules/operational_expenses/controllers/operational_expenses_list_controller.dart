@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -13,42 +12,37 @@ class OperationalExpensesListController extends GetxController {
 
   final OperationalExpenseRepository _repository;
 
-  final periodFilter = SupplierPeriodFilter.day.obs;
   final expenses = <OperationalExpenseModel>[].obs;
-
-  StreamSubscription<List<OperationalExpenseModel>>? _sub;
+  final loading = false.obs;
+  DateTimeRange<DateTime>? rangeSeleted;
 
   @override
   void onInit() {
     super.onInit();
-    _subscribe();
-    ever(periodFilter, (_) => _subscribe());
+    loadRange(range: initialDayRange());
   }
 
-  void _subscribe() {
-    _sub?.cancel();
-    final range = supplierRangeForFilter(periodFilter.value);
-    _sub = _repository
-        .watchOperationalExpenses(
-          startInclusive: range.$1,
-          endExclusive: range.$2,
-        )
-        .listen(expenses.assignAll);
-  }
+  Future<void> loadRange({DateTimeRange<DateTime>? range}) async {
+    loading.value = true;
+    try {
+      rangeSeleted = range ?? rangeSeleted;
 
-  /// Cambia el periodo del listado (el stream se re-enlaza vía [ever]).
-  void changePeriod(SupplierPeriodFilter value) {
-    if (periodFilter.value == value) return;
-    periodFilter.value = value;
+      final list = await _repository.getOperationalExpenses(
+        startInclusive: rangeSeleted!.start,
+        endExclusive: rangeSeleted!.end,
+      );
+      expenses.assignAll(list);
+      getPeriodTotalCop();
+    } catch (e, stack) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
+    } finally {
+      loading.value = false;
+    }
   }
 
   /// Suma de [amount_cop] en el periodo actual.
-  int get periodTotalCop =>
-      expenses.fold<int>(0, (sum, e) => sum + e.amountCop);
-
-  @override
-  void onClose() {
-    _sub?.cancel();
-    super.onClose();
+  final periodTotalCop = Rx<int>(0);
+  void getPeriodTotalCop() {
+    periodTotalCop.value = expenses.fold<int>(0, (sum, e) => sum + e.amountCop);
   }
 }

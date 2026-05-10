@@ -22,7 +22,7 @@ void openDebtDetailAllPaymentsSheet({
           body: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: payments.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) => DebtDetailPaymentHistoryTile(
               payment: payments[index],
               showBottomDivider: false,

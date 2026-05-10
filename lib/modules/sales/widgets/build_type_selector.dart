@@ -33,7 +33,7 @@ class BuildTypeSelector extends GetView<SalesController> {
   /// Botón individual para el tipo de venta
   Widget _filterChip(String label, UnitType value) {
     return FilterChip(
-      label: Text(label),
+      label: Text(label, style: TextStyle(color: Colors.black87)),
       selected: controller.selectedType.value == value,
       onSelected: (val) => controller.selectedType.value = value,
       selectedColor: Colors.amber.shade200,

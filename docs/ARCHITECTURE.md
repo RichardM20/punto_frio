@@ -1,10 +1,10 @@
 # Arquitectura y normas de código — inventario productos
 
-Normas **estables de ingeniería** para este repo (fuente única para criterios técnicos; [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) remite aquí y no las duplica). El **estado del producto, backlog y decisiones funcionales** viven en `PROJECT_CONTEXT.md`.
+Normas **estables de ingeniería** para este repo (fuente única para criterios técnicos; [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) remite aquí y no las duplica). El **estado del producto, backlog y decisiones funcionales** viven en `PROJECT_CONTEXT.md`. La **guía de uso para el usuario del negocio** está en [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt).
 
 **Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
 
-**Última revisión:** 3 de mayo de 2026.
+**Última revisión:** 7 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -25,9 +25,9 @@ Controller → Repository → Service → Firestore / Firebase
 | Capa | Responsabilidad |
 |------|-----------------|
 | **Controllers** (`lib/modules/**/controllers/`) | Estado y orquestación de la UI (GetX). **No** importar ni usar `FirebaseFirestore` ni `collection()` / `doc()` directamente. |
-| **Repositories** (`lib/data/repositories/`) | Casos de uso de lectura/escritura a nivel app; combinan servicios; mapean `Map<String, dynamic>` (con `id`) → modelos cuando el servicio no devuelve tipos de dominio. |
-| **Services** (`lib/data/services/`) | Único lugar para paths de Firestore, transacciones, batches y llamadas a Firebase. Nombres: `*FirestoreService` o `*FirebaseService` según convención existente. |
-| **Models** (`lib/data/models/`) | DTOs, `factory fromFirestore` / `fromMap` donde aplique; params de operación (`SaveSaleParams`, `RegisterPurchaseParams`, …). |
+| **Repositories** (`lib/data/repositories/`) | Casos de uso de lectura/escritura a nivel app; combinan servicios; mapean `Map<String, dynamic>` (con `id`) → modelos cuando el servicio no devuelve tipos de dominio. **Regla vigente:** organizar por subcarpeta de módulo (`auth/`, `inventory/`, `sales/`, `purchase/`, `financial/`, `debt/`, `supplier/`, `operational_expenses/`) y `general/` para piezas transversales cuando aplique. |
+| **Services** (`lib/data/services/`) | Único lugar para paths de Firestore, transacciones, batches y llamadas a Firebase. Nombres: `*FirestoreService` o `*FirebaseService` según convención existente. **Regla vigente:** organizar por subcarpeta de módulo (`auth/`, `inventory/`, `sales/`, `purchase/`, `financial/`, `debt/`, `supplier/`, `operational_expenses/`) y `general/` para helpers transversales. |
+| **Models** (`lib/data/models/`) | DTOs, `factory fromFirestore` / `fromMap` donde aplique; params de operación (`SaveSaleParams`, `RegisterPurchaseParams`, …). **Regla vigente:** organizar por subcarpeta de módulo (`auth/`, `inventory/`, `sales/`, `purchase/`, `financial/`, `debt/`, `supplier/`, `operational_expenses/`) y `general/` para piezas transversales. |
 
 **Transacciones críticas** (stock + saldo + documento): encapsuladas en servicios, típicamente vía `FirebaseService.runTransaction`.
 
@@ -45,6 +45,36 @@ Utilidades de mapeo **`Map<String, dynamic>` → modelo** cuando conviene no rep
 
 ---
 
+## Regla de estructura en `lib/data/models/` (obligatoria)
+
+Para mantener consistencia entre módulos, desde ahora el estándar es:
+
+- Ubicar cada modelo en su subcarpeta de dominio dentro de `lib/data/models/`.
+- Usar `lib/data/models/general/` solo para piezas compartidas por 2+ módulos (ej. utilidades de fecha Firestore, enums transversales, DTOs reutilizables).
+- Mantener `lib/data/models/models.dart` como barrel único de salida para el resto de la app.
+- Evitar crear modelos nuevos en la raíz de `lib/data/models/`; si aparece uno ahí, se considera pendiente de reubicación.
+
+Subcarpetas objetivo vigentes:
+
+- `auth/`
+- `inventory/`
+- `sales/`
+- `purchase/`
+- `financial/`
+- `debt/`
+- `supplier/`
+- `operational_expenses/`
+- `general/`
+
+Checklist al agregar un modelo nuevo:
+
+1. Crear archivo en la subcarpeta del módulo.
+2. Actualizar export en `lib/data/models/models.dart`.
+3. Si el modelo era compartido, justificar por qué vive en `general/`.
+4. Ejecutar `flutter analyze` y **`flutter test`** antes de cerrar (los tests con `fake_cloud_firestore` cubren transacciones críticas).
+
+---
+
 ## Carpeta `lib/core/`
 
 Aquí va lo **compartido** entre módulos:
@@ -52,7 +82,7 @@ Aquí va lo **compartido** entre módulos:
 - **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
 - **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
 - **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra; **`CustomAlertDialog`** para diálogos de confirmación/alerts alineados al tema).
-- **Búsqueda de producto:** **`ProductAutocompleteField`** (`product_autocomplete_field.dart`) — autocomplete por nombre con catálogo (`products`) o `optionsBuilder` custom; utilidades **`productsForAutocompleteOptions`** y **`foldSpanishSearch`** en `core/utils/` (export `utils.dart`).
+- **Búsqueda de producto:** **`ProductAutocompleteField`** (`lib/core/widgets/inputs/product_autocomplete_field.dart`) — autocomplete por nombre con catálogo (`products`) o `optionsBuilder` custom; utilidades **`productsForAutocompleteOptions`** y **`foldSpanishSearch`** en `lib/core/utils/products/` (export `utils.dart`).
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
@@ -60,6 +90,18 @@ Aquí va lo **compartido** entre módulos:
 **UI responsive (móvil + web):** toda pantalla nueva debe usar ancho disponible con `LayoutBuilder`/`MediaQuery`, acotar columnas anchas con `LayoutService.maxContentWidth`, y en formularios en vista ancha limitar la columna con `LayoutService.formColumnMaxWidth` y padding horizontal según ancho (ver `LayoutService.financialAccountsLayoutForWidth`). Detalle y checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc` (sección *Responsive móvil y web*).
 
 Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/widgets/`, no en `core/`.
+
+### Regla de estructura en `lib/core/widgets/` y `lib/core/utils/` (obligatoria)
+
+- `core/widgets/` se organiza por **categorías de UI reutilizable** (no por módulo), por ejemplo: `cards/`, `inputs/`, `sheets/`, `dialogs/`, `buttons/`, `feedback/`, `indicators/`, `layout/`, `filters/`, `text/`.
+- `core/utils/` se organiza por **tipo de utilidad transversal** (no por módulo), por ejemplo: `app/` (`theme_utils.dart`: **`quickActionChipShape`** para `ActionChip`), `formatters/`, `pickers/`, `platform/`, `periods/` (**`supplier_period_range_utils.dart`**: **`supplierRangeForFilter`** `[startInclusive, endExclusive)` por `PeriodFilter` + ancla; **`initialDayRange`** para primer carga día), `products/`.
+- Mantener los barrels `lib/core/widgets/widgets.dart` y `lib/core/utils/utils.dart` como punto de entrada estable para imports reutilizables.
+- Al crear una pieza nueva en `core/`, ubicarla por categoría funcional; si resulta específica de un módulo, moverla a `lib/modules/<modulo>/widgets/` o utilitario del módulo.
+
+**Tema global (`lib/main.dart`) y chips de acción rápida**
+
+- El `ThemeData` fija **`colorScheme.primary`** / **`primaryColor`** en **`Colors.indigo`** (alineado con AppBar y FAB), **`primarySwatch: Colors.blue`** por compatibilidad con APIs legacy, y **`chipTheme.shape`** mediante **`quickActionChipShape`** en **`lib/core/utils/app/theme_utils.dart`** (borde `Colors.black12`, radio 8) para homogeneizar **`ActionChip`** en panel de cuentas y similares.
+- Para el mismo aspecto en nuevos chips, confiar en el tema o reutilizar **`quickActionChipShape`** (exportado vía `core/utils/utils.dart` → `core/core.dart`).
 
 ---
 
@@ -69,8 +111,8 @@ Para no duplicar validación de `financial_accounts` ni el shape de `sales` entr
 
 | Pieza | Ubicación | Rol |
 |-------|-----------|-----|
-| Cuenta en transacción | `lib/data/services/financial_account_transaction_helpers.dart` | Lectura/validación de cuenta activa y pertenencia; `increment`/`decrement` de `current_balance` + `updated_at` dentro de una `Transaction`. |
-| Escritura venta en transacción | `lib/data/services/sale_firestore_transaction_writes.dart` | Cabecera `sales`, subcolecciones `payment_splits` y `details`; flag **`deductStockFromProducts`** para omitir descuento de stock cuando el inventario ya salió (p. ej. fiado). Campo **`date`**: `Timestamp` si **`SaveSaleParams.saleRecordedAt`** viene informado (p. ej. liquidación de fiado = fecha de creación de la deuda); si no, `FieldValue.serverTimestamp()`. |
+| Cuenta en transacción | `lib/data/services/financial/financial_account_transaction_helpers.dart` | Lectura/validación de cuenta activa y pertenencia; `increment`/`decrement` de `current_balance` + `updated_at` dentro de una `Transaction`. |
+| Escritura venta en transacción | `lib/data/services/general/sale_firestore_transaction_writes.dart` | Cabecera `sales`, subcolecciones `payment_splits` y `details`; flag **`deductStockFromProducts`** para omitir descuento de stock cuando el inventario ya salió (p. ej. fiado). Campo **`date`**: `Timestamp` si **`SaveSaleParams.saleRecordedAt`** viene informado (p. ej. liquidación de fiado = fecha de creación de la deuda); si no, `FieldValue.serverTimestamp()`. |
 | Venta solo registro contable | `SalesFirestoreService.recordSaleLedgerOnly` | Misma validación de ítems y tramos que `saveSale`, pero **sin** mutar `stockUnits` ni cuentas (dinero ya ingresó por abonos del fiado). |
 
 Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `DebtFirestoreService`) siguen siendo quienes abren `runTransaction` y ordenan lecturas/escrituras según reglas de Firestore.
@@ -93,14 +135,36 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 ## Módulo `operational_expenses/` (proveedores y gastos)
 
 - **Rutas proveedores:** `Routes.SUPPLIERS`, `Routes.SUPPLIER_CREATE`, `Routes.SUPPLIER_DETAIL` / `Routes.supplierDetailPath(id)`.
-- **Rutas gastos:** `Routes.OPERATIONAL_EXPENSES`, `Routes.OPERATIONAL_EXPENSE_REGISTER`.
-- **Bindings:** `SuppliersBinding`, `CreateSupplierBinding`, `SupplierDetailBinding`, `OperationalExpensesBinding`, `RegisterOperationalExpenseBinding` en `lib/core/bindings.dart` — `_ensureSupplierDependencies()` registra `OperationalExpenseFirestoreService` + `OperationalExpenseRepository`; **detalle proveedor**, **registro de pago** y **alta gasto** llaman además `_ensureFinancialDependenciesForBalanceTransfer()` para `FinancialAccountsController` / selector de cuenta.
+- **Rutas gastos:** `Routes.OPERATIONAL_EXPENSES`; alta como bottom sheet (`openRegisterOperationalExpenseSheet`).
+- **Bindings:** `SuppliersBinding`, `CreateSupplierBinding`, `SupplierDetailBinding`, `OperationalExpensesBinding`, `RegisterOperationalExpenseBinding` en `lib/core/bindings.dart` — `_ensureSupplierDependencies()` registra `OperationalExpenseFirestoreService` + `OperationalExpenseRepository`; **detalle proveedor** (pago y deuda), **alta gasto** llaman además `_ensureFinancialDependenciesForBalanceTransfer()` para `FinancialAccountsController` / selector de cuenta.
 - **Capas:** `SuppliersController`, `CreateSupplierController`, `SupplierDetailController`, `OperationalExpensesListController`, `RegisterOperationalExpenseController` → `OperationalExpenseRepository` → `OperationalExpenseFirestoreService` (sin Firebase en controllers).
-- **Datos proveedores:** `suppliers` (ficha contacto; sin saldo pendiente en el documento) y subcolección `balance_movements` solo escrituras **`payment`** (monto, nota, cuenta, fecha); débito atómico en `financial_accounts`. Constantes `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements`.
+- **Datos proveedores:** `suppliers` (ficha contacto + `outstanding_debt_cop`) y subcolección `balance_movements` con **`payment`** o **`new_debt`** (monto, nota, fecha; cuenta solo en pago); **`new_debt`** no debita cuentas; **`payment`** sí, en la misma transacción, y reduce `outstanding_debt_cop` hasta 0. Constantes `collectionNameSuppliers`, `collectionNameSupplierBalanceMovements`.
 - **Datos gastos:** colección `operational_expenses` (`collectionNameOperationalExpenses`); registro con débito en cuenta en la misma transacción.
 - **Entrada UX:** **Inventario** → `InventoryQuickActionsSection` → **Proveedores** / **Gastos** (misma familia visual que deudores donde aplica).
-- **Widgets:** `lib/modules/operational_expenses/widgets/` — listado, hero detalle, `SupplierPeriodFilterRow` (chips alineados a `DebtorDebtsPage`), movimientos, `RegisterSupplierMovementSheet`, formulario gasto, etc.
+- **Widgets:** selector de periodo reusable en `lib/core/widgets/filters/period_selector.dart` (`PeriodSelector`); `lib/modules/operational_expenses/widgets/` — listado, hero detalle, movimientos, `RegisterSupplierMovementSheet`, **`register_operational_expense_sheet.dart`** (`openRegisterOperationalExpenseSheet`, bottom sheet con `RoundedDraggableSheetShell`; sin ruta pantalla completa).
 - **Tests:** `test/supplier_payment_debits_account_fake_firestore_test.dart`, `test/operational_expense_register_fake_firestore_test.dart`, `test/create_supplier_controller_test.dart`.
+
+### Patrón estándar: `PeriodSelector` + `changePeriod(...)`
+
+Para filtros por **Día/Semana/Mes** en módulos nuevos, usar el mismo patrón implementado en detalle de proveedor:
+
+1. **Page (UI):** renderizar `PeriodSelector` y delegar eventos al controller.
+   - `onPeriodChanged: controller.changePeriod`
+   - `onDaySelected`: forzar periodo día y enviar rango puntual `DateTimeRange(start: day, end: day)`
+2. **Controller:** exponer método `changePeriod(PeriodFilter value, DateTimeRange range)` y usar ese `range` para recargar datos.
+3. **Regla de datos:** consultas por rango siempre usan `[startInclusive, endExclusive)` en repositorio/servicio.
+4. **Navegación temporal:** `PeriodSelector` limita avance al periodo actual (no futuro) y permite retroceder.
+5. **Carga UX:** durante `changePeriod`, marcar bandera reactiva (`isLoading...`) para spinner en lista.
+
+Ejemplo de firma recomendada en controller:
+
+`Future<void> changePeriod(PeriodFilter value, DateTimeRange range)`
+
+Y en la página:
+
+`onPeriodChanged: controller.changePeriod`
+
+`onDaySelected: (day) => controller.changePeriod(PeriodFilter.day, DateTimeRange(start: day, end: day))`
 
 Estado funcional y reglas de negocio históricas frente al roadmap: [`ROADMAP_OPERATIONAL_EXPENSES.md`](ROADMAP_OPERATIONAL_EXPENSES.md).
 
@@ -160,7 +224,7 @@ Si un archivo **crece de forma sostenida** por encima de **~350–400 líneas**,
    - Barrel `lib/modules/<nombre>/<nombre>.dart` exportando lo público del módulo.
 2. **Rutas:** registrar en `lib/core/routes/app_pages.dart` y constantes en `Routes`.
 3. **Bindings:** registrar dependencias en `lib/core/bindings.dart` (o binding dedicado enlazado desde el padre).
-4. **Datos:** si hay Firestore nuevo, añadir servicio en `lib/data/services/`, repositorio en `lib/data/repositories/`, modelos en `lib/data/models/`; mappers compartidos Map→modelo en `lib/data/mappers/` solo si evitan duplicar fábricas en servicios transaccionales o alinean criterio con el repo; **sin** Firebase en controllers.
+4. **Datos:** si hay Firestore nuevo, añadir servicio en su **subcarpeta de módulo** dentro de `lib/data/services/`, repositorio en su **subcarpeta de módulo** dentro de `lib/data/repositories/`, y modelos en su **subcarpeta de módulo** dentro de `lib/data/models/`; usar `general/` solo para piezas transversales. Los mappers compartidos Map→modelo van en `lib/data/mappers/` solo si evitan duplicar fábricas en servicios transaccionales o alinean criterio con el repo; **sin** Firebase en controllers.
 5. **Core solo si es transversal:** widget o util usado desde **varios** módulos → `lib/core/widgets/` o `lib/core/utils/`.
 6. **Documentación:** actualizar [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) si cambia alcance del producto o del backlog; añadir `///` en métodos públicos de services, repositories, models y controllers nuevos o tocados (especialmente stock y saldos).
 7. **UI móvil + web:** cumplir responsive según `LayoutService` y la regla *Responsive móvil y web* en `.cursor/rules/ui-custom-widgets-reuse.mdc` (probar anchos estrecho/medio/ancho).

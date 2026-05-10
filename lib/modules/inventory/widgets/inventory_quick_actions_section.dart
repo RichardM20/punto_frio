@@ -26,7 +26,7 @@ class InventoryQuickActionsSection extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWebWide = constraints.maxWidth >= 700;
-        final tileSize = isWebWide ? 170.0 : 120.0;
+        final tileSize = isWebWide ? 170.0 : 110.0;
 
         return Wrap(
           spacing: 10,

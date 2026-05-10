@@ -2,12 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
-import 'package:punto_frio_donde_angel/data/models/operational_expense_category.dart';
-import 'package:punto_frio_donde_angel/data/models/register_operational_expense_params.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart';
-import 'package:punto_frio_donde_angel/data/services/firebase_service.dart'
+import 'package:punto_frio_donde_angel/data/models/operational_expenses/operational_expense_category.dart';
+import 'package:punto_frio_donde_angel/data/models/operational_expenses/register_operational_expense_params.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart';
+import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart'
     as names;
-import 'package:punto_frio_donde_angel/data/services/operational_expense_firestore_service.dart';
+import 'package:punto_frio_donde_angel/data/services/operational_expenses/operational_expense_firestore_service.dart';
 
 /// Pruebas de [OperationalExpenseFirestoreService.registerOperationalExpense]
 /// con Firestore falso (transacción gasto + saldo).

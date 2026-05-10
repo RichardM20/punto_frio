@@ -1,8 +1,8 @@
-// Barrel export for repositories
-export 'producto_repository.dart';
-export 'sales_repository.dart';
-export 'purchase_repository.dart';
-export 'auth_repository.dart';
-export 'financial_repository.dart';
-export 'debt_repository.dart';
-export 'operational_expense_repository.dart';
+// Barrel export for repositories by module
+export 'auth/auth_repository.dart';
+export 'inventory/producto_repository.dart';
+export 'sales/sales_repository.dart';
+export 'purchase/purchase_repository.dart';
+export 'financial/financial_repository.dart';
+export 'debt/debt_repository.dart';
+export 'operational_expenses/operational_expense_repository.dart';

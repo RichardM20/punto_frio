@@ -50,7 +50,24 @@ class MyApp extends StatelessWidget {
       supportedLocales: const [Locale('es'), Locale('en')],
       defaultTransition: Transition.cupertino,
       theme: ThemeData(
+        chipTheme: ChipThemeData(
+          shape: quickActionChipShape,
+          selectedColor: Colors.indigo,
+        ),
         primarySwatch: Colors.blue,
+        primaryColor: Colors.indigo,
+        colorScheme: ColorScheme(
+          brightness: Brightness.light,
+          primary: Colors.indigo,
+          onPrimary: Colors.white,
+          secondary: Colors.indigoAccent,
+          onSecondary: Colors.white,
+          error: Colors.red,
+          onError: Colors.white,
+          surface: Colors.white,
+          onSurface: Colors.black,
+          surfaceContainerHighest: Colors.grey.shade400,
+        ),
         useMaterial3: true,
         scaffoldBackgroundColor: Colors.white,
         floatingActionButtonTheme: const FloatingActionButtonThemeData(

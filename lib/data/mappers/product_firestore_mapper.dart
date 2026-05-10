@@ -1,4 +1,4 @@
-import '../models/product_model.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 
 /// Mapea payloads de documentos de inventario a [ProductModel].
 ///

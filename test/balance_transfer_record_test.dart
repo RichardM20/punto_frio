@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:punto_frio_donde_angel/data/models/balance_transfer_record.dart';
+import 'package:punto_frio_donde_angel/data/models/financial/balance_transfer_record.dart';
 
 void main() {
   group('BalanceTransferRecord.fromMap', () {
