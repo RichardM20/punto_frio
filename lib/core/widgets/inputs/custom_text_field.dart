@@ -185,3 +185,48 @@ class PriceInputField extends StatelessWidget {
     );
   }
 }
+
+class SearchProductInput extends StatefulWidget {
+  const SearchProductInput({
+    super.key,
+    required this.onChanged,
+    required this.controller,
+  });
+
+  final void Function(String)? onChanged;
+  final TextEditingController controller;
+
+  @override
+  State<SearchProductInput> createState() => _SearchProductInputState();
+}
+
+class _SearchProductInputState extends State<SearchProductInput> {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: CustomTextField(
+        controller: widget.controller,
+        label: 'Buscar por nombre',
+        hintText: 'Escribe para filtrar',
+        icon: Icons.search,
+        suffixIcon: widget.controller.text.isNotEmpty
+            ? IconButton(
+                tooltip: 'Limpiar',
+                icon: Icon(Icons.clear_rounded),
+                onPressed: () {
+                  widget.onChanged?.call('');
+                  widget.controller.clear();
+                  setState(() {});
+                },
+              )
+            : null,
+        validator: (_) => null,
+        onChanged: (value) {
+          widget.onChanged?.call(value);
+          setState(() {});
+        },
+      ),
+    );
+  }
+}

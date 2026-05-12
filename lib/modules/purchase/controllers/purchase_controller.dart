@@ -20,8 +20,10 @@ class PurchaseController extends GetxController {
   /// Tramos desde los que se debita el costo (máx. 2 en UI).
   final RxList<PaymentSplit> purchasePaymentSplits = <PaymentSplit>[].obs;
 
-  /// Si es `false`, la compra puede actualizar `costPerBoxCOP` por promedio pero **no** el mapa `prices`.
-  final RxBool applyWeightedRetailPricesOnPurchase = true.obs;
+  /// Por `productId`: `false` evita recalcular `prices` en ese producto al confirmar la compra.
+  /// Ausente → `true`. Se depura al quitar todas las líneas de ese producto del carrito.
+  final RxMap<String, bool> applyWeightedRetailPricesByProductId =
+      <String, bool>{}.obs;
 
   /// Suma de tramos igual a [totalPurchaseCost] y al menos un tramo.
   bool get purchasePaymentsMatchTotal {
@@ -81,12 +83,27 @@ class PurchaseController extends GetxController {
 
   /// Limpia el borrador de compra local al cerrar el modal de resumen.
   ///
-  /// Restablece ítems, tramos de pago y la preferencia de recálculo de precios
-  /// al valor por defecto del flujo (`true`).
+  /// Restablece ítems, tramos de pago y preferencias de recálculo de precios por producto.
   void clearPurchaseDraft() {
     purchaseItems.clear();
     purchasePaymentSplits.clear();
-    applyWeightedRetailPricesOnPurchase.value = true;
+    applyWeightedRetailPricesByProductId.clear();
+  }
+
+  /// Define si, al confirmar, este producto debe persistir precios de venta desde el nuevo costo.
+  void setApplyWeightedRetailPricesForProduct(String productId, bool value) {
+    if (value) {
+      applyWeightedRetailPricesByProductId.remove(productId);
+    } else {
+      applyWeightedRetailPricesByProductId[productId] = false;
+    }
+    applyWeightedRetailPricesByProductId.refresh();
+  }
+
+  void _pruneRetailApplyMapToCartProductIds() {
+    final ids = purchaseItems.map((e) => e.product.id).toSet();
+    applyWeightedRetailPricesByProductId.removeWhere((k, _) => !ids.contains(k));
+    applyWeightedRetailPricesByProductId.refresh();
   }
 
   /// Vista previa local de costo/precios por producto (misma regla que el servicio de compra).
@@ -108,7 +125,8 @@ class PurchaseController extends GetxController {
     return buildWeightedPurchasePreview(
       aggregated: agg,
       productById: byId,
-      applyRetailPrices: applyWeightedRetailPricesOnPurchase.value,
+      applyRetailPricesByProductId:
+          Map<String, bool>.from(applyWeightedRetailPricesByProductId),
       minCostDeltaForRetailPrices:
           kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
     );
@@ -122,6 +140,7 @@ class PurchaseController extends GetxController {
       'Removiendo producto de compra: $productName',
     );
     purchaseItems.removeAt(index);
+    _pruneRetailApplyMapToCartProductIds();
     LoggerService.info(
       'PurchaseController',
       'Producto removido de compra: $productName',
@@ -173,10 +192,17 @@ class PurchaseController extends GetxController {
 
     try {
       isProcessing.value = true;
+      final agg = Get.find<StockMovementService>()
+          .aggregatePurchaseLineTotalsByProduct(purchaseItems.toList());
+      final retailFlags = <String, bool>{};
+      for (final id in agg.keys) {
+        final on = applyWeightedRetailPricesByProductId[id] ?? true;
+        if (!on) retailFlags[id] = false;
+      }
       final result = await _repository.savePurchase(
         purchaseItems.toList(),
         paymentSplits: purchasePaymentSplits.toList(),
-        applyWeightedRetailPrices: applyWeightedRetailPricesOnPurchase.value,
+        applyWeightedRetailPricesByProductId: retailFlags,
       );
       LoggerService.success(
         'PurchaseController',

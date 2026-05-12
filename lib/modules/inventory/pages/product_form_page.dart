@@ -29,6 +29,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   final boxesController = TextEditingController(text: '0');
   final sixpacksController = TextEditingController(text: '0');
   final unitsController = TextEditingController(text: '0');
+  late final TextEditingController _unitsPerBoxCtrl;
   late final TextEditingController _costPerBoxCtrl;
   late final TextEditingController _marginAmbientCtrl;
   late final TextEditingController _marginColdCtrl;
@@ -71,6 +72,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
           ? p.targetMarginPercentCold.toString()
           : '12',
     );
+    _unitsPerBoxCtrl = TextEditingController(
+      text: '${widget.product?.effectiveUnitsPerBox ?? 24}',
+    );
 
     // Inicializa dinámicamente los controladores para la matriz de precios
     _initPriceControllers();
@@ -86,6 +90,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     boxesController.addListener(_calculateTotal);
     sixpacksController.addListener(_calculateTotal);
     unitsController.addListener(_calculateTotal);
+    _unitsPerBoxCtrl.addListener(_calculateTotal);
 
     _snapEconomicsCost = _costPerBoxCtrl.text;
     _snapEconomicsAmbient = _marginAmbientCtrl.text;
@@ -138,9 +143,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
     int boxes = int.tryParse(boxesController.text) ?? 0;
     int sixpacks = int.tryParse(sixpacksController.text) ?? 0;
     int units = int.tryParse(unitsController.text) ?? 0;
+    final upb = ProductModel.normalizeStoredUnitsPerBox(
+      int.tryParse(_unitsPerBoxCtrl.text.trim()) ?? 24,
+    );
 
-    // Lógica: Caja (24) + Sixpack (6) + Unidades (1)
-    _stockCtrl.text = ((boxes * 24) + (sixpacks * 6) + units).toString();
+    _stockCtrl.text = ((boxes * upb) + (sixpacks * 6) + units).toString();
   }
 
   @override
@@ -158,6 +165,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
     boxesController.dispose();
     sixpacksController.dispose();
     unitsController.dispose();
+    _unitsPerBoxCtrl.removeListener(_calculateTotal);
+    _unitsPerBoxCtrl.dispose();
     for (var ctrl in _priceControllers.values) {
       ctrl.dispose();
     }
@@ -180,6 +189,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
       name: _nameCtrl.text.trim(),
       stockUnits: int.parse(_stockCtrl.text),
       minimumThreshold: int.parse(_minimumThresholdCtrl.text),
+      unitsPerBox: ProductModel.normalizeStoredUnitsPerBox(
+        int.tryParse(_unitsPerBoxCtrl.text.trim()) ?? 24,
+      ),
       costPerBoxCOP: extractNumbersOnly(_costPerBoxCtrl.text) ?? 0,
       targetMarginPercentAmbient:
           int.tryParse(_marginAmbientCtrl.text.trim()) ?? 0,
@@ -214,6 +226,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       boxesController: boxesController,
       unitsController: unitsController,
       sixpacksController: sixpacksController,
+      unitsPerBoxController: _unitsPerBoxCtrl,
       costPerBoxController: _costPerBoxCtrl,
       marginAmbientPercentController: _marginAmbientCtrl,
       marginColdPercentController: _marginColdCtrl,

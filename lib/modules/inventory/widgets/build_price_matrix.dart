@@ -14,12 +14,14 @@ class BuildPriceMatrix extends StatefulWidget {
     required this.costPerBoxController,
     required this.marginAmbientController,
     required this.marginColdController,
+    required this.unitsPerBoxController,
   });
 
   final Map<String, TextEditingController> priceControllers;
   final TextEditingController costPerBoxController;
   final TextEditingController marginAmbientController;
   final TextEditingController marginColdController;
+  final TextEditingController unitsPerBoxController;
 
   @override
   State<BuildPriceMatrix> createState() => _BuildPriceMatrixState();
@@ -36,6 +38,7 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
     widget.costPerBoxController.addListener(_refresh);
     widget.marginAmbientController.addListener(_refresh);
     widget.marginColdController.addListener(_refresh);
+    widget.unitsPerBoxController.addListener(_refresh);
   }
 
   @override
@@ -53,6 +56,10 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
       oldWidget.marginColdController.removeListener(_refresh);
       widget.marginColdController.addListener(_refresh);
     }
+    if (oldWidget.unitsPerBoxController != widget.unitsPerBoxController) {
+      oldWidget.unitsPerBoxController.removeListener(_refresh);
+      widget.unitsPerBoxController.addListener(_refresh);
+    }
   }
 
   @override
@@ -60,15 +67,22 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
     widget.costPerBoxController.removeListener(_refresh);
     widget.marginAmbientController.removeListener(_refresh);
     widget.marginColdController.removeListener(_refresh);
+    widget.unitsPerBoxController.removeListener(_refresh);
     super.dispose();
   }
 
-  /// Costo COP de [presentation] según texto actual de costo por caja.
+  int _unitsInBox() => ProductModel.normalizeStoredUnitsPerBox(
+    int.tryParse(widget.unitsPerBoxController.text.trim()) ?? 24,
+  );
+
+  /// Costo COP de [presentation] según texto actual de costo por caja y unidades por caja.
   int _presentationCost(UnitType presentation) {
     final box = extractNumbersOnly(widget.costPerBoxController.text) ?? 0;
     if (box <= 0) return 0;
-    final unit = box ~/ 24;
-    return unit * presentation.multiplier;
+    final upb = _unitsInBox();
+    final unit = box ~/ upb;
+    final mult = presentation == UnitType.box ? upb : presentation.multiplier;
+    return unit * mult;
   }
 
   /// % de margen bruto **sobre el precio de venta** para la columna (Caliente vs fría).
@@ -88,6 +102,7 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
 
   @override
   Widget build(BuildContext context) {
+    final upb = _unitsInBox();
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(1.2),
@@ -115,7 +130,7 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
         ),
         _buildPriceRow('Unidad', UnitType.unit),
         _buildPriceRow('Sixpack', UnitType.sixpack),
-        _buildPriceRow('Caja (24)', UnitType.box),
+        _buildPriceRow('Caja ($upb u.)', UnitType.box),
       ],
     );
   }
@@ -151,7 +166,7 @@ class _BuildPriceMatrixState extends State<BuildPriceMatrix> {
     int suggested,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

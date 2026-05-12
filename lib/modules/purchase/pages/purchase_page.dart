@@ -25,51 +25,36 @@ class PurchasePage extends GetView<PurchaseController> {
         ],
       ),
       body: ResponsivePageWidth(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: LayoutService.formColumnMaxWidth,
+        child: Column(
+          children: [
+            SearchProductInput(
+              controller: inventoryCtrl.productSearchController,
+              onChanged: inventoryCtrl.filterProducts,
             ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Buscar producto para surtir...',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+
+            Expanded(
+              child: Obx(
+                () => ListView.builder(
+                  itemCount: inventoryCtrl.filteredProducts.length,
+                  itemBuilder: (context, index) {
+                    final product = inventoryCtrl.filteredProducts[index];
+                    return ListTile(
+                      title: Text(product.name),
+                      subtitle: Text(
+                        'Stock actual: ${product.stockUnits} unidades',
                       ),
-                    ),
-                    onChanged: (val) => inventoryCtrl.filterProducts(val),
-                  ),
+                      trailing: const Icon(
+                        Icons.add_circle_outline,
+                        color: Colors.indigo,
+                      ),
+                      onTap: () => _showAddDialog(context, product),
+                    );
+                  },
                 ),
-                Expanded(
-                  child: Obx(
-                    () => ListView.builder(
-                      itemCount: inventoryCtrl.filteredProducts.length,
-                      itemBuilder: (context, index) {
-                        final product = inventoryCtrl.filteredProducts[index];
-                        return ListTile(
-                          title: Text(product.name),
-                          subtitle: Text(
-                            'Stock actual: ${product.stockUnits} unidades',
-                          ),
-                          trailing: const Icon(
-                            Icons.add_circle_outline,
-                            color: Colors.indigo,
-                          ),
-                          onTap: () => _showAddDialog(context, product),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                const PurchaseReviewSummaryBar(),
-              ],
+              ),
             ),
-          ),
+            const PurchaseReviewSummaryBar(),
+          ],
         ),
       ),
     );

@@ -13,12 +13,13 @@ class RegisterPurchaseParams {
   /// [items] - Líneas del carrito con `cost` y unidades de stock.
   /// [userId] / [userName] - Usuario que registra la compra.
   /// [paymentSplits] - 1 o 2 tramos; suma de `amountCop` debe ser el costo total del carrito.
-  /// [applyWeightedRetailPrices] - Si es `false`, el promedio solo actualiza `costPerBoxCOP`, no `prices`.
+  /// [applyWeightedRetailPricesByProductId] - Por `productId`: `false` hace que ese producto
+  /// solo persista `costPerBoxCOP` (promedio), no `prices`. Ausente → `true`.
   /// [weightedMinCostPerBoxDeltaCopForRetailPrices] - Umbral fase C; `0` recalcula precios ante cualquier cambio de caja.
   const RegisterPurchaseParams({
     required this.items,
     required this.paymentSplits,
-    this.applyWeightedRetailPrices = true,
+    this.applyWeightedRetailPricesByProductId = const {},
     this.weightedMinCostPerBoxDeltaCopForRetailPrices =
         kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
   });
@@ -28,18 +29,22 @@ class RegisterPurchaseParams {
   /// Tramos desde los que se debita el costo; saldo validado por cuenta en el servicio.
   final List<PaymentSplit> paymentSplits;
 
-  /// Si es `false`, no se escribe el mapa `prices` aunque cambie el costo promedio.
-  final bool applyWeightedRetailPrices;
+  /// Preferencias por producto del carrito agregado; ver constructor.
+  final Map<String, bool> applyWeightedRetailPricesByProductId;
 
-  /// Mínimo |Δ costo por caja| en COP para recalcular `prices` (además de [applyWeightedRetailPrices]).
+  /// Mínimo |Δ costo por caja| en COP para recalcular `prices` (además del flag por producto).
   final int weightedMinCostPerBoxDeltaCopForRetailPrices;
+
+  /// Si se recalculan precios de venta para [productId] en esta compra.
+  bool applyWeightedRetailPricesFor(String productId) =>
+      applyWeightedRetailPricesByProductId[productId] ?? true;
 }
 
 /// Resultado de [PurchaseFirestoreService.registerPurchase] para feedback en UI.
 ///
 /// [recalculatedPriceProductNames] — productos donde se **recalcularon** precios de venta.
 /// [updatedWeightedCostOnlyProductNames] — costo por caja actualizado pero **sin** tocar `prices`
-/// (umbral COP o [RegisterPurchaseParams.applyWeightedRetailPrices] en `false`).
+/// (umbral COP o el flag de ese `productId` en `false`).
 class RegisterPurchaseResult {
   /// Crea el resultado post-compra.
   const RegisterPurchaseResult({

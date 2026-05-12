@@ -11,3 +11,7 @@ export 'widgets/detail_sale_modal.dart';
 export 'widgets/history_daily_summary_banner.dart';
 export 'widgets/history_sale_card.dart';
 export 'widgets/history_sales_list.dart';
+export 'widgets/sale_product_card.dart';
+export 'widgets/add_sale_line/presentation_tile_card.dart';
+export 'widgets/add_sale_line/temperature_body.dart';
+export 'widgets/add_sale_line/presentation_body.dart';

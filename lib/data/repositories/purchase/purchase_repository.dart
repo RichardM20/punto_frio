@@ -17,7 +17,7 @@ class PurchaseRepository {
   /// Persiste compra completa delegando en [PurchaseFirestoreService.registerPurchase].
   ///
   /// [paymentSplits]: 1 o 2 tramos; suma de montos = costo total del carrito; saldo validado por cuenta.
-  /// [applyWeightedRetailPrices]: si es `false`, el promedio ponderado no reescribe `prices` (solo `costPerBoxCOP` cuando cambia).
+  /// [applyWeightedRetailPricesByProductId]: por `productId`, `false` evita reescribir `prices` en ese producto.
   ///
   /// Retorna [RegisterPurchaseResult] (precios recalculados y/o solo costo por caja).
   ///
@@ -25,12 +25,12 @@ class PurchaseRepository {
   Future<RegisterPurchaseResult> savePurchase(
     List<CartItemModel> items, {
     required List<PaymentSplit> paymentSplits,
-    bool applyWeightedRetailPrices = true,
+    Map<String, bool> applyWeightedRetailPricesByProductId = const {},
   }) async {
     final params = RegisterPurchaseParams(
       items: items,
       paymentSplits: paymentSplits,
-      applyWeightedRetailPrices: applyWeightedRetailPrices,
+      applyWeightedRetailPricesByProductId: applyWeightedRetailPricesByProductId,
     );
     return _purchaseService.registerPurchase(
       params,

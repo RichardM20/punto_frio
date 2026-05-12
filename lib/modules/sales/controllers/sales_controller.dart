@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -43,11 +43,45 @@ class SalesController extends GetxController {
   /// Tramos de cobro (máx. 2 en UI); vacío hasta que el usuario usa «Agregar método de pago».
   final RxList<PaymentSplit> salePaymentSplits = <PaymentSplit>[].obs;
 
+  /// Día contable de la venta (hora local, sin hora de reloj); por defecto hoy. Se combina con
+  /// la hora actual al persistir en [confirmSale] para conservar orden dentro del día.
+  final Rx<DateTime> saleBusinessDate = Rx<DateTime>(_dateOnlyLocal(DateTime.now()));
+
   /// Hay al menos un tramo de cobro y como máximo dos (no se exige suma = [total]).
   bool get salePaymentsMatchTotal {
     if (salePaymentSplits.isEmpty) return false;
     if (salePaymentSplits.length > 2) return false;
     return true;
+  }
+
+  static DateTime _dateOnlyLocal(DateTime d) =>
+      DateTime(d.year, d.month, d.day);
+
+  /// [saleBusinessDate] + hora local actual (misma semántica que `sales.date` con servidor).
+  DateTime get _saleRecordedAtForPersistence {
+    final d = saleBusinessDate.value;
+    final now = DateTime.now();
+    return DateTime(
+      d.year,
+      d.month,
+      d.day,
+      now.hour,
+      now.minute,
+      now.second,
+      now.millisecond,
+      now.microsecond,
+    );
+  }
+
+  /// Abre el selector de día; no permite fechas futuras (mismo criterio que filtros históricos).
+  Future<void> pickSaleBusinessDate(BuildContext context) async {
+    final picked = await pickCalendarDayForFilter(
+      context,
+      initialDate: saleBusinessDate.value,
+    );
+    if (picked != null) {
+      saleBusinessDate.value = picked;
+    }
   }
 
   /// Quita un tramo del resumen (vuelve a mostrar «Agregar método de pago» si queda &lt; 2).
@@ -185,6 +219,7 @@ class SalesController extends GetxController {
     salePaymentSplits.clear();
     discountAmount.value = 0;
     discountController.clear();
+    saleBusinessDate.value = _dateOnlyLocal(DateTime.now());
   }
 
   void _capDiscountToSubtotal() {
@@ -253,6 +288,7 @@ class SalesController extends GetxController {
         discountAmount: effectiveDiscount,
         total: totalSales,
         paymentSplits: salePaymentSplits.toList(),
+        saleRecordedAt: _saleRecordedAtForPersistence,
       );
 
       LoggerService.success(

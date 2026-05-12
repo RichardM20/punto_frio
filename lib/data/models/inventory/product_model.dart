@@ -14,9 +14,14 @@ class ProductModel {
   final String? imageUrl;
   final int minimumThreshold;
 
-  /// Costo de adquisición referencial por **caja (24 unidades)** en COP.
+  /// Cuántas **unidades mínimas** equivalen a una **caja** para este producto (típ. 24; puede ser 12, 30, etc.).
   ///
-  /// El costo por unidad base usado para márgenes es [costPerUnitFromBox] (`~/ 24`).
+  /// Se persiste en Firestore; documentos sin campo se tratan como **24**. Rango permitido **1..999**.
+  final int unitsPerBox;
+
+  /// Costo de adquisición referencial por **una caja** ([unitsPerBox] unidades) en COP.
+  ///
+  /// El costo por unidad base usado para márgenes es [costPerUnitFromBox] (`~/` [effectiveUnitsPerBox]).
   /// Tras una compra, puede actualizarse en transacción vía promedio ponderado
   /// (`maybeWeightedPricingAfterPurchase` en `weighted_average_pricing.dart`).
   final int costPerBoxCOP;
@@ -41,11 +46,28 @@ class ProductModel {
     required this.stockUnits,
     this.imageUrl,
     required this.minimumThreshold,
+    this.unitsPerBox = 24,
     this.costPerBoxCOP = 0,
     this.targetMarginPercentAmbient = 0,
     this.targetMarginPercentCold = 0,
     required this.prices,
   });
+
+  /// Normaliza unidades por caja para persistencia o lectura (legacy sin dato → 24).
+  static int normalizeStoredUnitsPerBox(int raw) {
+    if (raw < 1) return 24;
+    if (raw > 999) return 999;
+    return raw;
+  }
+
+  /// [unitsPerBox] ya normalizado para cálculos de stock y costos.
+  int get effectiveUnitsPerBox => normalizeStoredUnitsPerBox(unitsPerBox);
+
+  /// Unidades físicas que representa [presentation] en **este** producto (caja usa [effectiveUnitsPerBox]).
+  int unitsPerPresentation(UnitType presentation) {
+    if (presentation == UnitType.box) return effectiveUnitsPerBox;
+    return presentation.multiplier;
+  }
 
   /// Ajusta un precio bruto en COP **hacia arriba** a un valor “redondo” para mostrar al público.
   ///
@@ -83,12 +105,13 @@ class ProductModel {
     return suggestedPriceFromCostAndMarginPercent(cost, m);
   }
 
-  /// Costo COP por unidad mínima, derivado de [costPerBoxCOP] (caja = 24 u.).
-  int get costPerUnitFromBox => costPerBoxCOP > 0 ? costPerBoxCOP ~/ 24 : 0;
+  /// Costo COP por unidad mínima, derivado de [costPerBoxCOP] y [effectiveUnitsPerBox].
+  int get costPerUnitFromBox =>
+      costPerBoxCOP > 0 ? costPerBoxCOP ~/ effectiveUnitsPerBox : 0;
 
-  /// Costo COP de una presentación según multiplicador (1 / 6 / 24).
+  /// Costo COP de una presentación (unidad / sixpack / caja según [unitsPerPresentation]).
   int costCOPForPresentation(UnitType presentation) =>
-      costPerUnitFromBox * presentation.multiplier;
+      costPerUnitFromBox * unitsPerPresentation(presentation);
 
   /// Margen bruto COP para un precio de venta y una presentación concreta.
   int grossMarginCOP(UnitType presentation, int salePriceCOP) =>
@@ -114,23 +137,17 @@ class ProductModel {
   ///
   /// Retorna la cantidad de unidades a descontar del stock.
   int calculateStockDiscount(UnitType presentation, int cantidadVendida) {
-    final multiplier = _getMultiplier(presentation);
-    return cantidadVendida * multiplier;
-  }
-
-  /// Gets the multiplier of units per presentation.
-  int _getMultiplier(UnitType presentation) {
-    return presentation.multiplier;
+    return cantidadVendida * unitsPerPresentation(presentation);
   }
 
   /// Indica si el producto está cerca de agotarse con umbral fijo básico.
   bool get hasLowStock => stockUnits < 12;
 
-  /// Cajas completas (24 unidades) que representan el stock actual.
-  int get stockBoxes => stockUnits ~/ 24;
+  /// Cajas completas ([effectiveUnitsPerBox] u. cada una) que representan el stock actual.
+  int get stockBoxes => stockUnits ~/ effectiveUnitsPerBox;
 
   /// Sixpacks completos del remanente tras descontar cajas (cada sixpack = 6 unidades).
-  int get stockSixpacks => (stockUnits % 24) ~/ 6;
+  int get stockSixpacks => (stockUnits % effectiveUnitsPerBox) ~/ 6;
 
   /// Unidades sueltas tras agrupar cajas y sixpacks (0..5).
   int get stockLooseUnits => stockUnits % 6;
@@ -183,6 +200,7 @@ class ProductModel {
       stockUnits: _intField(json, 'stockUnits'),
       imageUrl: imageUrl,
       minimumThreshold: _intField(json, 'minimumThreshold'),
+      unitsPerBox: normalizeStoredUnitsPerBox(_intField(json, 'unitsPerBox')),
       costPerBoxCOP: _intField(json, 'costPerBoxCOP'),
       targetMarginPercentAmbient: _intField(json, 'targetMarginPercentAmbient'),
       targetMarginPercentCold: _intField(json, 'targetMarginPercentCold'),
@@ -197,6 +215,7 @@ class ProductModel {
       'stockUnits': stockUnits,
       'imageUrl': imageUrl,
       'minimumThreshold': minimumThreshold,
+      'unitsPerBox': effectiveUnitsPerBox,
       'costPerBoxCOP': costPerBoxCOP,
       'targetMarginPercentAmbient': targetMarginPercentAmbient,
       'targetMarginPercentCold': targetMarginPercentCold,
@@ -211,6 +230,7 @@ class ProductModel {
     int? stockUnits,
     String? imageUrl,
     int? minimumThreshold,
+    int? unitsPerBox,
     int? costPerBoxCOP,
     int? targetMarginPercentAmbient,
     int? targetMarginPercentCold,
@@ -222,6 +242,7 @@ class ProductModel {
       stockUnits: stockUnits ?? this.stockUnits,
       imageUrl: imageUrl ?? this.imageUrl,
       minimumThreshold: minimumThreshold ?? this.minimumThreshold,
+      unitsPerBox: unitsPerBox ?? this.unitsPerBox,
       costPerBoxCOP: costPerBoxCOP ?? this.costPerBoxCOP,
       targetMarginPercentAmbient:
           targetMarginPercentAmbient ?? this.targetMarginPercentAmbient,
@@ -250,6 +271,7 @@ class ProductModel {
           stockUnits == other.stockUnits &&
           imageUrl == other.imageUrl &&
           minimumThreshold == other.minimumThreshold &&
+          unitsPerBox == other.unitsPerBox &&
           costPerBoxCOP == other.costPerBoxCOP &&
           targetMarginPercentAmbient == other.targetMarginPercentAmbient &&
           targetMarginPercentCold == other.targetMarginPercentCold &&
@@ -263,6 +285,7 @@ class ProductModel {
       stockUnits.hashCode ^
       imageUrl.hashCode ^
       minimumThreshold.hashCode ^
+      unitsPerBox.hashCode ^
       costPerBoxCOP.hashCode ^
       targetMarginPercentAmbient.hashCode ^
       targetMarginPercentCold.hashCode ^

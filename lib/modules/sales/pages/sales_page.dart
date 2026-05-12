@@ -15,22 +15,14 @@ class SalesPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            onPressed: () =>
-                Get.to(() => const HistoryPage()), // Lo abres como una pantalla aparte
+            onPressed: () => Get.to(
+              () => const HistoryPage(),
+            ), // Lo abres como una pantalla aparte
           ),
         ],
       ),
 
-      body: ResponsivePageWidth(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Column(
-            children: [
-              ListProducts(),
-            ],
-          ),
-        ),
-      ),
+      body: ResponsivePageWidth(child: ListProducts()),
 
       bottomNavigationBar: BuildTotalBottonBar(),
     );

@@ -2,9 +2,11 @@
 
 Normas **estables de ingeniería** para este repo (fuente única para criterios técnicos; [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) remite aquí y no las duplica). El **estado del producto, backlog y decisiones funcionales** viven en `PROJECT_CONTEXT.md`. La **guía de uso para el usuario del negocio** está en [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt).
 
-**Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` — comportamiento y UX descritos en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/weighted_average_pricing.dart`, integración en `PurchaseFirestoreService.registerPurchase`.
+**Costo y precios al comprar:** promedio ponderado al registrar compra, disparadores B/C y recálculo opcional de `prices` por **producto** (`RegisterPurchaseParams.applyWeightedRetailPricesByProductId`, método **`applyWeightedRetailPricesFor`**) — comportamiento y UX en [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (sección *Promedio ponderado*); lógica en `lib/data/models/inventory/weighted_average_pricing.dart` usando **`ProductModel.effectiveUnitsPerBox`** en costo unitario previo y al derivar caja; vista previa en `purchase_weighted_preview.dart`; integración en `PurchaseFirestoreService.registerPurchase`; resumen de compra en UI con **`RoundedDraggableSheetShell`** (`DetailSumaryCart`).
 
-**Última revisión:** 10 de mayo de 2026.
+**Producto — caja configurable (`unitsPerBox`):** cada ítem en `products` puede definir cuántas unidades mínimas equivalen a una **caja** (Firestore `unitsPerBox`; legacy sin campo = 24). Afecta costo por unidad desde caja, desglose de stock en UI, líneas de venta/compra/fiado (`CartItemModel`, `CreateDebtLineInput`), sugerencias de precio/márgenes en formulario y promedio ponderado en compras. **Sixpack** sigue siendo **6** unidades en todo el dominio. El enum `UnitType.box` mantiene multiplicador **24** solo como etiqueta/legacy; donde existe `ProductModel`, usar **`unitsPerPresentation(box)`** / **`effectiveUnitsPerBox`**. Detalle funcional: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (*Inventario y producto*); guía de usuario: [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt) (secciones 3.5 y 8.2). Tests: `test/weighted_average_pricing_test.dart` (p. ej. `uses custom unitsPerBox for prior unit cost`).
+
+**Última revisión:** 12 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -81,7 +83,7 @@ Aquí va lo **compartido** entre módulos:
 
 - **Rutas:** `core/routes/` (`app_pages.dart`, `Routes`).
 - **Bindings:** `core/bindings.dart` (inyección GetX: `MainBindings`, `InventoryBinding`, …).
-- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra; **`CustomAlertDialog`** para diálogos de confirmación/alerts alineados al tema).
+- **Widgets reutilizables** (snackbars, inputs compartidos, selectores transversales, hojas/modales transversales: p. ej. **`RoundedDraggableSheetShell`** / **`SheetDragHandle`** para bottom sheets con título fijo y cuerpo scroll — usado también en **`DetailSumaryCart`** (compra en curso), **`PurchaseDetailSheet`**, **`DetailSaleModal`**, fiados/proveedores/gastos; **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`** para líneas de detalle en historial de venta/compra; **`CustomAlertDialog`** para diálogos de confirmación/alerts alineados al tema).
 - **Búsqueda de producto:** **`ProductAutocompleteField`** (`lib/core/widgets/inputs/product_autocomplete_field.dart`) — autocomplete por nombre con catálogo (`products`) o `optionsBuilder` custom; utilidades **`productsForAutocompleteOptions`** y **`foldSpanishSearch`** en `lib/core/utils/products/` (export `utils.dart`).
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.

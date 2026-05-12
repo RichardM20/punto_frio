@@ -64,6 +64,9 @@ class SalesRepository {
   ///
   /// [paymentSplits] debe tener 1 o 2 elementos (la suma no tiene que coincidir con [total]).
   ///
+  /// [saleRecordedAt] — día contable de la venta (y hora local actual en ese día); si es null,
+  /// Firestore usa marca de servidor en `sales.date` (comportamiento legacy).
+  ///
   /// Lanza: [ValidationFailure], [StockFailure] u otros [AppFailure] según el servicio.
   Future<void> saveSale(
     List<CartItemModel> items, {
@@ -71,6 +74,7 @@ class SalesRepository {
     required int discountAmount,
     required int total,
     required List<PaymentSplit> paymentSplits,
+    DateTime? saleRecordedAt,
   }) async {
     try {
       await _salesService.saveSale(
@@ -82,6 +86,7 @@ class SalesRepository {
           userId: _userSessionStorage.userId,
           userName: _userSessionStorage.userName,
           paymentSplits: paymentSplits,
+          saleRecordedAt: saleRecordedAt,
         ),
       );
     } catch (e) {

@@ -32,17 +32,9 @@ class ProductsPage extends GetView<InventoryController> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: CustomTextField(
-              controller: controller.productSearchController,
-              label: 'Buscar por nombre',
-              hintText: 'Escribe para filtrar',
-              icon: Icons.search,
-
-              validator: (_) => null,
-              onChanged: controller.filterProducts,
-            ),
+          SearchProductInput(
+            controller: controller.productSearchController,
+            onChanged: controller.filterProducts,
           ),
           Expanded(
             child: Obx(() {
