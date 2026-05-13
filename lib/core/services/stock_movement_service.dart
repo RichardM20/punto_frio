@@ -43,7 +43,7 @@ class StockMovementService {
   /// Resume el movimiento total de inventario por producto.
   ///
   /// Recorre cada item del carrito y toma `unitsToDeduct` (ya convertido a
-  /// unidades físicas con su multiplicador: unidad=1, sixpack=6, caja=24).
+  /// unidades físicas: unidad=1, sixpack=6, caja=[ProductModel.unitsPerBox]).
   /// Si un producto aparece varias veces, acumula sus unidades en una sola
   /// entrada del mapa para evitar actualizaciones duplicadas de `stockUnits`.
   ///
@@ -51,7 +51,7 @@ class StockMovementService {
   ///
   /// Ejemplo:
   /// - A: 2 sixpack (12) + 3 unidad (3) => A: 15
-  /// - B: 1 caja (24) => B: 24
+  /// - B: 1 caja (p. ej. 24 u. si el producto trae 24 por caja) => B: 24
   Map<String, int> aggregateUnitsByProduct(List<CartItemModel> items) {
     final unitsByProduct = <String, int>{};
     for (final item in items) {

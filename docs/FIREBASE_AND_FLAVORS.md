@@ -2,7 +2,7 @@
 
 Documentación operativa de **identificadores de app**, **Firebase multi-app**, **inicialización en Dart** y **nombres de colección Firestore** en modo debug. Mantener alineado con `lib/firebase_options.dart`, `android/app/build.gradle.kts` y el proyecto Xcode.
 
-**Última revisión:** 2 de mayo de 2026.
+**Última revisión:** 12 de mayo de 2026.
 
 ---
 
@@ -92,9 +92,33 @@ El prefijo aplica a **cualquier** nombre resuelto por `_collectionName`, incluid
 
 ---
 
+## CI: push a `main` → APK → Firebase App Distribution
+
+Workflow: [`.github/workflows/android-firebase-app-distribution.yml`](../.github/workflows/android-firebase-app-distribution.yml).
+
+- **Cuándo:** cada `push` a la rama **`main`** y ejecución manual (**Actions** → *Android APK → Firebase App Distribution* → *Run workflow*).
+- **Qué construye:** `flutter build apk --release --flavor prod -t lib/main.dart --dart-define=APP_FLAVOR=prod` (APK **prod**, colecciones Firestore sin prefijo `pruebas_`).
+- **Requisito Firebase Console:** App Distribution habilitado para el proyecto; crear al menos un **grupo** de testers (*Testers & Groups*) y anotar el **alias** del grupo (p. ej. `internal-testers`).
+
+### GitHub: secret y variables
+
+1. **Google Cloud Console** (proyecto ligado a Firebase `inventario-cerveza`): *IAM & Admin* → *Service Accounts* → crear cuenta de servicio (nombre libre, p. ej. `github-app-distribution`).
+2. Otorgar rol **Firebase App Distribution Admin** (`roles/firebaseappdist.admin`) sobre el proyecto (o un rol equivalente que permita subir releases a App Distribution).
+3. *Keys* → *Add key* → JSON; el contenido completo del archivo es el secret de GitHub.
+4. En el repo GitHub: **Settings** → **Secrets and variables** → **Actions**:
+   - **Secret:** `FIREBASE_SERVICE_ACCOUNT_JSON` → pegar el JSON de la clave (no commitear el archivo al repo).
+   - **Variables** (pestaña *Variables*, ámbito *Repository*), al menos una:
+     - `FIREBASE_APP_DISTRIBUTION_GROUPS` — alias(es) de grupo separados por coma (mismo valor que usarías con `firebase appdistribution:distribute --groups`).
+     - *O bien* `FIREBASE_APP_DISTRIBUTION_TESTERS` — emails separados por coma (`--testers`).
+   - Opcional: `FIREBASE_ANDROID_APP_ID` — si no se define, el workflow usa el ID de la app Android **prod** ya configurada en el repo (`1:407465001537:android:d86508f6b5cf0eeb3f7cc0` en `lib/firebase_options.dart` / `firebase.json`).
+
+Sin `FIREBASE_SERVICE_ACCOUNT_JSON` el job fallará al autenticar. Sin grupos ni testers definidos, fallará el paso de distribución con un mensaje explícito.
+
+---
+
 ## Script de release (`scripts/release_apk_and_web.sh`)
 
-Hoy ejecuta `flutter build apk --release` **sin** `--flavor`. Con flavors activos, conviene usar **`--flavor prod`** (u otra política documentada) para el APK de tienda; alinear el script cuando el equipo lo decida.
+Hoy ejecuta `flutter build apk --release` **sin** `--flavor`. Con flavors activos, conviene usar **`--flavor prod`** (u otra política documentada) para el APK de tienda; **el workflow de App Distribution ya usa `--flavor prod`**; alinear este script cuando el equipo lo decida.
 
 ---
 

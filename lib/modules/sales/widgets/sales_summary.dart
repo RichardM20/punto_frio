@@ -79,6 +79,7 @@ class SalesSummary extends GetView<SalesController> {
                 ],
               ),
               const Divider(),
+
               Obx(
                 () => ListView.builder(
                   shrinkWrap: true,
@@ -144,6 +145,7 @@ class SalesSummary extends GetView<SalesController> {
                   onChanged: controller.updateDiscount,
                 ),
               ),
+
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -185,7 +187,33 @@ class SalesSummary extends GetView<SalesController> {
                   ),
                 ),
               ),
-              const Divider(),
+
+              const Divider(height: 0),
+              Obx(
+                () => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.calendar_today_outlined,
+                    color: Colors.grey.shade700,
+                  ),
+                  title: const Text('Fecha de venta'),
+                  subtitle: Text(
+                    formatSupplierPeriodDayRangeLabel(
+                      controller.saleBusinessDate.value,
+                    ),
+                    style: TextStyle(
+                      color: Colors.grey.shade800,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: Colors.grey.shade500,
+                  ),
+                  onTap: () => controller.pickSaleBusinessDate(context),
+                ),
+              ),
+              const Divider(height: 1),
               Obx(
                 () => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),

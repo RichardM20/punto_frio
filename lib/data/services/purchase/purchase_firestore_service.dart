@@ -35,7 +35,8 @@ class PurchaseFirestoreService {
   /// ([StockMovementService.aggregatePurchaseLineTotalsByProduct]). Si el nuevo
   /// `costPerBoxCOP` derivado de [maybeWeightedPricingAfterPurchase] difiere del guardado
   /// (**disparador B**), en el mismo `update` se persiste `costPerBoxCOP`. El mapa `prices`
-  /// solo se escribe si [RegisterPurchaseParams.applyWeightedRetailPrices] y el umbral
+  /// solo se escribe si [RegisterPurchaseParams.applyWeightedRetailPricesFor] es `true`
+  /// para ese `productId` y el umbral
   /// [RegisterPurchaseParams.weightedMinCostPerBoxDeltaCopForRetailPrices] lo permiten
   /// (véase [kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices]).
   ///
@@ -168,7 +169,8 @@ class PurchaseFirestoreService {
             stockUnitsBefore: model.stockUnits,
             purchaseTotalUnits: totals.totalUnits,
             purchaseTotalLineCostCop: totals.totalLineCostCop,
-            applyRetailPricesFromWeightedCost: params.applyWeightedRetailPrices,
+            applyRetailPricesFromWeightedCost:
+                params.applyWeightedRetailPricesFor(productId),
             minCostPerBoxDeltaCopForRetailPrices:
                 params.weightedMinCostPerBoxDeltaCopForRetailPrices,
           );

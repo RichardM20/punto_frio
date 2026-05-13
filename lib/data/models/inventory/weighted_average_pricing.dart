@@ -21,7 +21,7 @@ const int kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices = 500;
 ///
 /// **Parámetros:**
 /// - [stockUnitsBefore] — `S`, unidades en inventario antes del `increment` de esta compra.
-/// - [costPerBoxCOPBefore] — costo por caja actual; `C_u = costPerBoxCOPBefore ~/ 24` si &gt; 0, si no 0.
+/// - [costPerBoxCOPBefore] — costo por caja actual; `C_u = costPerBoxCOPBefore ~/ unitsPerBox` si &gt; 0, si no 0.
 /// - [purchaseLineTotalCop] — `L`, suma COP de las líneas agregadas para ese producto en el ticket.
 /// - [purchaseUnits] — `U`, suma de unidades que entran (`unitsToDeduct` agregados).
 ///
@@ -31,6 +31,7 @@ int weightedUnitCostCop({
   required int costPerBoxCOPBefore,
   required int purchaseLineTotalCop,
   required int purchaseUnits,
+  int unitsPerBox = 24,
 }) {
   if (purchaseUnits <= 0) {
     throw ArgumentError.value(
@@ -39,16 +40,20 @@ int weightedUnitCostCop({
       'must be positive',
     );
   }
-  final cu = costPerBoxCOPBefore > 0 ? costPerBoxCOPBefore ~/ 24 : 0;
+  final upb = ProductModel.normalizeStoredUnitsPerBox(unitsPerBox);
+  final cu = costPerBoxCOPBefore > 0 ? costPerBoxCOPBefore ~/ upb : 0;
   final numerator = stockUnitsBefore * cu + purchaseLineTotalCop;
   final denom = stockUnitsBefore + purchaseUnits;
   return (numerator + denom ~/ 2) ~/ denom;
 }
 
-/// Deriva [ProductModel.costPerBoxCOP] desde un costo unitario ya promediado: `unitCost * 24`.
+/// Deriva [ProductModel.costPerBoxCOP] desde un costo unitario ya promediado: `unitCost × unitsPerBox`.
 ///
-/// Mantiene coherencia con [ProductModel.costPerUnitFromBox] (`costPerBoxCOP ~/ 24`).
-int costPerBoxCOPFromUnitCostCop(int unitCostCop) => unitCostCop * 24;
+/// Mantiene coherencia con [ProductModel.costPerUnitFromBox].
+int costPerBoxCOPFromUnitCostCop(int unitCostCop, {int unitsPerBox = 24}) {
+  final upb = ProductModel.normalizeStoredUnitsPerBox(unitsPerBox);
+  return unitCostCop * upb;
+}
 
 /// Construye el mapa `prices` para las seis celdas (presentación × temperatura) usando
 /// [ProductModel.suggestedPriceForPresentation] con [newCostPerBoxCOP] y los % ya guardados en [base].
@@ -82,7 +87,7 @@ class WeightedPurchasePricingOutcome {
     this.newPricesMap,
   });
 
-  /// Nuevo `costPerBoxCOP` (24 × costo unitario promediado).
+  /// Nuevo `costPerBoxCOP` (costo unitario promediado × unidades por caja del producto).
   final int newCostPerBoxCOP;
 
   /// Mapa completo `prices` si hubo recálculo de venta; `null` si solo costo (umbral o toggle).
@@ -111,13 +116,15 @@ WeightedPurchasePricingOutcome? maybeWeightedPricingAfterPurchase({
 }) {
   if (purchaseTotalUnits <= 0) return null;
 
+  final upb = productFromDoc.effectiveUnitsPerBox;
   final unit = weightedUnitCostCop(
     stockUnitsBefore: stockUnitsBefore,
     costPerBoxCOPBefore: productFromDoc.costPerBoxCOP,
     purchaseLineTotalCop: purchaseTotalLineCostCop,
     purchaseUnits: purchaseTotalUnits,
+    unitsPerBox: upb,
   );
-  final newBox = costPerBoxCOPFromUnitCostCop(unit);
+  final newBox = costPerBoxCOPFromUnitCostCop(unit, unitsPerBox: upb);
   if (newBox == productFromDoc.costPerBoxCOP) return null;
 
   Map<String, int>? pricesMap;

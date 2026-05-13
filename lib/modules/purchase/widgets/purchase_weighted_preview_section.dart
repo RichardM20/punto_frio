@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+
+import '../controllers/purchase_controller.dart';
 
 /// Tendencia agregada de las 6 celdas de precios (vista previa).
 enum _PricesTrendKind { up, down, mixed, same, notApplicable }
@@ -142,11 +145,7 @@ class _PurchasePreviewTrendTags extends StatelessWidget {
       children: [
         _TrendTag(label: cost.label, foreground: cost.fg, accent: cost.bg),
         if (price != null)
-          _TrendTag(
-            label: price.label,
-            foreground: price.fg,
-            accent: price.bg,
-          ),
+          _TrendTag(label: price.label, foreground: price.fg, accent: price.bg),
       ],
     );
   }
@@ -187,6 +186,9 @@ class _TrendTag extends StatelessWidget {
 
 /// Resumen compacto en el sheet de compra: qué productos cambiarían costo/precios.
 /// El detalle (tabla de precios, etc.) se abre en [showPurchaseWeightedPreviewProductDialog].
+///
+/// Cada fila con cambio de costo incluye un switch (vía [PurchaseController]) para decidir
+/// si los precios de venta siguen el nuevo costo en ese producto.
 class PurchaseWeightedPreviewSection extends StatelessWidget {
   const PurchaseWeightedPreviewSection({super.key, required this.rows});
 
@@ -222,7 +224,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
       return 'Ningún cambio de costo por caja esperado con los datos actuales.';
     }
     if (prices == 0) {
-      return '$cost producto(s) con nuevo costo; precios de venta sin cambio (umbral o switch).';
+      return '$cost producto(s) con nuevo costo; precios de venta sin cambio (umbral o desactivado por producto).';
     }
     return '$cost producto(s) con nuevo costo · $prices con precios recalculados.';
   }
@@ -257,129 +259,185 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: Colors.indigo.shade100),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.price_change_outlined,
-                  size: 22,
-                  color: Colors.indigo.shade800,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Costo y precios al confirmar',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: Colors.indigo.shade900,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _globalSubtitle(rows),
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.35,
-                          color: Colors.grey.shade800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Vista según inventario en pantalla; otro dispositivo puede haber cambiado datos.',
-              style: TextStyle(fontSize: 10, color: Colors.grey.shade700),
-            ),
-            if (changed.isEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                'No hay productos con cambio de costo por caja en esta compra.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade700,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ] else ...[
-              const SizedBox(height: 10),
-              Text(
-                'Toca un producto para ver el detalle:',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.indigo.shade900,
-                ),
-              ),
-              const SizedBox(height: 4),
-              ...changed.map(
-                (r) => Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () =>
-                        showPurchaseWeightedPreviewProductDialog(context, r),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.price_change_outlined,
+                      size: 22,
+                      color: Colors.indigo.shade800,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  r.productName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _productSubtitle(r),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.indigo.shade800,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                _PurchasePreviewTrendTags(row: r),
-                              ],
+                          Text(
+                            'Costo y precios al confirmar',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.indigo.shade900,
+                              fontSize: 15,
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: Colors.indigo.shade400,
+                          const SizedBox(height: 4),
+                          Text(
+                            _globalSubtitle(rows),
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.35,
+                              color: Colors.grey.shade800,
+                            ),
                           ),
                         ],
                       ),
                     ),
+                  ],
+                ),
+
+                if (changed.isEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'No hay productos con cambio de costo por caja en esta compra.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade700,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'Por producto: activa o desactiva si los precios de venta siguen el nuevo '
+                    'costo (solo si el cambio de costo por caja es al menos '
+                    '${kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices.toCOP}).',
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.35,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Toca el nombre o la flecha para ver el detalle:',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.indigo.shade900,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+              ],
+            ),
+          ),
+          if (changed.isNotEmpty) ...[
+            ...changed.map(
+              (r) => Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: BorderSide(color: Colors.indigo.shade100),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    spacing: 4,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => showPurchaseWeightedPreviewProductDialog(
+                            context,
+                            r,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 2,
+                              horizontal: 2,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    spacing: 2,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        r.productName,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      Text(
+                                        _productSubtitle(r),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.indigo.shade800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _PurchasePreviewTrendTags(row: r),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color: Colors.indigo.shade400,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Obx(() {
+                        final purchaseController = PurchaseController.to;
+                        return Tooltip(
+                          message:
+                              'Actualizar precios de venta con el nuevo costo',
+                          child: Switch.adaptive(
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            value:
+                                purchaseController
+                                    .applyWeightedRetailPricesByProductId[r
+                                    .productId] ??
+                                true,
+                            onChanged: (v) => purchaseController
+                                .setApplyWeightedRetailPricesForProduct(
+                                  r.productId,
+                                  v,
+                                ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
-            ],
-            if (unchangedCount > 0) ...[
-              const SizedBox(height: 8),
-              Text(
-                '$unchangedCount producto(s) en el carrito sin cambio de costo por caja.',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
-              ),
-            ],
+            ),
           ],
-        ),
+          if (unchangedCount > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              '$unchangedCount producto(s) en el carrito sin cambio de costo por caja.',
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -530,10 +588,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
               _deltaIcon(row.previousCostPerBoxCOP, row.newCostPerBoxCOP),
               size: 22,
               color: hasCostChange
-                  ? _deltaColor(
-                      row.previousCostPerBoxCOP,
-                      row.newCostPerBoxCOP,
-                    )
+                  ? _deltaColor(row.previousCostPerBoxCOP, row.newCostPerBoxCOP)
                   : Colors.grey.shade600,
             ),
             const SizedBox(width: 10),
@@ -594,8 +649,10 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
     );
   }
 
-  static const EdgeInsets _tableCellPadding =
-      EdgeInsets.symmetric(horizontal: 10, vertical: 10);
+  static const EdgeInsets _tableCellPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 10,
+  );
 
   static Widget _suggestedPricesTable(
     PurchaseWeightedPreviewRow row,
@@ -678,18 +735,12 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
         children: [
           Text(
             pres.label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             temp.label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey.shade700,
-            ),
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
           ),
         ],
       ),
@@ -702,10 +753,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
       child: Text(
         prev.toCOP,
         textAlign: TextAlign.right,
-        style: TextStyle(
-          fontSize: 12,
-          color: Colors.grey.shade800,
-        ),
+        style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
       ),
     );
   }

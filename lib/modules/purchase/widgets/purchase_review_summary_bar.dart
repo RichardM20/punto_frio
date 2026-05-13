@@ -14,7 +14,11 @@ class PurchaseReviewSummaryBar extends GetView<PurchaseController> {
   /// desde [PurchaseController.clearPurchaseDraft] al confirmar compra o cuando
   /// el flujo externo decida reiniciar el estado.
   void _showReviewModal() {
-    Get.bottomSheet(const DetailSumaryCart(), isScrollControlled: true);
+    Get.bottomSheet<void>(
+      const DetailSumaryCart(),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
   }
 
   @override

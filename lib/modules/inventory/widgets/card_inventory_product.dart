@@ -153,7 +153,7 @@ class CardInventoryProduct extends StatelessWidget {
               child: _stockChip(
                 'Caja',
                 product.stockBoxes,
-                tooltip: '${UnitType.box.label} (24)',
+                tooltip: '${UnitType.box.label} (${product.effectiveUnitsPerBox} u.)',
                 compact: !wide,
               ),
             ),
@@ -200,14 +200,14 @@ class CardInventoryProduct extends StatelessWidget {
     );
   }
 
-  static String _abbr(UnitType t) {
+  static String _abbr(ProductModel product, UnitType t) {
     switch (t) {
       case UnitType.unit:
         return 'Unidad';
       case UnitType.sixpack:
         return 'Sixpack';
       case UnitType.box:
-        return 'Caja (24)';
+        return 'Caja (${product.effectiveUnitsPerBox})';
     }
   }
 
@@ -315,7 +315,7 @@ class CardInventoryProduct extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(_abbr(ut), style: labelStyle),
+                    child: Text(_abbr(product, ut), style: labelStyle),
                   ),
                 ),
                 _priceTableCell(cli, fsCell),

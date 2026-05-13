@@ -63,6 +63,19 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('uses custom unitsPerBox for prior unit cost', () {
+      expect(
+        weightedUnitCostCop(
+          stockUnitsBefore: 12,
+          costPerBoxCOPBefore: 1200,
+          purchaseLineTotalCop: 1200,
+          purchaseUnits: 12,
+          unitsPerBox: 12,
+        ),
+        100,
+      );
+    });
   });
 
   group('maybeWeightedPricingAfterPurchase', () {

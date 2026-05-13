@@ -1,7 +1,7 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
-  Última actualización: 7 de mayo de 2026.
+  Última actualización: 12 de mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
@@ -121,9 +121,12 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 3.5  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.
-     - Completa nombre, stock si lo cargas manualmente, costo por caja (24
-       unidades) y los precios de venta por presentación y temperatura (fría /
-       clima) que uses.
+     - Indica **cuántas unidades equivalen a una caja** para ese producto (por
+       defecto 24; puede ser 12, 30 u otro valor entre 1 y 999). El desglose de
+       inventario físico (cajas, sixpacks y unidades sueltas) y el costo «por
+       caja» usan ese número.
+     - Completa stock total (o ajústalo con el desglose), costo por caja y los
+       precios de venta por presentación y temperatura (fría / clima) que uses.
      - Puedes usar sugerencias de precio según costo y porcentaje de margen
        que indiques en el formulario (el margen es bruto sobre el precio de
        venta).
@@ -140,8 +143,10 @@ deudor. Los montos se manejan en pesos colombianos (COP).
      esta pantalla) y stock. Pulsa el botón de agregar (carrito) en la tarjeta:
      se abre una hoja deslizable. Primero elige la temperatura (fría o al clima)
      y pulsa Continuar, o Cancelar para cerrar sin cambios. Después elige la
-     presentación (unidad, sixpack o caja) viendo el precio orientativo; puedes
-     volver con «Cambiar temperatura», cerrar con la X o confirmar.
+     presentación (unidad, sixpack o caja) viendo el precio orientativo; en
+     «caja» la etiqueta muestra cuántas unidades equivalen a esa caja (p. ej.
+     ×12 o ×24) según lo configurado en el producto en Inventario → Productos.
+     Puedes volver con «Cambiar temperatura», cerrar con la X o confirmar.
 
 4.3  Al pulsar Confirmar en ese segundo paso se agrega al carrito una línea con
      la combinación temperatura/presentación elegida. En el carrito puedes
@@ -149,10 +154,22 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 4.4  Abre el resumen del carrito cuando estés listo.
 
-4.5  Descuento
+4.5  Fecha de venta
+     - En el mismo resumen (modal «Resumen de venta»), arriba de la lista de
+       productos del carrito, aparece la fila «Fecha de venta» con el día
+       elegido.
+     - Por defecto viene el día de hoy. Si debes registrar una venta con fecha
+       de otro día (por ejemplo te enteraste tarde o corres un ajuste del día
+       anterior), toca esa fila: se abre el calendario y puedes elegir otro
+       día entre el 1 de enero de 2020 y hoy. No se permiten fechas futuras.
+     - La hora en que guardas la venta sigue siendo la del momento en que
+       confirmas; lo que cambia es el día contable en el historial y reportes
+       por periodo.
+
+4.6  Descuento
      - Puedes aplicar un descuento global a la venta en COP si corresponde.
 
-4.6  Forma de cobro
+4.7  Forma de cobro
      - Puedes registrar un solo método de pago o dos (por ejemplo parte en
        efectivo y parte en banco).
      - Elige el tipo (efectivo o banco) y la cuenta correspondiente, e indica el
@@ -163,7 +180,7 @@ deudor. Los montos se manejan en pesos colombianos (COP).
      - En el modal para agregar tramo puedes ver cuánto llevas asignado y el
        restante sugerido para terminar de distribuir el cobro.
 
-4.7  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
+4.8  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
      la misma operación.
 
 
@@ -193,17 +210,41 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 6.2  Busca el producto a surtir y agrégalo al carrito con la cantidad y el
      costo de esa línea (según cómo registres la compra en el negocio).
 
-6.3  Revisa el resumen del carrito antes de confirmar.
+6.3  Revisa el resumen del carrito antes de confirmar
+     - Cuando ya agregaste líneas al carrito de compra, aparece abajo el botón
+       «REVISAR ENTRADA». Al pulsarlo se abre una **hoja inferior** (puedes
+       arrastrarla desde la rayita de arriba o deslizar hacia abajo para
+       cerrarla): título **Resumen de compra**, lista de lo que vas a ingresar,
+       métodos de pago y, si aplica, un bloque azul **Costo y precios al
+       confirmar**.
+     - Arriba de todo en esa hoja puedes quitar líneas del carrito con el ícono
+       de papelera en cada producto.
+     - Abajo de la hoja quedan **fijos** (aunque hagas scroll): el **total de la
+       compra**, el botón verde **CARGAR AL INVENTARIO** y **Cerrar** para salir
+       sin confirmar (si cierras sin confirmar, el carrito sigue igual que antes).
 
 6.4  Actualización de costos y precios (promedio ponderado)
-     - Al comprar, el sistema puede recalcular el costo por caja del producto
-       mezclando stock anterior y lo que entra.
-     - Puede aparecer una vista previa de qué productos cambiarían de costo y
-       cómo afectaría a precios de venta.
-     - Hay un interruptor para decidir si quieres que se actualicen también
-       los precios de venta cuando el cambio de costo supere un umbral mínimo
-       (definido en la app). Si no activas esa opción, igual puede guardarse el
-       nuevo costo cuando corresponda.
+     - Al comprar, el sistema puede recalcular el **costo por caja** de cada
+       producto mezclando el stock que ya tenías y lo que entra en esta compra.
+     - En el bloque **Costo y precios al confirmar** verás solo los productos
+       cuyo costo por caja **sí cambiaría** con los datos actuales. Ahí se
+       explica, por producto, si sube o baja el costo y qué pasaría con los
+       precios de venta.
+     - **Por cada uno de esos productos** hay un interruptor (a la derecha de
+       la fila) para decidir si, además del nuevo costo, quieres que la app
+       **actualice también los precios de venta** según las reglas del negocio.
+       Así puedes dejar precios igual en un producto y actualizarlos en otro en
+       la misma compra.
+     - Si dejas el interruptor **apagado** en un producto, igual puede
+       guardarse el **nuevo costo por caja** cuando corresponda; solo no se
+       tocan los precios de venta de ese producto en esa confirmación.
+     - Si el interruptor está **encendido**, los precios de venta solo se
+       recalculan cuando el cambio de costo por caja alcanza un **mínimo en
+       pesos** que usa la app (si el cambio es muy pequeño, puede actualizarse
+       solo el costo aunque el interruptor esté encendido). El texto de ayuda en
+       esa zona lo recuerda.
+     - Toca el nombre del producto o la flecha para ver un **detalle** con
+       números y, cuando aplique, una tabla de precios actuales vs sugeridos.
 
 6.5  Forma de pago de la compra
      - Igual que en ventas, puedes usar uno o dos tramos (efectivo/banco y
@@ -241,7 +282,8 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 8.2  Los precios de venta pueden tener clave por presentación y temperatura
      (por ejemplo unidad fría vs sixpack clima); revisa el formulario del
-     producto.
+     producto. La **caja** puede ser de distinto tamaño en unidades (12, 24,
+     30, etc.): se configura en «Unidades por caja» al crear o editar el producto.
 
 8.3  Si algo falla al guardar, suele mostrarse un mensaje breve; vuelve a
      intentar o revisa conexión a internet si usas la versión en la nube.

@@ -42,7 +42,6 @@ class CartItemModel {
   /// Este valor es clave para deducción en ventas y adición en compras,
   /// considerando multiplicadores de presentación (1, 6 o 24).
   int get unitsToDeduct {
-    // Usamos el multiplicador de tu Enum (1, 6 o 24)
-    return quantity * unitType.multiplier;
+    return quantity * product.unitsPerPresentation(unitType);
   }
 }

@@ -54,12 +54,13 @@ class PurchaseWeightedPreviewRow {
 /// [productById] — snapshot actual por id (p. ej. desde [InventoryController.products]);
 /// si falta un id, el llamador debe haber rellenado con el `ProductModel` del carrito.
 ///
-/// [applyRetailPrices] y [minCostDeltaForRetailPrices] deben coincidir con
-/// [RegisterPurchaseParams.applyWeightedRetailPrices] y el umbral enviado al servicio.
+/// [applyRetailPricesByProductId] y [minCostDeltaForRetailPrices] deben coincidir con
+/// [RegisterPurchaseParams.applyWeightedRetailPricesByProductId] y el umbral enviado al servicio.
+/// Id ausente en el mapa → se asume `true`.
 List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
   required Map<String, ({int totalUnits, int totalLineCostCop})> aggregated,
   required Map<String, ProductModel> productById,
-  required bool applyRetailPrices,
+  Map<String, bool> applyRetailPricesByProductId = const {},
   required int minCostDeltaForRetailPrices,
 }) {
   final out = <PurchaseWeightedPreviewRow>[];
@@ -69,12 +70,13 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
     final live = productById[id];
     if (live == null) continue;
 
+    final applyRetail = applyRetailPricesByProductId[id] ?? true;
     final outcome = maybeWeightedPricingAfterPurchase(
       productFromDoc: live,
       stockUnitsBefore: live.stockUnits,
       purchaseTotalUnits: totals.totalUnits,
       purchaseTotalLineCostCop: totals.totalLineCostCop,
-      applyRetailPricesFromWeightedCost: applyRetailPrices,
+      applyRetailPricesFromWeightedCost: applyRetail,
       minCostPerBoxDeltaCopForRetailPrices: minCostDeltaForRetailPrices,
     );
 

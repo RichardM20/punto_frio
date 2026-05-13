@@ -14,6 +14,7 @@ class ProductFormPageDetail extends StatelessWidget {
   final TextEditingController boxesController;
   final TextEditingController sixpacksController;
   final TextEditingController unitsController;
+  final TextEditingController unitsPerBoxController;
   final TextEditingController costPerBoxController;
   final TextEditingController marginAmbientPercentController;
   final TextEditingController marginColdPercentController;
@@ -37,6 +38,7 @@ class ProductFormPageDetail extends StatelessWidget {
     required this.boxesController,
     required this.sixpacksController,
     required this.unitsController,
+    required this.unitsPerBoxController,
     required this.costPerBoxController,
     required this.marginAmbientPercentController,
     required this.marginColdPercentController,
@@ -63,10 +65,25 @@ class ProductFormPageDetail extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _buildSectionTitle('Inventario físico'),
+              CustomTextField(
+                controller: unitsPerBoxController,
+                label: 'Unidades por caja (1–999; típ. 24, 12 o 30)',
+                icon: Icons.view_module_outlined,
+                isNumber: true,
+                validator: (v) {
+                  final n = int.tryParse(v?.trim() ?? '');
+                  if (n == null || n < 1 || n > 999) {
+                    return 'Indica un número entre 1 y 999';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 10),
               BuildStockBreakdownTable(
                 unitsController: unitsController,
                 sixpacksController: sixpacksController,
                 boxesController: boxesController,
+                unitsPerBoxController: unitsPerBoxController,
               ),
               const SizedBox(height: 15),
               Row(
@@ -93,7 +110,8 @@ class ProductFormPageDetail extends StatelessWidget {
               _buildSectionTitle('Costo por caja (COP)'),
               PriceInputField(
                 controller: costPerBoxController,
-                labelText: 'Costo de una caja (24 unidades)',
+                labelText:
+                    'Costo de una caja (según unidades por caja arriba)',
                 prefixIcon: Icons.payments_outlined,
                 validator: (_) => null,
                 onChanged: (_) => onEconomicsFieldsChanged?.call(),
@@ -138,11 +156,13 @@ class ProductFormPageDetail extends StatelessWidget {
                 costPerBoxController: costPerBoxController,
                 marginAmbientController: marginAmbientPercentController,
                 marginColdController: marginColdPercentController,
+                unitsPerBoxController: unitsPerBoxController,
               ),
               _buildSectionTitle('Margen bruto por venta (COP)'),
               BuildMarginMatrix(
                 costPerBoxController: costPerBoxController,
                 priceControllers: priceControllers,
+                unitsPerBoxController: unitsPerBoxController,
               ),
             ],
           ),

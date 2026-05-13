@@ -21,7 +21,7 @@ class CreateDebtLineInput {
   final int unitPriceCop;
 
   /// Unidades físicas a descontar de inventario.
-  int get unitsToDeduct => quantity * unitType.multiplier;
+  int get unitsToDeduct => quantity * product.unitsPerPresentation(unitType);
 
   /// Subtotal pactado de la línea (COP).
   int get lineTotalCop => unitPriceCop * quantity;
@@ -40,6 +40,7 @@ class CreateDebtLineInput {
       stockUnits: product.stockUnits,
       imageUrl: product.imageUrl,
       minimumThreshold: product.minimumThreshold,
+      unitsPerBox: product.unitsPerBox,
       costPerBoxCOP: product.costPerBoxCOP,
       targetMarginPercentAmbient: product.targetMarginPercentAmbient,
       targetMarginPercentCold: product.targetMarginPercentCold,
