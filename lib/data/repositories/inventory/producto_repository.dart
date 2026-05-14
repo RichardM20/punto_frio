@@ -13,6 +13,16 @@ class ProductRepository {
   }) : _productService = productService,
        _userSessionStorage = userSessionStorage;
 
+  /// Lectura puntual del catálogo (p. ej. CMV en resumen semanal).
+  Future<List<ProductModel>> fetchProductsOnce() async {
+    final maps = await _productService.fetchProductsSnapshot(
+      _userSessionStorage.userId,
+    );
+    return maps
+        .map((m) => ProductModel.fromFirestore(m, m['id'] as String? ?? ''))
+        .toList();
+  }
+
   /// Retorna el stream de productos mapeando JSON a `ProductModel`.
   Stream<List<ProductModel>> getProductsStream() {
     return _productService.streamProducts(_userSessionStorage.userId).map((

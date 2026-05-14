@@ -40,3 +40,4 @@ export 'supplier/supplier_period_filter.dart';
 export 'general/temperature.dart';
 export 'financial/transfer_balance_params.dart';
 export 'inventory/weighted_average_pricing.dart';
+export 'week_summary/week_summary_snapshot.dart';

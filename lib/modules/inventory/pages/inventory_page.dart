@@ -48,6 +48,11 @@ class InventoryPage extends GetView<InventoryController> {
                       icon: Icons.payments_outlined,
                       onTap: () => Get.toNamed(Routes.OPERATIONAL_EXPENSES),
                     ),
+                    InventoryQuickActionItem(
+                      label: 'Semana a semana',
+                      icon: Icons.insights_outlined,
+                      onTap: () => Get.toNamed(Routes.WEEK_SUMMARY),
+                    ),
                   ],
                 ),
               ),

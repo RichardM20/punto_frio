@@ -7,6 +7,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 /// Este widget administra estado local de periodo/rango y notifica cambios
 /// hacia afuera mediante [onPeriodChanged].
 ///
+/// [onPeriodGranularityChanged] notifica solo cuando cambia Día / Semana / Mes
+/// (p. ej. habilitar acciones mensuales en «Semana a semana»).
+///
 /// Casos de uso:
 /// - Filtrar listados por día/semana/mes.
 /// - Mostrar al usuario el rango activo y permitir navegar periodos vecinos.
@@ -14,7 +17,14 @@ class PeriodSelector extends StatefulWidget {
   /// Callback que entrega el periodo y rango activo cada vez que cambian.
   final Function(DateTimeRange) onPeriodChanged;
 
-  const PeriodSelector({super.key, required this.onPeriodChanged});
+  /// Opcional: solo cuando el usuario cambia entre Día, Semana y Mes.
+  final ValueChanged<PeriodFilter>? onPeriodGranularityChanged;
+
+  const PeriodSelector({
+    super.key,
+    required this.onPeriodChanged,
+    this.onPeriodGranularityChanged,
+  });
 
   @override
   State<PeriodSelector> createState() => _PeriodSelectorState();
@@ -34,6 +44,11 @@ class _PeriodSelectorState extends State<PeriodSelector> {
     _selectedRange = _clampToToday(
       _getRangeFromDate(DateTime.now(), _selectedPeriod),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.onPeriodGranularityChanged?.call(_selectedPeriod);
+      callCallbackRange(_selectedRange);
+    });
   }
 
   void callCallbackRange(DateTimeRange range) {
@@ -93,6 +108,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
         _getRangeFromDate(DateTime.now(), newPeriod),
       );
     });
+    widget.onPeriodGranularityChanged?.call(newPeriod);
     callCallbackRange(_selectedRange);
   }
 

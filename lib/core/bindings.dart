@@ -264,6 +264,27 @@ class OperationalExpensesBinding extends Bindings {
   }
 }
 
+/// Dependencias para [WeekSummaryPage] (resumen «Semana a semana»).
+class WeekSummaryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureSupplierDependencies();
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => WeekSummaryRepository(
+        salesRepository: Get.find(),
+        operationalExpenseRepository: Get.find(),
+        productRepository: Get.find(),
+        financialRepository: Get.find(),
+        debtRepository: Get.find(),
+      ),
+    );
+    Get.lazyPut(
+      () => WeekSummaryController(repository: Get.find()),
+    );
+  }
+}
+
 /// Dependencias para [RegisterOperationalExpenseSheet] / alta de gasto.
 class RegisterOperationalExpenseBinding extends Bindings {
   @override

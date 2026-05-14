@@ -268,6 +268,18 @@ Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP l
 4. **Roadmaps / diseño:** si la feature tenía guía en `docs/` (p. ej. `ROADMAP_*.md`), al cerrar el MVP actualizar **`PROJECT_CONTEXT.md`** (y conservar o sustituir el roadmap según acuerdo del equipo). Roadmaps ya cumplidos pueden retirarse de `docs/` si el estado quedó reflejado en contexto y arquitectura.
 5. **Revisión de capas:** rutas, bindings, barrel del módulo y ausencia de Firebase en controllers (releer checklist *Nuevo módulo* arriba).
 
+### Módulo `week_summary` («Semana a semana», MVP hasta Semana 4)
+
+Cierre aplicado **sin** Semana 5 (Recaudar / Reinvertir persistidos: botones y copy preparados; persistencia pendiente).
+
+| Criterio | Estado |
+|----------|--------|
+| Tests (`test/week_summary_math_and_composer_test.dart`) | Matemática pura + `WeekSummaryComposer` (ventas 0, margen negativo, fiados, cuentas). |
+| `PROJECT_CONTEXT.md` | Sección inventario / `week_summary` alineada al MVP. |
+| Firestore nuevo en este módulo | No: solo lecturas vía repos existentes. |
+| Roadmap | [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md); Semana 5 explícita como siguiente fase. |
+| Capas | `WeekSummaryRepository` orquesta; `WeekSummaryComposer` documenta prerequisito de detalles vs ventas; controller sin Firebase. |
+
 ---
 
 ## Publicación APK y web (versión y despliegue)

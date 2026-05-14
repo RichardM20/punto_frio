@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Semana a semana</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#b5c4ff",
+                        "inverse-primary": "#b6c4ff",
+                        "surface-container-high": "#e7e8eb",
+                        "tertiary-fixed-dim": "#c1c6d7",
+                        "inverse-surface": "#2e3133",
+                        "surface-dim": "#d9dadd",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#00174c",
+                        "background": "#f8f9fc",
+                        "on-secondary-fixed-variant": "#254290",
+                        "tertiary": "#3c4250",
+                        "surface-variant": "#e1e2e5",
+                        "surface-tint": "#3a58b7",
+                        "surface": "#f8f9fc",
+                        "secondary-fixed": "#dbe1ff",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#dce1ff",
+                        "on-tertiary-container": "#cbd0e1",
+                        "on-primary-fixed-variant": "#1d3f9e",
+                        "tertiary-fixed": "#dde2f4",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#8ea8fd",
+                        "on-tertiary-fixed": "#161c28",
+                        "inverse-on-surface": "#f0f1f4",
+                        "tertiary-container": "#535968",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#1b3a88",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f2f3f6",
+                        "outline": "#747684",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-surface-variant": "#444652",
+                        "error": "#ba1a1a",
+                        "surface-container": "#edeef1",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#00164f",
+                        "surface-bright": "#f8f9fc",
+                        "outline-variant": "#c4c5d4",
+                        "primary": "#153998",
+                        "on-background": "#191c1e",
+                        "on-primary-container": "#c3ceff",
+                        "surface-container-highest": "#e1e2e5",
+                        "primary-container": "#3452b1",
+                        "on-surface": "#191c1e",
+                        "on-tertiary-fixed-variant": "#414755",
+                        "secondary": "#3f5aa9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "container-padding": "20px",
+                        "xl": "32px",
+                        "md": "16px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "xs": "4px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "price-display": ["Manrope"],
+                        "label-bold": ["Inter"],
+                        "headline-lg": ["Manrope"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Manrope"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "price-display": ["28px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #f8f9fc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-surface">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-50 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm flex justify-between items-center w-full px-6 py-3 h-16">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 duration-150 text-blue-700 dark:text-blue-400">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-['Manrope'] font-bold text-lg tracking-tight text-blue-700 dark:text-blue-400">Semana a semana</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="active:scale-95 duration-150 text-blue-700 dark:text-blue-400">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+</button>
+<button class="active:scale-95 duration-150 text-blue-700 dark:text-blue-400">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</div>
+</header>
+<main class="pb-24">
+<!-- Period Selector -->
+<section class="px-gutter pt-md pb-sm bg-surface">
+<div class="flex gap-2 mb-md overflow-x-auto no-scrollbar">
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-label-bold font-label-bold bg-white text-on-surface-variant">Día</button>
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-white text-label-bold font-label-bold">Semana</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-label-bold font-label-bold bg-white text-on-surface-variant">Mes</button>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low rounded-xl px-4 py-3">
+<button class="p-1 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_left">chevron_left</span>
+</button>
+<span class="font-headline-md text-headline-md text-on-surface">13 may – 19 may 2026</span>
+<button class="p-1 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- Legend -->
+<div class="px-gutter py-sm">
+<p class="text-label-sm font-label-sm text-outline flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]" data-icon="info">info</span>
+                Los porcentajes de este bloque son sobre las ventas del periodo
+            </p>
+</div>
+<!-- KPI Grid -->
+<div class="px-gutter grid grid-cols-1 gap-4 mt-sm">
+<!-- Cuánto vendí -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Cuánto vendí</span>
+<span class="material-symbols-outlined text-primary" data-icon="payments">payments</span>
+</div>
+<div class="text-price-display font-price-display text-primary">$15.450.000</div>
+</div>
+<!-- Cuánto debo -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Cuánto debo</span>
+<span class="material-symbols-outlined text-error" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="text-price-display font-price-display text-on-surface">$3.200.000</div>
+<p class="text-label-sm font-label-sm text-outline mt-1">Snapshot actual</p>
+</div>
+<!-- Cuándo / cuánto me deben -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Cuándo / cuánto me deben</span>
+<span class="material-symbols-outlined text-secondary" data-icon="person_search">person_search</span>
+</div>
+<div class="text-price-display font-price-display text-secondary mb-4">$1.850.000</div>
+<div class="space-y-3 mb-4">
+<div class="flex justify-between items-center py-2 border-b border-surface-container-low">
+<span class="text-body-md font-body-md text-on-surface">Jose</span>
+<div class="text-right">
+<div class="text-label-bold font-label-bold">$86.000</div>
+<div class="text-label-sm font-label-sm text-error">hace 18 días</div>
+</div>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-surface-container-low">
+<span class="text-body-md font-body-md text-on-surface">Maria Clara</span>
+<div class="text-right">
+<div class="text-label-bold font-label-bold">$120.000</div>
+<div class="text-label-sm font-label-sm text-error">hace 5 días</div>
+</div>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="text-body-md font-body-md text-on-surface">Andrés G.</span>
+<div class="text-right">
+<div class="text-label-bold font-label-bold">$45.000</div>
+<div class="text-label-sm font-label-sm text-outline">hace 2 días</div>
+</div>
+</div>
+</div>
+<button class="w-full py-2.5 rounded-lg border border-primary text-primary font-label-bold text-label-bold active:bg-primary-fixed-dim transition-colors">
+                    Ver deudores
+                </button>
+</div>
+<!-- Cuánto dinero tengo -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Cuánto dinero tengo</span>
+<span class="material-symbols-outlined text-primary" data-icon="savings">savings</span>
+</div>
+<div class="text-price-display font-price-display text-on-surface">$12.500.000</div>
+<p class="text-label-sm font-label-sm text-outline mt-1">Saldo actual en cuentas</p>
+</div>
+<!-- CMV -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Costo de lo vendido (CMV)</span>
+<span class="text-body-md font-bold text-on-surface-variant">55%</span>
+</div>
+<div class="text-price-display font-price-display text-on-surface">$8.500.000</div>
+<p class="text-label-sm font-label-sm text-outline mt-1 italic">Según costo actual del producto</p>
+</div>
+<!-- Margen Bruto -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Margen bruto</span>
+<span class="text-body-md font-bold text-primary">45%</span>
+</div>
+<div class="text-price-display font-price-display text-primary">$6.950.000</div>
+</div>
+<!-- Gastos Operativos -->
+<div class="bg-white rounded-xl p-4 custom-shadow border border-surface-container-high">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Gastos operativos</span>
+<span class="text-body-md font-bold text-error">7.7%</span>
+</div>
+<div class="text-price-display font-price-display text-on-surface">$1.200.000</div>
+</div>
+<!-- Margen Neto -->
+<div class="bg-primary-container rounded-xl p-5 custom-shadow text-white relative overflow-hidden">
+<div class="absolute -right-4 -top-4 opacity-10">
+<span class="material-symbols-outlined text-8xl" data-icon="star">star</span>
+</div>
+<div class="flex items-center justify-between mb-2 relative z-10">
+<span class="text-label-bold font-label-bold uppercase opacity-90">Margen neto</span>
+<span class="text-body-md font-bold">37.2%</span>
+</div>
+<div class="text-price-display font-price-display relative z-10">$5.750.000</div>
+</div>
+<!-- Reparto Sugerido Section -->
+<div class="mt-lg">
+<h2 class="px-2 mb-md font-headline-md text-headline-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="rebase_edit">rebase_edit</span>
+                    Reparto sugerido del periodo
+                </h2>
+<div class="grid grid-cols-1 gap-4">
+<!-- Para inversión -->
+<div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Para inversión</span>
+<span class="text-body-md font-bold text-secondary">40%</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface">$2.300.000</div>
+<p class="text-label-sm font-label-sm text-outline mt-1">~40% del margen neto repartible</p>
+</div>
+<!-- Ganancia neta dueño -->
+<div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-bold font-label-bold text-on-surface-variant uppercase">Ganancia neta dueño</span>
+<span class="text-body-md font-bold text-primary">60%</span>
+</div>
+<div class="text-headline-lg font-headline-lg text-on-surface">$3.450.000</div>
+<p class="text-label-sm font-label-sm text-outline mt-1">~60% del margen neto repartible</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Actions Area -->
+<div class="px-gutter mt-xl space-y-4">
+<div class="p-4 bg-surface-variant/30 rounded-xl border border-dashed border-outline-variant text-center">
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-4">Selecciona un mes completo para recaudar o registrar reinversión</p>
+<div class="grid grid-cols-1 gap-3 opacity-50 grayscale pointer-events-none">
+<button class="w-full py-4 bg-primary text-white rounded-xl font-headline-md text-headline-md shadow-md">
+                        Recaudar
+                    </button>
+<button class="w-full py-4 border-2 border-primary text-primary rounded-xl font-headline-md text-headline-md">
+                        Reinvertir ganancias
+                    </button>
+</div>
+</div>
+<!-- Disclaimer -->
+<div class="flex gap-3 p-4 bg-surface-container rounded-xl">
+<span class="material-symbols-outlined text-outline shrink-0" data-icon="gavel">gavel</span>
+<p class="text-[11px] leading-relaxed text-outline">
+                    Orientativo. No es asesoría contable ni fiscal. No garantiza efectivo disponible ni prioridad frente a proveedores.
+                </p>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 h-20 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+<div class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-500 py-1 px-4 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider mt-1">Register</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg py-1 px-4 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
+<span class="material-symbols-outlined" data-icon="receipt_long" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider mt-1">Orders</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-500 py-1 px-4 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider mt-1">Inventory</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-500 py-1 px-4 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider mt-1">Settings</span>
+</div>
+</nav>
+</body></html>
