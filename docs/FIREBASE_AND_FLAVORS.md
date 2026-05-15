@@ -2,7 +2,7 @@
 
 Documentación operativa de **identificadores de app**, **Firebase multi-app**, **inicialización en Dart** y **nombres de colección Firestore** en modo debug. Mantener alineado con `lib/firebase_options.dart`, `android/app/build.gradle.kts` y el proyecto Xcode.
 
-**Última revisión:** 12 de mayo de 2026.
+**Última revisión:** 15 de mayo de 2026.
 
 ---
 
@@ -113,6 +113,27 @@ Workflow: [`.github/workflows/android-firebase-app-distribution.yml`](../.github
    - Opcional: `FIREBASE_ANDROID_APP_ID` — si no se define, el workflow usa el ID de la app Android **prod** ya configurada en el repo (`1:407465001537:android:d86508f6b5cf0eeb3f7cc0` en `lib/firebase_options.dart` / `firebase.json`).
 
 Sin `FIREBASE_SERVICE_ACCOUNT_JSON` el job fallará al autenticar. Sin grupos ni testers definidos, fallará el paso de distribución con un mensaje explícito.
+
+---
+
+## CI: push a `main` → Web → Firebase Hosting
+
+Workflow: [`.github/workflows/firebase-hosting-web.yml`](../.github/workflows/firebase-hosting-web.yml).
+
+- **Cuándo:** cada `push` a la rama **`main`** y ejecución manual (**Actions** → *Web → Firebase Hosting* → *Run workflow*). Si preferís desplegar web solo a mano, editá el YAML y quitá el bloque `push:`.
+- **Qué construye:** `flutter build web --release -t lib/main.dart --dart-define=APP_FLAVOR=prod` (salida en `build/web`, alineado con `firebase.json` → `hosting.public`).
+- **Qué despliega:** `firebase deploy --only hosting --project <id>` (por defecto `inventario-cerveza`; variable opcional del repo `FIREBASE_PROJECT_ID`).
+- **Secret:** mismo **`FIREBASE_SERVICE_ACCOUNT_JSON`** que App Distribution **si** la cuenta de servicio tiene también permiso sobre Hosting.
+
+### Permisos IAM recomendados para la cuenta de servicio
+
+Si el deploy de Hosting falla con error de permisos, en Google Cloud Console (proyecto ligado a Firebase) añadí al service account usado en GitHub el rol **Firebase Hosting Admin** (`roles/firebasehosting.admin`). Podés mantener en la misma cuenta el rol **Firebase App Distribution Admin** usado por el workflow de APK.
+
+### Variables opcionales
+
+| Variable (repo) | Uso |
+|-----------------|-----|
+| `FIREBASE_PROJECT_ID` | ID del proyecto Firebase/GCP; si no existe, el workflow usa `inventario-cerveza`. |
 
 ---
 

@@ -1,0 +1,63 @@
+# Build Flutter web (prod) and deploy to Firebase Hosting.
+#
+# Requisitos en GitHub → Settings → Secrets and variables → Actions:
+#   Secret (reutiliza la misma cuenta de servicio que App Distribution si tiene permisos):
+#     FIREBASE_SERVICE_ACCOUNT_JSON
+#   La cuenta de servicio debe incluir permiso para Hosting, p. ej. rol
+#   "Firebase Hosting Admin" (roles/firebasehosting.admin) además de los que uses para APK.
+#
+# Opcional → Variables del repositorio:
+#   FIREBASE_PROJECT_ID   (por defecto: inventario-cerveza, alineado con firebase.json)
+
+name: Web → Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      # Mismo criterio que scripts/release_apk_and_web.sh (Firestore sin prefijo pruebas_).
+      - name: Build web (release, prod)
+        run: |
+          flutter build web --release \
+            -t lib/main.dart \
+            --dart-define=APP_FLAVOR=prod
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Deploy Hosting
+        env:
+          PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          PID="${PROJECT_ID:-inventario-cerveza}"
+          firebase deploy --only hosting --project "$PID" --non-interactive

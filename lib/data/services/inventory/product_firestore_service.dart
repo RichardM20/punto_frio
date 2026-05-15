@@ -24,6 +24,23 @@ class ProductFirestoreService {
     });
   }
 
+  /// Lee una sola vez el catálogo del usuario (sin suscripción).
+  ///
+  /// Uso: agregados que necesitan costo vigente (p. ej. CMV en resumen semanal).
+  Future<List<Map<String, dynamic>>> fetchProductsSnapshot(String userId) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameProduct)
+          .where('user_id', isEqualTo: userId)
+          .get();
+      return snapshot.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
   /// Crea un producto nuevo en Firestore con id autogenerado.
   Future<void> addProduct({
     required Map<String, dynamic> data,

@@ -445,4 +445,237 @@ class FinancialFirestoreService {
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
   }
+
+  /// Lee si el mes [calendarMonthKey] ya tiene retiro o decisión de reinversión.
+  Future<OwnerProfitDispositionStatus> getOwnerProfitDispositionStatus({
+    required String userId,
+    required String calendarMonthKey,
+  }) async {
+    try {
+      final docId = ownerProfitDispositionDocId(userId, calendarMonthKey);
+      final fs = _firebaseService.firestore;
+      final withdrawRef = fs
+          .collection(collectionNameOwnerProfitWithdrawals)
+          .doc(docId);
+      final reinvestRef = fs
+          .collection(collectionNameOwnerProfitReinvestDecisions)
+          .doc(docId);
+      final results = await Future.wait([
+        withdrawRef.get(),
+        reinvestRef.get(),
+      ]);
+      if (results[0].exists) return OwnerProfitDispositionStatus.withdrawn;
+      if (results[1].exists) return OwnerProfitDispositionStatus.reinvested;
+      return OwnerProfitDispositionStatus.pending;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Registra retiro (débito en cuenta) con id `{userId}_{calendarMonthKey}`.
+  ///
+  /// Rechaza si ya existe retiro o reinversión para ese mes.
+  Future<void> recordOwnerProfitWithdrawal(
+    RecordOwnerProfitWithdrawalParams params,
+  ) async {
+    final accountId = params.accountId.trim();
+    if (accountId.isEmpty) {
+      throw const ValidationFailure('Selecciona una cuenta.');
+    }
+    if (params.amountCop <= 0) {
+      throw const ValidationFailure('El monto debe ser mayor que cero.');
+    }
+    final performedBy = params.performedByName.trim();
+    if (performedBy.isEmpty) {
+      throw const ValidationFailure(
+        'Indica el nombre de quien registra el retiro.',
+      );
+    }
+    if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
+      throw ValidationFailure(
+        'El nombre no puede superar $kBalanceTransferPerformedByNameMaxLength caracteres.',
+      );
+    }
+    final noteTrimmed = params.note?.trim();
+    if (noteTrimmed != null &&
+        noteTrimmed.length > kAccountBalanceCreditNoteMaxLength) {
+      throw ValidationFailure(
+        'La nota no puede superar $kAccountBalanceCreditNoteMaxLength caracteres.',
+      );
+    }
+
+    try {
+      await _firebaseService.runTransaction((transaction) async {
+        final fs = _firebaseService.firestore;
+        final docId = ownerProfitDispositionDocId(
+          params.userId,
+          params.calendarMonthKey,
+        );
+        final withdrawRef = fs
+            .collection(collectionNameOwnerProfitWithdrawals)
+            .doc(docId);
+        final reinvestRef = fs
+            .collection(collectionNameOwnerProfitReinvestDecisions)
+            .doc(docId);
+
+        final withdrawSnap = await transaction.get(withdrawRef);
+        if (withdrawSnap.exists) {
+          throw const ValidationFailure(
+            'Ya registraste un retiro para este mes.',
+          );
+        }
+        final reinvestSnap = await transaction.get(reinvestRef);
+        if (reinvestSnap.exists) {
+          throw const ValidationFailure(
+            'Ya registraste reinversión para este mes. No puedes recaudar.',
+          );
+        }
+
+        final account =
+            await FinancialAccountTransactionHelpers.assertFinancialAccountForDebitWithSufficientBalance(
+              transaction: transaction,
+              fs: fs,
+              accountId: accountId,
+              userId: params.userId,
+              amountCop: params.amountCop,
+              insufficientBalanceMessage:
+                  'Saldo insuficiente en la cuenta para este retiro.',
+            );
+
+        FinancialAccountTransactionHelpers.decrementAccountBalance(
+          transaction,
+          account.ref,
+          params.amountCop,
+        );
+
+        final payload = <String, dynamic>{
+          'user_id': params.userId,
+          'calendar_month_key': params.calendarMonthKey,
+          'amount_cop': params.amountCop,
+          'suggested_amount_cop': params.suggestedAmountCop,
+          'financial_account_id': accountId,
+          'financial_account_name': account.name,
+          'performed_by_name': performedBy,
+          'created_at': FieldValue.serverTimestamp(),
+        };
+        if (noteTrimmed != null && noteTrimmed.isNotEmpty) {
+          payload['note'] = noteTrimmed;
+        }
+        transaction.set(withdrawRef, payload);
+      });
+    } on ValidationFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Registra decisión de reinversión (sin movimiento de caja) para el mes.
+  Future<void> recordOwnerProfitReinvestDecision(
+    RecordOwnerProfitReinvestParams params,
+  ) async {
+    final performedBy = params.performedByName.trim();
+    if (performedBy.isEmpty) {
+      throw const ValidationFailure(
+        'Indica el nombre de quien registra la decisión.',
+      );
+    }
+    if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
+      throw ValidationFailure(
+        'El nombre no puede superar $kBalanceTransferPerformedByNameMaxLength caracteres.',
+      );
+    }
+    final noteTrimmed = params.note?.trim();
+    if (noteTrimmed != null &&
+        noteTrimmed.length > kAccountBalanceCreditNoteMaxLength) {
+      throw ValidationFailure(
+        'La nota no puede superar $kAccountBalanceCreditNoteMaxLength caracteres.',
+      );
+    }
+
+    try {
+      await _firebaseService.runTransaction((transaction) async {
+        final fs = _firebaseService.firestore;
+        final docId = ownerProfitDispositionDocId(
+          params.userId,
+          params.calendarMonthKey,
+        );
+        final withdrawRef = fs
+            .collection(collectionNameOwnerProfitWithdrawals)
+            .doc(docId);
+        final reinvestRef = fs
+            .collection(collectionNameOwnerProfitReinvestDecisions)
+            .doc(docId);
+
+        final withdrawSnap = await transaction.get(withdrawRef);
+        if (withdrawSnap.exists) {
+          throw const ValidationFailure(
+            'Ya registraste un retiro para este mes. No puedes reinvertir.',
+          );
+        }
+        final reinvestSnap = await transaction.get(reinvestRef);
+        if (reinvestSnap.exists) {
+          throw const ValidationFailure(
+            'Ya registraste reinversión para este mes.',
+          );
+        }
+
+        final payload = <String, dynamic>{
+          'user_id': params.userId,
+          'calendar_month_key': params.calendarMonthKey,
+          'suggested_amount_cop': params.suggestedAmountCop,
+          'performed_by_name': performedBy,
+          'created_at': FieldValue.serverTimestamp(),
+        };
+        if (noteTrimmed != null && noteTrimmed.isNotEmpty) {
+          payload['note'] = noteTrimmed;
+        }
+        transaction.set(reinvestRef, payload);
+      });
+    } on ValidationFailure {
+      rethrow;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Historial de retiros del usuario, `created_at` descendente.
+  Future<List<Map<String, dynamic>>> getOwnerProfitWithdrawals({
+    required String userId,
+    int limit = 100,
+  }) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameOwnerProfitWithdrawals)
+          .where('user_id', isEqualTo: userId)
+          .orderBy('created_at', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Historial de decisiones de reinversión, `created_at` descendente.
+  Future<List<Map<String, dynamic>>> getOwnerProfitReinvestDecisions({
+    required String userId,
+    int limit = 100,
+  }) async {
+    try {
+      final snapshot = await _firebaseService.firestore
+          .collection(collectionNameOwnerProfitReinvestDecisions)
+          .where('user_id', isEqualTo: userId)
+          .orderBy('created_at', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
 }

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="es-CO"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Manrope:wght@400;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#b5c4ff",
+                        "inverse-primary": "#b6c4ff",
+                        "surface-container-high": "#e7e8eb",
+                        "tertiary-fixed-dim": "#c1c6d7",
+                        "inverse-surface": "#2e3133",
+                        "surface-dim": "#d9dadd",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#00174c",
+                        "background": "#f8f9fc",
+                        "on-secondary-fixed-variant": "#254290",
+                        "tertiary": "#3c4250",
+                        "surface-variant": "#e1e2e5",
+                        "surface-tint": "#3a58b7",
+                        "surface": "#f8f9fc",
+                        "secondary-fixed": "#dbe1ff",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#dce1ff",
+                        "on-tertiary-container": "#cbd0e1",
+                        "on-primary-fixed-variant": "#1d3f9e",
+                        "tertiary-fixed": "#dde2f4",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#8ea8fd",
+                        "on-tertiary-fixed": "#161c28",
+                        "inverse-on-surface": "#f0f1f4",
+                        "tertiary-container": "#535968",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#1b3a88",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f2f3f6",
+                        "outline": "#747684",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-surface-variant": "#444652",
+                        "error": "#ba1a1a",
+                        "surface-container": "#edeef1",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#00164f",
+                        "surface-bright": "#f8f9fc",
+                        "outline-variant": "#c4c5d4",
+                        "primary": "#153998",
+                        "on-background": "#191c1e",
+                        "on-primary-container": "#c3ceff",
+                        "surface-container-highest": "#e1e2e5",
+                        "primary-container": "#3452b1",
+                        "on-surface": "#191c1e",
+                        "on-tertiary-fixed-variant": "#414755",
+                        "secondary": "#3f5aa9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "container-padding": "20px",
+                        "xl": "32px",
+                        "md": "16px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "xs": "4px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "price-display": ["Manrope"],
+                        "label-bold": ["Inter"],
+                        "headline-lg": ["Manrope"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Manrope"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "price-display": ["28px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .modal-overlay {
+            background-color: rgba(25, 28, 30, 0.4);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md min-h-screen relative overflow-hidden">
+<!-- Top Navigation Anchor (Shared Component) -->
+<nav class="bg-slate-50 flex justify-between items-center w-full px-6 py-3 h-16 shadow-sm border-b border-slate-200 docked full-width top-0">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-500" data-icon="menu">menu</span>
+<h1 class="font-['Manrope'] font-bold text-lg tracking-tight text-blue-700">Quick Sale</h1>
+</div>
+<span class="material-symbols-outlined text-slate-500" data-icon="search">search</span>
+</nav>
+<!-- Main Content Canvas (Background: Semana a semana) -->
+<main class="p-container-padding pb-32">
+<header class="mb-lg">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-base">Semana a semana</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Resumen de flujos de caja y utilidades.</p>
+</header>
+<!-- Stats Grid (Bento Style) -->
+<div class="grid grid-cols-2 gap-md mb-lg">
+<div class="col-span-2 bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant">
+<p class="font-label-bold text-label-bold text-outline uppercase mb-xs">Balance de Mayo</p>
+<p class="font-price-display text-price-display text-primary">$12.450.000</p>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant">
+<p class="font-label-bold text-label-bold text-outline uppercase mb-xs">Ingresos</p>
+<p class="font-headline-md text-headline-md text-secondary">$8.200.000</p>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant">
+<p class="font-label-bold text-label-bold text-outline uppercase mb-xs">Gastos</p>
+<p class="font-headline-md text-headline-md text-error">$4.750.000</p>
+</div>
+</div>
+<!-- Timeline List -->
+<section class="space-y-md opacity-40">
+<div class="bg-surface-container p-md rounded-lg flex justify-between items-center">
+<div>
+<p class="font-label-bold text-label-bold text-primary">Semana 3 (Actual)</p>
+<p class="font-body-md text-body-md">15 May - 21 May</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md">$2.100.000</p>
+</div>
+</div>
+<div class="bg-surface-container p-md rounded-lg flex justify-between items-center border-l-4 border-primary">
+<div>
+<p class="font-label-bold text-label-bold text-primary">Semana 2</p>
+<p class="font-body-md text-body-md">08 May - 14 May</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md">$3.450.000</p>
+</div>
+</div>
+<div class="bg-surface-container p-md rounded-lg flex justify-between items-center">
+<div>
+<p class="font-label-bold text-label-bold text-primary">Semana 1</p>
+<p class="font-body-md text-body-md">01 May - 07 May</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md">$4.200.000</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Modal Overlay -->
+<div class="fixed inset-0 z-[60] modal-overlay flex items-end justify-center">
+<!-- Bottom Sheet Modal -->
+<div class="bg-surface-container-lowest w-full max-w-md rounded-t-xl shadow-xl p-container-padding pb-lg animate-in fade-in slide-in-from-bottom-10 duration-300">
+<!-- Drag Handle -->
+<div class="w-12 h-1.5 bg-surface-container-high rounded-full mx-auto mb-lg"></div>
+<!-- Header -->
+<div class="mb-lg">
+<h3 class="font-headline-lg text-headline-lg text-primary">Recaudar ganancia del dueño</h3>
+<div class="flex items-center gap-xs mt-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="calendar_month">calendar_month</span>
+<span class="font-body-md text-body-md">Mayo 2026</span>
+</div>
+</div>
+<!-- Form Fields -->
+<div class="space-y-md">
+<!-- Amount Field -->
+<div>
+<label class="font-label-bold text-label-bold text-primary uppercase block mb-xs">Monto a recaudar</label>
+<div class="relative">
+<span class="absolute left-md top-1/2 -translate-y-1/2 font-headline-md text-on-surface-variant"></span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-lg font-price-display text-price-display text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" type="text" value="$3.450.000"/>
+</div>
+</div>
+<!-- Account Selector -->
+<div>
+<label class="font-label-bold text-label-bold text-primary uppercase block mb-xs">Cuenta de origen</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low border border-outline-variant rounded-lg px-md py-md font-body-lg text-body-lg text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+<option>Caja principal</option>
+<option>Banco BBVA</option>
+</select>
+<span class="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 pointer-events-none text-outline" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Note Field -->
+<div>
+<label class="font-label-bold text-label-bold text-primary uppercase block mb-xs">Nota (opcional)</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-md font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none" placeholder="Ej. Retiro para inversión personal" rows="2"></textarea>
+</div>
+</div>
+<!-- Actions -->
+<div class="mt-xl space-y-sm">
+<button class="w-full bg-primary text-on-primary font-headline-md py-md rounded-xl shadow-lg active:scale-[0.98] transition-all flex justify-center items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+                    Confirmar
+                </button>
+<button class="w-full bg-transparent text-primary font-headline-md py-md rounded-xl border border-primary/20 active:bg-primary/5 transition-all">
+                    Cancelar
+                </button>
+</div>
+<!-- Footer Message -->
+<div class="mt-md flex items-center justify-center gap-xs text-on-surface-variant text-center">
+<span class="material-symbols-outlined text-[14px]" data-icon="info">info</span>
+<p class="font-label-sm text-label-sm italic">El monto se debita de la cuenta elegida</p>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Shell (Shared Component) - Rendered as per relevance check, but visually behind modal -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 h-20 bg-white shadow-[0_-4px_12px_rgba(0,0,0,0.05)] border-t border-slate-200 md:hidden">
+<div class="flex flex-col items-center justify-center text-slate-500 py-1 px-4">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Register</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-blue-50 text-blue-700 rounded-lg py-1 px-4">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Orders</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 py-1 px-4">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Inventory</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 py-1 px-4">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Settings</span>
+</div>
+</footer>
+</body></html>

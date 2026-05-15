@@ -142,4 +142,73 @@ class FinancialRepository {
     );
     return maps.map(AccountBalanceCreditRecord.fromMap).toList();
   }
+
+  /// Estado de disposición mensual del dueño para [calendarMonthKey] (`YYYY-MM`).
+  Future<OwnerProfitDispositionStatus> getOwnerProfitDispositionStatus({
+    required String calendarMonthKey,
+  }) {
+    return _service.getOwnerProfitDispositionStatus(
+      userId: _userSessionStorage.userId,
+      calendarMonthKey: calendarMonthKey,
+    );
+  }
+
+  /// Recaudar ganancia del dueño (débito + doc en `owner_profit_withdrawals`).
+  Future<void> recordOwnerProfitWithdrawal({
+    required String calendarMonthKey,
+    required String accountId,
+    required int amountCop,
+    required String performedByName,
+    required int suggestedAmountCop,
+    String? note,
+  }) {
+    return _service.recordOwnerProfitWithdrawal(
+      RecordOwnerProfitWithdrawalParams(
+        userId: _userSessionStorage.userId,
+        calendarMonthKey: calendarMonthKey,
+        accountId: accountId,
+        amountCop: amountCop,
+        performedByName: performedByName,
+        suggestedAmountCop: suggestedAmountCop,
+        note: note,
+      ),
+    );
+  }
+
+  /// Decisión de reinversión sin débito (`owner_profit_reinvest_decisions`).
+  Future<void> recordOwnerProfitReinvestDecision({
+    required String calendarMonthKey,
+    required String performedByName,
+    required int suggestedAmountCop,
+    String? note,
+  }) {
+    return _service.recordOwnerProfitReinvestDecision(
+      RecordOwnerProfitReinvestParams(
+        userId: _userSessionStorage.userId,
+        calendarMonthKey: calendarMonthKey,
+        performedByName: performedByName,
+        suggestedAmountCop: suggestedAmountCop,
+        note: note,
+      ),
+    );
+  }
+
+  Future<List<OwnerProfitWithdrawalRecord>> getOwnerProfitWithdrawals({
+    int limit = 100,
+  }) async {
+    final maps = await _service.getOwnerProfitWithdrawals(
+      userId: _userSessionStorage.userId,
+      limit: limit,
+    );
+    return maps.map(OwnerProfitWithdrawalRecord.fromMap).toList();
+  }
+
+  Future<List<OwnerProfitReinvestDecisionRecord>>
+  getOwnerProfitReinvestDecisions({int limit = 100}) async {
+    final maps = await _service.getOwnerProfitReinvestDecisions(
+      userId: _userSessionStorage.userId,
+      limit: limit,
+    );
+    return maps.map(OwnerProfitReinvestDecisionRecord.fromMap).toList();
+  }
 }

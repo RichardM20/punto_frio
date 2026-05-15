@@ -1,7 +1,7 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
-  Última actualización: 12 de mayo de 2026.
+  Última actualización: 15 de mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
@@ -118,6 +118,40 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        gasto** descuenta la cuenta y actualiza la lista del periodo. Estos
        gastos **no** compran mercancía ni cambian inventario ni costos de
        producto.
+
+3.4.1  Semana a semana (resumen operativo)
+     - En **Inventario**, junto a Proveedores y Gastos, está la tarjeta
+       **«Semana a semana»**. Abre un resumen con el **mismo tipo de filtro**
+       **Día / Semana / Mes** que usas en historial de ventas o compras.
+     - **Arriba** queda fijo el **calendario** (selector de periodo); al hacer
+       scroll hacia abajo, el título **«Resumen»** se hace más compacto. Las
+       **tarjetas** de abajo son las que se desplazan. Puedes **tirar hacia
+       abajo** para actualizar datos (igual que en otras listas).
+     - Un texto breve explica que los **porcentajes** de muchas tarjetas son
+       **sobre las ventas del periodo** elegido; las marcadas como **snapshot**
+       o **estado actual** reflejan la situación **ahora**, no solo ese rango
+       (por ejemplo deuda a proveedores, fiados con saldo, dinero en cuentas).
+     - Verás bloques como: **cuánto vendí** en el periodo; **cuánto debo** a
+       proveedores (total actual); **cuándo / cuánto me deben** (fiados abiertos:
+       el **total** es la suma de **todos** los que deben; la lista en pantalla
+       muestra los **tres** casos más antiguos; si hay más, puedes abrir la lista
+       completa o ir a **Ver deudores** al módulo de fiados); **cuánto dinero
+       tengo** en cuentas activas; luego **rentabilidad** (costo de lo vendido,
+       márgenes y gastos **del periodo**); y un **reparto sugerido** (aproximado
+       **40 %** reinversión / **60 %** ganancia del dueño sobre el margen neto
+       repartible). Todo es **orientativo** y **no** es asesoría contable ni
+       fiscal.
+     - **Recaudar** y **Reinvertir** aparecen cuando eliges un **mes completo**
+       en el filtro (**Mes**). **Recaudar** registra un retiro desde una cuenta
+       (baja el saldo de esa cuenta y deja constancia); **Reinvertir** es una
+       **decisión** que **no** mueve dinero entre cuentas, pero **impide**
+       usar **Recaudar** para ese mismo mes calendario. Solo puede aplicarse
+       **una** de las dos opciones por mes. Si no es mes completo, esos botones
+       no aplican (la pantalla lo indica).
+     - El **icono de historial** en la barra superior abre **Disposiciones del
+       dueño**: ahí ves en **Retiros** lo que ya retiraste como ganancia del
+       dueño y en **Reinversiones** las decisiones de reinvertir; puedes
+       actualizar cada lista deslizando hacia abajo.
 
 3.5  Crear o editar un producto
      - Toca el producto o usa la acción de agregar producto según la pantalla.

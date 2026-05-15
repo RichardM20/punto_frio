@@ -33,6 +33,13 @@ abstract class Routes {
   /// Gastos operativos (listado).
   static const OPERATIONAL_EXPENSES = '/operational_expenses';
 
+  /// Resumen operativo «Semana a semana».
+  static const WEEK_SUMMARY = '/week_summary';
+
+  /// Historial retiros / reinversiones ganancia dueño.
+  static const OWNER_PROFIT_DISPOSITION_HISTORY =
+      '/owner_profit_disposition_history';
+
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
 
@@ -129,6 +136,18 @@ abstract class AppPages {
         OperationalExpensesBinding(),
         RegisterOperationalExpenseBinding(),
       ],
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.WEEK_SUMMARY,
+      page: () => const WeekSummaryPage(),
+      binding: WeekSummaryBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.OWNER_PROFIT_DISPOSITION_HISTORY,
+      page: () => const OwnerProfitDispositionHistoryPage(),
+      binding: OwnerProfitDispositionHistoryBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

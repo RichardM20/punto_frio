@@ -81,6 +81,14 @@ String get collectionNameSupplierBalanceMovements =>
 String get collectionNameOperationalExpenses =>
     _collectionName('operational_expenses');
 
+/// Retiros de ganancia del dueño (Recaudar) por `calendar_month_key`.
+String get collectionNameOwnerProfitWithdrawals =>
+    _collectionName('owner_profit_withdrawals');
+
+/// Decisiones de reinversión de ganancia del dueño (sin débito en cuenta).
+String get collectionNameOwnerProfitReinvestDecisions =>
+    _collectionName('owner_profit_reinvest_decisions');
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de
