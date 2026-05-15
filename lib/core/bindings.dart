@@ -280,7 +280,22 @@ class WeekSummaryBinding extends Bindings {
       ),
     );
     Get.lazyPut(
-      () => WeekSummaryController(repository: Get.find()),
+      () => WeekSummaryController(
+        repository: Get.find(),
+        financialRepository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+    );
+  }
+}
+
+/// Historial de retiros / reinversiones del dueño (Semana a semana).
+class OwnerProfitDispositionHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => OwnerProfitDispositionHistoryController(repository: Get.find()),
     );
   }
 }

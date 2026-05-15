@@ -61,53 +61,48 @@ class SaleProductCard extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text(
-                        (product.name).capitalizeFirst ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2D2D2D),
-                          height: 1.1,
-                        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 4,
+              children: [
+                Flexible(
+                  child: Text(
+                    (product.name).capitalizeFirst ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2D2D2D),
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+                Tooltip(
+                  message: 'Agregar al carrito',
+                  child: InkWell(
+                    onTap: onAdd,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      height: 44,
+                      width: 44,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.all(6),
+                      child: Icon(
+                        Icons.add_shopping_cart_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
                   ),
-                  Tooltip(
-                    message: 'Agregar al carrito',
-                    child: InkWell(
-                      onTap: onAdd,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        height: 44,
-                        width: 44,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.add_shopping_cart_outlined,
-                          size: 20,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

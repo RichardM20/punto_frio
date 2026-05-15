@@ -1,5 +1,7 @@
 # Roadmap: modulo «Semana a semana» (resumen operativo)
 
+> **Estado (MVP):** fases 1–5 **implementadas** en código (mayo 2026). Detalle de producto e ingeniería: [`../MODULE_WEEK_SUMMARY.md`](../MODULE_WEEK_SUMMARY.md). Uso para el negocio: [`../GUIA_USO_APP.txt`](../GUIA_USO_APP.txt) (§ 3.4.1). Este documento conserva el diseño y definiciones de KPIs; las desviaciones menores de UI quedan descritas en el doc del módulo.
+
 ## Objetivo de producto
 
 Una sola pantalla que, con el **mismo filtro de periodo** que historial de ventas/compras (`PeriodSelector` en `lib/core/widgets/filters/period_selector.dart`: Día / Semana / Mes, rango con **fin exclusivo** vía `onPeriodChanged`), responda en lenguaje natural:

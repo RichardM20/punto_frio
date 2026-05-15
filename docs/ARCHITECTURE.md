@@ -6,7 +6,7 @@ Normas **estables de ingeniería** para este repo (fuente única para criterios 
 
 **Producto — caja configurable (`unitsPerBox`):** cada ítem en `products` puede definir cuántas unidades mínimas equivalen a una **caja** (Firestore `unitsPerBox`; legacy sin campo = 24). Afecta costo por unidad desde caja, desglose de stock en UI, líneas de venta/compra/fiado (`CartItemModel`, `CreateDebtLineInput`), sugerencias de precio/márgenes en formulario y promedio ponderado en compras. **Sixpack** sigue siendo **6** unidades en todo el dominio. El enum `UnitType.box` mantiene multiplicador **24** solo como etiqueta/legacy; donde existe `ProductModel`, usar **`unitsPerPresentation(box)`** / **`effectiveUnitsPerBox`**. Detalle funcional: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) (*Inventario y producto*); guía de usuario: [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt) (secciones 3.5 y 8.2). Tests: `test/weighted_average_pricing_test.dart` (p. ej. `uses custom unitsPerBox for prior unit cost`).
 
-**Última revisión:** 12 de mayo de 2026.
+**Última revisión:** 15 de mayo de 2026.
 
 **Flavors, apps Firebase por ID nativo y prefijo `pruebas_` en colecciones (solo flavor developer):** [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 
@@ -268,17 +268,19 @@ Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP l
 4. **Roadmaps / diseño:** si la feature tenía guía en `docs/` (p. ej. `ROADMAP_*.md`), al cerrar el MVP actualizar **`PROJECT_CONTEXT.md`** (y conservar o sustituir el roadmap según acuerdo del equipo). Roadmaps ya cumplidos pueden retirarse de `docs/` si el estado quedó reflejado en contexto y arquitectura.
 5. **Revisión de capas:** rutas, bindings, barrel del módulo y ausencia de Firebase en controllers (releer checklist *Nuevo módulo* arriba).
 
-### Módulo `week_summary` («Semana a semana», MVP hasta Semana 4)
+### Módulo `week_summary` («Semana a semana», MVP hasta Semana 5)
 
-Cierre aplicado **sin** Semana 5 (Recaudar / Reinvertir persistidos: botones y copy preparados; persistencia pendiente).
+Cierre MVP incluye **KPIs por periodo**, **disposición mensual** (Recaudar / Reinvertir + historiales) y documentación en [**`docs/MODULE_WEEK_SUMMARY.md`**](MODULE_WEEK_SUMMARY.md).
 
 | Criterio | Estado |
 |----------|--------|
-| Tests (`test/week_summary_math_and_composer_test.dart`) | Matemática pura + `WeekSummaryComposer` (ventas 0, margen negativo, fiados, cuentas). |
-| `PROJECT_CONTEXT.md` | Sección inventario / `week_summary` alineada al MVP. |
-| Firestore nuevo en este módulo | No: solo lecturas vía repos existentes. |
-| Roadmap | [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md); Semana 5 explícita como siguiente fase. |
-| Capas | `WeekSummaryRepository` orquesta; `WeekSummaryComposer` documenta prerequisito de detalles vs ventas; controller sin Firebase. |
+| Doc módulo | [`MODULE_WEEK_SUMMARY.md`](MODULE_WEEK_SUMMARY.md) — rutas, UI, Firestore, capas, tests, evolutivos. |
+| Tests | `test/week_summary_math_and_composer_test.dart` + `test/owner_profit_disposition_fake_firestore_test.dart`. |
+| `PROJECT_CONTEXT.md` | Sección implementada `week_summary` + tabla plan técnico. |
+| Firestore | Colecciones `owner_profit_withdrawals`, `owner_profit_reinvest_decisions`; reglas e índices en [`firestore_rules_owner_profit_disposition.md`](firestore_rules_owner_profit_disposition.md) (**desplegar** según entorno; índice compuesto si la consola lo exige). |
+| Roadmap diseño | [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md). |
+| Guía usuario | [`docs/GUIA_USO_APP.txt`](GUIA_USO_APP.txt) § 3.4.1. |
+| Capas | `WeekSummaryController` → `WeekSummaryRepository` + `WeekSummaryComposer` / `week_summary_math`; `FinancialRepository` → `FinancialFirestoreService`; sin Firebase en controllers. |
 
 ---
 
@@ -292,6 +294,8 @@ Cuando el código estable viva en la rama acordada (p. ej. **`developer`**) y se
 4. **Commitear** el cambio de `pubspec.yaml` (y `pubspec.lock` si aplica) **después** del script si se versiona ese release en el historial de Git, o seguir el flujo interno del equipo (tag, PR solo de versión, etc.).
 
 **Android con flavors:** el proyecto define `prod` y `developer`. El script de release usa **`flutter build apk --release --flavor prod --dart-define=APP_FLAVOR=prod`** (ver [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md)).
+
+**CI (GitHub Actions):** en **`main`**, además del APK a App Distribution, el workflow [`.github/workflows/firebase-hosting-web.yml`](../.github/workflows/firebase-hosting-web.yml) construye **web** y ejecuta **`firebase deploy --only hosting`** (mismo `APP_FLAVOR=prod` que el script local). Secretos y rol **Firebase Hosting Admin** en la cuenta de servicio: [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md) (*CI: push a `main` → Web → Firebase Hosting*).
 
 No mezclar en el mismo paso la integración de features y el bump de versión si el equipo prefiere PR de código primero y **release** como paso explícito posterior.
 

@@ -4,6 +4,7 @@ export 'formatters/date_format_utils.dart';
 export 'app/app_version_utils.dart';
 export 'platform/web_url_strategy.dart';
 export 'periods/supplier_period_range_utils.dart';
+export 'periods/owner_profit_calendar_month_utils.dart';
 export 'formatters/input_formatters.dart';
 export 'products/product_search_text.dart';
 export 'products/product_autocomplete_options.dart';

@@ -1,6 +1,7 @@
 // Core layer barrel export
 // Add exports here for themes, constants, and utilities
 
+export 'theme/theme.dart';
 export 'bindings.dart';
 export 'widgets/widgets.dart';
 export 'routes/app_pages.dart';

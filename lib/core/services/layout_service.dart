@@ -48,6 +48,22 @@ class LayoutService {
   /// A partir de este ancho se considera vista “ancha” (tablet / escritorio): p. ej. centrar formularios.
   static const double wideLayoutBreakpoint = 640;
 
+  /// Márgenes horizontales de «Semana a semana» en web (contenido casi a ancho completo).
+  static double weekSummaryWebHorizontalPadding(double viewportWidth) {
+    if (viewportWidth >= 1400) return 48;
+    if (viewportWidth >= 1000) return 40;
+    if (viewportWidth >= 800) return 32;
+    return 24;
+  }
+
+  /// Ancho interior útil en web (viewport menos márgenes); sin tope central tipo 1024 px.
+  ///
+  /// Útil si en el futuro se vuelve a centrar un bloque con [ConstrainedBox].
+  static double weekSummaryWebContentWidth(double viewportWidth) {
+    final pad = weekSummaryWebHorizontalPadding(viewportWidth);
+    return math.max(0.0, viewportWidth - 2 * pad);
+  }
+
   /// Ancho máximo de cada tarjeta de inventario en móvil (lista de una columna centrada).
   static const double inventoryMobileCardMaxWidth = 380;
 

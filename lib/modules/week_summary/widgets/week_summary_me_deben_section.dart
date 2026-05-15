@@ -3,10 +3,12 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_kpi_card.dart';
+import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_me_deben_debtors_list.dart';
+import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_me_deben_debtors_sheet.dart';
 
 String _pctLabel(int? p) => p == null ? '—' : '$p %';
 
-/// KPI «me deben», vista previa de fiados (más antiguos primero) y enlace a Deudores.
+/// KPI «me deben», hasta [kWeekSummaryMeDebenInlineMaxRows] filas en pantalla y hoja si hay más.
 class WeekSummaryMeDebenSection extends StatelessWidget {
   const WeekSummaryMeDebenSection({
     super.key,
@@ -21,16 +23,28 @@ class WeekSummaryMeDebenSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rows = snapshot.debtPreviewRows;
+    final inlineRows = rows.take(kWeekSummaryMeDebenInlineMaxRows).toList();
+    final hasMoreThanInline = rows.length > kWeekSummaryMeDebenInlineMaxRows;
+
+    String subtitleForKpi() {
+      if (rows.isEmpty) {
+        return 'Sin fiados abiertos con saldo';
+      }
+      if (hasMoreThanInline) {
+        return 'Total de ${rows.length} fiados con saldo. '
+            'En pantalla: ${inlineRows.length} más antiguos. El % es sobre ventas del periodo.';
+      }
+      return 'Fiados abiertos con saldo. Orden: más antiguos primero. '
+          'El % es sobre ventas del periodo.';
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
         WeekSummaryKpiCard(
-          label: 'Cuándo / cuánto me deben',
-          subtitle: rows.isEmpty
-              ? 'Snapshot actual: sin fiados abiertos con saldo'
-              : 'Snapshot actual: todos los fiados abiertos con saldo. Orden: más antiguos primero. El % es sobre ventas del periodo.',
+          label: 'Cuánto me deben',
+          subtitle: subtitleForKpi(),
           amountCop: snapshot.totalOpenDebtsRemainingCop,
           headerPercentText: _pctLabel(
             ratioPercentOverSales(
@@ -40,7 +54,7 @@ class WeekSummaryMeDebenSection extends StatelessWidget {
           ),
           trailingIcon: Icons.person_search_outlined,
         ),
-        if (rows.isNotEmpty)
+        if (inlineRows.isNotEmpty)
           Card(
             elevation: 0,
             color: theme.colorScheme.surfaceContainerLow,
@@ -50,32 +64,17 @@ class WeekSummaryMeDebenSection extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  for (final r in rows)
-                    ListTile(
-                      dense: true,
-                      title: Text(
-                        r.debtorName,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        formatDebtPaymentRowStamp(r.createdAt),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: Text(
-                        r.remainingCop.toCOP,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              child: WeekSummaryMeDebenDebtorsList(rows: inlineRows),
+            ),
+          ),
+        if (hasMoreThanInline)
+          OutlinedPrimaryButton(
+            label: 'Ver todos los deudores (${rows.length})',
+            icon: Icons.list_alt_outlined,
+            onPressed: () => openWeekSummaryMeDebenDebtorsSheet(
+              context: context,
+              rows: rows,
+              totalOpenDebtsRemainingCop: snapshot.totalOpenDebtsRemainingCop,
             ),
           ),
         OutlinedPrimaryButton(

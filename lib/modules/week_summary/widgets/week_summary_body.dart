@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_kpi_card.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_me_deben_section.dart';
+import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_owner_profit_disposition_card.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_section_title.dart';
 
 String _pctLabel(int? p) => p == null ? '—' : '$p %';
@@ -12,11 +12,29 @@ class WeekSummaryBody extends StatelessWidget {
   const WeekSummaryBody({
     super.key,
     required this.snapshot,
-    required this.monthActionsEnabled,
+    required this.showOwnerProfitDisposition,
+    required this.calendarMonthKey,
+    required this.dispositionStatus,
+    required this.monthFilterActive,
+    required this.canRecordDisposition,
+    required this.dispositionLoading,
+    required this.dispositionSubmitting,
+    required this.onRecaudar,
+    required this.onReinvertir,
+    required this.onOpenHistory,
   });
 
   final WeekSummarySnapshot? snapshot;
-  final bool monthActionsEnabled;
+  final bool showOwnerProfitDisposition;
+  final String? calendarMonthKey;
+  final OwnerProfitDispositionStatus dispositionStatus;
+  final bool monthFilterActive;
+  final bool canRecordDisposition;
+  final bool dispositionLoading;
+  final bool dispositionSubmitting;
+  final VoidCallback onRecaudar;
+  final VoidCallback onReinvertir;
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +85,8 @@ class WeekSummaryBody extends StatelessWidget {
       children: [
         WeekSummaryKpiCard(
           label: 'Cuánto vendí',
-          subtitle: 'Total cobrado en el periodo seleccionado (suma de total final por venta)',
+          subtitle:
+              'Total cobrado en el periodo seleccionado (suma de total final por venta)',
           amountCop: s.totalVentasCop,
           showHeaderPercent: false,
           trailingIcon: Icons.payments_outlined,
@@ -75,8 +94,7 @@ class WeekSummaryBody extends StatelessWidget {
         ),
         WeekSummaryKpiCard(
           label: 'Cuánto debo',
-          subtitle:
-              'Snapshot actual: suma de deuda a proveedores (no filtrada por el periodo)',
+          subtitle: 'Suma de deuda a proveedores (no filtrada por el periodo)',
           amountCop: s.totalOutstandingSuppliersCop,
           headerPercentText: _pctLabel(
             ratioPercentOverSales(v, s.totalOutstandingSuppliersCop),
@@ -86,8 +104,7 @@ class WeekSummaryBody extends StatelessWidget {
         WeekSummaryMeDebenSection(snapshot: s, ventasTotalCop: v),
         WeekSummaryKpiCard(
           label: 'Cuánto dinero tengo',
-          subtitle:
-              'Snapshot actual: saldos en cuentas activas (no es cierre del periodo)',
+          subtitle: 'Saldos en cuentas activas (no es cierre del periodo)',
           amountCop: s.liquidCashCop,
           headerPercentText: _pctLabel(
             ratioPercentOverSales(v, s.liquidCashCop),
@@ -147,79 +164,18 @@ class WeekSummaryBody extends StatelessWidget {
           headerPercentText: _pctLabel(pctDueno),
           variant: WeekSummaryKpiVariant.reparto,
         ),
-        Semantics(
-          container: true,
-          label: monthActionsEnabled
-              ? 'Disposición mensual del mes seleccionado. Recaudar y Reinvertir: próxima versión de la app.'
-              : 'Disposición mensual. Selecciona el filtro Mes en el selector de periodo para habilitar esta sección.',
-          child: Opacity(
-            opacity: monthActionsEnabled ? 1 : 0.45,
-            child: IgnorePointer(
-              ignoring: !monthActionsEnabled,
-              child: Card(
-                elevation: 0,
-                color: theme.colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [
-                      Text(
-                        monthActionsEnabled
-                            ? 'Disposición mensual (mes seleccionado). Recaudar y Reinvertir llegarán en la siguiente fase.'
-                            : 'Selecciona un mes completo para recaudar o registrar reinversión',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      PrimaryButton(
-                        label: 'Recaudar',
-                        icon: Icons.account_balance,
-                        onPressed: monthActionsEnabled ? () {} : null,
-                      ),
-                      OutlinedPrimaryButton(
-                        label: 'Reinvertir ganancias',
-                        icon: Icons.autorenew,
-                        onPressed: monthActionsEnabled ? () {} : null,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+        if (showOwnerProfitDisposition)
+          WeekSummaryOwnerProfitDispositionCard(
+            calendarMonthKey: calendarMonthKey,
+            dispositionStatus: dispositionStatus,
+            monthFilterActive: monthFilterActive,
+            canRecord: canRecordDisposition,
+            dispositionLoading: dispositionLoading,
+            dispositionSubmitting: dispositionSubmitting,
+            onRecaudar: onRecaudar,
+            onReinvertir: onReinvertir,
+            onOpenHistory: onOpenHistory,
           ),
-        ),
-        MergeSemantics(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              ExcludeSemantics(
-                child: Icon(
-                  Icons.gavel_outlined,
-                  size: 20,
-                  color: theme.colorScheme.outline,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  'Orientativo. No es asesoría contable ni fiscal. No garantiza efectivo disponible ni prioridad frente a proveedores.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 11,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

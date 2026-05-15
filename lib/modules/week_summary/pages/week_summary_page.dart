@@ -12,7 +12,6 @@ class WeekSummaryPage extends GetView<WeekSummaryController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Semana a semana'),
@@ -20,73 +19,81 @@ class WeekSummaryPage extends GetView<WeekSummaryController> {
           icon: const Icon(Icons.arrow_back),
           onPressed: Get.back,
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Historial de disposiciones',
+            onPressed: () =>
+                Get.toNamed(Routes.OWNER_PROFIT_DISPOSITION_HISTORY),
+          ),
+        ],
       ),
       body: ResponsivePageWidth(
-        child: Obx(() {
-          if (controller.loading.value && controller.snapshot.value == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return RefreshIndicator(
-            onRefresh: controller.loadSnapshot,
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16,
-                  children: [
-                    PeriodSelector(
-                      onPeriodChanged: controller.onPeriodChanged,
-                      onPeriodGranularityChanged:
-                          controller.onPeriodGranularityChanged,
-                    ),
-                    MergeSemantics(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 8,
-                        children: [
-                          ExcludeSemantics(
-                            child: Icon(
-                              Icons.info_outline,
-                              size: 18,
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'Los porcentajes del encabezado de cada tarjeta son sobre las ventas del periodo, salvo las tarjetas marcadas como snapshot actual.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const WeekSummarySectionTitle(title: 'Resumen'),
-                    if (controller.loading.value &&
-                        controller.snapshot.value != null)
-                      Semantics(
-                        label: 'Actualizando datos del resumen',
-                        child: const LinearProgressIndicator(minHeight: 2),
-                      ),
-                    WeekSummaryBody(
-                      snapshot: controller.snapshot.value,
-                      monthActionsEnabled:
-                          controller.periodGranularity.value ==
-                              PeriodFilter.month &&
-                          (controller.snapshot.value?.gananciaDuenoSugeridaCop ??
-                                  0) >
-                              0,
-                    ),
-                  ],
-                ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PeriodSelector(
+                onPeriodChanged: controller.onPeriodChanged,
+                onPeriodGranularityChanged:
+                    controller.onPeriodGranularityChanged,
               ),
-            ),
-          );
-        }),
+
+              const SizedBox(height: 16),
+              const WeekSummarySectionTitle(title: 'Resumen'),
+              Obx(() {
+                if (controller.loading.value &&
+                    controller.snapshot.value != null) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Semantics(
+                      label: 'Actualizando datos del resumen',
+                      child: const LinearProgressIndicator(minHeight: 2),
+                    ),
+                  );
+                }
+                return const SizedBox(height: 8);
+              }),
+              Expanded(
+                child: Obx(() {
+                  if (controller.loading.value &&
+                      controller.snapshot.value == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return RefreshIndicator(
+                    onRefresh: controller.loadSnapshot,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 50),
+                      child: WeekSummaryBody(
+                        snapshot: controller.snapshot.value,
+                        showOwnerProfitDisposition:
+                            controller.monthDispositionSectionVisible,
+                        calendarMonthKey: controller.calendarMonthKey.value,
+                        dispositionStatus:
+                            controller.ownerProfitDispositionStatus.value,
+                        monthFilterActive:
+                            controller.periodGranularity.value ==
+                            PeriodFilter.month,
+                        canRecordDisposition:
+                            controller.canRecordOwnerProfitDisposition,
+                        dispositionLoading: controller.dispositionLoading.value,
+                        dispositionSubmitting:
+                            controller.dispositionSubmitting.value,
+                        onRecaudar: controller.openRecaudarSheet,
+                        onReinvertir: controller.confirmReinvertir,
+                        onOpenHistory: () => Get.toNamed(
+                          Routes.OWNER_PROFIT_DISPOSITION_HISTORY,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
