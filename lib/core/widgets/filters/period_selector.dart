@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/utils/pickers/calendar_day_filter_picker.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -156,6 +157,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       _getRangeFromDate(DateTime.now(), _selectedPeriod).start,
     );
     return Container(
+      constraints: BoxConstraints(maxWidth: isSkiaWeb ? 360 : double.infinity),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,

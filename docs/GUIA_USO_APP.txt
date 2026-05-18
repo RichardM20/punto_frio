@@ -138,7 +138,7 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        completa o ir a **Ver deudores** al módulo de fiados); **cuánto dinero
        tengo** en cuentas activas; luego **rentabilidad** (costo de lo vendido,
        márgenes y gastos **del periodo**); y un **reparto sugerido** (aproximado
-       **40 %** reinversión / **60 %** ganancia del dueño sobre el margen neto
+       **75 %** reinversión / **25 %** ganancia del dueño sobre el margen neto
        repartible). Todo es **orientativo** y **no** es asesoría contable ni
        fiscal.
      - **Recaudar** y **Reinvertir** aparecen cuando eliges un **mes completo**

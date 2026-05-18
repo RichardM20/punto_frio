@@ -74,10 +74,10 @@ class WeekSummaryBody extends StatelessWidget {
 
     final invSubtitle = pctInvBase != null
         ? 'Orientativo. ~$pctInvBase % del margen neto repartible (max(0, margen neto))'
-        : 'Orientativo. ~40 % del margen neto repartible (max(0, margen neto))';
+        : 'Orientativo. ~75 % del margen neto repartible (max(0, margen neto))';
     final duenoSubtitle = pctDuenoBase != null
         ? 'Orientativo. ~$pctDuenoBase % del margen neto repartible (max(0, margen neto))'
-        : 'Orientativo. ~60 % del margen neto repartible (max(0, margen neto))';
+        : 'Orientativo. ~25 % del margen neto repartible (max(0, margen neto))';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,14 +151,14 @@ class WeekSummaryBody extends StatelessWidget {
           icon: Icons.pie_chart_outline,
         ),
         WeekSummaryKpiCard(
-          label: 'Para inversión (negocio) — sugerido (40 %)',
+          label: 'Para inversión (negocio) — sugerido (75 %)',
           subtitle: invSubtitle,
           amountCop: s.inversionSugeridaCop,
           headerPercentText: _pctLabel(pctInv),
           variant: WeekSummaryKpiVariant.reparto,
         ),
         WeekSummaryKpiCard(
-          label: 'Ganancia neta dueño — sugerido (60 %)',
+          label: 'Ganancia neta dueño — sugerido (25 %)',
           subtitle: duenoSubtitle,
           amountCop: s.gananciaDuenoSugeridaCop,
           headerPercentText: _pctLabel(pctDueno),

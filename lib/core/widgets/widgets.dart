@@ -15,3 +15,4 @@ export 'text/labeled_rich_text.dart';
 export 'inputs/product_autocomplete_field.dart';
 export 'filters/period_selector.dart';
 export 'cards/period_stat_title.dart';
+export 'content/custom_scaffold.dart';

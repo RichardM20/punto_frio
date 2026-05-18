@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// Alineados al sistema «Blue Chip Ledger» de `docs/sem_to_sem_docs/WEB`
 /// (referencia Stitch). Úsalos en [ThemeData], dashboards web y componentes
 /// que necesiten el mismo lenguaje cromático en móvil y escritorio.
-abstract final class AppDesignTokens {
+abstract final class AppDesignColors {
   /// Azul marca (acciones primarias, cabeceras destacadas, tarjetas inversas).
   static const Color primary = Color(0xFF153998);
 

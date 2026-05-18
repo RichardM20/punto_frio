@@ -74,6 +74,44 @@ flutter:
   assets:
     - assets/logos/
 
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/static/Inter_18pt-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/Inter/static/Inter_18pt-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/Inter/static/Inter_18pt-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Inter/static/Inter_18pt-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter/static/Inter_18pt-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/static/Inter_18pt-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter/static/Inter_18pt-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter/static/Inter_18pt-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Inter/static/Inter_18pt-Black.ttf
+          weight: 900
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope/static/Manrope-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/Manrope/static/Manrope-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Manrope/static/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope/static/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope/static/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope/static/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope/static/Manrope-ExtraBold.ttf
+          weight: 800
+
 # Genera iconos de launcher (Android, iOS, web, Windows, macOS) desde la imagen fuente.
 # Ejecutar: dart run flutter_launcher_icons
 flutter_launcher_icons:

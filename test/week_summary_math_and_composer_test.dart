@@ -35,16 +35,16 @@ void main() {
       expect(r.inversionSugeridaCop, 0);
     });
 
-    test('repartoSugeridoFromMargenNeto: 60 % dueño (entero) + resto inversión', () {
+    test('repartoSugeridoFromMargenNeto: 25 % dueño (entero) + resto inversión', () {
       final r = repartoSugeridoFromMargenNeto(100);
-      expect(r.gananciaDuenoCop, 60);
-      expect(r.inversionSugeridaCop, 40);
+      expect(r.gananciaDuenoCop, 25);
+      expect(r.inversionSugeridaCop, 75);
     });
 
     test('repartoSugeridoFromMargenNeto: residuo va a inversión (regla roadmap)', () {
       final r = repartoSugeridoFromMargenNeto(101);
-      expect(r.gananciaDuenoCop, 60);
-      expect(r.inversionSugeridaCop, 41);
+      expect(r.gananciaDuenoCop, 25);
+      expect(r.inversionSugeridaCop, 76);
       expect(r.gananciaDuenoCop + r.inversionSugeridaCop, 101);
     });
 
@@ -132,8 +132,8 @@ void main() {
       expect(snap.gastosOperativosCop, 3000);
       expect(snap.margenNetoCop, 12_000);
       expect(snap.baseRepartoCop, 12_000);
-      expect(snap.gananciaDuenoSugeridaCop, 7200);
-      expect(snap.inversionSugeridaCop, 4800);
+      expect(snap.gananciaDuenoSugeridaCop, 3000);
+      expect(snap.inversionSugeridaCop, 9000);
       expect(
         snap.gananciaDuenoSugeridaCop + snap.inversionSugeridaCop,
         snap.baseRepartoCop,
