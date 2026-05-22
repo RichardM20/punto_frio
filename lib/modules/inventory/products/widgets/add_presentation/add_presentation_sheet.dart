@@ -89,7 +89,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     );
     _marginColdCtrl = TextEditingController(text: '12');
     _marginAmbientCtrl = TextEditingController(text: '8');
-    _marginSingleCtrl = TextEditingController(text: '8');
+    _marginSingleCtrl = TextEditingController(text: '35');
     _priceColdCtrl = TextEditingController();
     _priceAmbientCtrl = TextEditingController();
     _priceSingleCtrl = TextEditingController();

@@ -15,5 +15,6 @@ void openConfigureProductPage({String? productId, ProductModel? product}) {
     );
     return;
   }
-  Get.toNamed(Routes.CONFIGURE_PRODUCT);
+  // Limpia arguments de una edición anterior (GetX puede conservarlos).
+  Get.toNamed(Routes.CONFIGURE_PRODUCT, arguments: null);
 }

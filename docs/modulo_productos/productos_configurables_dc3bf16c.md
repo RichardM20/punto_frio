@@ -24,17 +24,29 @@ todos:
     content: costo base en principal; costo presentación = base × factor; precio por margen o manual
     status: completed
   - id: stock-calculator
-    content: Calculadora stock = 1 fila por sale_presentation + total según base_unit_type
+    content: Calculadora stock = 1 fila por sale_presentation + total + stock_quantity Firestore
+    status: completed
+  - id: edit-stability
+    content: Binding alta limpia, normalizeCostReferenceTemplateId, hydrate stock al editar
     status: completed
   - id: persist-firestore
     content: Alta y edición ProductModel v2 + price_is_manual + rutas GetX
     status: completed
-  - id: sale-purchase-debt
-    content: Venta/compra/fiado según salePresentations y toggles
-    status: pending
+  - id: sale-configurable
+    content: Venta con sale_presentations (sheet, carrito, resumen, Firestore detail)
+    status: completed
+  - id: primary-onboarding
+    content: Alta principal openConfigureProductPage (Inventario + FAB Productos)
+    status: completed
+  - id: purchase-configurable
+    content: Compra con salePresentations (sheet, carrito, PurchasePage UI)
+    status: completed
+  - id: debt-configurable
+    content: Fiado según salePresentations (sheet, Firestore sale_presentation, salto 1 presentación)
+    status: completed
   - id: tests-docs
     content: flutter test + PROJECT_CONTEXT + docs/modulo_productos
-    status: in_progress
+    status: completed
 isProject: false
 ---
 
@@ -509,7 +521,7 @@ Navegación actual: [`inventory_page.dart`](../../lib/modules/inventory/pages/in
 
 ### Pendiente Fase 1
 
-Ver lista priorizada en [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md). Resumen: **venta** con `sale_presentations`; luego compra/fiado y pulido UX.
+Ver lista priorizada en [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md). Fase 1 operativa: **venta, compra y fiado** con `sale_presentations`; pendiente E2E venta, vista previa compra configurable y pulido UX.
 
 ---
 

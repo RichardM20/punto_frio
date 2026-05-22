@@ -75,6 +75,7 @@ void main() {
       expect(salePres.length, 1);
       expect(salePres.first['name'], 'Unidad');
       expect(salePres.first['price_single_cop'], 3500);
+      expect(salePres.first['stock_quantity'], 10);
 
       final loaded = ProductModel.fromFirestore(
         data,
@@ -83,6 +84,7 @@ void main() {
       expect(loaded.isConfigurableProduct, isTrue);
       expect(loaded.salePresentations.length, 1);
       expect(loaded.salePresentations.first.priceSingleCop, 3500);
+      expect(loaded.salePresentations.first.stockQuantity, 10);
     });
 
     test('round-trip gramos: costo base y stock mínimo', () async {
@@ -198,6 +200,23 @@ void main() {
       final pres = (data['sale_presentations'] as List).first as Map;
       expect(pres['price_is_manual_cold'], true);
       expect(pres['price_cold_cop'], 5000);
+    });
+  });
+
+  group('inferCostReference', () {
+    test('mililitros sin referencia guardada no usa plantilla unidad', () {
+      final product = ProductModel(
+        id: 'p1',
+        name: 'Aceite',
+        stockUnits: 1000,
+        minimumThreshold: 0,
+        baseUnitType: kBaseUnitMililitros,
+        pricingMode: 'single',
+        costPerBaseUnitCop: 50,
+        prices: {},
+      );
+      final ref = ConfigurableProductMapper.inferCostReference(product: product);
+      expect(ref.templateId, 'mililitros');
     });
   });
 }

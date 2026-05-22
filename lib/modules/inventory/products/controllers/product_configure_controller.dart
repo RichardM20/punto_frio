@@ -215,7 +215,10 @@ class ProductConfigureController extends GetxController {
       return;
     }
     final id = productId?.trim();
-    if (id == null || id.isEmpty) return;
+    if (id == null || id.isEmpty) {
+      _resetDraftForCreate();
+      return;
+    }
     isLoadingProduct.value = true;
     try {
       final loaded = await _productRepository.fetchProductById(id);
@@ -246,6 +249,25 @@ class ProductConfigureController extends GetxController {
     }
   }
 
+  /// Borrador vacío para alta (sin [productId]).
+  void _resetDraftForCreate() {
+    editingProductId.value = null;
+    _stockUnitsFallback = 0;
+    isLoadingProduct.value = false;
+    nameController.clear();
+    descriptionController.clear();
+    categoryOtherController.clear();
+    categoryId.value = kCategoryIdOtros;
+    baseUnitType.value = kBaseUnitUnidad;
+    sellCold.value = false;
+    sellAmbient.value = false;
+    unitsPerBox.value = kDefaultUnitsPerBox;
+    unitsPerBoxController.text = '$kDefaultUnitsPerBox';
+    minimumStockController.clear();
+    _resetCostContext();
+    presentations.clear();
+  }
+
   /// Rellena el borrador desde [product] sin disparar reinicios de toggles/costo.
   void loadFromProduct(ProductModel product) {
     editingProductId.value = product.id;
@@ -266,12 +288,21 @@ class ProductConfigureController extends GetxController {
     minimumStockController.text = '${product.minimumThreshold}';
 
     final ref = ConfigurableProductMapper.inferCostReference(product: product);
-    costReferenceTemplateId.value = ref.templateId;
+    costReferenceTemplateId.value = normalizeCostReferenceTemplateId(
+      baseUnitType: product.baseUnitType,
+      templateId: ref.templateId,
+      unitsPerBox: product.effectiveUnitsPerBox,
+    );
     final inputCop = ref.inputCop;
     costInputController.text = inputCop > 0 ? '$inputCop' : '';
     _committedCostInputCop = inputCop;
 
-    presentations.assignAll(product.salePresentations);
+    presentations.assignAll(
+      hydratePresentationStockFromTotal(
+        presentations: product.salePresentations,
+        totalStockUnits: product.stockUnits,
+      ),
+    );
     presentations.refresh();
   }
 
@@ -359,9 +390,11 @@ class ProductConfigureController extends GetxController {
       baseUnitType.value,
       unitsPerBox: unitsPerBox.value,
     );
-    costReferenceTemplateId.value = catalog.isNotEmpty
-        ? catalog.first.id
-        : 'unidad';
+    costReferenceTemplateId.value = normalizeCostReferenceTemplateId(
+      baseUnitType: baseUnitType.value,
+      templateId: catalog.isNotEmpty ? catalog.first.id : null,
+      unitsPerBox: unitsPerBox.value,
+    );
     costInputController.clear();
     _committedCostInputCop = 0;
     unitsPerBox.value = kDefaultUnitsPerBox;

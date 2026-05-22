@@ -12,7 +12,7 @@ class DebtLineListTileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final meta =
-        '${line.unitType.label} · ${line.temperature.label} · Cant. ${line.quantity} · ${line.unitPriceCop.toCOP}/u';
+        '${debtLineModelSubtitle(line)} · Cant. ${line.quantity} · ${line.unitPriceCop.toCOP}';
 
     return DocumentLineDetailCard(
       productName: line.productNameSnapshot,

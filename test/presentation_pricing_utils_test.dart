@@ -3,6 +3,68 @@ import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_m
 import 'package:punto_frio_donde_angel/core/utils/products/presentation_pricing_utils.dart';
 
 void main() {
+  group('hydratePresentationStockFromTotal', () {
+    test('una presentación factor 1 reparte stockUnits en cantidad', () {
+      final items = [
+        SalePresentationModel(
+          id: 'a',
+          name: 'Unidad',
+          conversionFactor: 1,
+        ),
+      ];
+      final out = hydratePresentationStockFromTotal(
+        presentations: items,
+        totalStockUnits: 998,
+      );
+      expect(out.single.stockQuantity, 998);
+    });
+
+    test('varias presentaciones: reparto visual que suma el total base', () {
+      final items = [
+        SalePresentationModel(
+          id: 'u',
+          name: 'Unidad',
+          conversionFactor: 1,
+        ),
+        SalePresentationModel(
+          id: 's',
+          name: 'Sixpack',
+          conversionFactor: 6,
+        ),
+        SalePresentationModel(
+          id: 'c',
+          name: 'Caja',
+          conversionFactor: 24,
+        ),
+      ];
+      final out = hydratePresentationStockFromTotal(
+        presentations: items,
+        totalStockUnits: 998,
+      );
+      expect(totalStockUnitsFromPresentations(out), 998);
+      final byName = {for (final p in out) p.name: p.stockQuantity};
+      expect(byName['Caja'], 41);
+      expect(byName['Sixpack'], 2);
+      expect(byName['Unidad'], 2);
+    });
+
+    test('no sobrescribe si ya hay cantidades guardadas', () {
+      final items = [
+        SalePresentationModel(
+          id: 'a',
+          name: 'Unidad',
+          conversionFactor: 1,
+          stockQuantity: 5,
+        ),
+      ];
+      final out = hydratePresentationStockFromTotal(
+        presentations: items,
+        totalStockUnits: 998,
+      );
+      expect(out.single.stockQuantity, 5);
+    });
+  });
+
   group('totalStockUnitsFromPresentations', () {
     test('suma cantidad × factor por presentación', () {
       final items = [

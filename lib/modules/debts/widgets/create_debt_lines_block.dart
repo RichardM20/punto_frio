@@ -16,7 +16,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
       children: [
         const CreateDebtSectionTitle(
           title: 'Productos fiados',
-          subtitle: 'Lista de artículos para este crédito',
+          subtitle: 'Solo productos configurables con presentación de venta',
           uppercaseTitle: true,
         ),
         const SizedBox(height: 12),

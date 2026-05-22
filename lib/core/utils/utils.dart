@@ -10,4 +10,8 @@ export 'products/product_search_text.dart';
 export 'products/product_autocomplete_options.dart';
 export 'products/presentation_pricing_utils.dart';
 export 'products/presentation_sheet_pricing_utils.dart';
+export 'products/configurable_sale_line_utils.dart';
+export 'products/configurable_purchase_line_utils.dart';
+export 'products/cart_line_quantity_utils.dart';
+export 'products/debt_line_display_utils.dart';
 export 'app/theme_utils.dart';

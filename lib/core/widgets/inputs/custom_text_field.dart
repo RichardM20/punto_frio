@@ -251,11 +251,13 @@ class CompactNumericField extends StatelessWidget {
   const CompactNumericField({
     super.key,
     required this.controller,
-    this.width = 72,
+    this.width = 80,
     this.height = 44,
     this.onChanged,
     this.onEditingComplete,
     this.textAlign = TextAlign.right,
+    this.suffixText,
+    this.borderless = false,
   });
 
   final TextEditingController controller;
@@ -265,8 +267,19 @@ class CompactNumericField extends StatelessWidget {
   final VoidCallback? onEditingComplete;
   final TextAlign textAlign;
 
+  final String? suffixText;
+
+  /// Sin borde propio (p. ej. cantidad dentro del stepper del carrito).
+  final bool borderless;
+
   @override
   Widget build(BuildContext context) {
+    final noBorder = InputBorder.none;
+    final outlined = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: Colors.grey.shade300),
+    );
+
     return SizedBox(
       width: width,
       height: height,
@@ -281,30 +294,33 @@ class CompactNumericField extends StatelessWidget {
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: AppDesignTokens.primary,
+          height: 1.2,
         ),
         decoration: InputDecoration(
-          filled: true,
+          filled: !borderless,
           fillColor: Colors.white,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: 10,
+          suffixText: suffixText,
+          suffixStyle: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey.shade600,
           ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Colors.grey.shade300),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: borderless ? 2 : 10,
+            vertical: borderless ? 8 : 10,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Colors.grey.shade300),
-          ),
-          focusedBorder: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-            borderSide: BorderSide(
-              color: AppDesignTokens.primary,
-              width: 1.5,
-            ),
-          ),
+          border: borderless ? noBorder : outlined,
+          enabledBorder: borderless ? noBorder : outlined,
+          focusedBorder: borderless
+              ? noBorder
+              : const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  borderSide: BorderSide(
+                    color: AppDesignTokens.primary,
+                    width: 1.5,
+                  ),
+                ),
         ),
       ),
     );

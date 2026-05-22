@@ -10,6 +10,7 @@ Map<String, dynamic> salePresentationToFirestore(
     'id': presentation.id,
     'name': presentation.name,
     'conversion_factor': presentation.conversionFactor,
+    'stock_quantity': presentation.stockQuantity,
   };
   switch (mode) {
     case ProductPricingUiMode.single:
@@ -85,6 +86,7 @@ SalePresentationModel salePresentationFromFirestore(
             mode == ProductPricingUiMode.dual
         ? _boolField(json, 'price_is_manual_ambient')
         : false,
+    stockQuantity: intField('stock_quantity'),
   );
 }
 

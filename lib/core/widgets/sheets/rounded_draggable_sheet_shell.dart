@@ -12,6 +12,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
     required this.title,
     required this.body,
     this.footer,
+    this.titleTrailing,
     this.backgroundColor,
     this.horizontalMargin = 10,
     this.topRadius = 22,
@@ -29,6 +30,9 @@ class RoundedDraggableSheetShell extends StatelessWidget {
 
   /// Pie opcional (p. ej. botón cerrar), fijo abajo.
   final Widget? footer;
+
+  /// Acción junto al título (p. ej. vaciar carrito).
+  final Widget? titleTrailing;
   final Color? backgroundColor;
 
   final double horizontalMargin;
@@ -59,12 +63,19 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                   children: [
                     SheetDragHandle(color: theme.colorScheme.outlineVariant),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                      child: Text(
-                        title,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          if (titleTrailing != null) titleTrailing!,
+                        ],
                       ),
                     ),
                     Divider(

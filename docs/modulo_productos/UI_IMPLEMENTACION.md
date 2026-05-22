@@ -2,7 +2,7 @@
 
 Documentación del trabajo en **`lib/modules/inventory/products/`**, alineado a mockups en esta carpeta y al plan [`productos_configurables_dc3bf16c.md`](productos_configurables_dc3bf16c.md).
 
-**Última actualización:** 2026-05-21
+**Última actualización:** 2026-05-22
 
 ---
 
@@ -22,7 +22,7 @@ Documentación del trabajo en **`lib/modules/inventory/products/`**, alineado a 
 |----------|----------------|--------|
 | Página | `CreateProductPage` (`create_product_page.dart`) | ✅ |
 | Estado | `ProductConfigureController` (GetX) | ✅ |
-| Navegación | `InventoryPage` + `CreateProductBinding` | ✅ (sin ruta nombrada en `app_pages` aún) |
+| Navegación | `InventoryPage`, `ProductsPage` FAB, rutas `CONFIGURE_PRODUCT*` + `CreateProductBinding` | ✅ |
 | Secciones | 5 `ExpandableSectionCard` en `core/widgets/cards/expandable_section_card.dart` | ✅ |
 | Guardar | `PrimaryButton` → `validateForSave` → Firestore | ✅ |
 
@@ -175,20 +175,36 @@ Vista **solo informativa** (no edita datos).
 | Costo base 2 decimales + costo present. redondeado | ✅ |
 | Toggles → modos precio | ✅ |
 | Lista + sheet + stock dinámico | ✅ |
+| `stock_quantity` Firestore + hydrate al editar | ✅ |
+| Binding alta (`CreateProductBinding` sin borrador residual) | ✅ |
+| Dropdown costo referido (`normalizeCostReferenceTemplateId`) | ✅ |
 | Ganancias informativas | ✅ |
 | Validación pre-guardar | ✅ |
 | Persistencia Firestore `ProductModel` v2 | ✅ alta y edición (`saveProduct` con `id`) |
 | Rutas `CONFIGURE_PRODUCT` / `CONFIGURE_PRODUCT_EDIT` | ✅ |
 | Edición desde listado (`isConfigurableProduct`) | ✅ `openConfigureProductPage` |
-| Venta/compra por presentaciones | ⬜ |
+| Venta con `sale_presentations` | ✅ |
+| Alta principal (FAB Productos + Inventario) | ✅ `openConfigureProductPage` |
+| Resumen venta (carrito, fecha, pagos) | ✅ `sales_summary`, `build_cart_item`, `sale_business_date_row` |
+| Compra por `sale_presentations` | ✅ `AddPurchaseLineSheet`, tarjetas config + legacy |
+| Fiado por presentaciones | ✅ `AddDebtLineSheet`, salto si una presentación |
+| Legacy `ProductFormPage` | Solo edición productos sin `pricing_mode` |
+
+### Fiado — widgets
+
+| Widget | Rol |
+|--------|-----|
+| `create_debt_dialogs.dart` | Picker solo configurables → abre sheet |
+| `add_debt_line_sheet.dart` | Temperatura (dual) → presentación o detalle → cantidad + precio pactado |
+| `create_debt_draft_line_card.dart` | Borrador con `createDebtLineSubtitle` |
 
 ---
 
 ## Próximo paso recomendado
 
-**Retomar trabajo:** [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md) (handoff con hecho/pendiente y archivos a tocar).
+**Retomar trabajo:** [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md).
 
-Prioridad: integración **venta** (`add_sale_line_sheet`, `presentation_body`).
+Prioridad: test E2E venta configurable; vista previa compra con precios por `sale_presentations`; pulido responsive sheets.
 
 ---
 

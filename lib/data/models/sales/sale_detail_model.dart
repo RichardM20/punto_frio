@@ -11,6 +11,12 @@ class SaleDetailModel {
   final String unitType;
   final int unitsDeducted;
 
+  /// Presentación configurable (`presentation_name` en Firestore).
+  final String? presentationName;
+
+  /// Id embebido en `sale_presentations` del producto.
+  final String? salePresentationId;
+
   /// Crea un detalle de venta con trazabilidad de stock.
   SaleDetailModel({
     required this.id,
@@ -21,6 +27,8 @@ class SaleDetailModel {
     required this.temperature,
     required this.unitType,
     required this.unitsDeducted,
+    this.presentationName,
+    this.salePresentationId,
   });
 
   /// Construye un detalle de venta desde un mapa de Firestore.
@@ -38,11 +46,18 @@ class SaleDetailModel {
       temperature: data['temperature'] as String? ?? '',
       unitType: data['unit_type'] as String? ?? '',
       unitsDeducted: (data['units_deducted'] as num?)?.toInt() ?? 0,
+      presentationName: data['presentation_name'] as String?,
+      salePresentationId: data['sale_presentation_id'] as String?,
     );
   }
 
-  /// Presentación legible: Unidad, Sixpack o Caja ([UnitType.label]).
-  String get presentationLabel => UnitType.fromString(unitType).label;
+  /// Presentación legible: nombre configurable o [UnitType.label].
+  String get presentationLabel {
+    final name = presentationName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+    if (unitType == 'sale_presentation') return 'Presentación';
+    return UnitType.fromString(unitType).label;
+  }
 
   /// Temperatura legible: Fría o Caliente (sin depender del texto crudo en Firestore).
   String get temperatureDisplayLabel {
@@ -50,7 +65,13 @@ class SaleDetailModel {
   }
 
   /// Texto para listados de historial: presentación, temperatura y dos niveles de cantidad.
-  String get historyDetailMetaLine =>
-      'Cantidad vendida: $quantity $presentationLabel · '
-      'Temperatura: $temperatureDisplayLabel';
+  String get historyDetailMetaLine {
+    final pres = presentationLabel;
+    final temp = temperatureDisplayLabel;
+    if (unitType == 'sale_presentation') {
+      return 'Cantidad: $quantity · $pres · $temp · '
+          '$unitsDeducted u. inventario';
+    }
+    return 'Cantidad vendida: $quantity $pres · Temperatura: $temp';
+  }
 }

@@ -19,6 +19,8 @@ class CreateDebtDraftLineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final subtitle = createDebtLineSubtitle(line);
+    final qtySuffix = presentationQuantitySuffix(line.presentationDisplayName);
 
     return Card(
       elevation: 2,
@@ -60,31 +62,11 @@ class CreateDebtDraftLineCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          Chip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(
-                              line.unitType.label,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            padding: EdgeInsets.zero,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          Chip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(
-                              line.temperature.label,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            padding: EdgeInsets.zero,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ],
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -101,7 +83,7 @@ class CreateDebtDraftLineCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${line.quantity} × ${line.unitPriceCop.toCOP}',
+                  '${line.quantity} $qtySuffix × ${line.unitPriceCop.toCOP}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),

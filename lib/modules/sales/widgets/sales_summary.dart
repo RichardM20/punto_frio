@@ -4,10 +4,10 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
+/// Resumen de venta en bottom sheet: cabecera y confirmación fijas, cuerpo con scroll.
 class SalesSummary extends GetView<SalesController> {
   const SalesSummary({super.key});
 
-  /// Abre el diálogo de alta de tramo y añade el resultado al controlador de ventas.
   Future<void> _openAddSalePaymentSplitSheet() async {
     if (controller.salePaymentSplits.length >= 2) return;
     final allocated = controller.salePaymentSplits.fold<int>(
@@ -32,228 +32,212 @@ class SalesSummary extends GetView<SalesController> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: true,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: context.height * .8),
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 15),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final maxH = MediaQuery.sizeOf(context).height * 0.85;
+
+    return RoundedDraggableSheetShell(
+      maxHeight: maxH,
+      backgroundColor: AppDesignTokens.surface,
+      title: 'Resumen de venta',
+      titleTrailing: IconButton(
+        tooltip: 'Vaciar carrito',
+        onPressed: controller.clearSaleDraft,
+        icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
+      ),
+      body: CustomScrollView(
+        physics: const ClampingScrollPhysics(),
+        slivers: [
+          Obx(
+            () => SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final item = controller.cart[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: BuildCartItem(item: item, index: index),
+                );
+              }, childCount: controller.cart.length),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Obx(() {
+                    if (controller.salePaymentSplits.isEmpty) {
+                      return Text(
+                        'Aún no hay métodos de pago. Usa el botón de abajo.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade600,
+                          height: 1.35,
+                        ),
+                      );
+                    }
+                    return PaymentSplitCard(
+                      salePaymentSplits: controller.salePaymentSplits,
+                      amountColor: AppDesignTokens.success,
+                      onRemove: (index) =>
+                          controller.removeSalePaymentSplit(index),
+                    );
+                  }),
+                  Obx(() {
+                    if (controller.salePaymentSplits.length >= 2) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: OutlinedPrimaryButton(
+                        label: 'Agregar método de pago',
+                        icon: Icons.add,
+                        color: AppDesignTokens.primary,
+                        onPressed: _openAddSalePaymentSplitSheet,
+                      ),
+                    );
+                  }),
+                  Obx(() {
+                    if (controller.salePaymentSplits.length != 2) {
+                      return const SizedBox.shrink();
+                    }
+                    return TextButton(
+                      onPressed: controller.splitSalePaymentsFiftyFifty,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppDesignTokens.primary,
+                      ),
+                      child: const Text('Repartir 50/50'),
+                    );
+                  }),
+                  const SizedBox(height: 12),
+                  PriceInputField(
+                    controller: controller.discountController,
+                    labelText: 'Descuento (COP)',
+                    prefixIcon: Icons.discount_outlined,
+                    validator: (_) => null,
+                    onChanged: controller.updateDiscount,
+                  ),
                   Align(
-                    alignment: AlignmentGeometry.center,
-                    child: const Text(
-                      'RESUMEN DE VENTA',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                    alignment: Alignment.centerLeft,
+                    child: Obx(
+                      () => Text(
+                        'Aplicado: ${controller.effectiveDiscount.toCOP}',
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      controller.clearSaleDraft();
-                    },
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: Colors.red.shade400,
+                  const SizedBox(height: 8),
+
+                  Divider(height: 1, color: Colors.black54),
+                  const SizedBox(height: 8),
+                  Obx(
+                    () => _summaryRow(
+                      'Subtotal',
+                      controller.subtotalBeforeDiscount.toCOP,
                     ),
                   ),
+                  Obx(
+                    () => _summaryRow(
+                      'Descuento',
+                      '- ${controller.effectiveDiscount.toCOP}',
+                      valueColor: Colors.red.shade700,
+                    ),
+                  ),
+                  Divider(height: 1, color: Colors.grey.shade300),
+                  const SizedBox(height: 4),
+                  Obx(
+                    () => SaleBusinessDateRow(
+                      date: controller.saleBusinessDate.value,
+                      onTap: () => controller.pickSaleBusinessDate(context),
+                    ),
+                  ),
+                  Obx(
+                    () => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total a cobrar',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 17,
+                              color: AppDesignTokens.onSurface,
+                            ),
+                          ),
+                          Text(
+                            controller.total.toCOP,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppDesignTokens.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                 ],
               ),
-              const Divider(),
-
-              Obx(
-                () => ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: controller.cart.length,
-                  itemBuilder: (context, index) {
-                    final product = controller.cart.elementAt(index);
-                    return BuildCartItem(item: product, index: index);
-                  },
-                ),
-              ),
-              const Divider(height: 12),
-
-              Obx(() {
-                if (controller.salePaymentSplits.isEmpty) {
-                  return Text(
-                    'Aún no hay métodos de pago. Usa el botón de abajo.',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                  );
-                }
-                return PaymentSplitCard(
-                  salePaymentSplits: controller.salePaymentSplits,
-                  amountColor: Colors.green.shade700,
-                  onRemove: (index) => controller.removeSalePaymentSplit(index),
-                );
-              }),
-              Obx(() {
-                if (controller.salePaymentSplits.length >= 2) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: _openAddSalePaymentSplitSheet,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Agregar método de pago'),
-                    ),
-                  ),
-                );
-              }),
-              Obx(() {
-                if (controller.salePaymentSplits.length != 2) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: TextButton(
-                    onPressed: controller.splitSalePaymentsFiftyFifty,
-                    child: const Text('Repartir 50/50'),
-                  ),
-                );
-              }),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: PriceInputField(
-                  controller: controller.discountController,
-                  labelText: 'Descuento (COP)',
-                  prefixIcon: Icons.discount_outlined,
-                  validator: (_) => null,
-                  onChanged: controller.updateDiscount,
-                ),
-              ),
-
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Aplicado: ${controller.effectiveDiscount.toCOP}',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Obx(
-                () => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('SUBTOTAL:'),
-                      Text(
-                        controller.subtotalBeforeDiscount.toCOP,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Obx(
-                () => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('DESCUENTO:'),
-                      Text(
-                        '- ${controller.effectiveDiscount.toCOP}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.red,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const Divider(height: 0),
-              Obx(
-                () => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.calendar_today_outlined,
-                    color: Colors.grey.shade700,
-                  ),
-                  title: const Text('Fecha de venta'),
-                  subtitle: Text(
-                    formatSupplierPeriodDayRangeLabel(
-                      controller.saleBusinessDate.value,
-                    ),
-                    style: TextStyle(
-                      color: Colors.grey.shade800,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  trailing: Icon(
-                    Icons.chevron_right,
-                    color: Colors.grey.shade500,
-                  ),
-                  onTap: () => controller.pickSaleBusinessDate(context),
-                ),
-              ),
-              const Divider(height: 1),
-              Obx(
-                () => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'TOTAL A COBRAR:',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        controller.total.toCOP,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Obx(() {
-                final busy = controller.isProcessing.value;
-                final ok = controller.salePaymentsMatchTotal;
-                return PrimaryButton(
-                  isLoading: busy,
-                  label: 'CONFIRMAR VENTA',
-                  icon: Icons.check_circle,
-                  onPressed: busy || !ok
-                      ? null
-                      : () {
-                          controller.confirmSale();
-                        },
-                );
-              }),
-              const SizedBox(height: 10),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+      footer: Obx(() {
+        final busy = controller.isProcessing.value;
+        final ok = controller.salePaymentsMatchTotal;
+        return Row(
+          spacing: 12,
+          children: [
+            Flexible(
+              child: OutlinedPrimaryButton(
+                label: 'Cancelar',
+                icon: Icons.close,
+                color: AppDesignTokens.primary,
+                onPressed: () => Get.back(),
+              ),
+            ),
+            Flexible(
+              child: PrimaryButton(
+                isLoading: busy,
+                label: 'Confirmar venta',
+                icon: Icons.check_circle_outlined,
+                color: AppDesignTokens.primary,
+                onPressed: busy || !ok ? null : controller.confirmSale,
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _summaryRow(String label, String value, {Color? valueColor}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade600,
+              letterSpacing: 0.2,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: valueColor ?? AppDesignTokens.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }

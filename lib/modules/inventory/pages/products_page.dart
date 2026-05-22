@@ -66,6 +66,7 @@ class ProductsPage extends GetView<InventoryController> {
                       width: LayoutService.inventoryMobileCardMaxWidth,
                       child: GestureDetector(
                         onTap: () {
+                          // Configurable: flujo principal. Legacy (sin pricing_mode): formulario cerveza.
                           if (product.isConfigurableProduct) {
                             openConfigureProductPage(product: product);
                           } else {
@@ -86,8 +87,8 @@ class ProductsPage extends GetView<InventoryController> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.toNamed(Routes.PRODUCTFORMPAGE),
-        label: const Text('Nueva Cerveza'),
+        onPressed: openConfigureProductPage,
+        label: const Text('Añadir producto'),
         icon: const Icon(Icons.add),
       ),
     );

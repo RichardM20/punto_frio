@@ -52,16 +52,25 @@ class SaleFirestoreTransactionWrites {
           .collection(collectionNameProduct)
           .doc(item.product.id);
 
-      transaction.set(detailRef, {
+      final detail = <String, dynamic>{
         'id': detailRef.id,
         'product_id': item.product.id,
         'product_name': item.product.name,
         'quantity': item.quantity,
-        'unit_type': item.unitType.value,
+        'unit_type': item.isConfigurableLine
+            ? 'sale_presentation'
+            : item.unitType.value,
         'temperature': item.temperature.value,
         'subtotal': item.subtotal,
         'units_deducted': item.unitsToDeduct,
-      });
+      };
+      if (item.isConfigurableLine) {
+        detail['sale_presentation_id'] = item.salePresentationId;
+        detail['presentation_name'] = item.presentationDisplayName;
+        detail['conversion_factor'] = item.presentationConversionFactor;
+        detail['unit_price_cop'] = item.unitPriceCop;
+      }
+      transaction.set(detailRef, detail);
 
       if (deductStockFromProducts) {
         transaction.update(productRef, {

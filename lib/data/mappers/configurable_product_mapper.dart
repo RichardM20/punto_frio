@@ -195,11 +195,25 @@ class ConfigurableProductMapper {
         storedId.isNotEmpty &&
         storedCop > 0 &&
         product.costPerBaseUnitCop > 0) {
-      return (templateId: storedId, inputCop: storedCop);
+      return (
+        templateId: normalizeCostReferenceTemplateId(
+          baseUnitType: product.baseUnitType,
+          templateId: storedId,
+          unitsPerBox: product.effectiveUnitsPerBox,
+        ),
+        inputCop: storedCop,
+      );
     }
     final base = product.costPerBaseUnitCop;
     if (base <= 0) {
-      return (templateId: 'unidad', inputCop: 0);
+      return (
+        templateId: normalizeCostReferenceTemplateId(
+          baseUnitType: product.baseUnitType,
+          templateId: null,
+          unitsPerBox: product.effectiveUnitsPerBox,
+        ),
+        inputCop: 0,
+      );
     }
     final factor = switch (product.baseUnitType) {
       kBaseUnitGramos => 1000,
@@ -207,10 +221,21 @@ class ConfigurableProductMapper {
       _ => product.effectiveUnitsPerBox,
     };
     final inputCop = (base * factor).round();
-    final templateId = product.baseUnitType == kBaseUnitUnidad &&
+    final inferred = product.baseUnitType == kBaseUnitUnidad &&
             factor == product.effectiveUnitsPerBox
         ? kPresentationTemplateCaja
-        : 'unidad';
-    return (templateId: templateId, inputCop: inputCop);
+        : switch (product.baseUnitType) {
+            kBaseUnitGramos => 'gramos',
+            kBaseUnitMililitros => 'mililitros',
+            _ => 'unidad',
+          };
+    return (
+      templateId: normalizeCostReferenceTemplateId(
+        baseUnitType: product.baseUnitType,
+        templateId: inferred,
+        unitsPerBox: product.effectiveUnitsPerBox,
+      ),
+      inputCop: inputCop,
+    );
   }
 }

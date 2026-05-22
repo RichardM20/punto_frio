@@ -52,18 +52,14 @@ class PurchaseController extends GetxController {
     purchasePaymentSplits.refresh();
   }
 
-  /// Añade una línea al carrito de compra (presentación fija clima; costo por línea).
+  /// Añade una línea legacy (UnitType cerveza).
   void addProductToPurchase(
     ProductModel product,
     UnitType type,
     int quantity,
     int cost,
   ) {
-    LoggerService.info(
-      'PurchaseController',
-      'Agregando producto a compra: ${product.name}, cantidad: $quantity, costo: $cost',
-    );
-    purchaseItems.add(
+    _addPurchaseLine(
       CartItemModel(
         product: product,
         unitType: type,
@@ -72,9 +68,41 @@ class PurchaseController extends GetxController {
         cost: cost,
       ),
     );
+  }
+
+  /// Añade línea con [sale_presentations] (cantidad × factor → `stockUnits`).
+  void addConfigurableProductToPurchase({
+    required ProductModel product,
+    required String salePresentationId,
+    required String presentationDisplayName,
+    required int presentationConversionFactor,
+    required int quantity,
+    required int costCop,
+  }) {
+    _addPurchaseLine(
+      CartItemModel(
+        product: product,
+        unitType: UnitType.unit,
+        temperature: Temperature.ambient,
+        quantity: quantity,
+        cost: costCop,
+        salePresentationId: salePresentationId,
+        presentationDisplayName: presentationDisplayName,
+        presentationConversionFactor: presentationConversionFactor,
+      ),
+    );
+  }
+
+  void _addPurchaseLine(CartItemModel line) {
+    LoggerService.info(
+      'PurchaseController',
+      'Agregando a compra: ${line.product.name}, qty ${line.quantity}, '
+      'costo ${line.cost}, unidades base ${line.unitsToDeduct}',
+    );
+    purchaseItems.add(line);
     LoggerService.success(
       'PurchaseController',
-      'Producto agregado a compra: ${product.name}',
+      'Producto agregado a compra: ${line.product.name}',
     );
   }
 

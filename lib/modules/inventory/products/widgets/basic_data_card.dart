@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/products/controllers/product_configure_controller.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/products/widgets/add_presentation/presentation_template_catalog.dart';
 
 /// Sección **Datos básicos**: nombre, categoría, unidad base, costo y unidades por caja.
 ///
@@ -90,7 +91,11 @@ class BasicDataCard extends GetView<ProductConfigureController> {
                 child: Obx(
                   () => CustomDropdownHideUnderline<String>(
                     labelText: 'COSTO REFERIDO A',
-                    initialValue: c.costReferenceTemplateId.value,
+                    initialValue: normalizeCostReferenceTemplateId(
+                      baseUnitType: c.baseUnitType.value,
+                      templateId: c.costReferenceTemplateId.value,
+                      unitsPerBox: c.unitsPerBox.value,
+                    ),
                     items: c.presentationCatalog
                         .map(
                           (t) => DropdownMenuItem<String>(

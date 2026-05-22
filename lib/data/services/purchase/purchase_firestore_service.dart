@@ -140,16 +140,24 @@ class PurchaseFirestoreService {
               .collection(collectionNameSalesDetail)
               .doc();
 
-          transaction.set(detailRef, {
+          final detail = <String, dynamic>{
             'id': detailRef.id,
             'product_id': item.product.id,
             'product_name': item.product.name,
             'quantity': item.quantity,
-            'unit_type': item.unitType.value,
             'temperature': item.temperature.value,
             'total_cost': item.cost,
             'units_added': item.unitsToDeduct,
-          });
+          };
+          if (cartLineUsesConfigurablePresentation(item)) {
+            detail['unit_type'] = 'sale_presentation';
+            detail['sale_presentation_id'] = item.salePresentationId;
+            detail['presentation_name'] = item.presentationDisplayName;
+            detail['conversion_factor'] = item.presentationConversionFactor;
+          } else {
+            detail['unit_type'] = item.unitType.value;
+          }
+          transaction.set(detailRef, detail);
         }
 
         for (final entry in totalsByProduct.entries) {

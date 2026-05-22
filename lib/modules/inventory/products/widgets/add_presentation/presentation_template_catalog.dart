@@ -64,6 +64,36 @@ List<PresentationTemplate> presentationTemplatesForBaseUnit(
   }
 }
 
+/// Asegura un [templateId] válido para el dropdown «Costo referido a» según [baseUnitType].
+///
+/// Evita assert de Flutter cuando el doc trae `unidad` pero la base es ml/g, etc.
+String normalizeCostReferenceTemplateId({
+  required String baseUnitType,
+  required String? templateId,
+  int unitsPerBox = kDefaultUnitsPerBox,
+}) {
+  final catalog = presentationTemplatesForBaseUnit(
+    baseUnitType,
+    unitsPerBox: unitsPerBox,
+  );
+  if (catalog.isEmpty) return 'unidad';
+
+  final id = templateId?.trim();
+  if (id != null && id.isNotEmpty && catalog.any((t) => t.id == id)) {
+    return id;
+  }
+  if (baseUnitType == kBaseUnitGramos && id == 'unidad') return 'gramos';
+  if (baseUnitType == kBaseUnitMililitros && id == 'unidad') {
+    return 'mililitros';
+  }
+
+  return switch (baseUnitType) {
+    kBaseUnitGramos => 'gramos',
+    kBaseUnitMililitros => 'mililitros',
+    _ => catalog.first.id,
+  };
+}
+
 /// Busca plantilla por [id] en [catalog]; `null` si [id] es null o no existe.
 PresentationTemplate? templateById(
   List<PresentationTemplate> catalog,

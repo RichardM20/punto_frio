@@ -4,7 +4,7 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 15 de mayo de 2026.
+**Última revisión:** 22 de mayo de 2026.
 
 **Guía de uso para el negocio (no técnica):** [`docs/GUIA_USO_APP.txt`](docs/GUIA_USO_APP.txt) — incluye **«Semana a semana»** (§ 3.4.1). **Tests:** mantener imports acordes a la estructura modular en `lib/data/` (modelos por subcarpeta, `general/firebase_service.dart`, etc.); ejecutar `flutter test` antes de entregas. **Módulo resumen operativo:** [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md).
 
@@ -79,7 +79,7 @@ Aplicación de gestión para un negocio de bebidas:
 
 ## 🔄 Flujo funcional principal
 
-- **Inventario** (`InventoryPage`): panel **Cuentas** (saldos, transferencias, historial, nueva cuenta); **`InventoryQuickActionsSection`** con acciones **Deudores** → **`DebtsPage`**, **Proveedores** → **`Routes.SUPPLIERS`**, **Gastos** → **`Routes.OPERATIONAL_EXPENSES`** y **Semana a semana** → **`Routes.WEEK_SUMMARY`** (resumen por periodo, disposición mensual del dueño e historial; ver [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md) y [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md)). **Productos** (`ProductsPage`): grid de `CardInventoryProduct`, **`CustomTextField`** para filtrar por nombre (`InventoryController.filterProducts`), FAB «Nueva Cerveza»; cuerpo centrado al ancho máximo donde aplique.
+- **Inventario** (`InventoryPage`): panel **Cuentas** (saldos, transferencias, historial, nueva cuenta); **`InventoryQuickActionsSection`** con acciones **Deudores** → **`DebtsPage`**, **Proveedores** → **`Routes.SUPPLIERS`**, **Gastos** → **`Routes.OPERATIONAL_EXPENSES`** y **Semana a semana** → **`Routes.WEEK_SUMMARY`** (resumen por periodo, disposición mensual del dueño e historial; ver [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md) y [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md)). **Productos** (`ProductsPage`): grid de `CardInventoryProduct`, filtro por nombre; FAB **Añadir producto** → **`openConfigureProductPage`** (flujo principal); tap en tarjeta: configurable → editar configurable, legacy → **`ProductFormPage`**.
 - Venta: carrito → resumen con **uno o dos métodos de pago** (montos en COP por tramo; la UI no exige que sumen el total con descuento), descuento → persistencia (`SaveSaleParams` con `List<PaymentSplit>`) y descuento de stock + acreditación en **una o dos cuentas** en **una transacción**.
 - Compra: ítems con costo → **uno o dos tramos de pago** → registro (`RegisterPurchaseParams` con `payment_splits`), suma de stock y débito en **una transacción** (rechazo si saldo insuficiente **en la cuenta de cada tramo**).
 - Historial de ventas: pantalla **`HistoryPage`** con **`PeriodSelector`** (Día / Semana / Mes) + total del periodo en **`HistoryDailySummaryBanner`**, estado **`HistoryController.selectedRange`**, **`loadSalesForRange`**, pull-to-refresh, detalle en **bottom sheet** (`DetailSaleModal`: shell redondeado + scroll, líneas vía `getSaleDetails` como **`DocumentLineDetailCard`** con **`historyDetailMetaLine`**, **Pago** vía `getSalePaymentSplits` + fallback del `SaleModel`). Al cerrar: **`HistoryController.clearDetails()`**. `SaleModel` incluye `paymentSplits` (padre), `defersPaymentSplitDetail` si el mixto está solo en subcolección, y compatibilidad con array legacy.
@@ -170,7 +170,7 @@ lib/
 
 - Listado en tiempo real, búsqueda/filtro por nombre, formulario de producto: campo **`unitsPerBox`** (1..999; por defecto 24), desglose físico caja/sixpack/unidad, matriz de precios con **sugerencias** por costo y % Caliente/fría; **`BuildPriceMatrix`** y **`BuildMarginMatrix`** escuchan también el controlador de **unidades por caja**; al cambiar el **texto** del **costo por caja** o de **cualquier % de margen** se **vacían** las celdas de precio; listeners + `onChanged`, triple snapshot de strings y `setState` del padre.
 - **`ProductModel`:** `fromFirestore` / `toFirestore` con **`unitsPerBox`** (persistido en doc de producto; ausente o inválido → **24**; clamp **1..999** vía `normalizeStoredUnitsPerBox`), precios por presentación/temperatura, **`costPerBoxCOP`** (costo por **una caja** de `effectiveUnitsPerBox` unidades), **`targetMarginPercentAmbient`** / **`targetMarginPercentCold`**, **`unitsPerPresentation(UnitType)`** (caja usa `effectiveUnitsPerBox`; unidad y sixpack siguen **1** y **6**), `suggestedPriceFromCostAndMarginPercent` / `roundSuggestedPriceCOPUp` / `suggestedPriceForPresentation`, `costPerUnitFromBox`, `costCOPForPresentation` / `grossMarginCOP`, `calculateStockDiscount`, getters de stock y `needsRestock`.
-- **Stock en carrito / fiados:** `CartItemModel.unitsToDeduct` y **`CreateDebtLineInput.unitsToDeduct`** usan **`product.unitsPerPresentation(unitType)`** (no el multiplicador fijo del enum para caja).
+- **Stock en carrito / fiados:** `CartItemModel.unitsToDeduct` y **`CreateDebtLineInput.unitsToDeduct`** (vía `toCartItemForStockValidation`) usan presentación configurable (`sale_presentations` + factor) o legacy en lectura de fiados antiguos.
 - **Página inventario (`inventoty_page`):** `GridView` con `LayoutService.crossAxisCountForWidth`; tarjeta **`CardInventoryProduct`** — desglose y etiquetas de caja muestran **`effectiveUnitsPerBox`**; formulario: **`product_form_page`** / **`product_form_page_detail`**, **`BuildStockBreakdownTable`**, **`BuildPriceMatrix`**, **`BuildMarginMatrix`**.
 - **Ventas (UI línea):** **`PresentationBody`** muestra **×N** en caja con **`product.effectiveUnitsPerBox`**.
 - **`InventoryController`:** `lowStockProducts` filtrado por `needsRestock`.
@@ -227,7 +227,7 @@ lib/
 - **Firestore:** colecciones `debtors`, `debts`; subcolecciones `lines` y `payments` bajo cada deuda (`firebase_service.dart`: `collectionNameDebtors`, `collectionNameDebts`, `collectionNameDebtLines`, `collectionNameDebtPayments`).
 - **Servicio:** `DebtFirestoreService` — `createDebtor`, `watchDebtors`, `watchDebts`, `createDebt`, `appendLinesToOpenDebt` (servicio; sin UI de ampliación desde detalle), `registerDebtPayment` (abono + cuenta + cierre + venta ledger si saldo 0), lecturas de cabecera/líneas/pagos.
 - **Repositorio:** `DebtRepository`; **controllers:** `DebtsController`, `CreateDebtController`, `DebtDetailController` (sin Firebase directo).
-- **UI — flujo por deudor:** **`DebtsPage`** lista **deudores con saldo** (agrupado `DebtorDebtGroup`), búsqueda, **saldo total pendiente** global; tap → **`DebtorDebtsPage`** (`Routes.DEBTOR_DEBTS`) con chips **Con saldo / Pagados / Todos** (`Rx` + `Obx`), saldo pendiente del deudor y lista de fiados; tap → **`DebtDetailPage`**. **`CreateDebtPage`** y alta de líneas con **`ProductAutocompleteField`** + **`productsForAutocompleteOptions`** (`core/`).
+- **UI — flujo por deudor:** **`DebtsPage`** lista **deudores con saldo** (agrupado `DebtorDebtGroup`), búsqueda, **saldo total pendiente** global; tap → **`DebtorDebtsPage`** (`Routes.DEBTOR_DEBTS`) con chips **Con saldo / Pagados / Todos** (`Rx` + `Obx`), saldo pendiente del deudor y lista de fiados; tap → **`DebtDetailPage`**. **`CreateDebtPage`**: alta de líneas con **`AddDebtLineSheet`** (temperatura si dual → tarjetas `sale_presentations` → cantidad y precio pactado); solo productos configurables.
 - **Abono:** **`RegisterDebtPaymentSheet`** — pie **Pagar total** | **Registrar**; **`PaymentMethodAccountSelector`**.
 - **Liquidación:** venta ledger sin segundo descuento de stock; **`SaveSaleParams.saleRecordedAt`** con fecha de **creación del fiado** para el campo `sales.date` cuando liquida (histórico alineado al día del fiado).
 - **Confirmación anti-error (alta):** modal previo a `createDebt` con impacto en stock.
@@ -284,7 +284,7 @@ lib/
 - Fiados/deudas: **MVP hecho** (crear deuda con descuento de stock, abonos a cuenta, cierre y venta ledger); reglas en nube y UX fina según entorno.
 - Descuento por venta: **hecho**; en reportes: **pendiente**.
 - Inventario: desglose caja/sixpack/unidad y alerta visual de reabastecer **hecho**.
-- **Productos configurables (Fase 1):** UI + persistencia alta/edición + `price_is_manual` + rutas GetX — **hecho**. Handoff y pendientes: [`docs/modulo_productos/ESTADO_Y_PENDIENTES.md`](docs/modulo_productos/ESTADO_Y_PENDIENTES.md). **Pendiente prioritario:** venta con `sale_presentations` (`add_sale_line_sheet`); legacy en `ProductFormPage`.
+- **Productos configurables (Fase 1):** flujo **principal** en alta/edición/venta/compra/fiado (`sale_presentations`, sheets unificados). Handoff: [`docs/modulo_productos/ESTADO_Y_PENDIENTES.md`](docs/modulo_productos/ESTADO_Y_PENDIENTES.md). Legacy `ProductFormPage` solo sin `pricing_mode`.
 
 ### Fase 2 — Expansiones (mediano plazo)
 
@@ -304,7 +304,7 @@ lib/
 |------|------------------|
 | Producto / stock UI | `product_model.dart` — `costPerBoxCOP`, umbrales, desglose 24/6/unidad, `needsRestock`, márgenes `grossMarginCOP`. Configurable: `ConfigurableProductMapper`, `modules/inventory/products/`, rutas `CONFIGURE_PRODUCT*`. |
 | Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `build_stock_breakdown_table.dart`, `build_margin_matrix.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
-| Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + doc + subcolección **`payment_splits`** + `details`; **`getSalePaymentSplits`**. `payment_split.dart` — **`validateForSale`** (sin suma = total). `sales_controller.dart` — **`salePaymentsMatchTotal`** (solo 1–2 tramos), **`saleBusinessDate`** / **`pickSaleBusinessDate`** → `SalesRepository.saveSale` (`saleRecordedAt` → `sales.date`). Resumen: **`sales_summary.dart`**. |
+| Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + doc + subcolección **`payment_splits`** + `details`; líneas configurables con `sale_presentation_id`. `sales_controller.dart` — carrito configurable (`cart_line_quantity_utils`, cantidades en resumen). Resumen: **`sales_summary.dart`**, **`build_cart_item.dart`**, **`sale_business_date_row.dart`**, **`configurable_sale_line_utils.dart`**. |
 | Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase` (promedio ponderado costo/precios), `getPurchases`, `getPurchaseDetails`; validación de saldo. `weighted_average_pricing.dart`, `purchase_weighted_preview.dart`, `register_purchase_params.dart` (`RegisterPurchaseResult`), `StockMovementService.aggregatePurchaseLineTotalsByProduct`. |
 | Vista previa compra | `purchase_weighted_preview_section.dart` — `PurchaseWeightedPreviewSection`, `showPurchaseWeightedPreviewProductDialog`; `PurchaseController.computeWeightedPurchasePreview`. |
 | Modelos compra | `purchase_models.dart` (`PurchaseModel`), `purchase_detail_model.dart` (`PurchaseDetailModel`). |
@@ -341,6 +341,12 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [x] Ingreso de saldo externo con nota obligatoria (`account_balance_credits`, UI Inventario «Ingresar saldo», historial; fragmento de reglas en `docs/firestore_rules_account_balance_credits.md` — desplegar en Firebase).
 - [x] **Proveedores (pagos con débito en cuenta)** y **gastos operativos** (Fase 1: listado, alta, filtros periodo): módulo `operational_expenses/`, tests Firestore indicados en la sección del mismo nombre.
 - [ ] Estandarizar try/catch + `FailureMapper` en todos los servicios que falten; mensajes UI uniformes.
+- [x] **Productos configurables — flujo principal de alta** (`openConfigureProductPage` desde Inventario y FAB Productos).
+- [x] **Productos configurables — venta** (`sale_presentations`, carrito/resumen, tests utils).
+- [x] **Productos configurables — compra** (sheet `sale_presentations`, UI `PurchasePage`, detalle Firestore).
+- [x] **Productos configurables — fiado** (`AddDebtLineSheet`, Firestore `sale_presentation`).
+- [ ] **Productos configurables — test E2E** `saveSale` con línea configurable (`fake_cloud_firestore`).
+- [x] **Productos configurables — edición estable** (binding alta, dropdown costo ml/g, `stock_quantity` + hydrate calculadora).
 
 ### Prioridad media
 

@@ -1,101 +1,115 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
-class BuildCartItem extends GetView<SalesController> {
+/// Fila del carrito en el resumen de venta: cantidad editable y subtotal.
+class BuildCartItem extends StatefulWidget {
   const BuildCartItem({super.key, required this.item, required this.index});
+
   final CartItemModel item;
   final int index;
 
   @override
-  Widget build(BuildContext context) {
-    final qty = item.quantity;
-    final isRemoveProduct = qty <= 1;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+  State<BuildCartItem> createState() => _BuildCartItemState();
+}
 
-      constraints: BoxConstraints(maxWidth: 700),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
-      ),
+class _BuildCartItemState extends State<BuildCartItem> {
+  late final TextEditingController _qtyController;
+  final SalesController _controller = SalesController.to;
+
+  @override
+  void initState() {
+    super.initState();
+    _qtyController = TextEditingController(text: '${widget.item.quantity}');
+  }
+
+  @override
+  void didUpdateWidget(BuildCartItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = '${widget.item.quantity}';
+    if (_qtyController.text != next) {
+      _qtyController.text = next;
+    }
+  }
+
+  @override
+  void dispose() {
+    _qtyController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final index = widget.index;
+    final suffix = cartQuantityFieldSuffix(item);
+    final unitHint = cartLineUnitPriceHint(item);
+
+    return Container(
+      margin: EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Información del Producto (Nombre y Subtítulo)
           Expanded(
             child: Column(
+              spacing: 3,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.product.name,
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: AppDesignTokens.onSurface,
+                    height: 1.25,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  '${item.unitType.label} - ${item.temperature.label}',
+                  cartLineSubtitle(item),
                   style: TextStyle(
                     color: Colors.grey.shade600,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
+                if (unitHint.isNotEmpty) ...[
+                  Text(
+                    unitHint,
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                  ),
+                ],
               ],
             ),
           ),
-
-          // 2. Controles de Cantidad y Precio
+          const SizedBox(width: 12),
           Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Precio de esta línea (Subtotal)
+              _CartQuantityStepper(
+                controller: _qtyController,
+                unitSuffix: suffix,
+                onDecrease: () => _controller.decreaseQuantity(index),
+                onIncrease: () => _controller.increaseCartLineQuantity(index),
+                onQuantityChanged: (v) =>
+                    _controller.updateCartLineQuantityFromInput(index, v),
+                onEditingComplete: () =>
+                    _controller.updateCartLineQuantityFromInput(
+                      index,
+                      _qtyController.text,
+                    ),
+              ),
               Text(
                 item.subtotal.toCOP,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  fontWeight: FontWeight.w700,
                   fontSize: 16,
+                  color: AppDesignTokens.onSurface,
                 ),
-              ),
-              const SizedBox(height: 5),
-              // Botones de acción
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _qtyButton(
-                    icon: !isRemoveProduct
-                        ? Icons.remove_circle_outline
-                        : Icons.delete_outline,
-                    color: Colors.red,
-                    onPressed: () => controller.decreaseQuantity(index),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      '$qty',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                  _qtyButton(
-                    icon: Icons.add_circle_outline,
-                    color: Colors.green,
-                    onPressed: () => controller.addToCart(
-                      product: item.product,
-                      temp: item.temperature,
-                      type: item.unitType,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -103,19 +117,98 @@ class BuildCartItem extends GetView<SalesController> {
       ),
     );
   }
+}
 
-  /// Widget auxiliar para los botones pequeños de + y -
-  Widget _qtyButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Icon(icon, color: color, size: 22),
+/// Selector [−] cantidad [+] dentro de un contenedor con borde (resumen de venta).
+class _CartQuantityStepper extends StatelessWidget {
+  const _CartQuantityStepper({
+    required this.controller,
+    required this.unitSuffix,
+    required this.onDecrease,
+    required this.onIncrease,
+    required this.onQuantityChanged,
+    required this.onEditingComplete,
+  });
+
+  final TextEditingController controller;
+  final String unitSuffix;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+  final void Function(String value) onQuantityChanged;
+  final VoidCallback onEditingComplete;
+
+  static const double _buttonSize = 24;
+  static const Color _decreaseColor = Color(0xFFE53935);
+  static const Color _increaseColor = AppDesignTokens.success;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppDesignTokens.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppDesignTokens.outlineVariant, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          _SolidCircleIconButton(
+            size: _buttonSize,
+            backgroundColor: _decreaseColor,
+            icon: Icons.remove,
+            onPressed: onDecrease,
+          ),
+          CompactNumericField(
+            controller: controller,
+            width: 70,
+            height: 35,
+            textAlign: TextAlign.center,
+            suffixText: unitSuffix.isEmpty ? null : unitSuffix,
+            borderless: true,
+            onChanged: onQuantityChanged,
+            onEditingComplete: onEditingComplete,
+          ),
+          _SolidCircleIconButton(
+            size: _buttonSize,
+            backgroundColor: _increaseColor,
+            icon: Icons.add,
+            onPressed: onIncrease,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SolidCircleIconButton extends StatelessWidget {
+  const _SolidCircleIconButton({
+    required this.size,
+    required this.backgroundColor,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final double size;
+  final Color backgroundColor;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: backgroundColor,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, color: Colors.white, size: size * 0.55),
+        ),
       ),
     );
   }

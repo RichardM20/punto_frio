@@ -1,6 +1,6 @@
 # Módulo Configurar Producto — Estado y pendientes
 
-**Última actualización:** 21 de mayo de 2026  
+**Última actualización:** 22 de mayo de 2026 (compra + fiado configurables, docs y push)  
 **Propósito:** retomar el trabajo en otra sesión sin depender del historial del chat.
 
 **Documentos relacionados:**
@@ -20,13 +20,50 @@
 | Área | Estado |
 |------|--------|
 | UI pantalla + sheet + calculadora + ganancias | ✅ |
-| Persistencia Firestore (alta) | ✅ probado en app |
+| Persistencia Firestore (alta/edición) | ✅ |
 | Edición desde listado Productos | ✅ |
-| `price_is_manual` por canal | ✅ |
-| Rutas GetX | ✅ |
-| Integración **venta** con `sale_presentations` | ⬜ **siguiente prioridad** |
-| Compra / fiado con presentaciones configurables | ⬜ |
+| `price_is_manual` + `stock_quantity` por presentación | ✅ |
+| Rutas GetX + binding alta limpia | ✅ |
+| **Alta principal** (Inventario + FAB Productos) | ✅ |
+| Integración **venta** | ✅ |
+| Edición: dropdown costo + calculadora stock visual | ✅ (22-may) |
+| Compra con `sale_presentations` | ✅ sheet unificado (config + legacy tarjetas), carrito, Firestore |
+| Fiado con `sale_presentations` | ✅ `AddDebtLineSheet`, salto si 1 presentación, Firestore |
+| Resumen compra: costo/precios al confirmar | ✅ (legacy `costPerBoxCOP`; configurable sin recálculo `sale_presentations` aún) |
 | Pulido UX (responsive, sheet shell unificado) | 🟡 |
+| **Legacy** `ProductFormPage` / compra `UnitType` | 🟡 solo datos sin `pricing_mode` o UI compra legacy en tarjetas |
+
+---
+
+## ¿Configurable ya es el flujo principal?
+
+**Sí en producto, venta, compra y fiado (alta de líneas).** Legacy solo para productos sin `pricing_mode` y lectura de fiados/compras antiguos.
+
+| Flujo | Principal configurable | Notas |
+|-------|------------------------|-------|
+| Alta producto | ✅ | Inventario + FAB Productos → `openConfigureProductPage` |
+| Editar producto | ✅ | Tap con `pricing_mode`; legacy → `ProductFormPage` |
+| Venta | ✅ | Sheet, `soleSalePresentationPick`, carrito, resumen, Firestore |
+| Compra | ✅ | `openAddPurchaseLineSheet` (tarjetas); legacy cerveza mismas tarjetas |
+| Fiado | ✅ | Solo productos configurables; `soleSalePresentationPick` → cantidad/precio |
+| Inventario / tarjeta grid | 🟡 | Mismo `CardInventoryProduct`; sin badge “configurable” |
+
+**Evolutivo Fase 1+:** vista previa compra con precios por `sale_presentations`; badge en grid; test E2E venta configurable.
+
+---
+
+## Estrategia: configurable como flujo principal
+
+| Entrada | Comportamiento | Estado |
+|---------|----------------|--------|
+| Inventario → **AÑADIR PRODUCTO** | `openConfigureProductPage()` | ✅ |
+| Productos → FAB **Añadir producto** | `openConfigureProductPage(arguments: null)` | ✅ |
+| Productos → tap tarjeta | Configurable → editar; sin `pricing_mode` → legacy | ✅ |
+| Ventas → agregar línea | `sale_presentations` si `isConfigurableProduct` | ✅ |
+| Compras → agregar línea | `openAddPurchaseLineSheet` (único modal) | ✅ |
+| Fiados → agregar línea | `AddDebtLineSheet` + picker configurable | ✅ |
+
+**Conservar** `Routes.PRODUCTFORMPAGE` para datos antiguos. **No** migración masiva automática legacy → configurable.
 
 ---
 
@@ -34,134 +71,136 @@
 
 ### Pantalla y flujo UI
 
-- **Página:** `lib/modules/inventory/products/pages/create_product_page.dart`
-  - Secciones: Datos básicos, Variación, Presentaciones, Calculadora stock, Ganancias.
-  - Título dinámico: «Configurar producto» / «Editar producto».
-  - Loading mientras carga producto por id en edición.
-- **Controller:** `lib/modules/inventory/products/controllers/product_configure_controller.dart`
-  - Borrador único GetX; validación pre-guardar; `saveProduct()` → `ProductRepository`.
-  - Stock mínimo en unidad base (`minimumStockController`).
-  - Edición: `editingProductId`, `loadFromProduct`, `computedStockUnits` con fallback al stock persistido si las filas de calculadora están en 0.
-- **Navegación:** `lib/modules/inventory/products/navigation/configure_product_navigation.dart`
-  - `openConfigureProductPage({productId, product})`
-  - Alta: Inventario → **AÑADIR PRODUCTO** (`inventory_page.dart`).
-  - Edición: **Productos** → tap si `product.isConfigurableProduct` (`products_page.dart`); legacy sigue en `ProductFormPage`.
+- **Página:** `create_product_page.dart` — 5 secciones; título Configurar / Editar.
+- **Controller:** `product_configure_controller.dart` — borrador, validación, `saveProduct`, `loadFromProduct`, `hydratePresentationStockFromTotal` al editar.
+- **Binding:** `CreateProductBinding` — borra controlador previo, `Get.put` fresco; en alta ignora `arguments` de ediciones anteriores.
+- **Navegación:** `configure_product_navigation.dart` — alta con `arguments: null`.
+
+### Correcciones edición (2026-05-22)
+
+| Problema | Solución |
+|----------|----------|
+| FAB alta abría borrador de edición | `CreateProductBinding` + `arguments: null` en alta |
+| Crash dropdown «Costo referido a» (`unidad` en ml/g) | `normalizeCostReferenceTemplateId` + `inferCostReference` |
+| Calculadora solo mostraba total, filas en 0 | `stock_quantity` en Firestore + `hydratePresentationStockFromTotal` (reparto por presentación) |
 
 ### Bottom sheet presentación
 
-- `lib/modules/inventory/products/widgets/add_presentation/add_presentation_sheet.dart`
-- Sync margen ↔ precio: `lib/core/utils/products/presentation_sheet_pricing_utils.dart`
-- `price_is_manual` por canal: al editar precio → manual; al editar margen → sugerido de nuevo.
-
-### Widgets reutilizables en `core/`
-
-- `ReadOnlyFieldLabel`, `ReadOnlyValueBox`, `LabeledReadOnlyField` (`core/widgets/fields/`)
-- `IconTitleSwitchRow` (`core/widgets/tiles/`)
-- `PrimaryTotalFooter` (`core/widgets/cards/`)
-- `CompactNumericField` en `custom_text_field.dart`
-- Colores variación frío/clima en `AppDesignTokens`
+- `add_presentation_sheet.dart`, `presentation_sheet_pricing_utils.dart`, `price_is_manual_*`.
 
 ### Dominio y persistencia
 
-- **Modelo extendido:** `lib/data/models/inventory/product_model.dart`
-  - Campos v2: `description`, `categoryId`, `categoryOtherLabel`, `baseUnitType`, `sellCold`, `sellAmbient`, `pricingMode`, `costPerBaseUnitCop`, `costReferenceTemplateId`, `costReferenceInputCop`, `salePresentations`.
-  - Legacy conservado: `prices`, `costPerBoxCOP`, `unitsPerBox`, márgenes target.
-  - `isConfigurableProduct` ⇔ `pricing_mode` no vacío.
-- **Presentaciones:** `sale_presentation_model.dart`, `sale_presentation_draft.dart`, `sale_presentation_firestore.dart` (incl. flags `price_is_manual_*`).
-- **Mapper:** `lib/data/mappers/configurable_product_mapper.dart` — `fromConfigureDraft`, `inferCostReference`.
-- **Repositorio:** `ProductRepository.saveProduct` (create/update por `id` vacío o no); `fetchProductById`.
-- **Servicio:** `ProductFirestoreService.fetchProductById`.
+- `product_model.dart` v2, `sale_presentation_firestore.dart` (precios + **`stock_quantity`**).
+- `configurable_product_mapper.dart` — `fromConfigureDraft`, `inferCostReference` normalizado.
+- `ProductRepository` / `ProductFirestoreService`.
 
-### Rutas
+### Integración ventas
 
-- `Routes.CONFIGURE_PRODUCT` → `/configure_product`
-- `Routes.CONFIGURE_PRODUCT_EDIT` → `/configure_product/:productId`
-- `CreateProductBinding` inyecta `productId` / `ProductModel` desde `arguments` o parámetro de ruta.
-- Declaradas en `lib/core/routes/app_pages.dart`.
+| Pieza | Archivo |
+|-------|---------|
+| Línea / quick-add | `configurable_sale_line_utils.dart` |
+| Cantidades carrito | `cart_line_quantity_utils.dart` |
+| UI | `add_sale_line_sheet.dart`, `build_cart_item.dart`, `sales_summary.dart`, `sale_business_date_row.dart` |
+| Persistencia detalle | `sale_presentation_id`, `unit_type: sale_presentation` |
+| Tests | `configurable_sale_line_utils_test.dart`, `cart_line_quantity_utils_test.dart` |
 
-### Comportamiento de costo y precios (cambio respecto al spec original)
+### Tests recomendados
 
-- **Antes (MODULE_SPEC):** cambiar costo base vaciaba presentaciones.
-- **Ahora:** si ya hay presentaciones, al confirmar costo se llama `refreshPresentationsPricesAfterCostChange` — solo actualiza canales **no** manuales.
-- Cambio de **unidad base**, **referencia de costo** o **toggles** de variación sigue reiniciando presentaciones según spec.
-
-### Tests
-
-- `test/configurable_product_save_fake_firestore_test.dart` — alta, gramos, update + `price_is_manual_cold`
-- `test/presentation_pricing_utils_test.dart` (utils de pricing)
-- Ejecutar: `flutter test test/configurable_product_save_fake_firestore_test.dart`
-
----
-
-## Cómo retomar (checklist rápido)
-
-1. Leer este archivo y la sección **Pendiente** más abajo.
-2. `flutter test test/configurable_product_save_fake_firestore_test.dart`
-3. Probar manualmente: alta desde Inventario → guardar → editar desde Productos → cambiar costo con precio manual vs automático.
-4. Siguiente tarea recomendada: **integración ventas** (ver abajo).
-
-**Entradas de código para la siguiente fase:**
-
-```text
-lib/modules/sales/widgets/add_sale_line_sheet.dart
-lib/modules/sales/widgets/add_sale_line/presentation_body.dart
-lib/data/models/inventory/product_model.dart  → salePresentations, pricingUiMode
+```bash
+flutter test \
+  test/configurable_product_save_fake_firestore_test.dart \
+  test/configurable_sale_line_utils_test.dart \
+  test/cart_line_quantity_utils_test.dart \
+  test/presentation_pricing_utils_test.dart
 ```
 
 ---
 
 ## Pendiente (priorizado)
 
-### P0 — Integración venta (Fase 1 cierre funcional)
+### P0 — Venta (casi cerrado)
 
-| Tarea | Notas |
+| Tarea | Estado |
 |-------|--------|
-| Selector de presentación desde `product.salePresentations` | Hoy venta usa mapa legacy `prices` + `UnitType` / temperatura fija cerveza. |
-| Precio por canal según `pricing_mode` | `single` / `coldOnly` / `ambientOnly` / `dual` alinear con `ProductPricingUiMode`. |
-| Cantidad × `conversion_factor` → impacto en `stockUnits` | Misma regla que calculadora de stock en configurar producto. |
-| Compatibilidad productos legacy | Si `!isConfigurableProduct`, mantener flujo actual sin regresión. |
+| Sheet, carrito, resumen, Firestore | ✅ |
+| Tests utils | ✅ `configurable_sale_line_utils`, `cart_line_quantity_utils` |
+| Test E2E `saveSale` línea configurable | ⬜ |
+| Historial detalle (`historyDetailMetaLine` + `sale_presentation`) | ✅ `sale_detail_model.dart` |
 
-**Archivos probables a tocar:** `add_sale_line_sheet.dart`, `presentation_body.dart`, `SalesController` / repositorio si hace falta DTO de línea, tests de venta con `fake_cloud_firestore` si hay transacción.
+### P0b — Producto principal (cerrado salvo opcionales)
 
-### P1 — Compra y fiado (evolutivo Fase 1+)
-
-| Tarea | Notas |
+| Tarea | Estado |
 |-------|--------|
-| Compra por `sale_presentations` | Mismo patrón que venta; promedio ponderado ya usa `costPerBoxCOP` / unidad base. |
-| Fiado (`CreateDebt`) | Líneas con presentación configurable si el producto lo es. |
+| FAB / Inventario → configurable | ✅ |
+| Binding alta sin estado residual | ✅ |
+| Dropdown costo en edición ml/g | ✅ |
+| `stock_quantity` + reparto visual calculadora | ✅ |
+| Badge «Configurable» en tarjeta | ⬜ opcional |
+| Migración asistida legacy → configurable | ⬜ opcional (fuera Fase 1) |
 
-### P2 — UX y consistencia
+### P1 — Operación completa como principal
 
-| Tarea | Notas |
+| Tarea | Estado |
 |-------|--------|
-| `ResponsivePageWidth` / `LayoutService` en `CreateProductPage` | Checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc`. |
-| Sheet presentación con `RoundedDraggableSheetShell` | Plan menciona paridad con otras hojas del app. |
-| FAB «Nueva Cerveza» en `products_page` | Sigue abriendo `ProductFormPage` legacy; decidir si pasa a configurable o menú dual. |
+| **Compra** por `sale_presentations` | ✅ `configurable_purchase_line_utils`, `add_purchase_line_sheet`, UI `purchase_page` |
+| **Fiado** con presentación configurable | ✅ |
+| Historial compra detalle `sale_presentation` en UI | 🟡 Firestore escribe campos; revisar `PurchaseDetailModel` |
 
-### P3 — Datos y edge cases
+### Compra (implementado 22-may)
 
-| Tarea | Notas |
+| Pieza | Archivo |
+|-------|---------|
+| Utils | `configurable_purchase_line_utils.dart` |
+| Sheet | `add_purchase_line_sheet.dart`, `configurable_purchase_presentation_body.dart`, `legacy_purchase_presentation_body.dart`, `purchase_presentation_option_row.dart` |
+| UI lista | `purchase_page.dart`, `purchase_product_list.dart`, `purchase_product_card.dart` |
+| Resumen | `detail_sumary_cart.dart` — `PurchaseWeightedPreviewSection`, pagos `OutlinedPrimaryButton` |
+| Firestore | `purchase_firestore_service.dart` — `unit_type: sale_presentation` en detalle |
+| Eliminado | `add_purchase_product.dart` (diálogo legacy) |
+
+### Fiado (implementado 22-may)
+
+| Pieza | Archivo |
+|-------|---------|
+| Utils | `debt_line_display_utils.dart`, reutiliza `configurable_sale_line_utils` (`soleSalePresentationPick`) |
+| Alta línea | `add_debt_line_sheet.dart` — temp (dual) → presentación o **salto directo** si 1 pick → cantidad + precio pactado |
+| Picker producto | `create_debt_dialogs.dart` — solo `isConfigurableSaleProduct` |
+| Modelo | `create_debt_line_input.dart`, `debt_line_model.dart`, `createDebtLineFirestorePayload` |
+| Firestore | `debt_firestore_service.dart` — líneas `sale_presentation`; liquidación `cartItemFromDebtLine` |
+| Tests | `debt_flow_fake_firestore_test.dart` (configurable ml / litro) |
+
+### P2 — UX
+
+| Tarea | Estado |
 |-------|--------|
-| `stock_quantity` por presentación en Firestore | Hoy no se persiste; en edición la calculadora no reparte stock por fila (solo total `stockUnits`). |
-| Productos guardados sin `cost_reference_*` | `inferCostReference` infiere desde costo base (puede no coincidir con la plantilla original). Re-guardar corrige. |
-| Validación categoría Otros | Implementado 2–60 chars; verificar mensaje en UI si falta maxLength en campo. |
-| Comportamiento toggles vs MODULE_SPEC | Spec: vaciar al cambiar toggles; código lo hace. Documentado en MODULE_SPEC — no cambiar sin acuerdo. |
+| `LayoutService` en `CreateProductPage` | ⬜ |
+| Sheet presentación → `RoundedDraggableSheetShell` | ⬜ |
+| Resumen venta marca Blue Chip | ✅ |
 
-### P4 — Tests y documentación
+### P3 — Datos
 
-| Tarea | Notas |
+| Tarea | Estado |
 |-------|--------|
-| Test widget/controller edición | Opcional: fake repo + `loadFromProduct`. |
-| Test integración venta con `sale_presentations` | Cuando exista el código. |
-| Actualizar YAML frontmatter en `productos_configurables_dc3bf16c.md` | Varios `todos` siguen `in_progress` pero UI ya está hecha. |
+| `stock_quantity` en Firestore | ✅ |
+| Reparto legacy sin desglose (varias presentaciones) | ✅ heurística; guardar corrige desglose real |
+| `cost_reference_*` inferido en docs viejos | 🟡 re-guardar |
+| Toggles vs MODULE_SPEC | ✅ documentado |
+
+### P4 — Tests / docs
+
+| Tarea | Estado |
+|-------|--------|
+| Test `saveSale` configurable Firestore | ⬜ |
+| Test controller `loadFromProduct` + hydrate | ⬜ opcional |
+| Plan maestro YAML | ✅ |
+| Este handoff + `PROJECT_CONTEXT` | ✅ esta revisión |
 
 ---
 
-## Qué NO hacer en la próxima sesión (fuera de Fase 1)
+## Qué NO hacer (fuera de Fase 1)
 
-- Presentaciones avanzadas kg/L/galón global en Firestore (Fase 3 del plan).
-- Cambiar `payment_splits` o reportes/dashboard.
-- Migrar todos los productos legacy a configurable automáticamente.
+- Presentaciones globales kg/L/galón (Fase 3).
+- Cambiar `payment_splits` o dashboard.
+- Migración automática masiva de todos los legacy.
 
 ---
 
@@ -172,41 +211,63 @@ lib/modules/inventory/products/
   controllers/product_configure_controller.dart
   pages/create_product_page.dart
   navigation/configure_product_navigation.dart
-  widgets/… (cards, add_presentation/)
+  widgets/basic_data_card.dart
+  widgets/calculate_stock_card.dart
+  widgets/add_presentation/
 
-lib/data/
-  models/inventory/product_model.dart
-  models/inventory/sale_presentation_*.dart
-  mappers/configurable_product_mapper.dart
-  repositories/inventory/producto_repository.dart
-  services/inventory/product_firestore_service.dart
+lib/core/bindings.dart                    # CreateProductBinding
+lib/core/utils/products/
+  presentation_pricing_utils.dart
+  configurable_sale_line_utils.dart
+  configurable_purchase_line_utils.dart
+  cart_line_quantity_utils.dart
+  debt_line_display_utils.dart
 
-lib/core/
-  routes/app_pages.dart          # CONFIGURE_PRODUCT*
-  bindings.dart                  # CreateProductBinding
-  utils/products/presentation_pricing_utils.dart
-  utils/products/presentation_sheet_pricing_utils.dart
-  catalog/product_*_catalog.dart
+lib/modules/purchase/widgets/add_purchase_line/…
+lib/modules/debts/widgets/add_debt_line_sheet.dart
+
+lib/data/models/debt/create_debt_line_input.dart
+lib/data/services/debt/debt_firestore_service.dart
 
 test/
   configurable_product_save_fake_firestore_test.dart
   presentation_pricing_utils_test.dart
+  configurable_sale_line_utils_test.dart
+  configurable_purchase_line_utils_test.dart
+  cart_line_quantity_utils_test.dart
+  debt_flow_fake_firestore_test.dart
 ```
 
 ---
 
-## Historial de hitos (sesiones)
+## Historial de hitos
 
 | Fecha | Hito |
 |-------|------|
-| 2026-05 (previo) | UI Fase 1, utils pricing, widgets core, stock mínimo, documentación `///` |
-| 2026-05-21 | Persistencia Firestore alta (`ConfigurableProductMapper`, tests fake Firestore) |
-| 2026-05-21 | Edición, rutas, `price_is_manual`, referencia de costo, refresh precios al cambiar costo |
+| 2026-05-21 | Persistencia, edición, venta integrada |
+| 2026-05-22 | UI resumen venta; FAB configurable; docs |
+| 2026-05-22 | Fix alta/edición binding; dropdown costo; `stock_quantity` + hydrate calculadora |
+| 2026-05-22 | Compra configurable + UI `PurchasePage` (tarjetas, sheet, detalle Firestore) |
+| 2026-05-22 | Compra legacy UI = tarjetas (`purchase_presentation_option_row`); resumen compra botón pagos |
+| 2026-05-22 | Fiado configurable; 1 presentación → cantidad/precio sin pantalla intermedia |
 
 ---
 
-## Enlaces rápidos de prueba manual
+## Prueba manual (checklist)
 
-1. **Alta:** Home → Inventario → AÑADIR PRODUCTO → completar → Guardar.
-2. **Edición:** Home → Productos → tap producto con `pricing_mode` → Editar → Actualizar.
-3. **Firestore (developer):** colección `pruebas_products` o `products` según flavor; campos `sale_presentations`, `pricing_mode`, `cost_per_base_unit_cop`, `price_is_manual_*` dentro de cada presentación.
+- [ ] Alta desde Productos (formulario vacío, no edición fantasma).
+- [ ] Editar producto ml/g sin crash en «Costo referido a».
+- [ ] Calculadora: cada presentación con cantidad; total = Σ(qty × factor).
+- [ ] Guardar y reabrir: mismas cantidades por fila (`stock_quantity`).
+- [ ] Venta configurable → resumen → confirmar.
+- [ ] Compra configurable y legacy (tarjetas) → resumen → métodos de pago → cargar inventario.
+- [ ] Fiado: producto con 1 presentación → directo cantidad/precio; con varias → tarjetas.
+- [ ] Legacy sin `pricing_mode` sigue abriendo `ProductFormPage`.
+
+---
+
+## Enlaces rápidos
+
+1. Alta: Inventario o Productos → **Añadir producto**.
+2. Edición: tap producto con `pricing_mode`.
+3. Firestore: `sale_presentations[]`, `stock_quantity`, `pricing_mode`, `cost_per_base_unit_cop`.

@@ -178,6 +178,56 @@ int suggestedSalePriceCop({
   marginPercent,
 );
 
+/// Prellena cantidades de calculadora al editar si Firestore solo trae `stockUnits` total.
+///
+/// Regla visual: **total base = Σ (cantidad × factor)** y cada fila muestra su cantidad.
+/// Si alguna presentación ya tiene [SalePresentationModel.stockQuantity] > 0 (p. ej.
+/// leída de `stock_quantity` en Firestore), no modifica.
+/// Si no hay desglose guardado, reparte el total de mayor a menor factor (caja → sixpack
+/// → unidad) y el resto va a la presentación de menor factor.
+List<SalePresentationModel> hydratePresentationStockFromTotal({
+  required List<SalePresentationModel> presentations,
+  required int totalStockUnits,
+}) {
+  if (totalStockUnits <= 0 || presentations.isEmpty) {
+    return List<SalePresentationModel>.from(presentations);
+  }
+  if (presentations.any((p) => p.stockQuantity > 0)) {
+    return List<SalePresentationModel>.from(presentations);
+  }
+
+  final byIndexFactor = <int, int>{
+    for (var i = 0; i < presentations.length; i++)
+      i: presentations[i].conversionFactor < 1
+          ? 1
+          : presentations[i].conversionFactor,
+  };
+
+  final order = byIndexFactor.keys.toList()
+    ..sort((a, b) => byIndexFactor[b]!.compareTo(byIndexFactor[a]!));
+
+  var remaining = totalStockUnits;
+  final quantities = List<int>.filled(presentations.length, 0);
+
+  for (final i in order) {
+    if (remaining <= 0) break;
+    final factor = byIndexFactor[i]!;
+    final q = remaining ~/ factor;
+    quantities[i] = q;
+    remaining -= q * factor;
+  }
+
+  if (remaining > 0) {
+    final smallestIndex = order.last;
+    quantities[smallestIndex] += remaining;
+  }
+
+  return [
+    for (var i = 0; i < presentations.length; i++)
+      presentations[i].copyWith(stockQuantity: quantities[i]),
+  ];
+}
+
 /// `stock_units = Σ (cantidad_i × conversion_factor_i)`.
 int totalStockUnitsFromPresentations(List<SalePresentationModel> items) {
   var total = 0;

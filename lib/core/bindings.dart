@@ -375,26 +375,40 @@ class CreateProductBinding extends Bindings {
   @override
   void dependencies() {
     _ensureProductCatalogDependencies();
-    final args = Get.arguments;
-    ProductModel? initialProduct;
+
+    // Instancia nueva por visita: evita reutilizar borrador de edición (fenix/lazyPut).
+    if (Get.isRegistered<ProductConfigureController>() ||
+        Get.isPrepared<ProductConfigureController>()) {
+      Get.delete<ProductConfigureController>(force: true);
+    }
+
+    final routeProductId = Get.parameters['productId']?.trim();
+    final isEditRoute =
+        routeProductId != null && routeProductId.isNotEmpty;
+
     String? productId;
-    if (args is ProductModel) {
-      initialProduct = args;
-      productId = args.id;
-    } else if (args is String && args.trim().isNotEmpty) {
-      productId = args.trim();
+    ProductModel? initialProduct;
+
+    if (isEditRoute) {
+      productId = routeProductId;
+      final args = Get.arguments;
+      if (args is ProductModel) {
+        initialProduct = args;
+        if (args.id.trim().isNotEmpty) {
+          productId = args.id.trim();
+        }
+      } else if (args is String && args.trim().isNotEmpty) {
+        productId = args.trim();
+      }
     }
-    final routeId = Get.parameters['productId']?.trim();
-    if (productId == null && routeId != null && routeId.isNotEmpty) {
-      productId = routeId;
-    }
-    Get.lazyPut(
-      () => ProductConfigureController(
+
+    Get.put(
+      ProductConfigureController(
         productRepository: Get.find(),
         productId: productId,
         initialProduct: initialProduct,
       ),
-      fenix: true,
+      permanent: false,
     );
   }
 }
