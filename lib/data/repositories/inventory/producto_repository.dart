@@ -23,6 +23,16 @@ class ProductRepository {
         .toList();
   }
 
+  /// Producto puntual por id (edición configurable).
+  Future<ProductModel?> fetchProductById(String productId) async {
+    final map = await _productService.fetchProductById(
+      productId: productId,
+      userId: _userSessionStorage.userId,
+    );
+    if (map == null) return null;
+    return ProductModel.fromFirestore(map, map['id'] as String? ?? productId);
+  }
+
   /// Retorna el stream de productos mapeando JSON a `ProductModel`.
   Stream<List<ProductModel>> getProductsStream() {
     return _productService.streamProducts(_userSessionStorage.userId).map((

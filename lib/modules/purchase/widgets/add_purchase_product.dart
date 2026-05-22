@@ -63,7 +63,6 @@ class _AddPurchaseProductState extends State<AddPurchaseProduct> {
             label: 'Cantidad',
           ),
           PriceInputField(
-            padding: EdgeInsets.zero,
             controller: costController,
             labelText: 'Costo total de esta entrada',
             hintText: 'Ej: 50000',

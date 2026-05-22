@@ -65,7 +65,13 @@ class ProductsPage extends GetView<InventoryController> {
                     return SizedBox(
                       width: LayoutService.inventoryMobileCardMaxWidth,
                       child: GestureDetector(
-                        onTap: () => Get.to(ProductFormPage(product: product)),
+                        onTap: () {
+                          if (product.isConfigurableProduct) {
+                            openConfigureProductPage(product: product);
+                          } else {
+                            Get.to(ProductFormPage(product: product));
+                          }
+                        },
                         child: CardInventoryProduct(
                           product: product,
                           expandInGridCell: false,

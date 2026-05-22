@@ -217,7 +217,6 @@ class _AddDebtLineDialogState extends State<_AddDebtLineDialog> {
               isNumber: true,
             ),
             PriceInputField(
-              padding: EdgeInsets.zero,
               labelText: 'Precio pactado (COP)',
               controller: priceC,
               showCurrencyPrefix: false,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_tokens.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/input_formatters.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
-  final String label;
+  final String? label;
   final IconData? icon;
   final bool isNumber;
   final bool obscureText;
@@ -18,10 +19,13 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final void Function(String)? onChanged;
+  final String? labelText;
+  final FocusNode? focusNode;
+  final VoidCallback? onEditingComplete;
   const CustomTextField({
     super.key,
     this.controller,
-    required this.label,
+    this.label,
     this.icon,
     this.isNumber = false,
     this.obscureText = false,
@@ -33,45 +37,68 @@ class CustomTextField extends StatelessWidget {
     this.suffixText,
     this.keyboardType,
     this.onChanged,
+    this.labelText,
+    this.focusNode,
+    this.onEditingComplete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      obscureText: obscureText,
-      controller: controller,
-      maxLength: maxLength,
-      maxLines: maxLines,
-      keyboardType: isNumber
-          ? TextInputType.number
-          : keyboardType ?? TextInputType.text,
-      // Restringe la entrada a solo números si es necesario
-      inputFormatters: isNumber
-          ? [FilteringTextInputFormatter.digitsOnly]
-          : null,
-      onChanged: onChanged,
-      onTapOutside: (event) => FocusScope.of(context).unfocus(),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (labelText != null) ...[
+          Text(
+            labelText!,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+        ],
 
-      decoration: InputDecoration(
-        suffixIcon: suffixIcon,
-        suffixText: suffixText,
-        labelText: label,
-        hintText: hintText,
-        prefixIcon: icon != null ? Icon(icon) : null,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade400),
+        Flexible(
+          child: TextFormField(
+            obscureText: obscureText,
+            controller: controller,
+            focusNode: focusNode,
+            maxLength: maxLength,
+            maxLines: maxLines,
+            keyboardType: isNumber
+                ? TextInputType.number
+                : keyboardType ?? TextInputType.text,
+            // Restringe la entrada a solo números si es necesario
+            inputFormatters: isNumber
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
+            onChanged: onChanged,
+            onEditingComplete: onEditingComplete,
+            onTapOutside: (event) => FocusScope.of(context).unfocus(),
+
+            decoration: InputDecoration(
+              suffixIcon: suffixIcon,
+              suffixText: suffixText,
+              labelText: label,
+              hintText: hintText,
+              hintStyle: TextStyle(color: Colors.grey.shade500),
+              prefixIcon: icon != null ? Icon(icon) : null,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade400),
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade400),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+            ),
+            // Validación por defecto si no se pasa una personalizada
+            validator:
+                validator ??
+                (val) => val == null || val.isEmpty ? 'Requerido' : null,
+          ),
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade400),
-        ),
-        filled: true,
-        fillColor: Colors.white,
-      ),
-      // Validación por defecto si no se pasa una personalizada
-      validator:
-          validator ?? (val) => val == null || val.isEmpty ? 'Requerido' : null,
+      ],
     );
   }
 }
@@ -81,7 +108,7 @@ class CustomMultilineTextField extends StatelessWidget {
   const CustomMultilineTextField({
     super.key,
     required this.controller,
-    required this.label,
+    this.labelText,
     this.hintText,
     this.minLines = 2,
     this.maxLines = 4,
@@ -90,7 +117,7 @@ class CustomMultilineTextField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final String label;
+  final String? labelText;
   final String? hintText;
   final int minLines;
   final int maxLines;
@@ -99,25 +126,38 @@ class CustomMultilineTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      onTapOutside: (event) => FocusScope.of(context).unfocus(),
-      onChanged: onChanged,
-      keyboardType: TextInputType.multiline,
-      minLines: minLines,
-      maxLines: maxLines,
-      maxLength: maxLength,
-      decoration: InputDecoration(
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade400),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (labelText != null) ...[
+          Text(
+            labelText!,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+        ],
+        TextFormField(
+          controller: controller,
+          onTapOutside: (event) => FocusScope.of(context).unfocus(),
+          onChanged: onChanged,
+          keyboardType: TextInputType.multiline,
+          minLines: minLines,
+          maxLines: maxLines,
+          maxLength: maxLength,
+          decoration: InputDecoration(
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey.shade400),
+            ),
+            hintText: hintText,
+            hintStyle: TextStyle(color: Colors.grey.shade500),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            filled: true,
+            fillColor: Colors.white,
+          ),
         ),
-        labelText: label,
-        hintText: hintText,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        filled: true,
-        fillColor: Colors.white,
-      ),
+      ],
     );
   }
 }
@@ -128,18 +168,17 @@ class PriceInputField extends StatelessWidget {
   const PriceInputField({
     super.key,
     required this.controller,
-    this.padding = EdgeInsets.zero,
     this.labelText,
     this.hintText,
     this.prefixIcon,
     this.showCurrencyPrefix = true,
     this.validator,
     this.onChanged,
+    this.focusNode,
+    this.onEditingComplete,
   });
-
-  final TextEditingController controller;
-  final EdgeInsetsGeometry padding;
   final String? labelText;
+  final TextEditingController controller;
   final String? hintText;
   final IconData? prefixIcon;
 
@@ -148,6 +187,8 @@ class PriceInputField extends StatelessWidget {
 
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
+  final FocusNode? focusNode;
+  final VoidCallback? onEditingComplete;
 
   static final List<TextInputFormatter> _copFormatters = [
     FilteringTextInputFormatter.digitsOnly,
@@ -156,31 +197,115 @@ class PriceInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: padding,
-      child: TextFormField(
-        controller: controller,
-        textAlign: TextAlign.start,
-        keyboardType: TextInputType.number,
-        inputFormatters: _copFormatters,
-        onChanged: onChanged,
-        onTapOutside: (event) => FocusScope.of(context).unfocus(),
-        decoration: InputDecoration(
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Colors.grey.shade400),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (labelText != null) ...[
+          Text(
+            labelText!,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
-          labelText: labelText,
-          hintText: hintText,
-          prefixText: showCurrencyPrefix ? '\$ ' : null,
-          prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          filled: true,
-          fillColor: Colors.transparent,
+          const SizedBox(height: 4),
+        ],
+        Flexible(
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            textAlign: TextAlign.start,
+            keyboardType: TextInputType.number,
+            inputFormatters: _copFormatters,
+            onChanged: onChanged,
+            onEditingComplete: onEditingComplete,
+            onTapOutside: (event) => FocusScope.of(context).unfocus(),
+            decoration: InputDecoration(
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Colors.grey.shade400),
+              ),
+              hintText: hintText,
+              hintStyle: TextStyle(color: Colors.grey.shade500),
+              prefixText: showCurrencyPrefix ? '\$ ' : null,
+              prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              filled: true,
+              fillColor: Colors.transparent,
+            ),
+            validator:
+                validator ??
+                (val) => val == null || val.trim().isEmpty ? '!' : null,
+          ),
         ),
-        validator:
-            validator ??
-            (val) => val == null || val.trim().isEmpty ? '!' : null,
+      ],
+    );
+  }
+}
+
+/// Campo numérico compacto para cantidades en filas (stock, contadores en tarjetas).
+///
+/// Sin etiqueta superior ni [Flexible]; ancho fijo y texto alineado a la derecha.
+/// A diferencia de [CustomTextField], no aplica validación «Requerido» por defecto.
+class CompactNumericField extends StatelessWidget {
+  const CompactNumericField({
+    super.key,
+    required this.controller,
+    this.width = 72,
+    this.height = 44,
+    this.onChanged,
+    this.onEditingComplete,
+    this.textAlign = TextAlign.right,
+  });
+
+  final TextEditingController controller;
+  final double width;
+  final double height;
+  final void Function(String)? onChanged;
+  final VoidCallback? onEditingComplete;
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        onEditingComplete: onEditingComplete,
+        textAlign: textAlign,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: AppDesignTokens.primary,
+        ),
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.white,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 10,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderSide: BorderSide(
+              color: AppDesignTokens.primary,
+              width: 1.5,
+            ),
+          ),
+        ),
       ),
     );
   }

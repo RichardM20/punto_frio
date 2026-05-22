@@ -8,4 +8,6 @@ export 'periods/owner_profit_calendar_month_utils.dart';
 export 'formatters/input_formatters.dart';
 export 'products/product_search_text.dart';
 export 'products/product_autocomplete_options.dart';
+export 'products/presentation_pricing_utils.dart';
+export 'products/presentation_sheet_pricing_utils.dart';
 export 'app/theme_utils.dart';

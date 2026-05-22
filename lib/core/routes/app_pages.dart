@@ -11,6 +11,15 @@ abstract class Routes {
   static const HOME = '/home';
   static const INVENTORYPAGE = '/inventory_page';
   static const PRODUCTFORMPAGE = '/product_form_page';
+
+  /// Alta producto configurable (Fase 1).
+  static const CONFIGURE_PRODUCT = '/configure_product';
+
+  /// Edición; parámetro [productId].
+  static const CONFIGURE_PRODUCT_EDIT = '/configure_product/:productId';
+
+  static String configureProductEditPath(String productId) =>
+      '/configure_product/$productId';
   static const BALANCE_TRANSFER = '/balance_transfer';
   static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
   static const ACCOUNT_BALANCE_CREDIT = '/account_balance_credit';
@@ -69,6 +78,18 @@ abstract class AppPages {
 
     GetPage(name: Routes.INVENTORYPAGE, page: () => InventoryPage()),
     GetPage(name: Routes.PRODUCTFORMPAGE, page: () => ProductFormPage()),
+    GetPage(
+      name: Routes.CONFIGURE_PRODUCT,
+      page: () => const CreateProductPage(),
+      binding: CreateProductBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.CONFIGURE_PRODUCT_EDIT,
+      page: () => const CreateProductPage(),
+      binding: CreateProductBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
     GetPage(
       name: Routes.BALANCE_TRANSFER,
       page: () => const BalanceTransferPage(),

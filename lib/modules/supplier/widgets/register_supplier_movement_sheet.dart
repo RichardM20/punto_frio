@@ -189,7 +189,7 @@ class _RegisterSupplierMovementSheetState
               CustomMultilineTextField(
                 controller: _noteController,
                 onChanged: (value) => setState(() {}),
-                label: 'Nota (obligatoria)',
+                labelText: 'Nota (obligatoria)',
                 hintText: _isDebt
                     ? 'Ej.: Compra a crédito, mercancía pendiente de factura…'
                     : 'Ej.: Pago factura, abono acordado…',
@@ -200,11 +200,10 @@ class _RegisterSupplierMovementSheetState
       ),
       footer: Obx(() {
         final loading = controller.isSubmitting.value;
-        final due =
-            controller.supplier.value?.outstandingDebtCop ?? 0;
-        final canPayTotal =
-            !_isDebt && due > 0 && !loading;
-        final canSubmit = !loading &&
+        final due = controller.supplier.value?.outstandingDebtCop ?? 0;
+        final canPayTotal = !_isDebt && due > 0 && !loading;
+        final canSubmit =
+            !loading &&
             _noteController.text.isNotEmpty &&
             _amountController.text.isNotEmpty &&
             (_isDebt || _account != null);

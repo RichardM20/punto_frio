@@ -1,0 +1,19 @@
+/// Barrel del módulo **Configurar producto** (Fase 1): página, controller, widgets y utils de pricing.
+export 'controllers/product_configure_controller.dart';
+export 'package:punto_frio_donde_angel/core/catalog/catalog.dart';
+export 'package:punto_frio_donde_angel/core/utils/utils.dart';
+export 'widgets/basic_data_card.dart';
+export 'widgets/list_presentation_card.dart';
+export 'widgets/variation_atributes_card.dart';
+export 'widgets/sales_presentation_card.dart';
+export 'widgets/calculate_stock_card.dart';
+export 'widgets/presentation_profits_card.dart';
+export 'widgets/add_presentation/add_presentation_sheet.dart';
+export 'widgets/add_presentation/presentation_template_catalog.dart';
+export 'pages/create_product_page.dart';
+export 'navigation/configure_product_navigation.dart';
+export 'widgets/add_presentation/add_presentation_sheet_header.dart';
+export 'widgets/add_presentation/add_presentation_sheet_theme.dart';
+export 'widgets/add_presentation/add_presentation_pricing_card.dart';
+export 'widgets/add_presentation/add_presentation_dynamic_pricing_section.dart';
+export 'widgets/add_presentation/add_presentation_cost_summary_bar.dart';

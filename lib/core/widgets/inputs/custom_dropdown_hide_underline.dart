@@ -5,7 +5,7 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
   const CustomDropdownHideUnderline({
     super.key,
     this.height = 50,
-    required this.label,
+    this.label,
     this.items,
     this.onChanged,
     this.initialValue,
@@ -13,11 +13,12 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
     this.hintText,
     this.prefixIcon,
     this.borderRadius = 8,
+    this.labelText,
   });
 
   /// Altura del área colapsada (≤ 50 px por defecto).
   final double height;
-  final String label;
+  final String? label;
   final List<DropdownMenuItem<T>>? items;
   final void Function(T?)? onChanged;
   final T? initialValue;
@@ -30,7 +31,7 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
 
   final Widget? prefixIcon;
   final double borderRadius;
-
+  final String? labelText;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -38,55 +39,68 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(borderRadius),
     );
-    final hint = hintText ?? label;
 
-    return InputDecorator(
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        labelText: showDecorationLabel ? label : null,
-        hintText: null,
-        prefixIcon: prefixIcon,
-        prefixIconConstraints: prefixIcon == null
-            ? null
-            : const BoxConstraints(minWidth: 40, maxWidth: 44, minHeight: 40),
-        border: border,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: Colors.grey.shade400),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: cs.primary, width: 2),
-        ),
-      ),
-      child: Container(
-        alignment: Alignment.centerLeft,
-        height: height,
-        child: DropdownButton<T>(
-          underline: const SizedBox.shrink(),
-          isDense: true,
-          isExpanded: true,
-          icon: Icon(Icons.expand_more, color: cs.outline),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: cs.onSurface,
-            fontSize: 15,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (labelText != null) ...[
+          Text(
+            labelText!,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
-          hint: showDecorationLabel
-              ? null
-              : Text(
-                  hint,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontSize: 15,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 4),
+        ],
+        Flexible(
+          child: InputDecorator(
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 4,
+                vertical: 4,
+              ),
+              labelText: showDecorationLabel ? label : null,
+              hintText: null,
+              prefixIcon: prefixIcon,
+              prefixIconConstraints: prefixIcon == null
+                  ? null
+                  : const BoxConstraints(
+                      minWidth: 40,
+                      maxWidth: 44,
+                      minHeight: 40,
+                    ),
+              border: border,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(color: Colors.grey.shade400),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(color: cs.primary, width: 2),
+              ),
+            ),
+            child: Container(
+              alignment: Alignment.centerLeft,
+              height: height,
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: DropdownButton<T>(
+                underline: const SizedBox.shrink(),
+                isDense: true,
+                isExpanded: true,
+                icon: Icon(Icons.expand_more, color: cs.outline),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: cs.onSurface,
+                  fontSize: 15,
                 ),
-          value: initialValue,
-          items: items,
-          onChanged: onChanged,
+
+                value: initialValue,
+                items: items,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -10,3 +10,4 @@ export 'widgets/inventory_quick_action_tile.dart';
 export 'widgets/inventory_quick_actions_section.dart';
 export 'widgets/product_form_page_detail.dart';
 export 'pages/product_form_page.dart';
+export 'products/product.dart';

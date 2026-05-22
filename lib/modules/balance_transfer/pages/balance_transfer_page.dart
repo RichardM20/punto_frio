@@ -37,10 +37,7 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: Colors.indigo.shade800,
-                    ),
+                    Icon(Icons.info_outline, color: Colors.indigo.shade800),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -148,7 +145,7 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
             const SizedBox(height: 8),
             CustomMultilineTextField(
               controller: controller.noteController,
-              label: 'Nota (opcional)',
+              labelText: 'Nota (opcional)',
               hintText: 'Ej: retiro para caja menor',
               minLines: 2,
               maxLines: 3,

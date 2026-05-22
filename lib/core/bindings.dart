@@ -91,6 +91,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<SupplierDetailController>();
     _deleteIfPreparedOrRegistered<OperationalExpensesListController>();
     _deleteIfPreparedOrRegistered<RegisterOperationalExpenseController>();
+    _deleteIfPreparedOrRegistered<ProductConfigureController>();
   }
 
   static void _deleteIfPreparedOrRegistered<T>() {
@@ -365,6 +366,56 @@ class AccountBalanceCreditHistoryBinding extends Bindings {
     _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(
       () => AccountBalanceCreditHistoryController(repository: Get.find()),
+    );
+  }
+}
+
+/// Dependencias para [CreateProductPage] (configurar producto Fase 1).
+class CreateProductBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureProductCatalogDependencies();
+    final args = Get.arguments;
+    ProductModel? initialProduct;
+    String? productId;
+    if (args is ProductModel) {
+      initialProduct = args;
+      productId = args.id;
+    } else if (args is String && args.trim().isNotEmpty) {
+      productId = args.trim();
+    }
+    final routeId = Get.parameters['productId']?.trim();
+    if (productId == null && routeId != null && routeId.isNotEmpty) {
+      productId = routeId;
+    }
+    Get.lazyPut(
+      () => ProductConfigureController(
+        productRepository: Get.find(),
+        productId: productId,
+        initialProduct: initialProduct,
+      ),
+      fenix: true,
+    );
+  }
+}
+
+void _ensureProductCatalogDependencies() {
+  if (!Get.isRegistered<FirebaseService>()) {
+    Get.lazyPut(() => FirebaseService(), fenix: true);
+  }
+  if (!Get.isRegistered<ProductFirestoreService>()) {
+    Get.lazyPut(
+      () => ProductFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<ProductRepository>()) {
+    Get.lazyPut(
+      () => ProductRepository(
+        productService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
     );
   }
 }

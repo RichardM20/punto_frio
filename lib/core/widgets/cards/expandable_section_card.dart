@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+
+/// Sección colapsable con cabecera (icono, título, chevron) y cuerpo animado.
+///
+/// Pensado para formularios largos: al tocar la cabecera se expande o contrae
+/// el [child]. Reutilizable en cualquier módulo.
+class ExpandableSectionCard extends StatefulWidget {
+  const ExpandableSectionCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.trailing,
+    this.initiallyExpanded = false,
+    this.borderRadius = 12,
+    this.elevation = 2,
+    this.bodyPadding = const EdgeInsets.fromLTRB(16, 0, 16, 16),
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget child;
+
+  /// Acción visible en cabecera (p. ej. botón), incluso colapsado.
+  final Widget? trailing;
+
+  final bool initiallyExpanded;
+  final double borderRadius;
+  final double elevation;
+  final EdgeInsetsGeometry bodyPadding;
+
+  @override
+  State<ExpandableSectionCard> createState() => _ExpandableSectionCardState();
+}
+
+class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
+
+  void _toggle() => setState(() => _expanded = !_expanded);
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: widget.elevation,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(widget.borderRadius),
+      ),
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: _toggle,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              widget.icon,
+                              size: 22,
+                              color: AppDesignTokens.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppDesignTokens.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.trailing != null) widget.trailing!,
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _toggle,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: AnimatedRotation(
+                        turns: _expanded ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeInOut,
+                        child: Icon(
+                          Icons.expand_more,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AnimatedCrossFade(
+            firstChild: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Divider(color: Colors.grey.shade200, height: 1),
+                Padding(padding: widget.bodyPadding, child: widget.child),
+
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 12,
+                    left: 16,
+                    right: 16,
+                  ),
+                  child: PrimaryButton(
+                    label: 'Guardar',
+                    icon: Icons.save_outlined,
+                    onPressed: _toggle,
+                  ),
+                ),
+              ],
+            ),
+            secondChild: const SizedBox(width: double.infinity),
+            crossFadeState: _expanded
+                ? CrossFadeState.showFirst
+                : CrossFadeState.showSecond,
+            duration: const Duration(milliseconds: 220),
+            sizeCurve: Curves.easeInOut,
+          ),
+        ],
+      ),
+    );
+  }
+}

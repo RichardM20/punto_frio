@@ -4,38 +4,53 @@ overview: "Módulo Configurar Producto según docs/modulo_productos: presentacio
 todos:
   - id: spec-doc
     content: MODULE_SPEC.md con reglas de visibilidad toggles, fórmulas de precio y pie de sheet (margen prom. en COP)
-    status: pending
+    status: completed
   - id: variation-visibility
     content: "Modos UI: ambos OFF (default)=precio/margen únicos; uno o ambos ON=campos fría/clima etiquetados"
-    status: pending
+    status: completed
   - id: category-catalog
     content: Catálogo 10 categorías + dropdown; si otros, input category_other_label requerido
-    status: pending
+    status: completed
   - id: base-unit-catalog
     content: Unidad base + plantillas presentación por tipo + títulos sección + prefill factor conversión
-    status: pending
+    status: completed
   - id: domain-sale-presentations
     content: SalePresentation (márgenes %, precios COP; costo presentación derivado) + ProductModel v2
-    status: pending
+    status: completed
   - id: ui-configure-product
     content: principal_page (descripción, cards condicionales) + sheet scrollable con resumen COP
-    status: pending
+    status: completed
   - id: pricing-calculator
     content: costo base en principal; costo presentación = base × factor; precio por margen o manual
-    status: pending
+    status: completed
   - id: stock-calculator
     content: Calculadora stock = 1 fila por sale_presentation + total según base_unit_type
-    status: pending
+    status: completed
+  - id: persist-firestore
+    content: Alta y edición ProductModel v2 + price_is_manual + rutas GetX
+    status: completed
   - id: sale-purchase-debt
     content: Venta/compra/fiado según salePresentations y toggles
     status: pending
   - id: tests-docs
     content: flutter test + PROJECT_CONTEXT + docs/modulo_productos
-    status: pending
+    status: in_progress
 isProject: false
 ---
 
 # Roadmap: módulo Configurar Producto (`docs/modulo_productos`)
+
+## Documentación UI implementada
+
+| Doc | Contenido |
+|-----|-----------|
+| **[`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md)** | **Handoff:** lo hecho, pendiente priorizado, cómo retomar |
+| [`UI_IMPLEMENTACION.md`](UI_IMPLEMENTACION.md) | Widgets, rutas, matriz plan ↔ código |
+| [`MODULE_SPEC.md`](MODULE_SPEC.md) | Reglas borrador y validación |
+
+Código: `lib/modules/inventory/products/` (`CreateProductPage`, cards, `add_presentation/`).
+
+---
 
 ## Referencia de diseño (fuente de verdad)
 
@@ -374,9 +389,9 @@ Sin `sale_presentations` → derivar lista + `sell_cold/ambient = true` desde `p
 
 ### Fase 1 — Mockups completos (incluye pricing del sheet)
 
-- UI `principal_page` + sheet scroll + visibilidad por toggles.
-- Calculadora de precios y **margen prom. en COP**.
-- Calculadora de stock.
+- UI `principal_page` + sheet + toggles + calculadora stock/ganancias — **✅** ver [`UI_IMPLEMENTACION.md`](UI_IMPLEMENTACION.md).
+- Persistencia Firestore alta/edición + `price_is_manual` + rutas — **✅** ver [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md).
+- Integración **venta** con `sale_presentations` — **⬜ pendiente** (prioridad al retomar).
 - Venta / compra / fiado / migración lectura.
 - `docs/modulo_productos/MODULE_SPEC.md`.
 
@@ -409,33 +424,92 @@ Sin `sale_presentations` → derivar lista + `sell_cold/ambient = true` desde `p
 
 ---
 
-## Implementación sugerida (estado UI)
+## Estado de implementación UI
 
-```dart
-// ProductConfigureController (ejemplo)
-final sellCold = false.obs;   // default
-final sellAmbient = false.obs; // default
+**Última revisión:** 2026-05-21. Detalle en [`UI_IMPLEMENTACION.md`](UI_IMPLEMENTACION.md) y reglas en [`MODULE_SPEC.md`](MODULE_SPEC.md).
 
-enum ProductPricingUiMode { single, coldOnly, ambientOnly, dual }
+### Pantalla principal (`principal_page.png`)
 
-ProductPricingUiMode get pricingUiMode {
-  if (!sellCold.value && !sellAmbient.value) return ProductPricingUiMode.single;
-  if (sellCold.value && sellAmbient.value) return ProductPricingUiMode.dual;
-  if (sellCold.value) return ProductPricingUiMode.coldOnly;
-  return ProductPricingUiMode.ambientOnly;
-}
-```
+| Sección | Widget | Estado |
+|---------|--------|--------|
+| Datos básicos | `BasicDataCard` | ✅ Catálogo 10 + Otros; unidad base; costo referido a + COP; unidades/caja (costo); hint base |
+| Atributos de variación | `VariationAttributesCard` | ✅ Toggles → `pricingUiMode` |
+| Presentaciones | `ListPresentationCard` + `SalesPresentationCard` | ✅ Título dinámico; filas conversión/costo/precios; eliminar |
+| Calculadora de stock | `CalculateStockCard` | ✅ Filas por `presentations`; total `Σ(qty×factor)` |
+| Ganancias | `PresentationProfitsCard` | ✅ Informativa; card por presentación; columnas + tooltips % |
 
-Sheet: `showModalBottomSheet` + `DraggableScrollableSheet` o `RoundedDraggableSheetShell` con cuerpo scroll y resumen + botones al final del scroll (como mockup).
+Pantalla: [`create_product_page.dart`](../../lib/modules/inventory/products/pages/create_product_page.dart) — `GetView<ProductConfigureController>`, 5 secciones `ExpandableSectionCard`, guardar con validación (sin Firestore).
+
+Navegación actual: [`inventory_page.dart`](../../lib/modules/inventory/pages/inventory_page.dart) → `Get.to(CreateProductPage(), binding: CreateProductBinding())`.
+
+### Bottom sheet
+
+| Requisito | Estado |
+|-----------|--------|
+| Catálogo por `base_unit_type` + caja con `unitsPerBox` | ✅ |
+| Primera plantilla seleccionada al abrir | ✅ |
+| Factor editable + precios sugeridos | ✅ |
+| `addPresentationFromDraft` en controller | ✅ |
+| Editar presentación existente | ✅ Lápiz en tarjeta → sheet con datos cargados |
+
+### Modos de precio (UI)
+
+| Modo | Sheet | Tarjeta lista |
+|------|-------|---------------|
+| `single` | ✅ | ✅ Precio venta |
+| `coldOnly` / `ambientOnly` / `dual` | ✅ | ✅ |
+
+### Criterios de aceptación — seguimiento UI
+
+| Criterio | Estado |
+|----------|--------|
+| Toggles OFF → un precio en sheet y tarjeta | ✅ |
+| Margen prom. en COP (sheet) | ✅ |
+| Calculadora por presentaciones agregadas | ✅ |
+| Dropdown + factor por unidad base | ✅ |
+| Categoría Otros obligatoria (validación) | ✅ |
+| Costo caja 67.000 → costo present. coherente (2 dec. base) | ✅ |
+
+---
+
+## Siguiente paso (Fase 1)
+
+**Estado detallado (hecho + pendiente):** [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md)
+
+### Completado (2026-05-21)
+
+- Persistencia Firestore **alta y edición** (`ConfigurableProductMapper`, `saveProduct` con `id`, `fetchProductById`).
+- Rutas `CONFIGURE_PRODUCT` / `CONFIGURE_PRODUCT_EDIT` + `openConfigureProductPage`.
+- **`price_is_manual`** por canal; recálculo selectivo al cambiar costo base.
+- Referencia de costo (`cost_reference_template_id`, `cost_reference_input_cop`).
+- Tests: `test/configurable_product_save_fake_firestore_test.dart` (3 casos).
+
+### Pendiente prioritario al retomar
+
+1. **Integración venta:** `add_sale_line_sheet` / `presentation_body` leen `product.salePresentations` y `pricing_mode` (productos legacy sin cambios).
+2. **UX:** `LayoutService` en `CreateProductPage`; sheet con `RoundedDraggableSheetShell` (opcional).
+3. **Evolutivo:** compra/fiado por presentaciones; persistir cantidades por fila en calculadora si se requiere edición fiel del desglose de stock.
 
 ---
 
 ## Archivos clave
 
-- Nuevo: `lib/modules/inventory/product_config/` (página, sheet, widgets cards/resumen).
-- Nuevo: `lib/data/models/inventory/sale_presentation.dart`, `presentation_pricing_utils.dart`
-- Evolucionar: [`product_model.dart`](lib/data/models/inventory/product_model.dart), rutas en [`app_pages.dart`](lib/core/routes/app_pages.dart)
-- Venta: [`add_sale_line_sheet.dart`](lib/modules/sales/widgets/add_sale_line_sheet.dart), [`presentation_body.dart`](lib/modules/sales/widgets/add_sale_line/presentation_body.dart)
+### Implementado
+
+| Área | Rutas |
+|------|-------|
+| Módulo UI | [`lib/modules/inventory/products/`](../../lib/modules/inventory/products/) |
+| Controller | `controllers/product_configure_controller.dart` |
+| Navegación | `navigation/configure_product_navigation.dart` |
+| Mapper / modelo | `data/mappers/configurable_product_mapper.dart`, `data/models/inventory/product_model.dart` |
+| Core catálogos | `lib/core/catalog/` |
+| Pricing | `lib/core/utils/products/presentation_*_utils.dart` |
+| Rutas | `lib/core/routes/app_pages.dart` (`CONFIGURE_PRODUCT*`) |
+| Tests | `test/configurable_product_save_fake_firestore_test.dart`, `test/presentation_pricing_utils_test.dart` |
+
+### Pendiente Fase 1
+
+Ver lista priorizada en [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md). Resumen: **venta** con `sale_presentations`; luego compra/fiado y pulido UX.
 
 ---
 

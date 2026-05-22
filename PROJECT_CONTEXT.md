@@ -284,6 +284,7 @@ lib/
 - Fiados/deudas: **MVP hecho** (crear deuda con descuento de stock, abonos a cuenta, cierre y venta ledger); reglas en nube y UX fina según entorno.
 - Descuento por venta: **hecho**; en reportes: **pendiente**.
 - Inventario: desglose caja/sixpack/unidad y alerta visual de reabastecer **hecho**.
+- **Productos configurables (Fase 1):** UI + persistencia alta/edición + `price_is_manual` + rutas GetX — **hecho**. Handoff y pendientes: [`docs/modulo_productos/ESTADO_Y_PENDIENTES.md`](docs/modulo_productos/ESTADO_Y_PENDIENTES.md). **Pendiente prioritario:** venta con `sale_presentations` (`add_sale_line_sheet`); legacy en `ProductFormPage`.
 
 ### Fase 2 — Expansiones (mediano plazo)
 
@@ -301,7 +302,7 @@ lib/
 
 | Área | Archivos / notas |
 |------|------------------|
-| Producto / stock UI | `product_model.dart` — `costPerBoxCOP`, umbrales, desglose 24/6/unidad, `needsRestock`, márgenes `grossMarginCOP`. |
+| Producto / stock UI | `product_model.dart` — `costPerBoxCOP`, umbrales, desglose 24/6/unidad, `needsRestock`, márgenes `grossMarginCOP`. Configurable: `ConfigurableProductMapper`, `modules/inventory/products/`, rutas `CONFIGURE_PRODUCT*`. |
 | Grid inventario | `inventoty_page.dart` — `CardInventoryProduct`, `product_form_page_detail.dart`, `build_stock_breakdown_table.dart`, `build_margin_matrix.dart`, `StackFit.expand`, `LayoutBuilder` + `crossAxisCount`. |
 | Venta + saldo | `sales_firestore_service.dart` — `saveSale(SaveSaleParams)`, transacción stock + cuenta + doc + subcolección **`payment_splits`** + `details`; **`getSalePaymentSplits`**. `payment_split.dart` — **`validateForSale`** (sin suma = total). `sales_controller.dart` — **`salePaymentsMatchTotal`** (solo 1–2 tramos), **`saleBusinessDate`** / **`pickSaleBusinessDate`** → `SalesRepository.saveSale` (`saleRecordedAt` → `sales.date`). Resumen: **`sales_summary.dart`**. |
 | Compra + saldo | `purchase_firestore_service.dart` — `registerPurchase` (promedio ponderado costo/precios), `getPurchases`, `getPurchaseDetails`; validación de saldo. `weighted_average_pricing.dart`, `purchase_weighted_preview.dart`, `register_purchase_params.dart` (`RegisterPurchaseResult`), `StockMovementService.aggregatePurchaseLineTotalsByProduct`. |

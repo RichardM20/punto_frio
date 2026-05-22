@@ -9,6 +9,8 @@ abstract final class AppDesignTokens {
   /// Azul marca (acciones primarias, cabeceras destacadas, tarjetas inversas).
   static const Color primary = Color(0xFF153998);
 
+  static const Color primaryLight = Color.fromARGB(255, 200, 219, 255);
+
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   /// Texto principal sobre superficies claras.
@@ -28,4 +30,18 @@ abstract final class AppDesignTokens {
 
   /// Estados de éxito / tendencia positiva.
   static const Color success = Color(0xFF1A8754);
+
+  // —— Variación de producto: frío / clima (iconos, switches, precios) ——
+
+  /// Icono y acento del canal **frío**; mismo tono que [primary].
+  static const Color variationColdIcon = primary;
+
+  /// Fondo suave del canal frío (círculo de icono, caja de precio, resúmenes).
+  static const Color variationColdSurface = Color(0xFFE8EEF9);
+
+  /// Icono y acento del canal **clima** / ambiente.
+  static const Color variationAmbientIcon = Color(0xFFE65100);
+
+  /// Fondo suave del canal clima (círculo de icono, bordes claros).
+  static const Color variationAmbientSurface = Color(0xFFFFF0E5);
 }
