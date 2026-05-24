@@ -9,20 +9,36 @@ class HistoryPage extends GetView<HistoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cierre de Caja Hoy')),
+      backgroundColor: AppDesignTokens.background,
+      appBar: AppBar(
+        centerTitle: false,
+        title: const Text('Historial de ventas'),
+        backgroundColor: AppDesignTokens.primary,
+        foregroundColor: AppDesignTokens.onPrimary,
+        iconTheme: const IconThemeData(color: AppDesignTokens.onPrimary),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: 'Filtros de reporte',
+            onPressed: showCustomHistorySalesFiltersSheet,
+          ),
+        ],
+      ),
       body: ResponsivePageWidth(
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: LayoutService.formColumnMaxWidth,
-            ),
-            child: const Column(
-              spacing: 12,
-              children: [
-                HistoryDailySummaryBanner(),
-                Expanded(child: HistorySalesList()),
-              ],
-            ),
+          child: Column(
+            spacing: 12,
+            children: [
+              const SizedBox(height: 0),
+              SearchProductInput(
+                padding: EdgeInsets.zero,
+                controller: controller.searchController,
+                hintText: 'Buscar transacciones',
+                onChanged: controller.updateSearchQuery,
+              ),
+              const HistorySalesSummaryCard(),
+              const Expanded(child: HistorySalesList()),
+            ],
           ),
         ),
       ),

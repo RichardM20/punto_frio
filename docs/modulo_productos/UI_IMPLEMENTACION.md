@@ -204,7 +204,7 @@ Vista **solo informativa** (no edita datos).
 
 **Retomar trabajo:** [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md).
 
-Prioridad: test E2E venta configurable; vista previa compra con precios por `sale_presentations`; pulido responsive sheets.
+Prioridad (P1): historial compra UI configurable; vista previa compra por `sale_presentations`; **filtro por categoría en historial ventas** (`HistoryPage`, `HistoryController`); test E2E venta; pulido responsive sheets.
 
 ---
 

@@ -17,6 +17,9 @@ class SaleDetailModel {
   /// Id embebido en `sale_presentations` del producto.
   final String? salePresentationId;
 
+  /// Categoría del producto al momento de la venta (snapshot; puede faltar en docs viejos).
+  final String? categoryId;
+
   /// Crea un detalle de venta con trazabilidad de stock.
   SaleDetailModel({
     required this.id,
@@ -29,6 +32,7 @@ class SaleDetailModel {
     required this.unitsDeducted,
     this.presentationName,
     this.salePresentationId,
+    this.categoryId,
   });
 
   /// Construye un detalle de venta desde un mapa de Firestore.
@@ -48,6 +52,7 @@ class SaleDetailModel {
       unitsDeducted: (data['units_deducted'] as num?)?.toInt() ?? 0,
       presentationName: data['presentation_name'] as String?,
       salePresentationId: data['sale_presentation_id'] as String?,
+      categoryId: data['category_id'] as String?,
     );
   }
 

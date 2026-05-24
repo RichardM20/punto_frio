@@ -47,6 +47,18 @@ todos:
   - id: tests-docs
     content: flutter test + PROJECT_CONTEXT + docs/modulo_productos
     status: completed
+  - id: purchase-history-ui
+    content: Historial compra UI con presentation_name y sale_presentation (PurchaseDetailModel)
+    status: pending
+  - id: purchase-weighted-preview-config
+    content: Vista previa compra costo/precios al confirmar para sale_presentations
+    status: pending
+  - id: sale-configurable-e2e
+    content: Test E2E saveSale línea configurable (fake Firestore)
+    status: pending
+  - id: sales-history-category-filter
+    content: Filtro por categoría en historial de ventas (chips + Ver más sheet + snapshot category_id)
+    status: completed
 isProject: false
 ---
 
@@ -403,8 +415,9 @@ Sin `sale_presentations` → derivar lista + `sell_cold/ambient = true` desde `p
 
 - UI `principal_page` + sheet + toggles + calculadora stock/ganancias — **✅** ver [`UI_IMPLEMENTACION.md`](UI_IMPLEMENTACION.md).
 - Persistencia Firestore alta/edición + `price_is_manual` + rutas — **✅** ver [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md).
-- Integración **venta** con `sale_presentations` — **⬜ pendiente** (prioridad al retomar).
-- Venta / compra / fiado / migración lectura.
+- Integración **venta / compra / fiado** con `sale_presentations` — **✅** (ver [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md)).
+- **Cierre P1:** historial compra UI, vista previa compra configurable, test E2E venta, **filtro por categoría en historial ventas**.
+- Migración lectura legacy sin `pricing_mode`.
 - `docs/modulo_productos/MODULE_SPEC.md`.
 
 ### Fase 2 — Categorías editables y costo desde compras
@@ -521,7 +534,7 @@ Navegación actual: [`inventory_page.dart`](../../lib/modules/inventory/pages/in
 
 ### Pendiente Fase 1
 
-Ver lista priorizada en [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md). Fase 1 operativa: **venta, compra y fiado** con `sale_presentations`; pendiente E2E venta, vista previa compra configurable y pulido UX.
+Ver lista priorizada en [`ESTADO_Y_PENDIENTES.md`](ESTADO_Y_PENDIENTES.md). Fase 1 operativa: **venta, compra y fiado** con `sale_presentations`. **Siguiente oleada (P1):** historial compra, vista previa compra configurable, test E2E venta, **filtro categoría historial ventas**, pulido UX.
 
 ---
 

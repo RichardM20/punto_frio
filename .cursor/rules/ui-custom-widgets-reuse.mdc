@@ -1,7 +1,8 @@
 ---
-description: UI reusable, rutas GetX y bindings al crear pantallas
+description: UI reusable, bottom sheets, rutas GetX y bindings al crear pantallas
 globs:
   - lib/modules/**/*.dart
+  - lib/**/*sheet*.dart
   - lib/core/widgets/**/*.dart
   - lib/core/utils/**/*.dart
   - lib/core/routes/**/*.dart
@@ -9,9 +10,33 @@ globs:
 alwaysApply: false
 ---
 
-# Reutilizacion de widgets UI
+# Reutilización de widgets UI
 
-Antes de implementar o editar UI en `modules/`, valida primero si existe un widget reusable en `lib/core/widgets/` y usalo.
+Antes de implementar o editar UI en `modules/`, valida primero si existe un widget reusable en `lib/core/widgets/` y úsalo.
+
+## Checklist previo (obligatorio)
+
+1. Abrir **`lib/core/widgets/widgets.dart`** y buscar input, botón, sheet, card o layout equivalente.
+2. Buscar en el repo un flujo similar (p. ej. otro `*_sheet.dart` o página del mismo módulo) y copiar el patrón, no reinventar.
+3. Confirmar responsive (`ResponsivePageWidth`, `LayoutService.formColumnMaxWidth`) en pantallas nuevas.
+4. Si es bottom sheet → seguir **`.cursor/rules/bottom-sheets.mdc`** además de esta regla.
+5. Al cerrar: listar qué widgets de `core` reutilizaste; si creaste uno nuevo, exportarlo en `widgets.dart`.
+
+## Referencias canónicas en el repo
+
+| Necesidad | Archivo de referencia |
+|-----------|------------------------|
+| Bottom sheet formulario / filtros | `lib/modules/operational_expenses/widgets/register_operational_expense_sheet.dart` |
+| Bottom sheet listado + acción | `lib/modules/sales/widgets/sales_summary.dart` |
+| Bottom sheet filtros reporte | `lib/modules/sales/widgets/history_filters/custom_history_sales_filters_sheet.dart` |
+| Detalle documento en sheet | `lib/modules/sales/widgets/detail_sale_modal.dart` |
+| Shell compartido | `lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart` |
+| Campo texto / búsqueda | `lib/core/widgets/inputs/custom_text_field.dart` (`CustomTextField`, `SearchProductInput`) |
+| Filtro búsqueda historial ventas | `saleMatchesProductNameSearch` en `lib/core/utils/sales/sale_history_product_search.dart`; `HistoryController.updateSearchQuery` |
+| Periodo Día/Semana/Mes | `lib/core/widgets/filters/period_selector.dart` |
+| Página con ancho acotado | `lib/core/widgets/layout/responsive_layout.dart` (`ResponsivePageWidth`) |
+
+Documentación transversal: **`docs/ARCHITECTURE.md`** (sección carpeta `core/`, widgets reutilizables).
 
 ## Nuevas pantallas (rutas y bindings)
 
@@ -20,14 +45,14 @@ Al añadir una pantalla que forme parte de la navegación de la app (GetX), no d
 - **`lib/core/routes/app_pages.dart`**: constante en `Routes`, entrada en `AppPages.pages` con `GetPage` (`page`, `binding` y/o `middlewares` siguiendo el mismo criterio que pantallas similares; rutas con argumento tipo `/:id` y helper `static String xxxPath(...)` si aplica).
 - **`lib/core/bindings.dart`**: clase `NombreBinding extends Bindings` con los `Get.lazyPut` / `Get.put` necesarios para los controllers de esa pantalla (y dependencias inyectadas como en otras pantallas del repo). Referenciar ese binding en el `GetPage` correspondiente.
 
-## Checklist obligatorio
+## Checklist obligatorio (componentes)
 
 - Revisar `lib/core/widgets/widgets.dart` antes de crear campos/botones/listas nuevas.
 - Revisar `lib/core/utils/` antes de crear utilidades repetidas (ej. formato de fecha, parsing, labels).
 - Si existe equivalente, preferirlo sobre widgets base de Flutter.
-- Si no existe equivalente, justificar en el PR/descripcion por que se usa widget nativo.
-- Si un patron se repite en 2+ modulos, extraerlo a `core/widgets`.
-- Si no existe equivalente pero el patron es reutilizable (se usaria en otro modulo), crear widget custom en `lib/core/widgets/` y exportarlo en `widgets.dart`.
+- Si no existe equivalente, justificar en el PR/descripción por qué se usa widget nativo.
+- Si un patrón se repite en 2+ módulos, extraerlo a `core/widgets`.
+- Si no existe equivalente pero el patrón es reutilizable (se usaría en otro módulo), crear widget custom en `lib/core/widgets/` y exportarlo en `widgets.dart`.
 - Si dentro de una pantalla se repiten bloques visuales (tarjetas, accesos rápidos, celdas, filas), identificar ese patrón al crear el componente y modularizarlo en `widgets/` del módulo o en `core/widgets` si es transversal.
 - Todo componente nuevo debe cumplir la sección **«Responsive móvil y web»** más abajo.
 
@@ -42,26 +67,38 @@ Toda pantalla o flujo de UI nuevo debe comportarse bien en **teléfono**, **tabl
 - **Evitar:** anchos fijos en píxeles para el layout raíz sin `Flexible`/`Expanded`; diálogos sin `LayoutService.dialogMaxW` cuando ya exista el helper.
 - **Cierre de UI:** probar al menos en un ancho estrecho (p. ej. 360 px), medio (~600) y ancho (1280+ px) (Chrome device toolbar o redimensionar ventana).
 - Si aparece lógica repetible de soporte UI (rangos de fecha, filtros de periodo, mapeos de presentación), extraerla a `utils/` reutilizable (`core/utils` si es transversal, o `modules/<modulo>/utils` si es de dominio).
-- Si hay formato de fecha/hora repetido, centralizarlo en `lib/core/utils/date_format_utils.dart` y reutilizar helpers; evitar `DateFormat(...)` directo en modulos.
-- Antes de cerrar una UI nueva, validar explicitamente: "que widgets custom reutilice", "que widget reusable nuevo se creo (si aplica)", y que **ruta + binding** quedaron registrados si la pantalla es navegable por la app.
+- Si hay formato de fecha/hora repetido, centralizarlo en `lib/core/utils/date_format_utils.dart` y reutilizar helpers; evitar `DateFormat(...)` directo en módulos.
+- Antes de cerrar una UI nueva, validar explícitamente: qué widgets custom reutiliza, qué widget reusable nuevo se creó (si aplica), patrón de sheet si aplica, y que **ruta + binding** quedaron registrados si la pantalla es navegable por la app.
+
+## Bottom sheets y modales tipo hoja
+
+Regla detallada: **`.cursor/rules/bottom-sheets.mdc`**. Resumen:
+
+- **Apertura:** `Get.bottomSheet` con `isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`. Helper `openXxxSheet()` / `showXxxSheet()` en el mismo archivo del widget.
+- **Envoltura:** `RoundedDraggableSheetShell` (`maxHeight` ≈ 0.55–0.85 × alto pantalla, `title`, `body` con scroll, `footer` opcional).
+- **Pie:** `PrimaryButton` / `OutlinedPrimaryButton`; no `FilledButton` ni columna manual con `SheetDragHandle` duplicado.
+- **Excepción** (`docs/ARCHITECTURE.md`): flujos multi-paso con cabecera variable (p. ej. `AddSaleLineSheet`) pueden usar `SheetDragHandle` sin shell completo.
 
 ## Preferencias del proyecto
 
 - Inputs: preferir `CustomTextField` sobre `TextField`/`TextFormField` ad-hoc.
 - Montos en COP (precio, costo, saldo inicial, transferencia, tramos de pago, descuento en venta, etc.): usar siempre `PriceInputField` en `lib/core/widgets/custom_text_field.dart` (misma escala visual que `CustomTextField`: relleno gris, borde 10, texto al inicio; foco ámbar; `showCurrencyPrefix: false` si el label ya dice COP). Parsear con `extractNumbersOnly` en `lib/core/utils/input_formatters.dart`, no `int.tryParse` directo sobre el texto mostrado.
 - Acciones principales/secundarias: preferir `PrimaryButton` / `OutlinedPrimaryButton`.
+- Enlaces de texto («Ver más», «Ver todo»): preferir `LinkTextButton` (`lib/core/widgets/buttons/link_text_button.dart`); `dense: true` junto a chips en filtros.
 - Selectores compactos: preferir `CustomDropdownHideUnderline`.
-- Mensajes de error/exito: usar `CustomSnackbar`.
+- Mensajes de error/éxito: usar `CustomSnackbar`.
 - Confirmaciones y alertas con copy consistente: preferir `CustomAlertDialog` (`lib/core/widgets/custom_alert_dialog.dart`) antes de `AlertDialog` ad-hoc.
 - Fechas/horas en UI: usar helpers de `date_format_utils.dart` en lugar de `DateFormat` inline.
 
 ## Ejemplos
 
-- Mal: crear `TextField` con decoracion repetida para formulario de modulo.
-- Bien: usar `CustomTextField(label: ..., controller: ...)`.
-- Mal: usar `FilledButton` manual para accion primaria de formulario.
+- Mal: crear `TextField` con decoración repetida para formulario de módulo.
+- Bien: usar `CustomTextField(label: ..., controller: ..., validator: (_) => null)` en búsquedas.
+- Mal: `showModalBottomSheet` + columna propia con handle y `FilledButton` en filtros/formularios.
+- Bien: `Get.bottomSheet` transparente + `RoundedDraggableSheetShell` + `PrimaryButton` en `footer` (ver `custom_history_sales_filters_sheet.dart`).
+- Mal: usar `FilledButton` manual para acción primaria de formulario.
 - Bien: usar `PrimaryButton(label: ..., icon: ..., onPressed: ...)`.
-- Bien (cuando falta reusable): crear `CustomMultilineTextField` en `core/widgets` si varios modulos necesitan notas/observaciones multilinea.
+- Bien (cuando falta reusable): crear widget en `core/widgets` si varios módulos lo necesitan; exportar en `widgets.dart`.
 - Bien: usar `formatHourAmPm(...)` / `formatShortDateTime(...)` desde `core/utils/date_format_utils.dart` para historial y tarjetas.
 - Mal: `TextField`/`CustomTextField` con `isNumber: true` para un monto COP que deba formatearse como moneda.
 - Bien: `PriceInputField(labelText: 'Monto (COP)', showCurrencyPrefix: false, ...)` y `extractNumbersOnly(controller.text)` al guardar o validar.

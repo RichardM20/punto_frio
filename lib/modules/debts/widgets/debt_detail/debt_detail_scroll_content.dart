@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
@@ -54,18 +55,12 @@ class DebtDetailScrollContent extends StatelessWidget {
                 title: 'Productos fiados',
                 trailing: lines.length <= _kDebtDetailPreviewLimit
                     ? null
-                    : TextButton(
+                    : LinkTextButton(
+                        label: 'Ver todo',
                         onPressed: () => openDebtDetailAllLinesSheet(
                           context: context,
                           lines: lines,
                           debtCreatedAt: debt.createdAt,
-                        ),
-                        child: Text(
-                          'Ver todo',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: cs.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
                         ),
                       ),
               ),
@@ -89,17 +84,11 @@ class DebtDetailScrollContent extends StatelessWidget {
                 title: 'Historial de abonos',
                 trailing: payments.length <= _kDebtDetailPreviewLimit
                     ? null
-                    : TextButton(
+                    : LinkTextButton(
+                        label: 'Ver más',
                         onPressed: () => openDebtDetailAllPaymentsSheet(
                           context: context,
                           payments: payments,
-                        ),
-                        child: Text(
-                          'Ver más',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: cs.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
                         ),
                       ),
               ),

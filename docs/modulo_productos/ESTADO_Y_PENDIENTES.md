@@ -1,6 +1,6 @@
 # Módulo Configurar Producto — Estado y pendientes
 
-**Última actualización:** 22 de mayo de 2026 (compra + fiado configurables, docs y push)  
+**Última actualización:** 22 de mayo de 2026 (backlog cierre Fase 1 + filtro categoría historial ventas)  
 **Propósito:** retomar el trabajo en otra sesión sin depender del historial del chat.
 
 **Documentos relacionados:**
@@ -29,7 +29,8 @@
 | Edición: dropdown costo + calculadora stock visual | ✅ (22-may) |
 | Compra con `sale_presentations` | ✅ sheet unificado (config + legacy tarjetas), carrito, Firestore |
 | Fiado con `sale_presentations` | ✅ `AddDebtLineSheet`, salto si 1 presentación, Firestore |
-| Resumen compra: costo/precios al confirmar | ✅ (legacy `costPerBoxCOP`; configurable sin recálculo `sale_presentations` aún) |
+| Resumen compra: costo/precios al confirmar | 🟡 UI legacy `costPerBoxCOP`; falta preview por `sale_presentations` |
+| Historial ventas: filtro por categoría | ✅ chips + «Ver más» + sheet |
 | Pulido UX (responsive, sheet shell unificado) | 🟡 |
 | **Legacy** `ProductFormPage` / compra `UnitType` | 🟡 solo datos sin `pricing_mode` o UI compra legacy en tarjetas |
 
@@ -48,7 +49,7 @@
 | Fiado | ✅ | Solo productos configurables; `soleSalePresentationPick` → cantidad/precio |
 | Inventario / tarjeta grid | 🟡 | Mismo `CardInventoryProduct`; sin badge “configurable” |
 
-**Evolutivo Fase 1+:** vista previa compra con precios por `sale_presentations`; badge en grid; test E2E venta configurable.
+**Evolutivo Fase 1+ (planificado abajo):** historial compra UI configurable, vista previa compra por `sale_presentations`, filtro categoría en historial ventas, test E2E venta, badge en grid.
 
 ---
 
@@ -144,7 +145,31 @@ flutter test \
 |-------|--------|
 | **Compra** por `sale_presentations` | ✅ `configurable_purchase_line_utils`, `add_purchase_line_sheet`, UI `purchase_page` |
 | **Fiado** con presentación configurable | ✅ |
-| Historial compra detalle `sale_presentation` en UI | 🟡 Firestore escribe campos; revisar `PurchaseDetailModel` |
+| Historial compra detalle `sale_presentation` en UI | ⬜ ver **P1 — Cierre alineación** |
+| Vista previa compra precios configurables | ⬜ ver **P1 — Cierre alineación** |
+| Historial ventas filtro por categoría | ✅ ver **P1 — Historial ventas** |
+
+### P1 — Cierre alineación configurable (post Fase 1 operativa)
+
+Huecos detectados tras venta/compra/fiado: Firestore ya guarda bien en varios casos; la UI o el dominio de costo aún piensan en legacy.
+
+| Tarea | Estado | Archivos / notas |
+|-------|--------|------------------|
+| **Historial compra** — `presentation_name`, `sale_presentation_id` en detalle y listado | ⬜ | `purchase_detail_model.dart` (hoy solo `UnitType.label`); `purchase_detail_sheet` / `PurchaseCard` si aplica; alinear con `SaleDetailModel` |
+| **Vista previa compra** — costo/precios al confirmar para configurables | ⬜ | `weighted_average_pricing.dart` + `buildSuggestedPricesMap` usan mapa `prices` 6 celdas; extender a precios por `sale_presentations` o tabla en `PurchaseWeightedPreviewSection` |
+| Test E2E `saveSale` línea configurable | ⬜ | `test/` fake Firestore, patrón `configurable_product_save_fake_firestore_test` |
+
+### P1 — Historial ventas (filtro categoría)
+
+Hoy el historial solo filtra por **periodo** (`PeriodSelector` + `HistoryController.loadSalesForRange`). No hay filtro por rubro/categoría de producto.
+
+| Tarea | Estado | Alcance sugerido |
+|-------|--------|------------------|
+| Filtro UI por categoría en historial de ventas | ✅ | Chips: **Todas** + 4 primeras del catálogo + **Ver más** → bottom sheet con todas (`history_sales_category_filter.dart`, `history_sales_category_sheet.dart`) |
+| Lógica de filtro | ✅ | Ventas del periodo con ≥1 línea de la categoría; total del banner = `periodTotal` sobre listado filtrado |
+| Persistencia snapshot | ✅ (nuevas ventas) | `category_id` en detalle al guardar (`sale_firestore_transaction_writes.dart`); lectura en `SaleDetailModel`; docs viejos: fallback `InventoryController.products` |
+| Controller / página | ✅ | `history_sales_controller.dart`, `history_daily_summary_banner.dart`, `history_sales_list.dart` |
+| Evolutivo | ⬜ | `category_ids` en cabecera de venta + query Firestore `array-contains` (evitar N lecturas de detalle) |
 
 ### Compra (implementado 22-may)
 
@@ -224,6 +249,13 @@ lib/core/utils/products/
   debt_line_display_utils.dart
 
 lib/modules/purchase/widgets/add_purchase_line/…
+lib/data/models/purchase/purchase_detail_model.dart
+lib/modules/purchase/widgets/purchase_detail_sheet.dart
+
+lib/modules/sales/controllers/history_sales_controller.dart
+lib/modules/sales/widgets/history_daily_summary_banner.dart
+lib/data/services/general/sale_firestore_transaction_writes.dart
+
 lib/modules/debts/widgets/add_debt_line_sheet.dart
 
 lib/data/models/debt/create_debt_line_input.dart
@@ -250,6 +282,7 @@ test/
 | 2026-05-22 | Compra configurable + UI `PurchasePage` (tarjetas, sheet, detalle Firestore) |
 | 2026-05-22 | Compra legacy UI = tarjetas (`purchase_presentation_option_row`); resumen compra botón pagos |
 | 2026-05-22 | Fiado configurable; 1 presentación → cantidad/precio sin pantalla intermedia |
+| 2026-05-22 | Plan: cierre P1 (historial compra, preview compra configurable, E2E venta, filtro categoría historial ventas) |
 
 ---
 
@@ -263,6 +296,8 @@ test/
 - [ ] Compra configurable y legacy (tarjetas) → resumen → métodos de pago → cargar inventario.
 - [ ] Fiado: producto con 1 presentación → directo cantidad/precio; con varias → tarjetas.
 - [ ] Legacy sin `pricing_mode` sigue abriendo `ProductFormPage`.
+- [ ] Historial compra: línea configurable muestra nombre de presentación (no solo «Caja»).
+- [ ] Historial ventas: filtrar por categoría y ver total del periodo acotado.
 
 ---
 

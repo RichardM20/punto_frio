@@ -332,10 +332,14 @@ class SearchProductInput extends StatefulWidget {
     super.key,
     required this.onChanged,
     required this.controller,
+    this.hintText = 'Escribe para filtrar',
+    this.padding,
   });
 
   final void Function(String)? onChanged;
   final TextEditingController controller;
+  final String? hintText;
+  final EdgeInsetsGeometry? padding;
 
   @override
   State<SearchProductInput> createState() => _SearchProductInputState();
@@ -345,11 +349,10 @@ class _SearchProductInputState extends State<SearchProductInput> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: widget.padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: CustomTextField(
         controller: widget.controller,
-        label: 'Buscar por nombre',
-        hintText: 'Escribe para filtrar',
+        hintText: widget.hintText,
         icon: Icons.search,
         suffixIcon: widget.controller.text.isNotEmpty
             ? IconButton(
