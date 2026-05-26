@@ -19,7 +19,6 @@ class CreateSupplierConfirmationDialogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return SingleChildScrollView(
       child: Column(
@@ -30,7 +29,7 @@ class CreateSupplierConfirmationDialogContent extends StatelessWidget {
             name.isEmpty ? 'Sin nombre' : name,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: cs.primary,
+              color: AppDesignColors.primary,
             ),
           ),
           if (phone.isNotEmpty) ...[

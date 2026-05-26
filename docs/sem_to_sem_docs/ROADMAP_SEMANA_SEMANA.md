@@ -1,6 +1,8 @@
 # Roadmap: modulo «Semana a semana» (resumen operativo)
 
 > **Estado (MVP):** fases 1–5 **implementadas** en código (mayo 2026). Detalle de producto e ingeniería: [`../MODULE_WEEK_SUMMARY.md`](../MODULE_WEEK_SUMMARY.md). Uso para el negocio: [`../GUIA_USO_APP.txt`](../GUIA_USO_APP.txt) (§ 3.4.1). Este documento conserva el diseño y definiciones de KPIs; las desviaciones menores de UI quedan descritas en el doc del módulo.
+>
+> **Reparto vigente (código):** **75 %** inversión / **25 %** dueño — `kWeekSummaryReinversionSharePercent` / `kWeekSummaryOwnerSharePercent` en `lib/data/services/week_summary/week_summary_math.dart` (antes 40/60 en el diseño Stitch inicial).
 
 ## Objetivo de producto
 
@@ -14,8 +16,8 @@ Una sola pantalla que, con el **mismo filtro de periodo** que historial de venta
 6. **Margen bruto del periodo** — `ventas − CMV` (antes de gastos operativos).
 7. **Gastos operativos del periodo** — suma de gastos registrados en el modulo `operational_expenses/` con `expense_date` en el mismo rango que el filtro (misma convencion `[inicio, fin)` que ventas y que `OperationalExpenseRepository.getOperationalExpenses`).
 8. **Margen neto del periodo** — `margen_bruto − gastos_operativos`, alineado a **utilidad neta operativa** del negocio en ese intervalo (sin incluir aqui compras de inventario ni otros rubros fuera del modulo de gastos).
-9. **Plata sugerida para inversion en el negocio** — **40 %** de la utilidad neta repartible del periodo (ver *Reparto sugerido: inversion vs dueño*).
-10. **Plata sugerida como ganancia neta para el dueño** — **60 %** del margen neto repartible del **mes** mostrado (`PeriodFilter.month`); complementa el **40 %** de reinversión (punto 9); por cada **`calendar_month_key`** (`YYYY-MM` del mes en pantalla) el dueño elige **como maximo una** de: **«Recaudar»** (debito en cuenta) **o** **«Reinvertir ganancias»** (decision sin debito que **bloquea** Recaudar ese mes); meses **anteriores** permiten Recaudar si aun no hubo retiro ni decision de reinversion; **historial** de retiros y de decisiones; no es asesoria fiscal.
+9. **Plata sugerida para inversion en el negocio** — **75 %** de la utilidad neta repartible del periodo (ver *Reparto sugerido: inversion vs dueño*).
+10. **Plata sugerida como ganancia neta para el dueño** — **25 %** del margen neto repartible del **mes** mostrado (`PeriodFilter.month`); complementa el **75 %** de reinversión (punto 9); por cada **`calendar_month_key`** (`YYYY-MM` del mes en pantalla) el dueño elige **como maximo una** de: **«Recaudar»** (debito en cuenta) **o** **«Reinvertir ganancias»** (decision sin debito que **bloquea** Recaudar ese mes); meses **anteriores** permiten Recaudar si aun no hubo retiro ni decision de reinversion; **historial** de retiros y de decisiones; no es asesoria fiscal.
 
 **Porcentajes en UI:** toda metrica de rentabilidad del periodo (CMV, margen bruto, gastos, margen neto) se muestra en **COP** y en **% sobre las ventas del periodo** con un denominador unico (ver seccion *Regla de porcentajes*). Las tarjetas **9** y **10** usan el mismo `% sobre ventas` cuando aplique y, si `margen_neto > 0`, un texto tipo **«X % del margen neto del periodo»** alineado a la regla de reparto. Opcionalmente, KPIs snapshot (debo / me deben / dinero tengo) pueden mostrar el mismo % contextual cuando `ventas > 0`.
 
@@ -45,7 +47,7 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 
 **Reglas al portar a Flutter:** no WebView con HTML; reutilizar patrones del repo (`ResponsivePageWidth`, `LayoutService`, `PrimaryButton` / `OutlinedPrimaryButton`, `PriceInputField`, `CustomAlertDialog`, `PeriodSelector`; ver `.cursor/rules/ui-custom-widgets-reuse.mdc`).
 
-**Prioridad si hay conflicto:** 1) **Pantallas existentes** del mismo tipo (Gastos, Proveedores, Deudas). 2) **Este roadmap** (KPIs, 40/60, sin graficos). 3) Mockups Stitch solo para detalle de contenido.
+**Prioridad si hay conflicto:** 1) **Pantallas existentes** del mismo tipo (Gastos, Proveedores, Deudas). 2) **Este roadmap** (KPIs, reparto **75/25** inversión/dueño, sin graficos). 3) Mockups Stitch solo para detalle de contenido.
 
 **Rutas utiles dentro de `sem_to_sem_docs/`** (solo bloque interior / modales / historial):
 
@@ -65,7 +67,7 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
   - `%_margen_neto = 100 × margen_neto / total_ventas`
   - `%_inversion_sugerida = 100 × inversion_sugerida_cop / total_ventas` (mismo denominador; si `total_ventas == 0`, N/A).
   - `%_ganancia_dueño_sugerida = 100 × ganancia_dueño_sugerida_cop / total_ventas`
-- **Sobre margen neto repartible (tarjetas 9 y 10):** cuando `base_reparto_cop > 0`, mostrar el **porcentaje real** de cada monto respecto al margen neto repartible (debe quedar **~40 %** inversion y **~60 %** dueño, salvo **un peso** de residuo por division entera: calcular primero el dueño y el resto a inversion, o al reves segun convencion unica en `///`). Texto fijo en UI opcional: **«40 % / 60 % del margen neto (sugerido)»**. Si `base_reparto_cop == 0`, omitir o «0 % del margen neto (sin base)».
+- **Sobre margen neto repartible (tarjetas 9 y 10):** cuando `base_reparto_cop > 0`, mostrar el **porcentaje real** de cada monto respecto al margen neto repartible (debe quedar **~75 %** inversion y **~25 %** dueño, salvo **un peso** de residuo por division entera: calcular primero el dueño al **25 %** y el resto a inversion). Texto fijo en UI opcional: **«75 % / 25 % del margen neto (sugerido)»**. Si `base_reparto_cop == 0`, omitir o «0 % del margen neto (sin base)».
 - **Margen neto negativo:** permitir porcentaje negativo o mostrar valor absoluto con prefijo «−» segun convencion del proyecto; no ocultar si los gastos superan al margen bruto.
 - **KPIs snapshot (opcional):** «Cuanto debo», «Te deben», «Dinero en cuentas» pueden añadir `100 × monto / total_ventas` como **contexto** («equivale al X % de lo vendido en el periodo») solo cuando `total_ventas > 0`; rotular que no son «margenes», son ratios de cobertura.
 
@@ -75,11 +77,11 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 
 - **Objetivo de producto:** dar dos cifras **accionables y legibles** que el dueño use como guia («cuanto podria volcar a comprar stock / activos» vs «cuanto podria destinarme»), sin confundirlas con saldo en banco ni con obligaciones con proveedores.
 - **Base de calculo (MVP):** `base_reparto_cop = max(0, margen_neto_cop)` del **mismo periodo** que el filtro (punto 8). Si `margen_neto_cop ≤ 0`, ambas tarjetas muestran **0 COP** y copy de ayuda (p. ej. «periodo sin margen neto positivo; no hay reparto sugerido»).
-- **Regla fija MVP (60 / 40):** sobre `base_reparto_cop`, constantes de producto **`kDueñoSharePercent = 60`** y **`kReinversionSharePercent = 40`** (`kDueñoSharePercent + kReinversionSharePercent == 100`).  
-  1. `ganancia_dueño_sugerida_cop = (base_reparto_cop * kDueñoSharePercent) ~/ 100` (division entera).  
+- **Regla fija MVP (75 / 25):** sobre `base_reparto_cop`, constantes en codigo **`kWeekSummaryReinversionSharePercent = 75`** y **`kWeekSummaryOwnerSharePercent = 25`** (`lib/data/services/week_summary/week_summary_math.dart`; deben sumar 100).
+  1. `ganancia_dueño_sugerida_cop = (base_reparto_cop * kWeekSummaryOwnerSharePercent) ~/ 100` (division entera).
   2. `inversion_sugerida_cop = base_reparto_cop − ganancia_dueño_sugerida_cop` (el resto va a inversion; absorbe el residuo de pesos para que la suma sea **exacta** con `base_reparto`).
-- **UI:** en tarjetas 9 y 10, rotular explicitamente **«40 % reinversion / 60 % dueño»** (sugerido del margen neto repartible).
-- **Etiquetas UI recomendadas:** titulos tipo **«Para inversion (negocio) — sugerido (40 %)»** y **«Ganancia neta dueño — sugerido (60 %)»**; pie o tooltip obligatorio: **no es asesoria contable/fiscal**; la cifra **no** valida que exista efectivo disponible ni que no haya que pagar proveedores primero.
+- **UI:** en tarjetas 9 y 10, rotular explicitamente **«75 % reinversion / 25 % dueño»** (sugerido del margen neto repartible).
+- **Etiquetas UI recomendadas:** titulos tipo **«Para inversion (negocio) — sugerido (75 %)»** y **«Ganancia neta dueño — sugerido (25 %)»**; pie o tooltip obligatorio: **no es asesoria contable/fiscal**; la cifra **no** valida que exista efectivo disponible ni que no haya que pagar proveedores primero.
 - **Evolutivo:** proporciones editables en **Ajustes** (deben sumar 100); **tope de seguridad** opcional al dueño **`kOwnerMaxPercent = 65`** (`ganancia_dueño = min(owner_raw, tope_dueño)`) si en producto se desea limitar subidas del % del dueño; segundo tope **por liquidez** (`min(base_reparto, max(0, liquidez_libre))`); reservas fijas COP antes del reparto.
 
 ---
@@ -137,17 +139,17 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 
 ### 9) Para inversion en el negocio (sugerido)
 
-- **Definicion:** `inversion_sugerida_cop = base_reparto_cop − ganancia_dueño_sugerida_cop` con `ganancia_dueño_sugerida_cop` calculada primero al **60 %** de `base_reparto_cop` (ver *Reparto sugerido*); equivale a **~40 %** de `base_reparto` mas residuo entero.
-- **UI:** tarjeta en subbloque **«Reparto sugerido»**; COP + `% sobre ventas` + **% real del margen neto repartible** (~40 %); tooltip/pie de disclaimer.
+- **Definicion:** `inversion_sugerida_cop = base_reparto_cop − ganancia_dueño_sugerida_cop` con `ganancia_dueño_sugerida_cop` calculada primero al **25 %** de `base_reparto_cop` (ver *Reparto sugerido*); equivale a **~75 %** de `base_reparto` mas residuo entero.
+- **UI:** tarjeta en subbloque **«Reparto sugerido»**; COP + `% sobre ventas` + **% real del margen neto repartible** (~75 %); tooltip/pie de disclaimer.
 
 ### 10) Ganancia neta para el dueño (sugerido)
 
-- **Definicion:** `ganancia_dueño_sugerida_cop = (base_reparto_cop * 60) ~/ 100` con `base_reparto_cop = max(0, margen_neto_cop)` (constante **60** = `kDueñoSharePercent`; ver *Reparto sugerido*).
-- **UI:** COP + `% sobre ventas` + **% real del margen neto** (~60 %); disclaimers; sin tope adicional en MVP (60 % ya es la regla fija).
+- **Definicion:** `ganancia_dueño_sugerida_cop = (base_reparto_cop * 25) ~/ 100` con `base_reparto_cop = max(0, margen_neto_cop)` (constante **25** = `kWeekSummaryOwnerSharePercent`; ver *Reparto sugerido*).
+- **UI:** COP + `% sobre ventas` + **% real del margen neto** (~25 %); disclaimers; sin tope adicional en MVP (25 % ya es la regla fija).
 - **Accion «Recaudar» (MVP):** boton (si `ganancia_dueño_sugerida_cop > 0`, **Mes** completo, mes sin retiro previo y **sin** decision **«Reinvertir»** para ese `calendar_month_key`); ver *Disposicion mensual de la ganancia del dueño*.
-- **Accion «Reinvertir ganancias» (MVP):** segundo boton en la misma tarjeta (mismas condiciones de habilitacion base, pero **sin** retiro ya registrado para ese mes); confirma que el 60 % sugerido de **ese mes** queda como **reinversion declarada**; **no** debita cuenta; **deshabilita** «Recaudar» para ese mes de forma **definitiva en MVP**. Ver misma seccion.
+- **Accion «Reinvertir ganancias» (MVP):** segundo boton en la misma tarjeta (mismas condiciones de habilitacion base, pero **sin** retiro ya registrado para ese mes); confirma que la porcion sugerida de reinversion de **ese mes** queda como **reinversion declarada**; **no** debita cuenta; **deshabilita** «Recaudar» para ese mes de forma **definitiva en MVP**. Ver misma seccion.
 - **Historial:** enlace a listados de **retiros** y de **decisiones de reinversion** (o pestañas en una sola pantalla).
-- **Orden en pantalla:** tras margen neto (8), agrupar (9) + (10) como dupla **«Reparto sugerido del periodo»** (inversion luego dueño, o el orden visual que prefiera UX; el calculo sigue: primero dueño al 60 %, inversion = resto).
+- **Orden en pantalla:** tras margen neto (8), agrupar (9) + (10) como dupla **«Reparto sugerido del periodo»** (inversion luego dueño, o el orden visual que prefiera UX; el calculo sigue: primero dueño al **25 %**, inversion = resto).
 
 ---
 
@@ -169,13 +171,13 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 ### Recaudar (debito en cuenta)
 
 - **Habilitar «Recaudar»** si: `ganancia_dueño_sugerida_cop > 0`, filtro **Mes**, y **no** existe doc de retiro para ese `calendar_month_key`, y **no** existe decision **Reinvertir** para ese mes.
-- **Modal y transaccion:** igual que antes (monto prellenado 60 % del mes mostrado, `PriceInputField`, cuenta, nota, `decrementAccountBalance`, coleccion **`owner_profit_withdrawals`**). Doc id recomendado **`{user_id}_{calendar_month_key}`** para retiro unico por mes (sanitizar ids). Tras retiro exitoso, **«Reinvertir»** queda **deshabilitado** para ese mes.
+- **Modal y transaccion:** igual que antes (monto prellenado con la ganancia dueño sugerida del mes — **25 %** del margen neto repartible del mes mostrado, `PriceInputField`, cuenta, nota, `decrementAccountBalance`, coleccion **`owner_profit_withdrawals`**). Doc id recomendado **`{user_id}_{calendar_month_key}`** para retiro unico por mes (sanitizar ids). Tras retiro exitoso, **«Reinvertir»** queda **deshabilitado** para ese mes.
 - **Historial de retiros:** lista por `user_id` + `created_at desc` (patron historial transferencias).
 
 ### Reinvertir ganancias (sin debito; bloquea Recaudar)
 
 - **Habilitar «Reinvertir ganancias»** si: mismas bases que Recaudar (Mes, `ganancia_dueño_sugerida_cop > 0`) y **aun no** hay retiro ni decision previa para ese `calendar_month_key`.
-- **Flujo UX:** `CustomAlertDialog` o modal corto explicando que **no se debita cuenta**, que la cifra es la **sugerencia del 60 %** de ese mes y que **no podra usar «Recaudar»** para ese mes despues (MVP). Confirmar / Cancelar.
+- **Flujo UX:** `CustomAlertDialog` o modal corto explicando que **no se debita cuenta**, que la cifra refleja la **sugerencia de reinversion** de ese mes y que **no podra usar «Recaudar»** para ese mes despues (MVP). Confirmar / Cancelar.
 - **Persistencia:** nueva coleccion p. ej. **`owner_profit_reinvest_decisions`** (constante en `firebase_service.dart`, prefijo `pruebas_` en developer), doc id **`{user_id}_{calendar_month_key}`**: `user_id`, `calendar_month_key`, `suggested_amount_cop` (opcional, para auditoria), `performed_by_name`, `created_at`, `note` (opcional). **Transaccion:** `create` solo si no existe retiro ni decision previa para esa clave (lecturas + `set` atómico).
 - **Post-exito:** deshabilitar **«Recaudar»** para ese `calendar_month_key`; snackbar; refrescar estado en pantalla.
 - **Historial de decisiones:** pantalla o pestaña junto a retiros (`getOwnerProfitReinvestDecisions` o nombre acordado), `orderBy created_at desc`.
@@ -210,12 +212,12 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 - **Vendido:** llamada a repositorio/servicio existente de ventas por rango; agregar en repo un `getSalesTotalCopForRange` si se prefiere agregado en servicio (una query + suma en memoria vs Cloud Function — empezar en cliente como historial).
 - **Costo total de ventas + margen bruto:** para las ventas del rango, cargar lineas `details` (reutilizar `getSaleDetails` o equivalente por `saleId`); unir con costo unitario desde `ProductModel` / catalogo; sumar CMV; `margen_bruto = total_ventas − cmv`. Extraer calculo puro a funcion o clase en capa datos/dominio para **tests unitarios** (lineas fake + productos fake).
 - **Gastos operativos + margen neto:** `OperationalExpenseRepository.getOperationalExpenses` en el mismo `selectedRange`; sumar montos; `margen_neto = margen_bruto − gastos`. Tests con lista fake de gastos.
-- **Reparto sugerido (tarjetas 9 y 10):** tras calcular `margen_neto` y `base_reparto`, aplicar **60 / 40** (`ganancia_dueño` con `~/ 100`, `inversion` como resto); tests: suma `ganancia_dueño + inversion == base_reparto`, `margen_neto < 0`, bases pequeñas (residuo entero), ventas 0 para porcentajes sobre ventas.
+- **Reparto sugerido (tarjetas 9 y 10):** tras calcular `margen_neto` y `base_reparto`, aplicar **75 / 25** (`ganancia_dueño` al **25 %** con `~/ 100`, `inversion` como resto); tests: suma `ganancia_dueño + inversion == base_reparto`, `margen_neto < 0`, bases pequeñas (residuo entero), ventas 0 para porcentajes sobre ventas.
 - **Porcentajes:** helper unico (p. ej. `ratioPercentOverSales(salesTotal, value)`) que devuelve `null` si ventas `== 0`; aplicar a CMV, margen bruto, gastos, margen neto, **inversion sugerida** y **ganancia dueño sugerida**.
 - **Dinero tengo:** reutilizar stream o lectura de `FinancialAccountsController` / repositorio financiero ya usado en inventario; mostrar total + opcional breakdown + opcional `%` contextual sobre ventas.
 - Estados de carga / error con `FailureMapper` + `CustomSnackbar`.
 
-**DoD semana 2:** vendido, CMV, margen bruto, gastos del periodo, margen neto, **inversion sugerida (~40 %)** y **ganancia dueño sugerida (60 %)** del margen neto repartible, y dinero en cuentas, con **COP + % sobre ventas** y **% real del margen neto** en 9 y 10; tests de agregados + reparto **60/40** + porcentajes (ventas 0, margen neto negativo, residuo de enteros); copy o tooltip sobre costo «segun producto actual» y **disclaimers** en reparto sugerido.
+**DoD semana 2:** vendido, CMV, margen bruto, gastos del periodo, margen neto, **inversion sugerida (~75 %)** y **ganancia dueño sugerida (~25 %)** del margen neto repartible, y dinero en cuentas, con **COP + % sobre ventas** y **% real del margen neto** en 9 y 10; tests de agregados + reparto **75/25** + porcentajes (ventas 0, margen neto negativo, residuo de enteros); copy o tooltip sobre costo «segun producto actual» y **disclaimers** en reparto sugerido.
 
 ### Semana 3 — «Cuanto debo» + «Cuando me deben»
 
@@ -248,7 +250,7 @@ Los exports en **`docs/sem_to_sem_docs/`** sirven para **orden de KPIs**, **copy
 
 ## Relacion con otros roadmaps
 
-- **Inteligencia / CMV / utilidad:** `docs/ROADMAP_REPORTS_DASHBOARD.md` — este modulo replica el nucleo **CMV → margen bruto → gastos operativos → utilidad neta** del periodo (con MVP de CMV desde catalogo actual), en texto y tarjetas; añade **reparto sugerido 40 % reinversion / 60 % dueño**, **disposicion mensual del dueño** por `YYYY-MM`: **Recaudar** (debito, `owner_profit_withdrawals`) **o** **Reinvertir** (decision sin debito, `owner_profit_reinvest_decisions`), exclusion mutua, meses anteriores si aun no hubo disposicion, **historiales** de ambos; no sustituto de contabilidad formal; el dashboard futuro puede añadir top productos, conciliacion, comparativas entre periodos y **cualquier grafico** que no forme parte de «Semana a semana».
+- **Inteligencia / CMV / utilidad:** `docs/ROADMAP_REPORTS_DASHBOARD.md` — este modulo replica el nucleo **CMV → margen bruto → gastos operativos → utilidad neta** del periodo (con MVP de CMV desde catalogo actual), en texto y tarjetas; añade **reparto sugerido 75 % reinversion / 25 % dueño** (constantes en `week_summary_math.dart`), **disposicion mensual del dueño** por `YYYY-MM`: **Recaudar** (debito, `owner_profit_withdrawals`) **o** **Reinvertir** (decision sin debito, `owner_profit_reinvest_decisions`), exclusion mutua, meses anteriores si aun no hubo disposicion, **historiales** de ambos; no sustituto de contabilidad formal; el dashboard futuro puede añadir top productos, conciliacion, comparativas entre periodos y **cualquier grafico** que no forme parte de «Semana a semana».
 - **Fiados avanzados:** `docs/ROADMAP_DEBTS_REOPEN_AND_APPEND.md` — la metrica «cuando me deben» evoluciona mejor cuando haya fecha pactada o politicas de cobro.
 
 ---

@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
 import 'package:punto_frio_donde_angel/core/utils/pickers/calendar_day_filter_picker.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -20,10 +22,18 @@ class PeriodSelector extends StatefulWidget {
   /// Opcional: solo cuando el usuario cambia entre Día, Semana y Mes.
   final ValueChanged<PeriodFilter>? onPeriodGranularityChanged;
 
+  /// Rango inicial (p. ej. al abrir sheet de filtros con el periodo activo del listado).
+  final DateTimeRange? initialRange;
+
+  /// Granularidad inicial alineada con [initialRange].
+  final PeriodFilter? initialPeriod;
+
   const PeriodSelector({
     super.key,
     required this.onPeriodChanged,
     this.onPeriodGranularityChanged,
+    this.initialRange,
+    this.initialPeriod,
   });
 
   @override
@@ -40,10 +50,24 @@ class _PeriodSelectorState extends State<PeriodSelector> {
   @override
   void initState() {
     super.initState();
-    _selectedPeriod = PeriodFilter.day;
-    _selectedRange = _clampToToday(
-      _getRangeFromDate(DateTime.now(), _selectedPeriod),
-    );
+    _selectedPeriod = widget.initialPeriod ?? PeriodFilter.day;
+    if (widget.initialRange != null) {
+      final r = widget.initialRange!;
+      _selectedRange = _clampToToday(
+        DateTimeRange(
+          start: DateTime(r.start.year, r.start.month, r.start.day),
+          end: DateTime(
+            r.end.year,
+            r.end.month,
+            r.end.day,
+          ).subtract(const Duration(days: 1)),
+        ),
+      );
+    } else {
+      _selectedRange = _clampToToday(
+        _getRangeFromDate(DateTime.now(), _selectedPeriod),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onPeriodGranularityChanged?.call(_selectedPeriod);
@@ -156,6 +180,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       _getRangeFromDate(DateTime.now(), _selectedPeriod).start,
     );
     return Container(
+      constraints: BoxConstraints(maxWidth: isSkiaWeb ? 360 : double.infinity),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -288,12 +313,12 @@ class _PeriodSelectorState extends State<PeriodSelector> {
   /// Título principal del rango según [period].
   String _formatRangeTitle(DateTimeRange range, PeriodFilter period) {
     if (period == PeriodFilter.day) {
-      return _formatDate(range.start);
+      return formatDayMonthAbbrYearEs(range.start);
     }
     if (period == PeriodFilter.week) {
-      return '${_formatShortDate(range.start)} – ${_formatShortDate(range.end)}';
+      return '${formatDayMonthAbbrEs(range.start)} – ${formatDayMonthAbbrEs(range.end)}';
     }
-    return _formatMonthYear(range.start);
+    return '${monthNameEs(range.start.month)} ${range.start.year}';
   }
 
   /// Subtítulo informativo del número de días incluidos en [range].
@@ -301,40 +326,4 @@ class _PeriodSelectorState extends State<PeriodSelector> {
     final daysDiff = range.end.difference(range.start).inDays + 1;
     return '$daysDiff día${daysDiff != 1 ? 's' : ''} seleccionado${daysDiff != 1 ? 's' : ''}';
   }
-
-  String _formatDate(DateTime date) =>
-      '${date.day} ${_monthAbbr(date.month)} ${date.year}';
-  String _formatShortDate(DateTime date) =>
-      '${date.day} ${_monthAbbr(date.month)}';
-  String _formatMonthYear(DateTime date) =>
-      '${_monthName(date.month)} ${date.year}';
-
-  String _monthAbbr(int month) => [
-    'ene',
-    'feb',
-    'mar',
-    'abr',
-    'may',
-    'jun',
-    'jul',
-    'ago',
-    'sep',
-    'oct',
-    'nov',
-    'dic',
-  ][month - 1];
-  String _monthName(int month) => [
-    'Enero',
-    'Febrero',
-    'Marzo',
-    'Abril',
-    'Mayo',
-    'Junio',
-    'Julio',
-    'Agosto',
-    'Septiembre',
-    'Octubre',
-    'Noviembre',
-    'Diciembre',
-  ][month - 1];
 }

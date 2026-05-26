@@ -30,3 +30,58 @@ String formatSupplierPeriodDayRangeLabel(DateTime dayStartLocal) {
 String formatSupplierPeriodMonthRangeLabel(DateTime monthStartLocal) {
   return DateFormat('MMMM yyyy', 'es_ES').format(monthStartLocal);
 }
+
+const List<String> _kMonthAbbrEsLower = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+const List<String> _kMonthNamesEs = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
+
+/// Abreviatura de mes en español (`ene`…`dic` o `Ene`…`Dic` si [titleCase]).
+String monthAbbrEs(int month, {bool titleCase = false}) {
+  assert(month >= 1 && month <= 12);
+  final abbr = _kMonthAbbrEsLower[month - 1];
+  return titleCase
+      ? '${abbr[0].toUpperCase()}${abbr.substring(1)}'
+      : abbr;
+}
+
+/// Nombre completo del mes en español (ej. `Mayo`).
+String monthNameEs(int month) {
+  assert(month >= 1 && month <= 12);
+  return _kMonthNamesEs[month - 1];
+}
+
+/// Día + mes abreviado + año (ej. `22 may 2026` o `22 May 2026`).
+String formatDayMonthAbbrYearEs(DateTime date, {bool titleCase = false}) {
+  return '${date.day} ${monthAbbrEs(date.month, titleCase: titleCase)} ${date.year}';
+}
+
+/// Día + mes abreviado (ej. `22 may`).
+String formatDayMonthAbbrEs(DateTime date, {bool titleCase = false}) {
+  return '${date.day} ${monthAbbrEs(date.month, titleCase: titleCase)}';
+}

@@ -7,28 +7,27 @@ import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 class CreateDebtPage extends GetView<CreateDebtController> {
   const CreateDebtPage({super.key});
 
-  static const _canvasBackground = Color(0xFFF8F9FC);
+  static const _canvasBackground = AppDesignColors.background;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final bottomInset =
         MediaQuery.of(context).padding.bottom + 100; // espacio sobre barra fija
 
     return Scaffold(
       backgroundColor: _canvasBackground,
       appBar: AppBar(
-        backgroundColor: cs.surface,
+        backgroundColor: AppDesignColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shadowColor: Colors.black.withValues(alpha: 0.05),
         scrolledUnderElevation: 2,
-        iconTheme: IconThemeData(color: cs.primary),
+        iconTheme: IconThemeData(color: AppDesignColors.primary),
         title: Text(
           'Nuevo fiado',
           style: theme.textTheme.titleMedium?.copyWith(
-            color: cs.primary,
+            color: AppDesignColors.primary,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),

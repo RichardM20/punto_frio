@@ -1,0 +1,83 @@
+---
+description: Patrón obligatorio de bottom sheets (GetX + RoundedDraggableSheetShell)
+globs:
+  - lib/**/*sheet*.dart
+  - lib/modules/**/widgets/*_sheet.dart
+  - lib/modules/**/widgets/*Sheet*.dart
+alwaysApply: false
+---
+
+# Bottom sheets
+
+Aplica esta regla al crear o editar cualquier hoja inferior (`*_sheet.dart`, `openXxxSheet`, `showXxxSheet`).
+
+## Plantilla obligatoria
+
+```dart
+void openMiFeatureSheet() {
+  Get.bottomSheet<void>(
+    const MiFeatureSheet(),
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    enableDrag: true,
+  );
+}
+
+// En build():
+final maxH = MediaQuery.sizeOf(context).height * 0.75; // 0.55–0.85 según contenido
+
+return RoundedDraggableSheetShell(
+  maxHeight: maxH,
+  title: 'Título del sheet',
+  backgroundColor: AppDesignColors.surface, // o theme.colorScheme.surface
+  titleTrailing: IconButton(
+    tooltip: 'Cerrar',
+    onPressed: () => Get.back<void>(),
+    icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
+  ),
+  body: SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [ /* contenido */ ],
+    ),
+  ),
+  footer: PrimaryButton(
+    label: 'Acción principal',
+    icon: Icons.check,
+    color: AppDesignColors.primary,
+    onPressed: onSubmit,
+  ),
+);
+```
+
+## Reglas
+
+| Hacer | No hacer |
+|-------|----------|
+| `Get.bottomSheet` + fondo `Colors.transparent` | `showModalBottomSheet` con `shape` / fondo blanco en el API de Material |
+| `RoundedDraggableSheetShell` | `SafeArea` + `ClipRRect` + `SheetDragHandle` + título copiados a mano |
+| `PrimaryButton` / `OutlinedPrimaryButton` en `footer` | `FilledButton`, `ElevatedButton` suelto en el pie |
+| `Get.back()` para cerrar | Solo `Navigator.pop` salvo contexto sin GetX |
+| `body` con `SingleChildScrollView` o `CustomScrollView` | Contenido largo sin scroll dentro del `Expanded` del shell |
+| Helper `openXxxSheet()` en el mismo archivo | Instanciar el widget sheet solo desde `build` de una página |
+
+## Referencias en este repo
+
+- `lib/modules/operational_expenses/widgets/register_operational_expense_sheet.dart` — formulario + guardar
+- `lib/modules/sales/widgets/history_filters/custom_history_sales_filters_sheet.dart` — filtros + aplicar
+- `lib/modules/sales/widgets/sales_summary.dart` — lista + acciones en footer
+- `lib/modules/sales/widgets/detail_sale_modal.dart` — detalle
+- `lib/modules/purchase/widgets/detail_sumary_cart.dart` — carrito compra
+- `lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart` — implementación del shell
+
+## Excepción
+
+**`AddSaleLineSheet`** y flujos similares documentados en `docs/ARCHITECTURE.md`: cabecera y pie cambian por paso (temperatura → presentación). Ahí se permite `SheetDragHandle` sin `RoundedDraggableSheetShell` completo; no usar esta excepción para filtros, formularios ni listados de solo lectura.
+
+## Checklist al cerrar
+
+- [ ] Apertura con los tres flags de `Get.bottomSheet`
+- [ ] Título y handle vienen del shell (no duplicados)
+- [ ] Botón principal usa `PrimaryButton` (o par cancelar/confirmar con `OutlinedPrimaryButton`)
+- [ ] Sin `TextField` ad-hoc en el sheet (usar `CustomTextField` / `PriceInputField`)

@@ -1,5 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:punto_frio_donde_angel/core/catalog/product_base_unit_catalog.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/data/services/debt/debt_firestore_service.dart';
@@ -7,11 +8,46 @@ import 'package:punto_frio_donde_angel/data/services/general/firebase_service.da
 import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart'
     as names;
 
+ProductModel _configurableDebtProduct({
+  required String id,
+  int stockUnits = 10,
+}) {
+  return ProductModel(
+    id: id,
+    name: 'Aceite',
+    stockUnits: stockUnits,
+    minimumThreshold: 0,
+    pricingMode: 'automatic',
+    baseUnitType: kBaseUnitMililitros,
+    prices: const {},
+    salePresentations: [
+      SalePresentationModel(
+        id: 'ml',
+        name: 'Mililitros',
+        conversionFactor: 1,
+        priceSingleCop: 5000,
+      ),
+    ],
+  );
+}
+
+CreateDebtLineInput _mlLine(ProductModel product, {int qty = 10}) {
+  return CreateDebtLineInput(
+    product: product,
+    temperature: Temperature.cold,
+    salePresentationId: 'ml',
+    presentationDisplayName: 'Mililitros',
+    presentationConversionFactor: 1,
+    quantity: qty,
+    unitPriceCop: 5000,
+  );
+}
+
 void main() {
   const userId = 'user_debt_test';
 
   test(
-    'deuda: descuenta stock una vez; abono total crea venta sin segundo descuento',
+    'deuda configurable: descuenta stock; abono total crea venta sin segundo descuento',
     () async {
       final fake = FakeFirebaseFirestore();
       await fake
@@ -25,10 +61,19 @@ void main() {
             'is_active': true,
           });
       await fake.collection(names.collectionNameProduct).doc('p1').set({
-        'name': 'Prod',
+        'name': 'Aceite',
         'stockUnits': 10,
         'minimumThreshold': 0,
-        'prices': {'unit_fria': 2000},
+        'pricing_mode': 'automatic',
+        'base_unit_type': kBaseUnitMililitros,
+        'sale_presentations': [
+          {
+            'id': 'ml',
+            'name': 'Mililitros',
+            'conversion_factor': 1,
+            'price_single_cop': 5000,
+          },
+        ],
       });
 
       final svc = DebtFirestoreService(
@@ -41,27 +86,13 @@ void main() {
         name: 'Cliente A',
       );
 
-      final product = ProductModel(
-        id: 'p1',
-        name: 'Prod',
-        stockUnits: 10,
-        minimumThreshold: 0,
-        prices: const {'unit_fria': 2000},
-      );
+      final product = _configurableDebtProduct(id: 'p1');
 
       final debtId = await svc.createDebt(
         CreateDebtParams(
           debtorId: debtorId,
           debtorName: 'Cliente A',
-          lines: [
-            CreateDebtLineInput(
-              product: product,
-              unitType: UnitType.unit,
-              temperature: Temperature.cold,
-              quantity: 1,
-              unitPriceCop: 5000,
-            ),
-          ],
+          lines: [_mlLine(product, qty: 1)],
         ),
         userId: userId,
         userName: 'Tester',
@@ -72,6 +103,14 @@ void main() {
           .doc('p1')
           .get();
       expect((prodAfterDebt.data()!['stockUnits'] as num).toInt(), 9);
+
+      final lineSnap = await fake
+          .collection(names.collectionNameDebts)
+          .doc(debtId)
+          .collection(names.collectionNameDebtLines)
+          .get();
+      expect(lineSnap.docs.single.data()['unit_type'], 'sale_presentation');
+      expect(lineSnap.docs.single.data()['sale_presentation_id'], 'ml');
 
       await svc.registerDebtPayment(
         userId: userId,
@@ -111,14 +150,29 @@ void main() {
     },
   );
 
-  test('deuda abierta: se pueden sumar líneas y se actualiza saldo sin abono extra', () async {
+  test('deuda abierta: líneas configurables agregan stock y saldo', () async {
     final fake = FakeFirebaseFirestore();
 
     await fake.collection(names.collectionNameProduct).doc('p1').set({
-      'name': 'Prod',
-      'stockUnits': 24,
+      'name': 'Aceite',
+      'stockUnits': 5000,
       'minimumThreshold': 0,
-      'prices': {'unit_ambiente': 2000},
+      'pricing_mode': 'automatic',
+      'base_unit_type': kBaseUnitMililitros,
+      'sale_presentations': [
+        {
+          'id': 'ml',
+          'name': 'Mililitros',
+          'conversion_factor': 1,
+          'price_single_cop': 5000,
+        },
+        {
+          'id': 'l',
+          'name': 'Litro',
+          'conversion_factor': 1000,
+          'price_single_cop': 5000000,
+        },
+      ],
     });
 
     final svc = DebtFirestoreService(
@@ -130,32 +184,43 @@ void main() {
 
     final product = ProductModel(
       id: 'p1',
-      name: 'Prod',
-      stockUnits: 24,
+      name: 'Aceite',
+      stockUnits: 5000,
       minimumThreshold: 0,
-      prices: const {'unit_ambiente': 2000},
+      pricingMode: 'automatic',
+      baseUnitType: kBaseUnitMililitros,
+      prices: const {},
+      salePresentations: [
+        SalePresentationModel(
+          id: 'ml',
+          name: 'Mililitros',
+          conversionFactor: 1,
+          priceSingleCop: 5000,
+        ),
+        SalePresentationModel(
+          id: 'l',
+          name: 'Litro',
+          conversionFactor: 1000,
+          priceSingleCop: 5000000,
+        ),
+      ],
     );
 
     final debtId = await svc.createDebt(
       CreateDebtParams(
         debtorId: debtorId,
         debtorName: 'Cliente B',
-        lines: [
-          CreateDebtLineInput(
-            product: product,
-            unitType: UnitType.unit,
-            temperature: Temperature.ambient,
-            quantity: 1,
-            unitPriceCop: 3000,
-          ),
-        ],
+        lines: [_mlLine(product, qty: 1)],
       ),
       userId: userId,
       userName: 'Tester',
     );
 
-    expect((await fake.collection(names.collectionNameProduct).doc('p1').get())
-        .data()!['stockUnits'] as int, 23);
+    expect(
+      (await fake.collection(names.collectionNameProduct).doc('p1').get())
+          .data()!['stockUnits'] as int,
+      4999,
+    );
 
     await svc.appendLinesToOpenDebt(
       userId: userId,
@@ -163,8 +228,10 @@ void main() {
       lines: [
         CreateDebtLineInput(
           product: product,
-          unitType: UnitType.sixpack,
-          temperature: Temperature.ambient,
+          temperature: Temperature.cold,
+          salePresentationId: 'l',
+          presentationDisplayName: 'Litro',
+          presentationConversionFactor: 1000,
           quantity: 1,
           unitPriceCop: 10000,
         ),
@@ -173,15 +240,14 @@ void main() {
 
     final debtSnap =
         await fake.collection(names.collectionNameDebts).doc(debtId).get();
-    expect((debtSnap.data()!['total_amount_cop'] as num).toInt(), 13000);
-    expect((debtSnap.data()!['remaining_amount_cop'] as num).toInt(), 13000);
+    expect((debtSnap.data()!['total_amount_cop'] as num).toInt(), 15000);
+    expect((debtSnap.data()!['remaining_amount_cop'] as num).toInt(), 15000);
     expect((debtSnap.data()!['paid_amount_cop'] as num).toInt(), 0);
     expect(debtSnap.data()!['status'], 'open');
     expect((debtSnap.data()!['lines_count'] as num).toInt(), 2);
 
-    // Tras sixpack x1 aún quedan 24 - 1 - 6 = 17 unidades.
     final prodAfter =
         await fake.collection(names.collectionNameProduct).doc('p1').get();
-    expect((prodAfter.data()!['stockUnits'] as num).toInt(), 17);
+    expect((prodAfter.data()!['stockUnits'] as num).toInt(), 3999);
   });
 }

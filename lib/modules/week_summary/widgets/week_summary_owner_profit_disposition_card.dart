@@ -61,10 +61,10 @@ class WeekSummaryOwnerProfitDispositionCard extends StatelessWidget {
           ignoring: !sectionEnabled,
           child: Card(
             elevation: 0,
-            color: theme.colorScheme.surfaceContainerLow,
+            color: AppDesignColors.surfaceContainerLow,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
+              side: BorderSide(color: AppDesignColors.outlineVariant),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -76,7 +76,7 @@ class WeekSummaryOwnerProfitDispositionCard extends StatelessWidget {
                     statusMessage(),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: AppDesignColors.onSurfaceVariant,
                     ),
                   ),
                   if (dispositionLoading)

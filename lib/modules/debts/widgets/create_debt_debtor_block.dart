@@ -33,7 +33,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cs.outlineVariant),
+                      border: Border.all(color: AppDesignColors.outlineVariant),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -43,7 +43,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                       child: Text(
                         'No hay deudores. Pulsa + para crear el primero.',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: cs.onSurfaceVariant,
+                          color: AppDesignColors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -63,7 +63,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                   prefixIcon: Icon(
                     Icons.person_search_outlined,
                     size: 20,
-                    color: cs.outline,
+                    color: AppDesignColors.outline,
                   ),
                   initialValue: initial,
                   items: debtors
@@ -89,7 +89,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    backgroundColor: cs.primary,
+                    backgroundColor: AppDesignColors.primary,
                     foregroundColor: cs.onSecondaryContainer,
                     elevation: 1,
                     shadowColor: Colors.black.withValues(alpha: 0.08),
@@ -122,7 +122,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
             child: Text(
               d.phone,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
           );

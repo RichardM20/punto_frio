@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:punto_frio_donde_angel/core/utils/sales/sale_description_display.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Escritura transaccional del documento de venta, tramos y detalle de líneas.
@@ -33,9 +34,7 @@ class SaleFirestoreTransactionWrites {
           ? Timestamp.fromDate(params.saleRecordedAt!)
           : FieldValue.serverTimestamp(),
       'items_count': items.length,
-      'description': items
-          .map((e) => '${e.quantity}x ${e.product.name}')
-          .join(', '),
+      'description': items.map(saleHistoryDescriptionSegment).join(', '),
     });
 
     for (var i = 0; i < params.paymentSplits.length; i++) {
@@ -52,16 +51,22 @@ class SaleFirestoreTransactionWrites {
           .collection(collectionNameProduct)
           .doc(item.product.id);
 
-      transaction.set(detailRef, {
+      final detail = <String, dynamic>{
         'id': detailRef.id,
         'product_id': item.product.id,
         'product_name': item.product.name,
+        'category_id': item.product.categoryId,
         'quantity': item.quantity,
-        'unit_type': item.unitType.value,
+        'unit_type': 'sale_presentation',
         'temperature': item.temperature.value,
         'subtotal': item.subtotal,
         'units_deducted': item.unitsToDeduct,
-      });
+        'sale_presentation_id': item.salePresentationId,
+        'presentation_name': item.presentationDisplayName,
+        'conversion_factor': item.presentationConversionFactor,
+        'unit_price_cop': item.unitPriceCop,
+      };
+      transaction.set(detailRef, detail);
 
       if (deductStockFromProducts) {
         transaction.update(productRef, {

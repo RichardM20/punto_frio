@@ -147,7 +147,7 @@ class _RegisterSupplierMovementSheetState
                         'Por pagar: ${due.toCOP}',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: AppDesignColors.primary,
                         ),
                       ),
                     );
@@ -189,7 +189,7 @@ class _RegisterSupplierMovementSheetState
               CustomMultilineTextField(
                 controller: _noteController,
                 onChanged: (value) => setState(() {}),
-                label: 'Nota (obligatoria)',
+                labelText: 'Nota (obligatoria)',
                 hintText: _isDebt
                     ? 'Ej.: Compra a crédito, mercancía pendiente de factura…'
                     : 'Ej.: Pago factura, abono acordado…',
@@ -200,16 +200,13 @@ class _RegisterSupplierMovementSheetState
       ),
       footer: Obx(() {
         final loading = controller.isSubmitting.value;
-        final due =
-            controller.supplier.value?.outstandingDebtCop ?? 0;
-        final canPayTotal =
-            !_isDebt && due > 0 && !loading;
-        final canSubmit = !loading &&
+        final due = controller.supplier.value?.outstandingDebtCop ?? 0;
+        final canPayTotal = !_isDebt && due > 0 && !loading;
+        final canSubmit =
+            !loading &&
             _noteController.text.isNotEmpty &&
             _amountController.text.isNotEmpty &&
             (_isDebt || _account != null);
-        final cs = Theme.of(context).colorScheme;
-
         if (_isDebt) {
           return PrimaryButton(
             label: 'Guardar',
@@ -227,7 +224,7 @@ class _RegisterSupplierMovementSheetState
                 isLoading: loading,
                 label: 'Pagar total',
                 icon: Icons.payments_outlined,
-                color: cs.primary,
+                color: AppDesignColors.primary,
                 onPressed: canPayTotal ? _payOutstandingTotal : null,
               ),
             ),

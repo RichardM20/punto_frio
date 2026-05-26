@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 class PresentationTileCard extends StatelessWidget {
   const PresentationTileCard.square({
+    super.key,
     required this.selected,
-    required this.cs,
     required this.icon,
     required this.title,
     required this.priceLine,
@@ -11,8 +12,8 @@ class PresentationTileCard extends StatelessWidget {
   }) : _square = true;
 
   const PresentationTileCard.listRow({
+    super.key,
     required this.selected,
-    required this.cs,
     required this.icon,
     required this.title,
     required this.priceLine,
@@ -21,7 +22,6 @@ class PresentationTileCard extends StatelessWidget {
 
   final bool _square;
   final bool selected;
-  final ColorScheme cs;
   final IconData icon;
   final String title;
   final String priceLine;
@@ -30,10 +30,14 @@ class PresentationTileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = Border.all(
-      color: selected ? cs.primary : cs.outline.withValues(alpha: 0.35),
+      color: selected
+          ? AppDesignColors.primary
+          : AppDesignColors.outline.withValues(alpha: 0.35),
       width: selected ? 2 : 1,
     );
-    final fill = selected ? cs.primary.withValues(alpha: 0.08) : cs.surface;
+    final fill = selected
+        ? AppDesignColors.primary.withValues(alpha: 0.08)
+        : AppDesignColors.surface;
 
     if (_square) {
       return Material(
@@ -53,12 +57,12 @@ class PresentationTileCard extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 if (selected)
-                  Positioned(
+                  const Positioned(
                     top: 0,
                     right: 0,
                     child: Icon(
                       Icons.check_circle_rounded,
-                      color: cs.primary,
+                      color: AppDesignColors.primary,
                       size: 22,
                     ),
                   ),
@@ -67,17 +71,17 @@ class PresentationTileCard extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, size: 36, color: cs.primary),
+                      Icon(icon, size: 36, color: AppDesignColors.primary),
                       const SizedBox(height: 10),
                       Text(
                         title,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: cs.onSurface,
+                          color: AppDesignColors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -89,7 +93,7 @@ class PresentationTileCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.55),
+                          color: AppDesignColors.onSurface.withValues(alpha: 0.55),
                         ),
                       ),
                     ],
@@ -117,18 +121,18 @@ class PresentationTileCard extends StatelessWidget {
           child: Stack(
             children: [
               if (selected)
-                Positioned(
+                const Positioned(
                   top: 0,
                   right: 36,
                   child: Icon(
                     Icons.check_circle_rounded,
-                    color: cs.primary,
+                    color: AppDesignColors.primary,
                     size: 22,
                   ),
                 ),
               Row(
                 children: [
-                  Icon(icon, size: 28, color: cs.primary),
+                  Icon(icon, size: 28, color: AppDesignColors.primary),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -136,10 +140,10 @@ class PresentationTileCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: cs.onSurface,
+                            color: AppDesignColors.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -148,7 +152,7 @@ class PresentationTileCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: cs.onSurface.withValues(alpha: 0.55),
+                            color: AppDesignColors.onSurface.withValues(alpha: 0.55),
                           ),
                         ),
                       ],
@@ -156,7 +160,7 @@ class PresentationTileCard extends StatelessWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: cs.onSurface.withValues(alpha: 0.4),
+                    color: AppDesignColors.onSurface.withValues(alpha: 0.4),
                   ),
                 ],
               ),

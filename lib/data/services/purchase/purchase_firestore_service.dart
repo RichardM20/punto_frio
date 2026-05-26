@@ -140,16 +140,20 @@ class PurchaseFirestoreService {
               .collection(collectionNameSalesDetail)
               .doc();
 
-          transaction.set(detailRef, {
+          final detail = <String, dynamic>{
             'id': detailRef.id,
             'product_id': item.product.id,
             'product_name': item.product.name,
             'quantity': item.quantity,
-            'unit_type': item.unitType.value,
             'temperature': item.temperature.value,
             'total_cost': item.cost,
             'units_added': item.unitsToDeduct,
-          });
+          };
+          detail['unit_type'] = 'sale_presentation';
+          detail['sale_presentation_id'] = item.salePresentationId;
+          detail['presentation_name'] = item.presentationDisplayName;
+          detail['conversion_factor'] = item.presentationConversionFactor;
+          transaction.set(detailRef, detail);
         }
 
         for (final entry in totalsByProduct.entries) {
@@ -181,6 +185,14 @@ class PurchaseFirestoreService {
               recalculatedPriceProductNames.add(model.name);
             } else {
               updatedWeightedCostOnlyProductNames.add(model.name);
+            }
+            if (outcome.newSalePresentations != null) {
+              update['sale_presentations'] = outcome.newSalePresentations!
+                  .map((p) => salePresentationToFirestore(p, model.pricingUiMode))
+                  .toList();
+            }
+            if (outcome.newCostPerBaseUnitCop != null) {
+              update['cost_per_base_unit_cop'] = outcome.newCostPerBaseUnitCop;
             }
           }
 

@@ -22,7 +22,6 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return SizedBox(
       width: 460,
@@ -35,7 +34,7 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
               debtorName.isEmpty ? 'Deudor sin nombre' : debtorName,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: cs.primary,
+                color: AppDesignColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -52,8 +51,8 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
               (line) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  '${line.product.name} - ${line.unitType.label} x${line.quantity} '
-                  '(${line.unitsToDeduct}u) - ${line.lineTotalCop.toCOP}',
+                  '${line.product.name} - ${createDebtLineSubtitle(line)} · '
+                  'x${line.quantity} (${line.unitsToDeduct} u. inv.) · ${line.lineTotalCop.toCOP}',
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -80,7 +79,7 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
             Text(
               'Total a descontar: $totalUnitsToDeduct unidades',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -88,7 +87,7 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
             Text(
               'Total fiado: ${totalAmountCop.toCOP}',
               style: theme.textTheme.titleMedium?.copyWith(
-                color: cs.primary,
+                color: AppDesignColors.primary,
                 fontWeight: FontWeight.w800,
               ),
             ),

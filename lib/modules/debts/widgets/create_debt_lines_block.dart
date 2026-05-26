@@ -16,7 +16,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
       children: [
         const CreateDebtSectionTitle(
           title: 'Productos fiados',
-          subtitle: 'Lista de artículos para este crédito',
+          subtitle: 'Solo productos configurables con presentación de venta',
           uppercaseTitle: true,
         ),
         const SizedBox(height: 12),
@@ -50,7 +50,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
         PrimaryButton(
           label: 'Agregar producto',
           icon: Icons.add_circle_outline,
-          color: cs.primary,
+          color: AppDesignColors.primary,
           onPressed: showCreateDebtAddLineDialog,
         ),
       ],

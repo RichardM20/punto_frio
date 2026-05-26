@@ -41,7 +41,7 @@ class AccountChip extends StatelessWidget {
                             ? Icons.payments_outlined
                             : Icons.account_balance,
                         size: 18,
-                        color: Colors.indigo,
+                        color: AppDesignColors.primary,
                       ),
                       const SizedBox(width: 6),
                       ConstrainedBox(

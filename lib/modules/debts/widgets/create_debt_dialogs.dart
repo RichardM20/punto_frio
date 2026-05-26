@@ -1,25 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/models/models.dart';
-import 'package:punto_frio_donde_angel/modules/modules.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
+import 'package:punto_frio_donde_angel/modules/debts/widgets/add_debt_line_sheet.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 
-/// Diálogo para elegir producto, presentación y precio; el resultado llega por [onLineAdded].
-///
-/// Cierra solo si la validación interna OK; muestra mensaje cuando no hay productos en lista.
+/// Elige un producto configurable y abre el sheet de línea de fiado.
 Future<void> showAddDebtLineDialog({
   required void Function(CreateDebtLineInput line) onLineAdded,
 }) async {
-  final inventoryController = InventoryController.to;
-  if (inventoryController.products.isEmpty) {
+  final products = configurableProductsForDebt(
+    InventoryController.to.products,
+  );
+  if (products.isEmpty) {
     CustomSnackbar.showInfo(
-      title: 'Inventario',
-      message: 'No hay productos cargados. Abre Inventario primero.',
+      title: 'Productos',
+      message:
+          'No hay productos configurables con presentaciones. '
+          'Configúralos en Inventario → Productos.',
     );
     return;
   }
 
-  await Get.dialog(_AddDebtLineDialog(onLineAdded: onLineAdded));
+  if (products.length == 1) {
+    openAddDebtLineSheet(product: products.first, onLineAdded: onLineAdded);
+    return;
+  }
+
+  await Get.bottomSheet<void>(
+    _PickDebtProductSheet(
+      products: products,
+      onProduct: (product) {
+        Get.back<void>();
+        openAddDebtLineSheet(product: product, onLineAdded: onLineAdded);
+      },
+    ),
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    enableDrag: true,
+  );
 }
 
 /// Diálogo para agregar línea al borrador de [CreateDebtController].
@@ -27,205 +47,129 @@ Future<void> showCreateDebtAddLineDialog() {
   return showAddDebtLineDialog(onLineAdded: CreateDebtController.to.addLine);
 }
 
-class _AddDebtLineDialog extends StatefulWidget {
-  const _AddDebtLineDialog({required this.onLineAdded});
+class _PickDebtProductSheet extends StatefulWidget {
+  const _PickDebtProductSheet({
+    required this.products,
+    required this.onProduct,
+  });
 
-  final void Function(CreateDebtLineInput line) onLineAdded;
+  final List<ProductModel> products;
+  final void Function(ProductModel product) onProduct;
 
   @override
-  State<_AddDebtLineDialog> createState() => _AddDebtLineDialogState();
+  State<_PickDebtProductSheet> createState() => _PickDebtProductSheetState();
 }
 
-class _AddDebtLineDialogState extends State<_AddDebtLineDialog> {
-  final inventoryController = InventoryController.to;
-
-  late final TextEditingController _productSearchC;
-  late final FocusNode _productFocus;
-  final qtyC = TextEditingController(text: '1');
-  final priceC = TextEditingController();
-
-  late ProductModel _chosen;
-  UnitType _unit = UnitType.box;
-  Temperature _temperature = Temperature.cold;
-
-  @override
-  void initState() {
-    super.initState();
-    _chosen = inventoryController.products.first;
-    _productFocus = FocusNode();
-    _productSearchC = TextEditingController(text: _chosen.name);
-    _syncSuggestedPriceFromCatalog();
-  }
+class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
+  final _searchC = TextEditingController();
+  String _query = '';
 
   @override
   void dispose() {
-    _productSearchC.dispose();
-    _productFocus.dispose();
-    qtyC.dispose();
-    priceC.dispose();
+    _searchC.dispose();
     super.dispose();
   }
 
-  void _syncSuggestedPriceFromCatalog() {
-    final esFria = _temperature == Temperature.cold;
-    final v = _chosen.getPrice(_unit, esFria);
-    if (v > 0) {
-      priceC.text = v.toString();
-    }
-  }
-
-  ProductModel? _resolveProductForSave() {
-    final typed = foldSpanishSearch(_productSearchC.text);
-    if (typed.isEmpty) return null;
-    ProductModel? exact;
-    for (final p in inventoryController.products) {
-      if (foldSpanishSearch(p.name) == typed) {
-        if (exact != null && exact.id != p.id) {
-          return null;
-        }
-        exact = p;
-      }
-    }
-    return exact;
-  }
-
-  void _addLine() {
-    final q = int.tryParse(qtyC.text) ?? 0;
-    final price = extractNumbersOnly(priceC.text) ?? 0;
-    if (q <= 0) {
-      CustomSnackbar.showFailure(
-        const ValidationFailure('La cantidad debe ser mayor a cero.'),
-      );
-      return;
-    }
-    if (price <= 0) {
-      CustomSnackbar.showFailure(
-        const ValidationFailure('El precio debe ser mayor a cero.'),
-      );
-      return;
-    }
-
-    final resolved = _resolveProductForSave();
-    if (resolved == null) {
-      CustomSnackbar.showFailure(
-        const ValidationFailure(
-          'Busca y elige un producto de la lista (o escribe el nombre exacto).',
-        ),
-      );
-      return;
-    }
-
-    widget.onLineAdded(
-      CreateDebtLineInput(
-        product: resolved,
-        unitType: _unit,
-        temperature: _temperature,
-        quantity: q,
-        unitPriceCop: price,
-      ),
-    );
-
-    Get.back();
+  List<ProductModel> get _filtered {
+    final q = foldSpanishSearch(_query);
+    if (q.isEmpty) return widget.products;
+    return widget.products
+        .where((p) => foldSpanishSearch(p.name).contains(q))
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final maxH = MediaQuery.sizeOf(context).height * 0.55;
+    final filtered = _filtered;
 
-    /// No usar [LayoutBuilder] dentro del contenido de [AlertDialog]: el diálogo pide
-    /// dimensiones intrínsecas y [LayoutBuilder] no puede participar en ese cálculo.
-    final unitDd = CustomDropdownHideUnderline<UnitType>(
-      label: 'Presentación',
-      initialValue: _unit,
-      items: UnitType.values
-          .map(
-            (u) => DropdownMenuItem<UnitType>(value: u, child: Text(u.label)),
-          )
-          .toList(),
-      onChanged: (v) {
-        if (v != null) {
-          setState(() {
-            _unit = v;
-            _syncSuggestedPriceFromCatalog();
-          });
-        }
-      },
-    );
-    final tempDd = CustomDropdownHideUnderline<Temperature>(
-      label: 'Temperatura',
-      initialValue: _temperature,
-      items: Temperature.values
-          .map(
-            (t) =>
-                DropdownMenuItem<Temperature>(value: t, child: Text(t.label)),
-          )
-          .toList(),
-      onChanged: (v) {
-        if (v != null) {
-          setState(() {
-            _temperature = v;
-            _syncSuggestedPriceFromCatalog();
-          });
-        }
-      },
-    );
-    final sideBySide = MediaQuery.sizeOf(context).width >= 480;
-
-    return CustomAlertDialog(
-      title: 'Agregar producto',
-      content: SingleChildScrollView(
-        child: Column(
-          spacing: 14,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Busca por nombre; puedes tocar una sugerencia o escribir el nombre completo.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(16),
+              bottom: Radius.circular(16),
+            ),
+            child: ColoredBox(
+              color: AppDesignColors.surface,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SheetDragHandle(color: AppDesignColors.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Elegir producto',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Get.back<void>(),
+                          icon: Icon(Icons.close, color: AppDesignColors.onSurface),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: CustomTextField(
+                      controller: _searchC,
+                      labelText: 'Buscar por nombre',
+                      onChanged: (v) => setState(() => _query = v),
+                      validator: (_) => null,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(
+                            child: Text(
+                              'Sin coincidencias',
+                              style: TextStyle(color: Colors.grey.shade600),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                            itemCount: filtered.length,
+                            itemBuilder: (context, index) {
+                              final p = filtered[index];
+                              return ListTile(
+                                title: Text(
+                                  p.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  debtProductStockLabel(p),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                onTap: () => widget.onProduct(p),
+                              );
+                            },
+                          ),
+                  ),
+                ],
               ),
             ),
-            ProductAutocompleteField(
-              textEditingController: _productSearchC,
-              focusNode: _productFocus,
-              products: inventoryController.products,
-              onSelected: (ProductModel selection) {
-                setState(() {
-                  _chosen = selection;
-                  _syncSuggestedPriceFromCatalog();
-                });
-              },
-            ),
-            sideBySide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: unitDd),
-                      const SizedBox(width: 12),
-                      Expanded(child: tempDd),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [unitDd, tempDd],
-                  ),
-            CustomTextField(
-              controller: qtyC,
-              label: 'Cantidad',
-              isNumber: true,
-            ),
-            PriceInputField(
-              padding: EdgeInsets.zero,
-              labelText: 'Precio pactado (COP)',
-              controller: priceC,
-              showCurrencyPrefix: false,
-            ),
-          ],
+          ),
         ),
       ),
-      onSave: _addLine,
     );
   }
 }

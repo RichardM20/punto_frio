@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 import '../../../../data/models/general/temperature.dart' show Temperature;
 
@@ -14,9 +15,6 @@ class TemperatureBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       physics: const BouncingScrollPhysics(),
@@ -27,16 +25,16 @@ class TemperatureBody extends StatelessWidget {
             Expanded(
               child: _TemperatureOptionCard(
                 selected: temperature == Temperature.cold,
-                selectedBg: cs.primary,
-                selectedOnColor: cs.onPrimary,
+                selectedBg: AppDesignColors.primary,
+                selectedOnColor: AppDesignColors.onPrimary,
                 unselectedBg: const Color(0xFFF4F5F7),
                 title: Temperature.cold.label,
                 subtitle: 'Ideal para beber',
                 icon: Icons.ac_unit_rounded,
                 iconCircleSelected: Colors.white24,
                 iconCircleUnselected: Colors.grey.shade200,
-                iconColorSelected: cs.onPrimary,
-                iconColorUnselected: cs.primary,
+                iconColorSelected: AppDesignColors.onPrimary,
+                iconColorUnselected: AppDesignColors.primary,
                 onTap: () => onTemperatureSelected(Temperature.cold),
               ),
             ),
@@ -44,15 +42,15 @@ class TemperatureBody extends StatelessWidget {
             Expanded(
               child: _TemperatureOptionCard(
                 selected: temperature == Temperature.ambient,
-                selectedBg: cs.primary,
-                selectedOnColor: cs.onPrimary,
+                selectedBg: AppDesignColors.primary,
+                selectedOnColor: AppDesignColors.onPrimary,
                 unselectedBg: const Color(0xFFF4F5F7),
                 title: 'Al clima',
                 subtitle: 'Sin refrigerar',
                 icon: Icons.wb_sunny_rounded,
                 iconCircleSelected: Colors.white24,
                 iconCircleUnselected: Colors.grey.shade200,
-                iconColorSelected: cs.onPrimary,
+                iconColorSelected: AppDesignColors.onPrimary,
                 iconColorUnselected: Colors.orange.shade700,
                 onTap: () => onTemperatureSelected(Temperature.ambient),
               ),

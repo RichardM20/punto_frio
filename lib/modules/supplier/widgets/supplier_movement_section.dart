@@ -20,19 +20,19 @@ class SupplierMovementSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+            border: Border.all(color: AppDesignColors.outlineVariant.withValues(alpha: 0.5)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             child: Row(
               children: [
-                Icon(Icons.inbox_outlined, color: cs.outline, size: 28),
+                Icon(Icons.inbox_outlined, color: AppDesignColors.outline, size: 28),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Sin registros para este periodo.',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: cs.onSurfaceVariant,
+                      color: AppDesignColors.onSurfaceVariant,
                     ),
                   ),
                 ),

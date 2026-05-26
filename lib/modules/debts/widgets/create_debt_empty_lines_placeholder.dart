@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Estado vacío cuando aún no hay líneas en el borrador de fiado.
 class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
@@ -15,7 +16,7 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         painter: _DashedRoundedRectPainter(
-          color: cs.outlineVariant,
+          color: AppDesignColors.outlineVariant,
           borderRadius: 12,
         ),
         child: Padding(
@@ -33,7 +34,7 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
                 child: Icon(
                   Icons.inventory_2_outlined,
                   size: 40,
-                  color: cs.outlineVariant,
+                  color: AppDesignColors.outlineVariant,
                 ),
               ),
               const SizedBox(height: 16),
@@ -48,7 +49,7 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
               Text(
                 'Agrega los productos o servicios que el cliente llevará a crédito.',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
+                  color: AppDesignColors.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

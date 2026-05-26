@@ -10,7 +10,15 @@ abstract class Routes {
   static const REGISTER = '/register';
   static const HOME = '/home';
   static const INVENTORYPAGE = '/inventory_page';
-  static const PRODUCTFORMPAGE = '/product_form_page';
+
+  /// Alta producto configurable (Fase 1).
+  static const CONFIGURE_PRODUCT = '/configure_product';
+
+  /// Edición; parámetro [productId].
+  static const CONFIGURE_PRODUCT_EDIT = '/configure_product/:productId';
+
+  static String configureProductEditPath(String productId) =>
+      '/configure_product/$productId';
   static const BALANCE_TRANSFER = '/balance_transfer';
   static const BALANCE_TRANSFER_HISTORY = '/balance_transfer_history';
   static const ACCOUNT_BALANCE_CREDIT = '/account_balance_credit';
@@ -35,6 +43,12 @@ abstract class Routes {
 
   /// Resumen operativo «Semana a semana».
   static const WEEK_SUMMARY = '/week_summary';
+
+  /// Detalle de una venta del historial; recibe [SaleModel] como argumento.
+  static const SALE_DETAIL = '/sale_detail';
+
+  /// Detalle de una compra del historial; recibe [PurchaseModel] como argumento.
+  static const PURCHASE_DETAIL = '/purchase_detail';
 
   /// Historial retiros / reinversiones ganancia dueño.
   static const OWNER_PROFIT_DISPOSITION_HISTORY =
@@ -68,7 +82,18 @@ abstract class AppPages {
     ),
 
     GetPage(name: Routes.INVENTORYPAGE, page: () => InventoryPage()),
-    GetPage(name: Routes.PRODUCTFORMPAGE, page: () => ProductFormPage()),
+    GetPage(
+      name: Routes.CONFIGURE_PRODUCT,
+      page: () => const CreateProductPage(),
+      binding: CreateProductBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.CONFIGURE_PRODUCT_EDIT,
+      page: () => const CreateProductPage(),
+      binding: CreateProductBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
     GetPage(
       name: Routes.BALANCE_TRANSFER,
       page: () => const BalanceTransferPage(),
@@ -136,6 +161,16 @@ abstract class AppPages {
         OperationalExpensesBinding(),
         RegisterOperationalExpenseBinding(),
       ],
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.SALE_DETAIL,
+      page: () => const SaleDetailPage(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.PURCHASE_DETAIL,
+      page: () => const PurchaseDetailPage(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(

@@ -5,7 +5,7 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 import '../controllers/purchase_controller.dart';
 
-/// Tendencia agregada de las 6 celdas de precios (vista previa).
+/// Tendencia agregada de precios de presentaciones (vista previa).
 enum _PricesTrendKind { up, down, mixed, same, notApplicable }
 
 class _PurchaseWeightedPreviewTrend {
@@ -14,19 +14,23 @@ class _PurchaseWeightedPreviewTrend {
   static ({int up, int down, int same}) _countPriceDeltas(
     PurchaseWeightedPreviewRow row,
   ) {
-    final next = row.newPricesByKey;
-    if (next == null) return (up: 0, down: 0, same: 0);
+    final newP = row.newPresentations;
+    if (newP == null) return (up: 0, down: 0, same: 0);
     var up = 0;
     var down = 0;
     var same = 0;
-    for (final pres in UnitType.values) {
-      for (final temp in Temperature.values) {
-        final key = '${pres.value}_${temp.value}';
-        final prev = row.previousPrices[key] ?? 0;
-        final neu = next[key] ?? 0;
-        if (neu > prev) {
+
+    final prevById = {
+      for (final p in row.previousPresentations) p.id: p,
+    };
+
+    for (final np in newP) {
+      final pp = prevById[np.id];
+      if (pp == null) continue;
+      for (final delta in _channelDeltas(pp, np, row.pricingUiMode)) {
+        if (delta > 0) {
           up++;
-        } else if (neu < prev) {
+        } else if (delta < 0) {
           down++;
         } else {
           same++;
@@ -34,6 +38,27 @@ class _PurchaseWeightedPreviewTrend {
       }
     }
     return (up: up, down: down, same: same);
+  }
+
+  /// Devuelve las diferencias de precio por canal activo para un par prev/new.
+  static List<int> _channelDeltas(
+    SalePresentationModel prev,
+    SalePresentationModel next,
+    ProductPricingUiMode mode,
+  ) {
+    switch (mode) {
+      case ProductPricingUiMode.single:
+        return [next.priceSingleCop - prev.priceSingleCop];
+      case ProductPricingUiMode.coldOnly:
+        return [next.priceColdCop - prev.priceColdCop];
+      case ProductPricingUiMode.ambientOnly:
+        return [next.priceAmbientCop - prev.priceAmbientCop];
+      case ProductPricingUiMode.dual:
+        return [
+          next.priceColdCop - prev.priceColdCop,
+          next.priceAmbientCop - prev.priceAmbientCop,
+        ];
+    }
   }
 
   static _PricesTrendKind pricesTrendKind(PurchaseWeightedPreviewRow row) {
@@ -51,13 +76,13 @@ class _PurchaseWeightedPreviewTrend {
     }
   }
 
-  /// Etiqueta corta para chip de **costo por caja**.
+  /// Etiqueta corta para chip de **costo**.
   static ({String label, Color fg, Color bg}) costChipStyle(
     PurchaseWeightedPreviewRow row,
   ) {
     if (row.retailEffect == PurchaseWeightedPreviewRetailEffect.noCostChange) {
       return (
-        label: 'Costo: sin cambio',
+        label: 'Costo igual',
         fg: Colors.grey.shade800,
         bg: Colors.grey.shade400,
       );
@@ -65,26 +90,26 @@ class _PurchaseWeightedPreviewTrend {
     final cmp = row.newCostPerBoxCOP.compareTo(row.previousCostPerBoxCOP);
     if (cmp > 0) {
       return (
-        label: 'Costo: sube',
+        label: 'Costo sube',
         fg: Colors.green.shade900,
-        bg: Colors.green.shade600,
+        bg: Colors.green.shade500,
       );
     }
     if (cmp < 0) {
       return (
-        label: 'Costo: baja',
+        label: 'Costo baja',
         fg: Colors.red.shade900,
-        bg: Colors.red.shade600,
+        bg: Colors.red.shade400,
       );
     }
     return (
-      label: 'Costo: igual',
+      label: 'Costo igual',
       fg: Colors.blueGrey.shade800,
       bg: Colors.blueGrey.shade400,
     );
   }
 
-  /// Etiqueta corta para chip de **precios de venta** (agregado 6 celdas o N/A).
+  /// Etiqueta corta para chip de **precios de venta** (agregado N celdas o N/A).
   static ({String label, Color fg, Color bg})? pricesChipStyle(
     PurchaseWeightedPreviewRow row,
   ) {
@@ -93,33 +118,33 @@ class _PurchaseWeightedPreviewTrend {
         return null;
       case PurchaseWeightedPreviewRetailEffect.costOnly:
         return (
-          label: 'Precios: sin cambio',
+          label: 'Precios sin cambio',
           fg: Colors.blueGrey.shade800,
-          bg: Colors.blueGrey.shade500,
+          bg: Colors.blueGrey.shade400,
         );
       case PurchaseWeightedPreviewRetailEffect.pricesRecalculated:
         switch (pricesTrendKind(row)) {
           case _PricesTrendKind.up:
             return (
-              label: 'Precios: suben',
+              label: 'Precios suben',
               fg: Colors.green.shade900,
-              bg: Colors.green.shade600,
+              bg: Colors.green.shade500,
             );
           case _PricesTrendKind.down:
             return (
-              label: 'Precios: bajan',
+              label: 'Precios bajan',
               fg: Colors.red.shade900,
-              bg: Colors.red.shade600,
+              bg: Colors.red.shade400,
             );
           case _PricesTrendKind.mixed:
             return (
-              label: 'Precios: suben y bajan',
+              label: 'Precios suben y bajan',
               fg: Colors.deepOrange.shade900,
-              bg: Colors.deepOrange.shade600,
+              bg: Colors.deepOrange.shade500,
             );
           case _PricesTrendKind.same:
             return (
-              label: 'Precios: igual',
+              label: 'Precios igual',
               fg: Colors.blueGrey.shade800,
               bg: Colors.blueGrey.shade400,
             );
@@ -194,14 +219,14 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
 
   final List<PurchaseWeightedPreviewRow> rows;
 
-  static String _effectLabel(PurchaseWeightedPreviewRetailEffect e) {
-    switch (e) {
+  static String _effectLabel(PurchaseWeightedPreviewRow row) {
+    switch (row.retailEffect) {
       case PurchaseWeightedPreviewRetailEffect.noCostChange:
-        return 'Sin cambio de costo por caja';
+        return 'Sin cambio de costo';
       case PurchaseWeightedPreviewRetailEffect.costOnly:
-        return 'Costo por caja se actualiza; precios de venta no';
+        return 'Costo se actualiza; precios de venta no';
       case PurchaseWeightedPreviewRetailEffect.pricesRecalculated:
-        return 'Costo y precios de venta se actualizarán';
+        return 'El costo y los precios de venta se actualizarán automáticamente.';
     }
   }
 
@@ -221,10 +246,10 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
         )
         .length;
     if (cost == 0) {
-      return 'Ningún cambio de costo por caja esperado con los datos actuales.';
+      return 'Ningún cambio de costo esperado con los datos actuales.';
     }
     if (prices == 0) {
-      return '$cost producto(s) con nuevo costo; precios de venta sin cambio (umbral o desactivado por producto).';
+      return '$cost producto(s) con nuevo costo · precios de venta sin cambio.';
     }
     return '$cost producto(s) con nuevo costo · $prices con precios recalculados.';
   }
@@ -232,7 +257,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
   static String _productSubtitle(PurchaseWeightedPreviewRow row) {
     switch (row.retailEffect) {
       case PurchaseWeightedPreviewRetailEffect.noCostChange:
-        return 'Sin cambio de costo por caja';
+        return 'Sin cambio de costo';
       case PurchaseWeightedPreviewRetailEffect.costOnly:
         return '${row.previousCostPerBoxCOP.toCOP} → ${row.newCostPerBoxCOP.toCOP} · precios sin cambio';
       case PurchaseWeightedPreviewRetailEffect.pricesRecalculated:
@@ -254,10 +279,10 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Colors.indigo.shade50,
+      color: AppDesignColors.primaryExtraLight,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.indigo.shade100),
+        side: BorderSide(color: AppDesignColors.primaryLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,7 +298,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                     Icon(
                       Icons.price_change_outlined,
                       size: 22,
-                      color: Colors.indigo.shade800,
+                      color: AppDesignColors.primary,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -284,7 +309,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                             'Costo y precios al confirmar',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: Colors.indigo.shade900,
+                              color: AppDesignColors.primaryDark,
                               fontSize: 15,
                             ),
                           ),
@@ -306,7 +331,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                 if (changed.isEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'No hay productos con cambio de costo por caja en esta compra.',
+                    'No hay productos con cambio de costo en esta compra.',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey.shade700,
@@ -317,7 +342,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     'Por producto: activa o desactiva si los precios de venta siguen el nuevo '
-                    'costo (solo si el cambio de costo por caja es al menos '
+                    'costo (solo si el cambio de costo es al menos '
                     '${kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices.toCOP}).',
                     style: TextStyle(
                       fontSize: 11,
@@ -331,7 +356,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.indigo.shade900,
+                      color: AppDesignColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -344,7 +369,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
               (r) => Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(color: Colors.indigo.shade100),
+                  side: BorderSide(color: AppDesignColors.primaryLight),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -386,7 +411,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: Colors.indigo.shade800,
+                                          color: AppDesignColors.primary,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -396,7 +421,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                                 ),
                                 Icon(
                                   Icons.chevron_right,
-                                  color: Colors.indigo.shade400,
+                                  color: AppDesignColors.primaryLight,
                                 ),
                               ],
                             ),
@@ -432,9 +457,12 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
           ],
           if (unchangedCount > 0) ...[
             const SizedBox(height: 8),
-            Text(
-              '$unchangedCount producto(s) en el carrito sin cambio de costo por caja.',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                '$unchangedCount producto(s) en el carrito sin cambio de costo.',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+              ),
             ),
           ],
         ],
@@ -452,7 +480,8 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
   final showsPriceTable =
       row.retailEffect ==
           PurchaseWeightedPreviewRetailEffect.pricesRecalculated &&
-      row.newPricesByKey != null;
+      row.newPresentations != null &&
+      row.newPresentations!.isNotEmpty;
 
   return showDialog<void>(
     context: context,
@@ -461,7 +490,7 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
 
       Widget header() {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 4, 8),
+          padding: const EdgeInsets.fromLTRB(20, 16, 8, 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -473,18 +502,18 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
                     Text(
                       row.productName,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.indigo.shade900,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _PurchasePreviewTrendTags(row: row),
                   ],
                 ),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Icons.close, size: 22),
                 onPressed: () => Navigator.of(ctx).pop(),
                 tooltip: 'Cerrar',
               ),
@@ -493,28 +522,28 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
         );
       }
 
-      final body = _PurchaseWeightedPreviewProductDetailBody(
-        row: row,
-        showTrendTagsInBody: showsPriceTable,
-      );
+      final body = _PurchaseWeightedPreviewProductDetailBody(row: row);
 
       return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
         clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 440,
-            maxHeight: showsPriceTable ? 620 : maxH,
+            maxHeight: showsPriceTable ? maxH * 0.85 : maxH,
           ),
           child: showsPriceTable
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     header(),
-                    Divider(height: 1, color: Colors.grey.shade300),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                         child: body,
                       ),
                     ),
@@ -525,9 +554,9 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     header(),
-                    Divider(height: 1, color: Colors.grey.shade300),
+                    const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       child: body,
                     ),
                   ],
@@ -539,16 +568,9 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
 }
 
 class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
-  const _PurchaseWeightedPreviewProductDetailBody({
-    required this.row,
-    this.showTrendTagsInBody = true,
-  });
+  const _PurchaseWeightedPreviewProductDetailBody({required this.row});
 
   final PurchaseWeightedPreviewRow row;
-
-  /// En el modal, las etiquetas van en el encabezado si no hay tabla; si hay tabla,
-  /// se repiten en el cuerpo para quien hace scroll.
-  final bool showTrendTagsInBody;
 
   static Color _deltaColor(int previous, int next) {
     if (next > previous) return Colors.green.shade800;
@@ -557,9 +579,16 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
   }
 
   static IconData _deltaIcon(int previous, int next) {
-    if (next > previous) return Icons.trending_up;
-    if (next < previous) return Icons.trending_down;
+    if (next > previous) return Icons.north_east;
+    if (next < previous) return Icons.south_west;
     return Icons.horizontal_rule;
+  }
+
+  static String _percentChange(int previous, int next) {
+    if (previous <= 0) return '';
+    final pct = ((next - previous) / previous * 100);
+    final sign = pct >= 0 ? '+' : '';
+    return '$sign${pct.toStringAsFixed(1)}%';
   }
 
   @override
@@ -567,222 +596,416 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
     final theme = Theme.of(context);
     final hasCostChange =
         row.retailEffect != PurchaseWeightedPreviewRetailEffect.noCostChange;
+    final suffix = row.stockUnitSuffix;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Stock actual: ${row.stockUnitsBefore} u. · Ingresan en esta compra: ${row.purchaseTotalUnits} u.',
-          style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
-        ),
-        if (showTrendTagsInBody) ...[
-          const SizedBox(height: 10),
-          _PurchasePreviewTrendTags(row: row),
-          const SizedBox(height: 12),
-        ] else
-          const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              _deltaIcon(row.previousCostPerBoxCOP, row.newCostPerBoxCOP),
-              size: 22,
-              color: hasCostChange
-                  ? _deltaColor(row.previousCostPerBoxCOP, row.newCostPerBoxCOP)
-                  : Colors.grey.shade600,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                hasCostChange
-                    ? 'Costo por caja: ${row.previousCostPerBoxCOP.toCOP} → ${row.newCostPerBoxCOP.toCOP}'
-                    : 'Costo por caja: ${row.previousCostPerBoxCOP.toCOP} (sin cambio)',
+        // --- Stock info row ---
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.inventory_2_outlined,
+                  size: 18, color: Colors.grey.shade700),
+              const SizedBox(width: 8),
+              Text(
+                'Stock actual: ${row.stockUnitsBefore} $suffix',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: hasCostChange
-                      ? _deltaColor(
-                          row.previousCostPerBoxCOP,
-                          row.newCostPerBoxCOP,
-                        )
-                      : Colors.indigo.shade900,
+                  fontSize: 13,
+                  color: Colors.grey.shade800,
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Text(
-          PurchaseWeightedPreviewSection._effectLabel(row.retailEffect),
-          style: TextStyle(
-            fontSize: 13,
-            color:
-                row.retailEffect ==
-                    PurchaseWeightedPreviewRetailEffect.pricesRecalculated
-                ? Colors.green.shade800
-                : Colors.grey.shade800,
-            fontWeight: FontWeight.w600,
+              const Spacer(),
+              Text(
+                '+ ${row.purchaseTotalUnits} $suffix entrantes',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppDesignColors.primary,
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 16),
+
+        // --- Cost change card ---
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'CAMBIO DE COSTO',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppDesignColors.primaryLight),
+                      color: AppDesignColors.primaryExtraLight,
+                    ),
+                    child: Text(
+                      row.costReferenceLabel,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppDesignColors.primary,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (hasCostChange) ...[
+                Text(
+                  row.previousCostPerBoxCOP.toCOP,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade500,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      row.newCostPerBoxCOP.toCOP,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1A1A2E),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      _deltaIcon(
+                        row.previousCostPerBoxCOP,
+                        row.newCostPerBoxCOP,
+                      ),
+                      size: 20,
+                      color: _deltaColor(
+                        row.previousCostPerBoxCOP,
+                        row.newCostPerBoxCOP,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _percentChange(
+                        row.previousCostPerBoxCOP,
+                        row.newCostPerBoxCOP,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: _deltaColor(
+                          row.previousCostPerBoxCOP,
+                          row.newCostPerBoxCOP,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ] else
+                Text(
+                  '${row.previousCostPerBoxCOP.toCOP} (sin cambio)',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+              const SizedBox(height: 10),
+              Text(
+                PurchaseWeightedPreviewSection._effectLabel(row),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontStyle: row.retailEffect ==
+                          PurchaseWeightedPreviewRetailEffect.pricesRecalculated
+                      ? FontStyle.italic
+                      : FontStyle.normal,
+                  color: row.retailEffect ==
+                          PurchaseWeightedPreviewRetailEffect.pricesRecalculated
+                      ? AppDesignColors.primary
+                      : Colors.grey.shade700,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // --- Price table ---
         if (row.retailEffect ==
                 PurchaseWeightedPreviewRetailEffect.pricesRecalculated &&
-            row.newPricesByKey != null) ...[
-          const SizedBox(height: 16),
+            row.newPresentations != null &&
+            row.newPresentations!.isNotEmpty) ...[
+          const SizedBox(height: 20),
           const Divider(height: 1),
-          const SizedBox(height: 14),
-          Text(
-            'Precios de venta sugeridos',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: Colors.grey.shade900,
-            ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(
+                'Precios de venta sugeridos',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: Colors.grey.shade900,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'NUEVOS VS ACTUALES',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                  color: Colors.grey.shade500,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _suggestedPricesTable(row, theme),
-          const SizedBox(height: 8),
-          Text(
-            '«Actual» = precio guardado hoy. «Nuevo» = sugerido al confirmar esta compra.',
-            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-          ),
         ],
       ],
     );
   }
 
-  static const EdgeInsets _tableCellPadding = EdgeInsets.symmetric(
-    horizontal: 10,
-    vertical: 10,
-  );
-
   static Widget _suggestedPricesTable(
     PurchaseWeightedPreviewRow row,
     ThemeData theme,
   ) {
-    final next = row.newPricesByKey!;
-    final borderColor = Colors.grey.shade300;
-    final headerStyle = theme.textTheme.labelMedium?.copyWith(
+    final newP = row.newPresentations!;
+    final prevById = {
+      for (final p in row.previousPresentations) p.id: p,
+    };
+    final mode = row.pricingUiMode;
+    final isDual = mode == ProductPricingUiMode.dual;
+    final channels = _activeChannels(mode);
+
+    final headerStyle = TextStyle(
+      fontSize: 10,
       fontWeight: FontWeight.w700,
-      color: Colors.grey.shade800,
-      fontSize: 11,
+      letterSpacing: 0.4,
+      color: Colors.grey.shade500,
     );
-    final tableRows = <TableRow>[
-      TableRow(
-        decoration: BoxDecoration(color: Colors.grey.shade100),
-        children: [
-          _tableHeaderCell('Presentación', headerStyle),
-          _tableHeaderCell('Actual', headerStyle),
-          _tableHeaderCell('Nuevo', headerStyle),
-        ],
-      ),
-    ];
 
-    var i = 0;
-    for (final pres in UnitType.values) {
-      for (final temp in Temperature.values) {
-        final key = '${pres.value}_${temp.value}';
-        final prev = row.previousPrices[key] ?? 0;
-        final neu = next[key] ?? 0;
-        final stripe = i.isOdd ? Colors.grey.shade50 : Colors.white;
-        tableRows.add(
-          TableRow(
-            decoration: BoxDecoration(color: stripe),
+    return Column(
+      children: [
+        // Header row
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
             children: [
-              _presentationCell(pres, temp),
-              _currentPriceCell(prev),
-              _newPriceCell(prev, neu),
-            ],
-          ),
-        );
-        i++;
-      }
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Table(
-        border: TableBorder(
-          top: BorderSide(color: borderColor),
-          bottom: BorderSide(color: borderColor),
-          left: BorderSide(color: borderColor),
-          right: BorderSide(color: borderColor),
-          horizontalInside: BorderSide(color: borderColor),
-          verticalInside: BorderSide(color: borderColor),
-        ),
-        columnWidths: const {
-          0: FlexColumnWidth(2.4),
-          1: FlexColumnWidth(1.5),
-          2: FlexColumnWidth(1.7),
-        },
-        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-        children: tableRows,
-      ),
-    );
-  }
-
-  static Widget _tableHeaderCell(String text, TextStyle? style) {
-    return Padding(
-      padding: _tableCellPadding,
-      child: Text(text, style: style),
-    );
-  }
-
-  static Widget _presentationCell(UnitType pres, Temperature temp) {
-    return Padding(
-      padding: _tableCellPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            pres.label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            temp.label,
-            style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static Widget _currentPriceCell(int prev) {
-    return Padding(
-      padding: _tableCellPadding,
-      child: Text(
-        prev.toCOP,
-        textAlign: TextAlign.right,
-        style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
-      ),
-    );
-  }
-
-  static Widget _newPriceCell(int prev, int neu) {
-    final color = _deltaColor(prev, neu);
-    return Padding(
-      padding: _tableCellPadding,
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(_deltaIcon(prev, neu), size: 16, color: color),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                neu.toCOP,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: color,
+              Expanded(
+                flex: 3,
+                child: Text(
+                  isDual ? 'PRESENTACIÓN / CANAL' : 'PRESENTACIÓN',
+                  style: headerStyle,
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'ACTUAL',
+                  style: headerStyle,
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'NUEVO',
+                  style: headerStyle,
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Divider(height: 1, color: Colors.grey.shade300),
+        // Data rows
+        ...newP.expand((np) {
+          final pp = prevById[np.id];
+          return channels.asMap().entries.map((entry) {
+            final ci = entry.key;
+            final ch = entry.value;
+            final prev = pp != null ? _priceForChannel(pp, ch) : 0;
+            final neu = _priceForChannel(np, ch);
+            return _PriceTableRow(
+              presentationName: np.name,
+              channelLabel: isDual ? ch.label : null,
+              showName: !isDual || ci == 0,
+              previousPrice: prev,
+              newPrice: neu,
+            );
+          });
+        }),
+      ],
+    );
+  }
+
+  static List<_PriceChannel> _activeChannels(ProductPricingUiMode mode) {
+    switch (mode) {
+      case ProductPricingUiMode.single:
+        return [_PriceChannel.single];
+      case ProductPricingUiMode.coldOnly:
+        return [_PriceChannel.cold];
+      case ProductPricingUiMode.ambientOnly:
+        return [_PriceChannel.ambient];
+      case ProductPricingUiMode.dual:
+        return [_PriceChannel.cold, _PriceChannel.ambient];
+    }
+  }
+
+  static int _priceForChannel(SalePresentationModel p, _PriceChannel ch) {
+    switch (ch) {
+      case _PriceChannel.single:
+        return p.priceSingleCop;
+      case _PriceChannel.cold:
+        return p.priceColdCop;
+      case _PriceChannel.ambient:
+        return p.priceAmbientCop;
+    }
+  }
+}
+
+class _PriceTableRow extends StatelessWidget {
+  const _PriceTableRow({
+    required this.presentationName,
+    this.channelLabel,
+    required this.showName,
+    required this.previousPrice,
+    required this.newPrice,
+  });
+
+  final String presentationName;
+  final String? channelLabel;
+  final bool showName;
+  final int previousPrice;
+  final int newPrice;
+
+  @override
+  Widget build(BuildContext context) {
+    final deltaColor = _PurchaseWeightedPreviewProductDetailBody._deltaColor(
+      previousPrice,
+      newPrice,
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey.shade200),
         ),
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showName)
+                  Text(
+                    presentationName,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                if (channelLabel != null)
+                  Text(
+                    channelLabel!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              previousPrice.toCOP,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(
+                  _PurchaseWeightedPreviewProductDetailBody._deltaIcon(
+                    previousPrice,
+                    newPrice,
+                  ),
+                  size: 14,
+                  color: deltaColor,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    newPrice.toCOP,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: deltaColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
+  }
+}
+
+enum _PriceChannel { single, cold, ambient }
+
+extension on _PriceChannel {
+  String get label {
+    switch (this) {
+      case _PriceChannel.single:
+        return 'Precio';
+      case _PriceChannel.cold:
+        return 'Fría';
+      case _PriceChannel.ambient:
+        return 'Caliente';
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_autocomplete_options.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
@@ -126,14 +127,14 @@ class _ProductAutocompleteFieldState extends State<ProductAutocompleteField> {
                 hintText: widget.hintText,
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: cs.primary,
+                  color: AppDesignColors.primary,
                 ),
                 suffixIcon: fieldController.text.isNotEmpty
                     ? IconButton(
                         tooltip: 'Limpiar',
                         icon: Icon(
                           Icons.clear_rounded,
-                          color: cs.onSurfaceVariant,
+                          color: AppDesignColors.onSurfaceVariant,
                         ),
                         onPressed: () {
                           fieldController.clear();
@@ -145,7 +146,7 @@ class _ProductAutocompleteFieldState extends State<ProductAutocompleteField> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 filled: true,
-                fillColor: cs.surfaceContainerHighest.withValues(
+                fillColor: AppDesignColors.outlineVariant.withValues(
                   alpha: 0.35,
                 ),
               ),
@@ -180,7 +181,7 @@ class _ProductAutocompleteFieldState extends State<ProductAutocompleteField> {
                       itemCount: opts.length,
                       separatorBuilder: (_, unusedIndex) => Divider(
                         height: 1,
-                        color: cs.outlineVariant.withValues(alpha: 0.5),
+                        color: AppDesignColors.outlineVariant.withValues(alpha: 0.5),
                       ),
                       itemBuilder: (context, index) {
                         final p = opts[index];
@@ -215,7 +216,7 @@ class _ProductAutocompleteFieldState extends State<ProductAutocompleteField> {
                               : Text(
                                   sub,
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: cs.onSurfaceVariant,
+                                    color: AppDesignColors.onSurfaceVariant,
                                   ),
                                 ),
                           onTap: () => onSelected(p),

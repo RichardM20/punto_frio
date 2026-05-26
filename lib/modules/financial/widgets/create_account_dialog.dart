@@ -73,7 +73,6 @@ class _CreateAccountDialogContentState
             onChanged: (v) => setState(() => type = v ?? AccountType.cash),
           ),
           PriceInputField(
-            padding: EdgeInsets.zero,
             controller: balanceCtrl,
             labelText: 'Saldo inicial (COP)',
             validator: (_) => null,

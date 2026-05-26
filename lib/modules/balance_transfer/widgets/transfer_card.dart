@@ -26,7 +26,7 @@ class TransferCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.swap_horiz, color: Colors.indigo.shade700),
+                Icon(Icons.swap_horiz, color: AppDesignColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

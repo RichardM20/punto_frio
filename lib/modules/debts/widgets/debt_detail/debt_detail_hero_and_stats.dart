@@ -11,13 +11,12 @@ class DebtDetailHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final onHero = cs.onPrimary;
+    final onHero = AppDesignColors.onPrimary;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: ColoredBox(
-        color: cs.primary,
+        color: AppDesignColors.primary,
         child: Stack(
           children: [
             Positioned(
@@ -129,10 +128,10 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
         Expanded(
           child: _BentoStatCard(
             icon: Icons.shopping_bag_outlined,
-            iconBackground: const Color(0xFFDBE1FF),
-            iconColor: const Color(0xFF00174C),
+            iconBackground: AppDesignColors.primarySurface,
+            iconColor: AppDesignColors.primaryDark,
             badgeLabel: '$lineCount ${lineCount == 1 ? 'ítem' : 'ítems'}',
-            badgeColor: cs.primary,
+            badgeColor: AppDesignColors.primary,
             caption: 'Total fiado',
             amount: debt.totalAmountCop.toCOP,
           ),
@@ -144,7 +143,7 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
             iconBackground: cs.errorContainer,
             iconColor: cs.onErrorContainer,
             badgeLabel: '$paymentCount ${paymentCount == 1 ? 'pago' : 'pagos'}',
-            badgeColor: cs.error,
+            badgeColor: AppDesignColors.error,
             caption: 'Total abonos',
             amount: debt.paidAmountCop.toCOP,
           ),
@@ -222,7 +221,7 @@ class _BentoStatCard extends StatelessWidget {
             Text(
               caption,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 4),
@@ -230,7 +229,7 @@ class _BentoStatCard extends StatelessWidget {
               amount,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: cs.onSurface,
+                color: AppDesignColors.onSurface,
               ),
             ),
           ],

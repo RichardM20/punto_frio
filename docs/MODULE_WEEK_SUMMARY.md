@@ -13,7 +13,7 @@ Una pantalla que, con el **mismo tipo de filtro de periodo** que historial de ve
 - ingresos por ventas en el periodo;
 - obligaciones y cartera (snapshot donde aplica);
 - rentabilidad aproximada (CMV con costo **vigente** del catálogo, márgenes, gastos operativos del periodo);
-- **reparto sugerido** ~40 % reinversión / ~60 % ganancia neta del dueño sobre el margen neto repartible;
+- **reparto sugerido** **75 %** reinversión / **25 %** ganancia neta del dueño sobre el margen neto repartible (constantes en `week_summary_math.dart`: `kWeekSummaryReinversionSharePercent`, `kWeekSummaryOwnerSharePercent`);
 - acciones **Recaudar** y **Reinvertir** cuando el filtro es **mes completo**, más **historial** de retiros y decisiones.
 
 No sustituye contabilidad ni asesoría fiscal; los textos de la UI lo recalcan.
@@ -51,7 +51,7 @@ Orden aproximado de bloques (copys en español en widgets):
 3. **Cuándo / cuánto me deben** — snapshot: fiados abiertos con saldo; **total = suma de todos** los saldos; en pantalla hasta **3** filas **más antiguas primero**; si hay más, hoja con lista completa y acceso **Ver deudores** → `Routes.DEBTS`.
 4. **Cuánto dinero tengo** — snapshot: suma de saldos en cuentas activas.
 5. Bloque **Rentabilidad del periodo** — CMV (costo según **producto actual**), margen bruto, gastos operativos del rango, margen neto.
-6. Bloque **Reparto sugerido** — ~40 % inversión sugerida, ~60 % ganancia del dueño sugerida (enteros + residuo; ver `week_summary_math`); disclaimers.
+6. Bloque **Reparto sugerido** — **75 %** inversión sugerida, **25 %** ganancia del dueño sugerida (enteros + residuo; ver `lib/data/services/week_summary/week_summary_math.dart`); disclaimers.
 7. Tarjeta **Disposición del dueño** (`WeekSummaryOwnerProfitDispositionCard`) — visible cuando el filtro es **Mes** y aplica la sección mensual: estado del mes (`OwnerProfitDispositionStatus`), **Recaudar**, **Reinvertir**, enlace a historial.
 
 ### Recaudar (`record_owner_profit_withdrawal_sheet`)
@@ -123,6 +123,19 @@ Nombres efectivos: `collectionNameOwnerProfitWithdrawals`, `collectionNameOwnerP
 | Barrel | `week_summary.dart` |
 
 Repositorio / servicios financieros: `lib/data/repositories/financial/financial_repository.dart`, `lib/data/services/financial/financial_firestore_service.dart`. Modelos: `lib/data/models/financial/owner_profit_*.dart`, `owner_profit_disposition_status.dart`, etc.
+
+---
+
+## Reparto sugerido (porcentajes vigentes)
+
+Definidos en **`lib/data/services/week_summary/week_summary_math.dart`**:
+
+| Constante | Valor | Uso |
+|-----------|-------|-----|
+| `kWeekSummaryOwnerSharePercent` | **25** | Ganancia neta dueño sugerida: `(base × 25) ~/ 100` |
+| `kWeekSummaryReinversionSharePercent` | **75** | Inversión sugerida: `base − ganancia_dueño` (el resto absorbe el residuo entero) |
+
+`base = max(0, margen_neto_cop)` del periodo filtrado. Función: `repartoSugeridoFromMargenNeto`. Al cambiar estos valores, actualizar también textos en `week_summary_body.dart`, tests en `test/week_summary_math_and_composer_test.dart` y esta documentación.
 
 ---
 

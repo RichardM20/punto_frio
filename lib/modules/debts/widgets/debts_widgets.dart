@@ -3,6 +3,7 @@ export 'debt_detail_section_empty.dart';
 export 'create_debt_debtor_block.dart';
 export 'create_debt_limit_reminder_card.dart';
 export 'create_debt_dialogs.dart';
+export 'add_debt_line_sheet.dart';
 export 'create_debt_draft_line_card.dart';
 export 'create_debt_empty_lines_placeholder.dart';
 export 'create_debt_lines_block.dart';

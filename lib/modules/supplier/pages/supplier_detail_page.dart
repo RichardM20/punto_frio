@@ -31,9 +31,6 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return Obx(() {
       final loading = controller.loading.value;
       final supplier = controller.supplier.value;
@@ -42,14 +39,14 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
       final movements = controller.periodMovements;
       return Scaffold(
         extendBody: true,
-        backgroundColor: const Color(0xFFF8F9FC),
+        backgroundColor: AppDesignColors.background,
         appBar: AppBar(
           title: const Text('Detalle de proveedor'),
           elevation: 0,
           centerTitle: true,
-          backgroundColor: cs.primary,
-          foregroundColor: cs.onPrimary,
-          iconTheme: IconThemeData(color: cs.onPrimary),
+          backgroundColor: AppDesignColors.primary,
+          foregroundColor: AppDesignColors.onPrimary,
+          iconTheme: const IconThemeData(color: AppDesignColors.onPrimary),
         ),
 
         body: LayoutBuilder(
@@ -107,7 +104,7 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
 
         bottomNavigationBar: (!loading && supplier != null)
             ? DecoratedBox(
-                decoration: BoxDecoration(color: cs.surface),
+                decoration: const BoxDecoration(color: AppDesignColors.surface),
                 child: SafeArea(
                   top: false,
                   child: Padding(
@@ -118,7 +115,7 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
                           child: OutlinedPrimaryButton(
                             label: 'Agregar deuda',
                             icon: Icons.receipt_long_outlined,
-                            color: cs.primary,
+                            color: AppDesignColors.primary,
                             onPressed: () => _openMovementSheet(
                               context,
                               SupplierMovementType.newDebt,
@@ -130,7 +127,7 @@ class SupplierDetailPage extends GetView<SupplierDetailController> {
                           child: PrimaryButton(
                             label: 'Registrar pago',
                             icon: Icons.payments_outlined,
-                            color: cs.primary,
+                            color: AppDesignColors.primary,
                             onPressed: () => _openMovementSheet(
                               context,
                               SupplierMovementType.payment,

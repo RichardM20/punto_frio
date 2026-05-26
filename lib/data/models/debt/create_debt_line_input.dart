@@ -4,53 +4,72 @@ import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart'
 import 'package:punto_frio_donde_angel/data/models/general/temperature.dart';
 
 /// Una línea de fiado antes de persistir en [collectionNameDebtLines].
+///
+/// Solo presentaciones de [ProductModel.salePresentations] (`unit_type`:
+/// `sale_presentation` en Firestore).
 class CreateDebtLineInput {
-  /// Define producto, presentación, cantidad y precio pactado por unidad de presentación (COP).
+  /// Define producto configurable, presentación, cantidad y precio pactado (COP).
   CreateDebtLineInput({
     required this.product,
-    required this.unitType,
     required this.temperature,
+    required this.salePresentationId,
+    required this.presentationDisplayName,
+    required this.presentationConversionFactor,
     required this.quantity,
     required this.unitPriceCop,
-  });
+  }) : unitType = UnitType.unit;
 
   final ProductModel product;
-  final UnitType unitType;
   final Temperature temperature;
+  final String salePresentationId;
+  final String presentationDisplayName;
+  final int presentationConversionFactor;
   final int quantity;
   final int unitPriceCop;
 
-  /// Unidades físicas a descontar de inventario.
-  int get unitsToDeduct => quantity * product.unitsPerPresentation(unitType);
+  /// Compatibilidad con agregadores que esperan [UnitType] en líneas configurables.
+  final UnitType unitType;
+
+  /// Unidades físicas a descontar de inventario (unidad base).
+  int get unitsToDeduct => toCartItemForStockValidation().unitsToDeduct;
 
   /// Subtotal pactado de la línea (COP).
-  int get lineTotalCop => unitPriceCop * quantity;
+  int get lineTotalCop => toCartItemForStockValidation().subtotal;
 
-  /// Ítem de carrito para [StockMovementService.validateItems] / agregación por producto.
-  ///
-  /// Clona [product] y fija en [prices] la clave `presentación_temperatura` con [unitPriceCop]
-  /// para que el subtotal del carrito coincida con el pactado en fiado.
+  /// Ítem de carrito para validación de stock y liquidación como venta.
   CartItemModel toCartItemForStockValidation() {
-    final priceKey = '${unitType.value}_${temperature.value}';
-    final prices = Map<String, int>.from(product.prices);
-    prices[priceKey] = unitPriceCop;
-    final adjusted = ProductModel(
-      id: product.id,
-      name: product.name,
-      stockUnits: product.stockUnits,
-      imageUrl: product.imageUrl,
-      minimumThreshold: product.minimumThreshold,
-      unitsPerBox: product.unitsPerBox,
-      costPerBoxCOP: product.costPerBoxCOP,
-      targetMarginPercentAmbient: product.targetMarginPercentAmbient,
-      targetMarginPercentCold: product.targetMarginPercentCold,
-      prices: prices,
-    );
     return CartItemModel(
-      product: adjusted,
-      unitType: unitType,
+      product: product,
+      unitType: UnitType.unit,
       temperature: temperature,
       quantity: quantity,
+      salePresentationId: salePresentationId,
+      presentationDisplayName: presentationDisplayName,
+      presentationConversionFactor: presentationConversionFactor,
+      unitPriceCop: unitPriceCop,
     );
   }
+}
+
+/// Mapa Firestore de una línea de deuda (configurable).
+Map<String, dynamic> createDebtLineFirestorePayload({
+  required String lineId,
+  required CreateDebtLineInput line,
+  required int sortOrder,
+}) {
+  return {
+    'id': lineId,
+    'product_id': line.product.id,
+    'product_name_snapshot': line.product.name,
+    'unit_type': 'sale_presentation',
+    'temperature': line.temperature.value,
+    'quantity': line.quantity,
+    'units_discounted': line.unitsToDeduct,
+    'unit_price_cop': line.unitPriceCop,
+    'line_total_cop': line.lineTotalCop,
+    'sort_order': sortOrder,
+    'sale_presentation_id': line.salePresentationId,
+    'presentation_name': line.presentationDisplayName,
+    'presentation_conversion_factor': line.presentationConversionFactor,
+  };
 }

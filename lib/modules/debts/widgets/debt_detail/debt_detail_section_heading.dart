@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Encabezado de sección con icono, título y acción opcional (p. ej. «Ver todo»).
 class DebtDetailSectionHeading extends StatelessWidget {
@@ -16,20 +17,19 @@ class DebtDetailSectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
       child: Row(
         children: [
-          Icon(icon, size: 22, color: cs.primary),
+          Icon(icon, size: 22, color: AppDesignColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               title,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: cs.onSurface,
+                color: AppDesignColors.onSurface,
               ),
             ),
           ),

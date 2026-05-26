@@ -4,8 +4,7 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 
 /// Subtítulo de fila: presentación, temperatura y referencia temporal de la deuda.
 String debtDetailLineSubtitle(DebtLineModel line, DateTime debtCreatedAt) {
-  return '${line.unitType.label} · ${line.temperature.label} · '
-      '${formatShortDateTime(debtCreatedAt)}';
+  return '${debtLineModelSubtitle(line)} · ${formatShortDateTime(debtCreatedAt)}';
 }
 
 /// Fila de producto fiado (miniatura + nombre + subtítulo + monto).
@@ -31,7 +30,7 @@ class DebtDetailProductLineTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        border: Border.all(color: AppDesignColors.borderSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -51,7 +50,7 @@ class DebtDetailProductLineTile extends StatelessWidget {
                 height: 48,
                 child: Icon(
                   Icons.inventory_2_outlined,
-                  color: cs.primary.withValues(alpha: 0.85),
+                  color: AppDesignColors.primary.withValues(alpha: 0.85),
                 ),
               ),
             ),
@@ -72,7 +71,7 @@ class DebtDetailProductLineTile extends StatelessWidget {
                 Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
+                    color: AppDesignColors.onSurfaceVariant,
                     height: 1.25,
                   ),
                 ),
@@ -84,7 +83,7 @@ class DebtDetailProductLineTile extends StatelessWidget {
             line.lineTotalCop.toCOP,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: cs.onSurface,
+              color: AppDesignColors.onSurface,
             ),
           ),
         ],

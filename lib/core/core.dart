@@ -10,3 +10,4 @@ export 'services/services.dart';
 export 'errors/errors.dart';
 export 'middleware/middleware.dart';
 export 'utils/utils.dart';
+export 'catalog/catalog.dart';

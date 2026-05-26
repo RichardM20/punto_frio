@@ -56,7 +56,7 @@ class RecordOwnerProfitWithdrawalSheet
                 'Mes: ${controller.calendarMonthKey} · Sugerido: '
                 '${controller.suggestedAmountCop.toCOP}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: AppDesignColors.onSurfaceVariant,
                 ),
               ),
               Obx(() {
@@ -64,7 +64,7 @@ class RecordOwnerProfitWithdrawalSheet
                 if (list.isEmpty) {
                   return Text(
                     'No hay cuentas activas. Crea una en Inventario.',
-                    style: TextStyle(color: theme.colorScheme.error),
+                    style: TextStyle(color: AppDesignColors.error),
                   );
                 }
                 return CustomDropdownHideUnderline<FinancialAccountModel>(

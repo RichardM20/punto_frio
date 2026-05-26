@@ -37,7 +37,7 @@ class OwnerProfitWithdrawalCard extends StatelessWidget {
                   record.amountCop.toCOP,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: theme.colorScheme.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               ],
@@ -45,7 +45,7 @@ class OwnerProfitWithdrawalCard extends StatelessWidget {
             Text(
               '${record.financialAccountName} · $stamp',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             Text(

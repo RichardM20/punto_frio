@@ -127,18 +127,14 @@ class DebtFirestoreService {
           final line = params.lines[i];
           final lineRef = debtRef.collection(collectionNameDebtLines).doc();
           lineIds.add(lineRef.id);
-          transaction.set(lineRef, {
-            'id': lineRef.id,
-            'product_id': line.product.id,
-            'product_name_snapshot': line.product.name,
-            'unit_type': line.unitType.value,
-            'temperature': line.temperature.value,
-            'quantity': line.quantity,
-            'units_discounted': line.unitsToDeduct,
-            'unit_price_cop': line.unitPriceCop,
-            'line_total_cop': line.lineTotalCop,
-            'sort_order': i,
-          });
+          transaction.set(
+            lineRef,
+            createDebtLineFirestorePayload(
+              lineId: lineRef.id,
+              line: line,
+              sortOrder: i,
+            ),
+          );
 
           final productRef = fs
               .collection(collectionNameProduct)
@@ -261,18 +257,14 @@ class DebtFirestoreService {
           final line = lines[i];
           final lineRef = debtRef.collection(collectionNameDebtLines).doc();
           newIds.add(lineRef.id);
-          transaction.set(lineRef, {
-            'id': lineRef.id,
-            'product_id': line.product.id,
-            'product_name_snapshot': line.product.name,
-            'unit_type': line.unitType.value,
-            'temperature': line.temperature.value,
-            'quantity': line.quantity,
-            'units_discounted': line.unitsToDeduct,
-            'unit_price_cop': line.unitPriceCop,
-            'line_total_cop': line.lineTotalCop,
-            'sort_order': prevCount + i,
-          });
+          transaction.set(
+            lineRef,
+            createDebtLineFirestorePayload(
+              lineId: lineRef.id,
+              line: line,
+              sortOrder: prevCount + i,
+            ),
+          );
 
           final productRef = fs
               .collection(collectionNameProduct)
@@ -448,23 +440,7 @@ class DebtFirestoreService {
         for (final lineSnap in lineSnaps) {
           if (!lineSnap.exists || lineSnap.data() == null) continue;
           final lm = DebtLineModel.fromMap(lineSnap.data()!);
-          final priceKey = '${lm.unitType.value}_${lm.temperature.value}';
-          final prices = <String, int>{priceKey: lm.unitPriceCop};
-          final product = ProductModel(
-            id: lm.productId,
-            name: lm.productNameSnapshot,
-            stockUnits: 0,
-            minimumThreshold: 0,
-            prices: prices,
-          );
-          saleItems.add(
-            CartItemModel(
-              product: product,
-              unitType: lm.unitType,
-              temperature: lm.temperature,
-              quantity: lm.quantity,
-            ),
-          );
+          saleItems.add(cartItemFromDebtLine(lm));
         }
 
         if (saleItems.isEmpty) {

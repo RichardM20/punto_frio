@@ -13,13 +13,12 @@ class DebtDetailPaymentHistoryTile extends StatelessWidget {
   final DebtPaymentModel payment;
   final bool showBottomDivider;
 
+  static final _titleStyle = AppDesignTextStyles.boldInter14();
+  static final _metaStyle = AppDesignTextStyles.regularInter12();
+  static final _amountStyle = AppDesignTextStyles.extraBoldInter14();
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final blueTint = const Color(0xFFE8EEF9);
-    final blueIcon = const Color(0xFF1D4ED8);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -28,17 +27,17 @@ class DebtDetailPaymentHistoryTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DecoratedBox(
+              const DecoratedBox(
                 decoration: BoxDecoration(
-                  color: blueTint,
+                  color: AppDesignColors.variationColdSurface,
                   shape: BoxShape.circle,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(10),
                   child: Icon(
                     Icons.receipt_long_outlined,
                     size: 22,
-                    color: blueIcon,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               ),
@@ -49,26 +48,21 @@ class DebtDetailPaymentHistoryTile extends StatelessWidget {
                   children: [
                     Text(
                       payment.financialAccountName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
+                      style: _titleStyle,
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.payments_outlined,
                           size: 14,
-                          color: cs.onSurfaceVariant,
+                          color: AppDesignColors.onSurfaceVariant,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             payment.paymentMethodLabel,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                            style: _metaStyle,
                           ),
                         ),
                       ],
@@ -82,17 +76,12 @@ class DebtDetailPaymentHistoryTile extends StatelessWidget {
                 children: [
                   Text(
                     '-${payment.amountCop.toCOP}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
+                    style: _amountStyle,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     formatDebtPaymentRowStamp(payment.createdAt),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
+                    style: _metaStyle,
                     textAlign: TextAlign.end,
                   ),
                 ],
@@ -101,12 +90,12 @@ class DebtDetailPaymentHistoryTile extends StatelessWidget {
           ),
         ),
         if (showBottomDivider)
-          Divider(
+          const Divider(
             height: 1,
             thickness: 1,
             indent: 14,
             endIndent: 14,
-            color: const Color(0xFFF8FAFC),
+            color: AppDesignColors.borderSubtle,
           ),
       ],
     );
