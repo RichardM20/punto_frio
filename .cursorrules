@@ -6,4 +6,18 @@ Actúa como arquitecto de software experto en Flutter, Dart y Firebase. Proyecto
 
 **Reglas operativas:** no usar Firebase directo en controllers; documentar stock y transacciones en `///` donde toques servicios/repos/modelos/controllers.
 
-**UI/UX responsive:** nuevas pantallas y módulos deben funcionar en móvil y web (anchos variables): `LayoutService` (`maxContentWidth`, `formColumnMaxWidth`, breakpoints), `LayoutBuilder` y checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc` (*Responsive móvil y web*); resumen en `docs/ARCHITECTURE.md` (carpeta `core/` y checklist *Nuevo módulo*).
+## UI y widgets (obligatorio en pantallas, sheets y formularios)
+
+Antes de escribir o modificar UI en `lib/modules/` o `lib/core/widgets/`:
+
+1. Leer y aplicar **`.cursor/rules/ui-custom-widgets-reuse.mdc`** (checklist, responsive, inputs, botones).
+2. Si es un **bottom sheet** o archivo `*_sheet.dart`, aplicar también **`.cursor/rules/bottom-sheets.mdc`**.
+3. Revisar el barrel **`lib/core/widgets/widgets.dart`** y reutilizar lo existente; no duplicar `TextField`, handles ni layouts de modal a mano.
+
+**Responsive (móvil + web):** `LayoutService`, `ResponsivePageWidth`, `formColumnMaxWidth`, `LayoutBuilder` — detalle en `ui-custom-widgets-reuse.mdc` y `docs/ARCHITECTURE.md` (carpeta `core/`).
+
+**Bottom sheets (resumen):** `Get.bottomSheet` (`isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`) + contenido en **`RoundedDraggableSheetShell`** (`lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart`): título fijo, `body` scrolleable, pie con **`PrimaryButton`** / **`OutlinedPrimaryButton`**. Referencias: `openRegisterOperationalExpenseSheet`, `showCustomFiltersSheet`, `SalesSummary`, `DetailSaleModal`. **No** usar `showModalBottomSheet`, layout manual de handle/título ni `FilledButton` suelto en el pie.
+
+**Inputs:** **`CustomTextField`** / **`PriceInputField`** (montos COP); **no** `TextField`/`TextFormField` ad-hoc salvo excepción justificada.
+
+**Cierre de UI:** al terminar, verificar explícitamente reutilización de `core/widgets`, patrón de sheet si aplica, y responsive en 360 / 600 / 1280+ px.

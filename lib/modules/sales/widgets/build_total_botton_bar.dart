@@ -15,8 +15,11 @@ class BuildTotalBottonBar extends GetView<SalesController> {
         decoration: BoxDecoration(color: Colors.transparent),
         child: SafeArea(
           child: InkWell(
-            onTap: () =>
-                Get.bottomSheet(SalesSummary(), isScrollControlled: true),
+            onTap: () => Get.bottomSheet<void>(
+              const SalesSummary(),
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: BoxDecoration(

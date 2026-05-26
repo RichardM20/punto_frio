@@ -99,7 +99,7 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
             const SizedBox(height: 8),
             CustomMultilineTextField(
               controller: controller.noteController,
-              label: 'Nota (obligatoria)',
+              labelText: 'Nota (obligatoria)',
               hintText: 'Ej: retiro en cajero para caja menor; aporte de socio',
               minLines: 2,
               maxLines: 4,

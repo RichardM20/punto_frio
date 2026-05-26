@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class PresentationTileCard extends StatelessWidget {
   const PresentationTileCard.square({
+    super.key,
     required this.selected,
     required this.cs,
     required this.icon,
@@ -11,6 +12,7 @@ class PresentationTileCard extends StatelessWidget {
   }) : _square = true;
 
   const PresentationTileCard.listRow({
+    super.key,
     required this.selected,
     required this.cs,
     required this.icon,

@@ -24,6 +24,27 @@ class ProductFirestoreService {
     });
   }
 
+  /// Lee un producto por id; `null` si no existe.
+  Future<Map<String, dynamic>?> fetchProductById({
+    required String productId,
+    required String userId,
+  }) async {
+    try {
+      final snap = await _firebaseService.firestore
+          .collection(collectionNameProduct)
+          .doc(productId)
+          .get();
+      if (!snap.exists) return null;
+      final data = snap.data();
+      if (data == null) return null;
+      final owner = (data['user_id'] as String? ?? '').trim();
+      if (owner.isNotEmpty && owner != userId) return null;
+      return <String, dynamic>{...data, 'id': snap.id};
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
   /// Lee una sola vez el catálogo del usuario (sin suscripción).
   ///
   /// Uso: agregados que necesitan costo vigente (p. ej. CMV en resumen semanal).

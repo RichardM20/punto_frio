@@ -22,9 +22,6 @@ class SalesController extends GetxController {
   /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
   final selectedTemp = Rx<Temperature>(Temperature.cold);
 
-  /// Presentación elegida en la UI para la siguiente línea (unidad, sixpack, caja).
-  final selectedType = Rx<UnitType>(UnitType.unit);
-
   /// Líneas del carrito actual; cada [CartItemModel] lleva producto, cantidad, tipo y temperatura.
   final RxList<CartItemModel> cart = <CartItemModel>[].obs;
 
@@ -110,18 +107,42 @@ class SalesController extends GetxController {
   /// No modifica el inventario hasta [confirmSale].
   void addToCart({
     required ProductModel product,
-    required UnitType type,
-    required Temperature temp,
+    UnitType? type,
+    Temperature? temp,
+    String? salePresentationId,
+    String? presentationDisplayName,
+    int? presentationConversionFactor,
+    int? unitPriceCop,
   }) {
+    final isConfigurable = salePresentationId != null &&
+        salePresentationId.isNotEmpty &&
+        unitPriceCop != null &&
+        presentationConversionFactor != null;
+
+    if (!isConfigurable && (type == null || temp == null)) {
+      LoggerService.warning(
+        'SalesController',
+        'addToCart legacy requiere type y temp',
+      );
+      return;
+    }
+
+    final resolvedTemp = temp ?? defaultTemperatureForSale(product);
+    final resolvedType = type ?? UnitType.unit;
+
     LoggerService.info(
       'SalesController',
-      'Agregando al carrito: ${product.name} (${type.value}, ${temp.value})',
+      isConfigurable
+          ? 'Agregando al carrito: ${product.name} ($presentationDisplayName, ${resolvedTemp.value})'
+          : 'Agregando al carrito: ${product.name} (${resolvedType.value}, ${resolvedTemp.value})',
     );
     final index = cart.indexWhere(
-      (item) =>
-          item.product.id == product.id &&
-          item.unitType == type &&
-          item.temperature == temp,
+      (item) => item.matchesCartLine(
+        productId: product.id,
+        temp: resolvedTemp,
+        type: resolvedType,
+        presentationId: salePresentationId,
+      ),
     );
 
     if (index != -1) {
@@ -133,7 +154,15 @@ class SalesController extends GetxController {
       );
     } else {
       cart.add(
-        CartItemModel(product: product, unitType: type, temperature: temp),
+        CartItemModel(
+          product: product,
+          unitType: resolvedType,
+          temperature: resolvedTemp,
+          salePresentationId: salePresentationId,
+          presentationDisplayName: presentationDisplayName,
+          presentationConversionFactor: presentationConversionFactor,
+          unitPriceCop: unitPriceCop,
+        ),
       );
       LoggerService.success(
         'SalesController',
@@ -143,14 +172,40 @@ class SalesController extends GetxController {
     _capDiscountToSubtotal();
   }
 
+  /// Asigna cantidad manual en el resumen (mín. 1).
+  void setCartLineQuantity(int index, int value) {
+    if (index < 0 || index >= cart.length) return;
+    final qty = value < 1 ? 1 : value;
+    cart[index].quantity = qty;
+    cart.refresh();
+    _capDiscountToSubtotal();
+  }
+
+  /// Parsea texto del campo cantidad en el resumen.
+  void updateCartLineQuantityFromInput(int index, String raw) {
+    final parsed = int.tryParse(raw.trim());
+    if (parsed == null || parsed < 1) return;
+    setCartLineQuantity(index, parsed);
+  }
+
+  /// Suma [cartQuantityStep] a la línea en [index] (misma configuración).
+  void increaseCartLineQuantity(int index) {
+    if (index < 0 || index >= cart.length) return;
+    final item = cart[index];
+    final step = cartQuantityStep(item);
+    setCartLineQuantity(index, item.quantity + step);
+  }
+
   /// Resta una unidad al ítem en [index] o lo elimina del carrito si queda en cero.
   void decreaseQuantity(int index) {
     LoggerService.info(
       'SalesController',
       'Reduciendo cantidad del item en índice $index',
     );
-    if (cart[index].quantity > 1) {
-      cart[index].quantity -= 1;
+    final item = cart[index];
+    final step = cartQuantityStep(item);
+    if (item.quantity > step) {
+      cart[index].quantity -= step;
       cart.refresh();
       LoggerService.info(
         'SalesController',

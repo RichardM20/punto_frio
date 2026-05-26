@@ -1,4 +1,6 @@
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/weighted_average_pricing.dart';
 
 /// Efecto esperado sobre precios de venta en la vista previa de compra (misma lógica
@@ -30,6 +32,10 @@ class PurchaseWeightedPreviewRow {
     required this.previousPrices,
     required this.retailEffect,
     this.newPricesByKey,
+    required this.previousPresentations,
+    this.newPresentations,
+    required this.pricingUiMode,
+    required this.baseUnitType,
   });
 
   final String productId;
@@ -44,6 +50,32 @@ class PurchaseWeightedPreviewRow {
   /// Claves `presentation_temperature` → precio sugerido nuevo; solo si [retailEffect] es
   /// [PurchaseWeightedPreviewRetailEffect.pricesRecalculated].
   final Map<String, int>? newPricesByKey;
+
+  /// Presentaciones del producto antes de la compra.
+  final List<SalePresentationModel> previousPresentations;
+
+  /// Presentaciones con precios recalculados; `null` si solo costo o sin cambio.
+  final List<SalePresentationModel>? newPresentations;
+
+  /// Modo de pricing del producto (single/dual/coldOnly/ambientOnly).
+  final ProductPricingUiMode pricingUiMode;
+
+  /// `unidad` | `gramos` | `mililitros` — para labels de costo en la UI.
+  final String baseUnitType;
+
+  /// Etiqueta corta del costo de referencia: "POR CAJA", "POR LITRO", "POR KILO".
+  String get costReferenceLabel => switch (baseUnitType) {
+    'mililitros' => 'POR LITRO',
+    'gramos' => 'POR KILO',
+    _ => 'POR CAJA',
+  };
+
+  /// Sufijo de unidad base para stock: "u.", "ml", "g".
+  String get stockUnitSuffix => switch (baseUnitType) {
+    'mililitros' => 'ml',
+    'gramos' => 'g',
+    _ => 'u.',
+  };
 }
 
 /// Arma la vista previa local de costo/precios por producto **antes** de confirmar compra.
@@ -80,6 +112,10 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
       minCostPerBoxDeltaCopForRetailPrices: minCostDeltaForRetailPrices,
     );
 
+    final livePresentations =
+        List<SalePresentationModel>.from(live.salePresentations);
+    final mode = live.pricingUiMode;
+
     if (outcome == null) {
       out.add(
         PurchaseWeightedPreviewRow(
@@ -92,6 +128,10 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
           previousPrices: Map<String, int>.from(live.prices),
           retailEffect: PurchaseWeightedPreviewRetailEffect.noCostChange,
           newPricesByKey: null,
+          previousPresentations: livePresentations,
+          newPresentations: null,
+          pricingUiMode: mode,
+          baseUnitType: live.baseUnitType,
         ),
       );
     } else {
@@ -109,6 +149,10 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
               ? PurchaseWeightedPreviewRetailEffect.pricesRecalculated
               : PurchaseWeightedPreviewRetailEffect.costOnly,
           newPricesByKey: outcome.newPricesMap,
+          previousPresentations: livePresentations,
+          newPresentations: outcome.newSalePresentations,
+          pricingUiMode: mode,
+          baseUnitType: live.baseUnitType,
         ),
       );
     }

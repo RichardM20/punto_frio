@@ -26,7 +26,12 @@ class InventoryPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const FinancialAccountsSection(),
-
+          TextButton.icon(
+            onPressed: openConfigureProductPage,
+            icon: const Icon(Icons.add_circle_outline),
+            label: const Text('AÑADIR PRODUCTO'),
+            style: TextButton.styleFrom(foregroundColor: Colors.blue.shade700),
+          ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(12),

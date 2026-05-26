@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/services/stock_movement_service.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart';
 import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart'
@@ -16,6 +17,16 @@ void main() {
       name: 'Cerveza Test',
       stockUnits: stock,
       minimumThreshold: 0,
+      pricingMode: 'cold_only',
+      sellCold: true,
+      salePresentations: [
+        SalePresentationModel(
+          id: 'unidad',
+          name: 'Unidad',
+          conversionFactor: 1,
+          priceColdCop: 3000,
+        ),
+      ],
       prices: const {'unit_fria': 3000},
     );
   }
@@ -63,6 +74,10 @@ void main() {
       unitType: UnitType.unit,
       temperature: Temperature.cold,
       quantity: 1,
+      salePresentationId: 'unidad',
+      presentationDisplayName: 'Unidad',
+      presentationConversionFactor: 1,
+      unitPriceCop: 3000,
     );
     return SaveSaleParams(
       items: [item],
@@ -95,6 +110,10 @@ void main() {
 
       final sales = await ctx.fs.collection(names.collectionNameSales).get();
       expect(sales.docs, hasLength(1));
+
+      final saleDoc = sales.docs.single.data();
+      expect(saleDoc['description'], contains('und'));
+      expect(saleDoc['description'], contains('Cerveza Test'));
     });
 
     test('recordSaleLedgerOnly no descuenta stock ni toca cuenta', () async {

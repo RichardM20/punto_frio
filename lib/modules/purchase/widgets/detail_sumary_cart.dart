@@ -34,7 +34,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     final theme = Theme.of(context);
-    final accent = Colors.indigo.shade700;
+    final accent = AppDesignTokens.primary;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
@@ -67,9 +67,9 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                               ),
                             ),
                             subtitle: Text(
-                              'Ingresan: ${controller.purchaseItems[index].quantity} '
-                              '${controller.purchaseItems[index].unitType.label} x '
-                              '${controller.purchaseItems[index].cost?.toCOP}',
+                              purchaseCartLineIngressLabel(
+                                controller.purchaseItems[index],
+                              ),
                             ),
                             trailing: IconButton(
                               icon: const Icon(
@@ -117,14 +117,12 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 return const SizedBox.shrink();
               }
               return Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _openAddPurchasePaymentSplitSheet,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Agregar método de pago'),
-                  ),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: OutlinedPrimaryButton(
+                  label: 'Agregar método de pago',
+                  icon: Icons.add,
+                  color: AppDesignTokens.primary,
+                  onPressed: _openAddPurchasePaymentSplitSheet,
                 ),
               );
             }),
@@ -138,6 +136,9 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                 child: TextButton(
                   onPressed: controller.splitPurchasePaymentsFiftyFifty,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppDesignTokens.primary,
+                  ),
                   child: const Text('Repartir 50/50'),
                 ),
               );

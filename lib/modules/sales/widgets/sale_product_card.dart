@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 
 class SaleProductCard extends StatelessWidget {
   const SaleProductCard({
     super.key,
     required this.product,
-    required this.selectedType,
-    required this.selectedTemp,
     required this.onAdd,
   });
 
   final ProductModel product;
-  final UnitType selectedType;
-  final Temperature selectedTemp;
   final VoidCallback onAdd;
 
   @override

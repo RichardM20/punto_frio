@@ -42,7 +42,7 @@ class PurchaseReviewSummaryBar extends GetView<PurchaseController> {
           child: PrimaryButton(
             label: 'REVISAR ENTRADA',
             icon: Icons.shopping_cart_checkout,
-            color: Colors.indigo,
+            color: AppDesignTokens.primary,
             onPressed: _showReviewModal,
           ),
         ),

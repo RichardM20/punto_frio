@@ -132,8 +132,6 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
             ),
 
             PriceInputField(
-              padding: EdgeInsets.zero,
-
               controller: _amountC,
               labelText: 'Monto (COP)',
               showCurrencyPrefix: false,

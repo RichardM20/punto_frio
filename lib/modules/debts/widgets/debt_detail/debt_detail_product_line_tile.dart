@@ -4,8 +4,7 @@ import 'package:punto_frio_donde_angel/data/models/models.dart';
 
 /// Subtítulo de fila: presentación, temperatura y referencia temporal de la deuda.
 String debtDetailLineSubtitle(DebtLineModel line, DateTime debtCreatedAt) {
-  return '${line.unitType.label} · ${line.temperature.label} · '
-      '${formatShortDateTime(debtCreatedAt)}';
+  return '${debtLineModelSubtitle(line)} · ${formatShortDateTime(debtCreatedAt)}';
 }
 
 /// Fila de producto fiado (miniatura + nombre + subtítulo + monto).

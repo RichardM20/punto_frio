@@ -52,8 +52,8 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
               (line) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  '${line.product.name} - ${line.unitType.label} x${line.quantity} '
-                  '(${line.unitsToDeduct}u) - ${line.lineTotalCop.toCOP}',
+                  '${line.product.name} - ${createDebtLineSubtitle(line)} · '
+                  'x${line.quantity} (${line.unitsToDeduct} u. inv.) · ${line.lineTotalCop.toCOP}',
                   style: theme.textTheme.bodyMedium,
                 ),
               ),

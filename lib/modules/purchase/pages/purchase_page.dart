@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
+/// Pantalla de surtido: lista/grid de productos y barra de revisión de compra.
 class PurchasePage extends GetView<PurchaseController> {
   const PurchasePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final inventoryCtrl = InventoryController.to;
-
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: const Text('Registrar Compra'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
@@ -24,43 +21,8 @@ class PurchasePage extends GetView<PurchaseController> {
           ),
         ],
       ),
-      body: ResponsivePageWidth(
-        child: Column(
-          children: [
-            SearchProductInput(
-              controller: inventoryCtrl.productSearchController,
-              onChanged: inventoryCtrl.filterProducts,
-            ),
-
-            Expanded(
-              child: Obx(
-                () => ListView.builder(
-                  itemCount: inventoryCtrl.filteredProducts.length,
-                  itemBuilder: (context, index) {
-                    final product = inventoryCtrl.filteredProducts[index];
-                    return ListTile(
-                      title: Text(product.name),
-                      subtitle: Text(
-                        'Stock actual: ${product.stockUnits} unidades',
-                      ),
-                      trailing: const Icon(
-                        Icons.add_circle_outline,
-                        color: Colors.indigo,
-                      ),
-                      onTap: () => _showAddDialog(context, product),
-                    );
-                  },
-                ),
-              ),
-            ),
-            const PurchaseReviewSummaryBar(),
-          ],
-        ),
-      ),
+      body: ResponsivePageWidth(child: PurchaseProductList()),
+      bottomNavigationBar: const PurchaseReviewSummaryBar(),
     );
-  }
-
-  void _showAddDialog(BuildContext context, ProductModel product) {
-    Get.dialog(AddPurchaseProduct(product: product));
   }
 }

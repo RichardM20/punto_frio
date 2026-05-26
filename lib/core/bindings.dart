@@ -91,6 +91,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<SupplierDetailController>();
     _deleteIfPreparedOrRegistered<OperationalExpensesListController>();
     _deleteIfPreparedOrRegistered<RegisterOperationalExpenseController>();
+    _deleteIfPreparedOrRegistered<ProductConfigureController>();
   }
 
   static void _deleteIfPreparedOrRegistered<T>() {
@@ -365,6 +366,70 @@ class AccountBalanceCreditHistoryBinding extends Bindings {
     _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(
       () => AccountBalanceCreditHistoryController(repository: Get.find()),
+    );
+  }
+}
+
+/// Dependencias para [CreateProductPage] (configurar producto Fase 1).
+class CreateProductBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureProductCatalogDependencies();
+
+    // Instancia nueva por visita: evita reutilizar borrador de edición (fenix/lazyPut).
+    if (Get.isRegistered<ProductConfigureController>() ||
+        Get.isPrepared<ProductConfigureController>()) {
+      Get.delete<ProductConfigureController>(force: true);
+    }
+
+    final routeProductId = Get.parameters['productId']?.trim();
+    final isEditRoute =
+        routeProductId != null && routeProductId.isNotEmpty;
+
+    String? productId;
+    ProductModel? initialProduct;
+
+    if (isEditRoute) {
+      productId = routeProductId;
+      final args = Get.arguments;
+      if (args is ProductModel) {
+        initialProduct = args;
+        if (args.id.trim().isNotEmpty) {
+          productId = args.id.trim();
+        }
+      } else if (args is String && args.trim().isNotEmpty) {
+        productId = args.trim();
+      }
+    }
+
+    Get.put(
+      ProductConfigureController(
+        productRepository: Get.find(),
+        productId: productId,
+        initialProduct: initialProduct,
+      ),
+      permanent: false,
+    );
+  }
+}
+
+void _ensureProductCatalogDependencies() {
+  if (!Get.isRegistered<FirebaseService>()) {
+    Get.lazyPut(() => FirebaseService(), fenix: true);
+  }
+  if (!Get.isRegistered<ProductFirestoreService>()) {
+    Get.lazyPut(
+      () => ProductFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<ProductRepository>()) {
+    Get.lazyPut(
+      () => ProductRepository(
+        productService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
     );
   }
 }

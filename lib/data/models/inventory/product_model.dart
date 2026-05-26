@@ -5,14 +5,50 @@
 /// temperatura (clima, fría).
 library;
 
+import 'package:punto_frio_donde_angel/core/catalog/product_base_unit_catalog.dart';
+import 'package:punto_frio_donde_angel/core/catalog/product_category_catalog.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_firestore.dart';
 import 'package:punto_frio_donde_angel/data/models/general/presentation_enum.dart';
+import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
 
 class ProductModel {
   final String id;
   final String name;
+
+  /// Descripción opcional (productos configurables Fase 1).
+  final String description;
+
   final int stockUnits;
   final String? imageUrl;
   final int minimumThreshold;
+
+  /// Catálogo Fase 1 (`category_id` en Firestore).
+  final String categoryId;
+
+  /// Solo si [categoryId] == [kCategoryIdOtros].
+  final String? categoryOtherLabel;
+
+  /// `unidad` | `gramos` | `mililitros`.
+  final String baseUnitType;
+
+  final bool sellCold;
+  final bool sellAmbient;
+
+  /// `single` | `cold_only` | `ambient_only` | `dual`; null en docs legacy sin campo.
+  final String? pricingMode;
+
+  /// Costo de 1 unidad base (und / g / ml); 0 si solo legacy `costPerBoxCOP`.
+  final num costPerBaseUnitCop;
+
+  /// Plantilla sobre la que se ingresó el costo (`unidad`, `caja`, …); round-trip edición.
+  final String? costReferenceTemplateId;
+
+  /// Costo COP en la presentación de referencia (antes de normalizar a base).
+  final int costReferenceInputCop;
+
+  /// Presentaciones de venta embebidas; vacío en productos legacy solo `prices`.
+  final List<SalePresentationModel> salePresentations;
 
   /// Cuántas **unidades mínimas** equivalen a una **caja** para este producto (típ. 24; puede ser 12, 30, etc.).
   ///
@@ -43,15 +79,41 @@ class ProductModel {
   ProductModel({
     required this.id,
     required this.name,
+    this.description = '',
     required this.stockUnits,
     this.imageUrl,
     required this.minimumThreshold,
+    this.categoryId = kCategoryIdOtros,
+    this.categoryOtherLabel,
+    this.baseUnitType = kBaseUnitUnidad,
+    this.sellCold = false,
+    this.sellAmbient = false,
+    this.pricingMode,
+    this.costPerBaseUnitCop = 0,
+    this.costReferenceTemplateId,
+    this.costReferenceInputCop = 0,
+    this.salePresentations = const [],
     this.unitsPerBox = 24,
     this.costPerBoxCOP = 0,
     this.targetMarginPercentAmbient = 0,
     this.targetMarginPercentCold = 0,
     required this.prices,
   });
+
+  /// Always `true` after the legacy→configurable migration batch.
+  ///
+  /// Retained for backward-compatible reads of historical documents; new code
+  /// should not branch on this getter.
+  @Deprecated('All products are configurable after migration; remove branches.')
+  bool get isConfigurableProduct =>
+      pricingMode != null && pricingMode!.trim().isNotEmpty;
+
+  /// Modo de UI derivado de campos persistidos.
+  ProductPricingUiMode get pricingUiMode => pricingUiModeFromFirestore(
+    pricingMode: pricingMode,
+    sellCold: sellCold,
+    sellAmbient: sellAmbient,
+  );
 
   /// Normaliza unidades por caja para persistencia o lectura (legacy sin dato → 24).
   static int normalizeStoredUnitsPerBox(int raw) {
@@ -62,6 +124,17 @@ class ProductModel {
 
   /// [unitsPerBox] ya normalizado para cálculos de stock y costos.
   int get effectiveUnitsPerBox => normalizeStoredUnitsPerBox(unitsPerBox);
+
+  /// Factor para convertir entre `costPerBoxCOP` y `costPerBaseUnitCop`.
+  ///
+  /// Para gramos/mililitros se fija en 1000 (1 kg / 1 L); para unidad usa
+  /// [effectiveUnitsPerBox]. Debe coincidir con la lógica de
+  /// `ConfigurableProductMapper._legacyCostPerBoxCop`.
+  int get legacyBoxConversionFactor => switch (baseUnitType) {
+    kBaseUnitGramos => 1000,
+    kBaseUnitMililitros => 1000,
+    _ => effectiveUnitsPerBox,
+  };
 
   /// Unidades físicas que representa [presentation] en **este** producto (caja usa [effectiveUnitsPerBox]).
   int unitsPerPresentation(UnitType presentation) {
@@ -105,9 +178,15 @@ class ProductModel {
     return suggestedPriceFromCostAndMarginPercent(cost, m);
   }
 
-  /// Costo COP por unidad mínima, derivado de [costPerBoxCOP] y [effectiveUnitsPerBox].
-  int get costPerUnitFromBox =>
-      costPerBoxCOP > 0 ? costPerBoxCOP ~/ effectiveUnitsPerBox : 0;
+  /// Costo COP por unidad mínima: [costPerBaseUnitCop] si configurable, si no legacy.
+  int get costPerUnitFromBox {
+    if (costPerBaseUnitCop > 0) {
+      return costPerBaseUnitCop is int
+          ? costPerBaseUnitCop as int
+          : costPerBaseUnitCop.round();
+    }
+    return costPerBoxCOP > 0 ? costPerBoxCOP ~/ effectiveUnitsPerBox : 0;
+  }
 
   /// Costo COP de una presentación (unidad / sixpack / caja según [unitsPerPresentation]).
   int costCOPForPresentation(UnitType presentation) =>
@@ -117,25 +196,17 @@ class ProductModel {
   int grossMarginCOP(UnitType presentation, int salePriceCOP) =>
       salePriceCOP - costCOPForPresentation(presentation);
 
-  /// Obtiene el precio según la presentación y temperature.
-  ///
-  /// [presentation]: 'unidad', 'sixpack', 'caja'
-  /// [esFria]: true para temperature fría, false para clima
-  ///
-  /// Retorna el precio en COP o 0 si la combinación no existe.
+  /// Legacy bridge: reads from the `prices` map. New code should use
+  /// `salePresentations` directly via `salePriceCopForPresentation`.
+  @Deprecated('Use salePresentations + salePriceCopForPresentation instead.')
   int getPrice(UnitType presentation, bool esFria) {
     final temperature = esFria ? 'fria' : 'Caliente';
     final key = '${presentation.value}_$temperature';
     return prices[key] ?? 0;
   }
 
-  /// Calcula cuántas unidades se deben descontar del stock
-  /// según la presentación y cantidad vendida.
-  ///
-  /// [presentation]: 'unidad', 'sixpack', 'caja'
-  /// [cantidadVendida]: cantidad de presentationes vendidas
-  ///
-  /// Retorna la cantidad de unidades a descontar del stock.
+  /// Legacy: use `cartLineUnitsToDeduct` with `presentationConversionFactor` instead.
+  @Deprecated('Use cartLineUnitsToDeduct / presentationConversionFactor.')
   int calculateStockDiscount(UnitType presentation, int cantidadVendida) {
     return cantidadVendida * unitsPerPresentation(presentation);
   }
@@ -194,12 +265,37 @@ class ProductModel {
     final imageRaw = json['imageUrl'];
     final imageUrl = imageRaw is String ? imageRaw : imageRaw?.toString();
 
+    final sellCold = json['sell_cold'] == true;
+    final sellAmbient = json['sell_ambient'] == true;
+    final pricingModeRaw = json['pricing_mode']?.toString();
+    final mode = pricingUiModeFromFirestore(
+      pricingMode: pricingModeRaw,
+      sellCold: sellCold,
+      sellAmbient: sellAmbient,
+    );
+    final costPerBase = _numField(json, 'cost_per_base_unit_cop');
+
     return ProductModel(
       id: idData,
       name: name,
+      description: json['description']?.toString() ?? '',
       stockUnits: _intField(json, 'stockUnits'),
       imageUrl: imageUrl,
       minimumThreshold: _intField(json, 'minimumThreshold'),
+      categoryId: json['category_id']?.toString() ?? 'cervezas',
+      categoryOtherLabel: json['category_other_label']?.toString(),
+      baseUnitType: json['base_unit_type']?.toString() ?? kBaseUnitUnidad,
+      sellCold: sellCold,
+      sellAmbient: sellAmbient,
+      pricingMode: pricingModeRaw,
+      costPerBaseUnitCop: costPerBase,
+      costReferenceTemplateId:
+          json['cost_reference_template_id']?.toString(),
+      costReferenceInputCop: _intField(json, 'cost_reference_input_cop'),
+      salePresentations: salePresentationsFromFirestore(
+        json['sale_presentations'],
+        mode,
+      ),
       unitsPerBox: normalizeStoredUnitsPerBox(_intField(json, 'unitsPerBox')),
       costPerBoxCOP: _intField(json, 'costPerBoxCOP'),
       targetMarginPercentAmbient: _intField(json, 'targetMarginPercentAmbient'),
@@ -208,13 +304,42 @@ class ProductModel {
     );
   }
 
+  static num _numField(Map<String, dynamic> json, String key) {
+    final v = json[key];
+    if (v == null) return 0;
+    if (v is num) return v;
+    return num.tryParse(v.toString()) ?? 0;
+  }
+
   /// Convierte la instancia a un mapa para guardar en Firestore.
   Map<String, dynamic> toFirestore() {
+    final mode = pricingUiMode;
+    final saleMaps = salePresentations
+        .map((p) => salePresentationToFirestore(p, mode))
+        .toList();
+
     return {
       'name': name,
+      'description': description.isEmpty ? null : description,
       'stockUnits': stockUnits,
       'imageUrl': imageUrl,
       'minimumThreshold': minimumThreshold,
+      'category_id': categoryId,
+      if (categoryId == kCategoryIdOtros &&
+          categoryOtherLabel != null &&
+          categoryOtherLabel!.trim().isNotEmpty)
+        'category_other_label': categoryOtherLabel!.trim(),
+      'base_unit_type': baseUnitType,
+      'sell_cold': sellCold,
+      'sell_ambient': sellAmbient,
+      if (pricingMode != null) 'pricing_mode': pricingMode,
+      if (costPerBaseUnitCop > 0) 'cost_per_base_unit_cop': costPerBaseUnitCop,
+      if (costReferenceTemplateId != null &&
+          costReferenceTemplateId!.trim().isNotEmpty)
+        'cost_reference_template_id': costReferenceTemplateId!.trim(),
+      if (costReferenceInputCop > 0)
+        'cost_reference_input_cop': costReferenceInputCop,
+      if (saleMaps.isNotEmpty) 'sale_presentations': saleMaps,
       'unitsPerBox': effectiveUnitsPerBox,
       'costPerBoxCOP': costPerBoxCOP,
       'targetMarginPercentAmbient': targetMarginPercentAmbient,
@@ -227,9 +352,20 @@ class ProductModel {
   ProductModel copyWith({
     String? id,
     String? name,
+    String? description,
     int? stockUnits,
     String? imageUrl,
     int? minimumThreshold,
+    String? categoryId,
+    String? categoryOtherLabel,
+    String? baseUnitType,
+    bool? sellCold,
+    bool? sellAmbient,
+    String? pricingMode,
+    num? costPerBaseUnitCop,
+    String? costReferenceTemplateId,
+    int? costReferenceInputCop,
+    List<SalePresentationModel>? salePresentations,
     int? unitsPerBox,
     int? costPerBoxCOP,
     int? targetMarginPercentAmbient,
@@ -239,9 +375,22 @@ class ProductModel {
     return ProductModel(
       id: id ?? this.id,
       name: name ?? this.name,
+      description: description ?? this.description,
       stockUnits: stockUnits ?? this.stockUnits,
       imageUrl: imageUrl ?? this.imageUrl,
       minimumThreshold: minimumThreshold ?? this.minimumThreshold,
+      categoryId: categoryId ?? this.categoryId,
+      categoryOtherLabel: categoryOtherLabel ?? this.categoryOtherLabel,
+      baseUnitType: baseUnitType ?? this.baseUnitType,
+      sellCold: sellCold ?? this.sellCold,
+      sellAmbient: sellAmbient ?? this.sellAmbient,
+      pricingMode: pricingMode ?? this.pricingMode,
+      costPerBaseUnitCop: costPerBaseUnitCop ?? this.costPerBaseUnitCop,
+      costReferenceTemplateId:
+          costReferenceTemplateId ?? this.costReferenceTemplateId,
+      costReferenceInputCop:
+          costReferenceInputCop ?? this.costReferenceInputCop,
+      salePresentations: salePresentations ?? this.salePresentations,
       unitsPerBox: unitsPerBox ?? this.unitsPerBox,
       costPerBoxCOP: costPerBoxCOP ?? this.costPerBoxCOP,
       targetMarginPercentAmbient:
@@ -268,9 +417,18 @@ class ProductModel {
           runtimeType == other.runtimeType &&
           id == other.id &&
           name == other.name &&
+          description == other.description &&
           stockUnits == other.stockUnits &&
           imageUrl == other.imageUrl &&
           minimumThreshold == other.minimumThreshold &&
+          categoryId == other.categoryId &&
+          categoryOtherLabel == other.categoryOtherLabel &&
+          baseUnitType == other.baseUnitType &&
+          sellCold == other.sellCold &&
+          sellAmbient == other.sellAmbient &&
+          pricingMode == other.pricingMode &&
+          costPerBaseUnitCop == other.costPerBaseUnitCop &&
+          salePresentations == other.salePresentations &&
           unitsPerBox == other.unitsPerBox &&
           costPerBoxCOP == other.costPerBoxCOP &&
           targetMarginPercentAmbient == other.targetMarginPercentAmbient &&
@@ -282,12 +440,36 @@ class ProductModel {
   int get hashCode =>
       id.hashCode ^
       name.hashCode ^
+      description.hashCode ^
       stockUnits.hashCode ^
       imageUrl.hashCode ^
       minimumThreshold.hashCode ^
+      categoryId.hashCode ^
+      categoryOtherLabel.hashCode ^
+      baseUnitType.hashCode ^
+      sellCold.hashCode ^
+      sellAmbient.hashCode ^
+      pricingMode.hashCode ^
+      costPerBaseUnitCop.hashCode ^
+      salePresentations.hashCode ^
       unitsPerBox.hashCode ^
       costPerBoxCOP.hashCode ^
       targetMarginPercentAmbient.hashCode ^
       targetMarginPercentCold.hashCode ^
       prices.hashCode;
+
+  /// Crea un producto vacío para crear nuevos productos.
+  static ProductModel empty() {
+    return ProductModel(
+      id: '',
+      name: '',
+      stockUnits: 0,
+      minimumThreshold: 0,
+      unitsPerBox: 24,
+      costPerBoxCOP: 0,
+      targetMarginPercentAmbient: 0,
+      targetMarginPercentCold: 0,
+      prices: {},
+    );
+  }
 }

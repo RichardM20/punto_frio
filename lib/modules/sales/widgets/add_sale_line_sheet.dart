@@ -4,19 +4,32 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
+/// Aplica [resolveQuickSaleLineAdd] en [SalesController]; `true` si no hace falta el sheet.
+bool tryQuickAddSaleLineToCart(ProductModel product) {
+  final sales = SalesController.to;
+  final add = resolveQuickSaleLineAdd(
+    product: product,
+    selectedOnSalesGrid: sales.selectedTemp.value,
+  );
+  if (add == null) return false;
+
+  sales.selectedTemp.value = add.temperature;
+  sales.addToCart(
+    product: product,
+    temp: add.temperature,
+    salePresentationId: add.salePresentationId,
+    presentationDisplayName: add.presentationDisplayName,
+    presentationConversionFactor: add.presentationConversionFactor,
+    unitPriceCop: add.unitPriceCop,
+  );
+  return true;
+}
+
 /// Abre el bottom sheet para agregar una línea al carrito desde la grilla de ventas.
 ///
-/// **Flujo:** temperatura (tarjetas) → **Continuar** → presentación con precios
-/// ([ProductModel.getPrice]) → **Confirmar** ejecuta [SalesController.addToCart],
-/// actualiza [SalesController.selectedTemp] / [SalesController.selectedType] y
-/// cierra. **Cancelar** en paso 1 cierra sin tocar el carrito. En UI, «Al clima»
-/// corresponde a [Temperature.ambient]; el mapa de precios sigue la clave
-/// técnica `Caliente`.
-///
-/// **UI:** usa [SheetDragHandle] desde `core`; el contenedor redondeado y los pies
-/// son propios del archivo (no [RoundedDraggableSheetShell]). Entrada habitual:
-/// [ListProducts] en `lib/modules/sales/widgets/list_products.dart`.
+/// Si hay una sola presentación vendible, [tryQuickAddSaleLineToCart] y no se abre modal.
 void openAddSaleLineSheet(ProductModel product) {
+  if (tryQuickAddSaleLineToCart(product)) return;
   Get.bottomSheet<void>(
     AddSaleLineSheet(product: product),
     isScrollControlled: true,
@@ -40,25 +53,43 @@ class AddSaleLineSheet extends StatefulWidget {
 class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
   final SalesController _salesController = SalesController.to;
 
-  _SaleLineSheetStep _step = _SaleLineSheetStep.temperature;
+  late final bool _needsTemperatureStep;
+
+  late _SaleLineSheetStep _step;
   Temperature? _temperature;
-  UnitType? _unit;
+  String? _selectedPresentationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _needsTemperatureStep = saleLineNeedsTemperatureStep(widget.product);
+    if (_needsTemperatureStep) {
+      _step = _SaleLineSheetStep.temperature;
+    } else {
+      _step = _SaleLineSheetStep.presentation;
+      _temperature = defaultTemperatureForSale(widget.product);
+    }
+  }
 
   void _advanceToPresentation() {
     setState(() => _step = _SaleLineSheetStep.presentation);
   }
 
   void _goBackToPreviousStep() {
+    if (!_needsTemperatureStep) return;
     setState(() => _step = _SaleLineSheetStep.temperature);
   }
 
-  void _confirmAdd() {
-    _salesController.selectedTemp.value = _temperature!;
-    _salesController.selectedType.value = _unit!;
+  void _confirmConfigurable(SalePresentationPick pick) {
+    final temp = _temperature!;
+    _salesController.selectedTemp.value = temp;
     _salesController.addToCart(
       product: widget.product,
-      type: _unit!,
-      temp: _temperature!,
+      temp: temp,
+      salePresentationId: pick.id,
+      presentationDisplayName: pick.name,
+      presentationConversionFactor: pick.conversionFactor,
+      unitPriceCop: pick.priceCop,
     );
     Get.back<void>();
   }
@@ -74,106 +105,101 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
     final name = widget.product.name.capitalizeFirst!;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          constraints: BoxConstraints(maxHeight: maxH),
-          child: Material(
-            color: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(22),
-                bottom: Radius.circular(16),
-              ),
-              child: ColoredBox(
-                color: cs.surface,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SheetDragHandle(color: cs.outlineVariant),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        20,
-                        4,
-                        _step == _SaleLineSheetStep.presentation ? 4 : 20,
-                        8,
+      child: AnimatedContainer(
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        constraints: BoxConstraints(maxHeight: maxH),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(12),
+            bottom: Radius.circular(12),
+          ),
+          child: ColoredBox(
+            color: cs.surface,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SheetDragHandle(color: cs.outlineVariant),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    4,
+                    _step == _SaleLineSheetStep.presentation ? 4 : 20,
+                    8,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          spacing: 6,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _step == _SaleLineSheetStep.temperature
+                                  ? 'Temperatura'
+                                  : 'Presentación',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                            LabeledRichText(
+                              label: 'Selecciona para ',
+                              value: name.capitalizeFirst ?? name,
+                              labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                                color: cs.onSurface.withValues(alpha: 0.55),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              valueStyle: theme.textTheme.bodyMedium?.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              spacing: 6,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _step == _SaleLineSheetStep.temperature
-                                      ? 'Temperatura'
-                                      : 'Presentación',
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: cs.onSurface,
-                                  ),
-                                ),
-                                LabeledRichText(
-                                  label: 'Selecciona para ',
-                                  value: name.capitalizeFirst ?? name,
-                                  labelStyle: theme.textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: cs.onSurface.withValues(
-                                          alpha: 0.55,
-                                        ),
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                  valueStyle: theme.textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: cs.onSurface,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (_step == _SaleLineSheetStep.presentation)
-                            IconButton(
-                              tooltip: 'Cerrar',
-                              onPressed: () => Get.back<void>(),
-                              icon: Icon(Icons.close, color: cs.onSurface),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    Expanded(
-                      child: _step == _SaleLineSheetStep.temperature
-                          ? TemperatureBody(
-                              temperature: _temperature,
-                              onTemperatureSelected: (temperature) {
-                                setState(() => _temperature = temperature);
-                                0.3.delay(() => _advanceToPresentation());
-                              },
-                            )
-                          : PresentationBody(
-                              temperature: _temperature,
-                              product: widget.product,
-                              unit: _unit,
-                              onUnitSelected: (unit) {
-                                setState(() => _unit = unit);
-                                0.3.delay(() => _confirmAdd());
-                              },
-                            ),
-                    ),
-
-                    _footer(cs, theme),
-                  ],
+                      if (_step == _SaleLineSheetStep.presentation)
+                        IconButton(
+                          tooltip: 'Cerrar',
+                          onPressed: () => Get.back<void>(),
+                          icon: Icon(Icons.close, color: cs.onSurface),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+
+                Expanded(child: _buildStepBody(cs)),
+
+                _footer(cs, theme),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStepBody(ColorScheme cs) {
+    if (_step == _SaleLineSheetStep.temperature) {
+      return TemperatureBody(
+        temperature: _temperature,
+        onTemperatureSelected: (temperature) {
+          setState(() => _temperature = temperature);
+          0.3.delay(() => _advanceToPresentation());
+        },
+      );
+    }
+
+    return ConfigurablePresentationBody(
+      product: widget.product,
+      temperature: _temperature!,
+      selectedPresentationId: _selectedPresentationId,
+      onPresentationSelected: (pick) {
+        setState(() => _selectedPresentationId = pick.id);
+        0.3.delay(() => _confirmConfigurable(pick));
+      },
     );
   }
 
@@ -194,6 +220,10 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
           ),
         ),
       );
+    }
+
+    if (!_needsTemperatureStep) {
+      return const SizedBox.shrink();
     }
 
     return Padding(

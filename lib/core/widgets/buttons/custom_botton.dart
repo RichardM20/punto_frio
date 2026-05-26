@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String label;
@@ -18,29 +19,30 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final bg = color ?? Colors.amber.shade700;
+    final bg = color ?? AppDesignTokens.primary;
+    final enabled = onPressed != null && !isLoading;
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon),
+        icon: Icon(icon, size: 22),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             isLoading ? 'Cargando...' : label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
-          foregroundColor: Colors.white,
-          disabledForegroundColor: cs.onSurface.withValues(alpha: 0.38),
-          elevation: onPressed == null && !isLoading ? 0 : 3,
-          shadowColor: Colors.black.withValues(alpha: 0.18),
+          foregroundColor: AppDesignTokens.onPrimary,
+          disabledBackgroundColor: AppDesignTokens.surfaceContainerLow,
+          disabledForegroundColor: AppDesignTokens.outline,
+          elevation: enabled ? 2 : 0,
+          shadowColor: Colors.black.withValues(alpha: 0.12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -67,26 +69,24 @@ class OutlinedPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = color ?? Colors.green.shade700;
+    final accent = color ?? AppDesignTokens.primary;
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: OutlinedButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon),
+        icon: Icon(icon, size: 20),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             isLoading ? 'Cargando...' : label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: accent,
           side: BorderSide(color: accent, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
     );
