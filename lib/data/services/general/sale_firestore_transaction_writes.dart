@@ -57,19 +57,15 @@ class SaleFirestoreTransactionWrites {
         'product_name': item.product.name,
         'category_id': item.product.categoryId,
         'quantity': item.quantity,
-        'unit_type': item.isConfigurableLine
-            ? 'sale_presentation'
-            : item.unitType.value,
+        'unit_type': 'sale_presentation',
         'temperature': item.temperature.value,
         'subtotal': item.subtotal,
         'units_deducted': item.unitsToDeduct,
+        'sale_presentation_id': item.salePresentationId,
+        'presentation_name': item.presentationDisplayName,
+        'conversion_factor': item.presentationConversionFactor,
+        'unit_price_cop': item.unitPriceCop,
       };
-      if (item.isConfigurableLine) {
-        detail['sale_presentation_id'] = item.salePresentationId;
-        detail['presentation_name'] = item.presentationDisplayName;
-        detail['conversion_factor'] = item.presentationConversionFactor;
-        detail['unit_price_cop'] = item.unitPriceCop;
-      }
       transaction.set(detailRef, detail);
 
       if (deductStockFromProducts) {

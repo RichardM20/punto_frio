@@ -74,7 +74,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (titleTrailing != null) titleTrailing!,
+                          ?titleTrailing,
                         ],
                       ),
                     ),

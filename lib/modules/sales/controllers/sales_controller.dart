@@ -22,9 +22,6 @@ class SalesController extends GetxController {
   /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
   final selectedTemp = Rx<Temperature>(Temperature.cold);
 
-  /// Presentación elegida en la UI para la siguiente línea (unidad, sixpack, caja).
-  final selectedType = Rx<UnitType>(UnitType.unit);
-
   /// Líneas del carrito actual; cada [CartItemModel] lleva producto, cantidad, tipo y temperatura.
   final RxList<CartItemModel> cart = <CartItemModel>[].obs;
 

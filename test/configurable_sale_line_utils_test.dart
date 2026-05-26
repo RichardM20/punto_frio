@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/configurable_sale_line_utils.dart';
-import 'package:punto_frio_donde_angel/data/models/general/presentation_enum.dart';
 import 'package:punto_frio_donde_angel/data/models/general/temperature.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
@@ -140,7 +139,7 @@ void main() {
   });
 
   group('resolveQuickSaleLineAdd', () {
-    test('configurable con una presentación', () {
+    test('con una presentación', () {
       final p = ProductModel(
         id: 'x',
         name: 'Solo',
@@ -162,13 +161,12 @@ void main() {
         selectedOnSalesGrid: Temperature.cold,
       );
       expect(add, isNotNull);
-      expect(add!.isConfigurable, isTrue);
-      expect(add.salePresentationId, 'only');
+      expect(add!.salePresentationId, 'only');
       expect(add.unitPriceCop, 4000);
       expect(add.presentationConversionFactor, 2);
     });
 
-    test('null si hay varias presentaciones configurables', () {
+    test('null si hay varias presentaciones', () {
       expect(
         resolveQuickSaleLineAdd(
           product: _configurableProduct(pricingMode: 'single'),
@@ -178,7 +176,7 @@ void main() {
       );
     });
 
-    test('legacy con una sola unidad con precio', () {
+    test('null si no hay presentaciones', () {
       final p = ProductModel(
         id: 'l',
         name: 'L',
@@ -190,45 +188,7 @@ void main() {
         product: p,
         selectedOnSalesGrid: Temperature.cold,
       );
-      expect(add, isNotNull);
-      expect(add!.isConfigurable, isFalse);
-      expect(add.unitType, UnitType.unit);
-    });
-  });
-
-  group('soleLegacyUnitTypeWithPrice', () {
-    test('solo unidad con precio', () {
-      final p = ProductModel(
-        id: 'l',
-        name: 'L',
-        stockUnits: 10,
-        minimumThreshold: 0,
-        prices: {'unit_fria': 3000},
-      );
-      expect(
-        soleLegacyUnitTypeWithPrice(
-          product: p,
-          temperature: Temperature.cold,
-        ),
-        UnitType.unit,
-      );
-    });
-
-    test('null si hay varias presentaciones con precio', () {
-      final p = ProductModel(
-        id: 'l',
-        name: 'L',
-        stockUnits: 10,
-        minimumThreshold: 0,
-        prices: {'unit_fria': 3000, 'sixpack_fria': 15000},
-      );
-      expect(
-        soleLegacyUnitTypeWithPrice(
-          product: p,
-          temperature: Temperature.cold,
-        ),
-        isNull,
-      );
+      expect(add, isNull);
     });
   });
 }

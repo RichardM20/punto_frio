@@ -4,9 +4,8 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/utils/sales/sale_description_display.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/controllers/history_sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/detail_sale_modal.dart';
 
-/// Tarjeta de una venta en el historial; abre detalle en bottom sheet.
+/// Tarjeta de una venta en el historial; abre detalle en pantalla dedicada.
 class HistorySaleCard extends GetView<HistoryController> {
   const HistorySaleCard({super.key, required this.sale});
 
@@ -27,11 +26,7 @@ class HistorySaleCard extends GetView<HistoryController> {
         child: InkWell(
           onTap: () async {
             await controller.loadDetails(sale);
-            Get.bottomSheet<void>(
-              DetailSaleModal(controller: controller, sale: sale),
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-            );
+            Get.toNamed(Routes.SALE_DETAIL, arguments: sale);
           },
           child: Padding(
             padding: const EdgeInsets.all(14),

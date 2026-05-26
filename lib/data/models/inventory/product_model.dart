@@ -100,7 +100,11 @@ class ProductModel {
     required this.prices,
   });
 
-  /// Producto creado con flujo configurable (`pricing_mode` presente).
+  /// Always `true` after the legacy→configurable migration batch.
+  ///
+  /// Retained for backward-compatible reads of historical documents; new code
+  /// should not branch on this getter.
+  @Deprecated('All products are configurable after migration; remove branches.')
   bool get isConfigurableProduct =>
       pricingMode != null && pricingMode!.trim().isNotEmpty;
 
@@ -120,6 +124,17 @@ class ProductModel {
 
   /// [unitsPerBox] ya normalizado para cálculos de stock y costos.
   int get effectiveUnitsPerBox => normalizeStoredUnitsPerBox(unitsPerBox);
+
+  /// Factor para convertir entre `costPerBoxCOP` y `costPerBaseUnitCop`.
+  ///
+  /// Para gramos/mililitros se fija en 1000 (1 kg / 1 L); para unidad usa
+  /// [effectiveUnitsPerBox]. Debe coincidir con la lógica de
+  /// `ConfigurableProductMapper._legacyCostPerBoxCop`.
+  int get legacyBoxConversionFactor => switch (baseUnitType) {
+    kBaseUnitGramos => 1000,
+    kBaseUnitMililitros => 1000,
+    _ => effectiveUnitsPerBox,
+  };
 
   /// Unidades físicas que representa [presentation] en **este** producto (caja usa [effectiveUnitsPerBox]).
   int unitsPerPresentation(UnitType presentation) {
@@ -181,25 +196,17 @@ class ProductModel {
   int grossMarginCOP(UnitType presentation, int salePriceCOP) =>
       salePriceCOP - costCOPForPresentation(presentation);
 
-  /// Obtiene el precio según la presentación y temperature.
-  ///
-  /// [presentation]: 'unidad', 'sixpack', 'caja'
-  /// [esFria]: true para temperature fría, false para clima
-  ///
-  /// Retorna el precio en COP o 0 si la combinación no existe.
+  /// Legacy bridge: reads from the `prices` map. New code should use
+  /// `salePresentations` directly via `salePriceCopForPresentation`.
+  @Deprecated('Use salePresentations + salePriceCopForPresentation instead.')
   int getPrice(UnitType presentation, bool esFria) {
     final temperature = esFria ? 'fria' : 'Caliente';
     final key = '${presentation.value}_$temperature';
     return prices[key] ?? 0;
   }
 
-  /// Calcula cuántas unidades se deben descontar del stock
-  /// según la presentación y cantidad vendida.
-  ///
-  /// [presentation]: 'unidad', 'sixpack', 'caja'
-  /// [cantidadVendida]: cantidad de presentationes vendidas
-  ///
-  /// Retorna la cantidad de unidades a descontar del stock.
+  /// Legacy: use `cartLineUnitsToDeduct` with `presentationConversionFactor` instead.
+  @Deprecated('Use cartLineUnitsToDeduct / presentationConversionFactor.')
   int calculateStockDiscount(UnitType presentation, int cantidadVendida) {
     return cantidadVendida * unitsPerPresentation(presentation);
   }

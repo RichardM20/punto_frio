@@ -48,12 +48,12 @@ class PurchaseProductList extends GetView<InventoryController> {
                     constraints.maxWidth,
                   );
                   return GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 120),
+                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 50),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: cross,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      childAspectRatio: 2.4,
+                      childAspectRatio: 1.6,
                     ),
                     itemCount: items.length,
                     itemBuilder: (context, index) {
@@ -66,7 +66,7 @@ class PurchaseProductList extends GetView<InventoryController> {
                   );
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
+                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 120),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {

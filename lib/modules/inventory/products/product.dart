@@ -1,4 +1,3 @@
-/// Barrel del módulo **Configurar producto** (Fase 1): página, controller, widgets y utils de pricing.
 export 'controllers/product_configure_controller.dart';
 export 'package:punto_frio_donde_angel/core/catalog/catalog.dart';
 export 'package:punto_frio_donde_angel/core/utils/utils.dart';

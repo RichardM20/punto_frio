@@ -4,7 +4,6 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/controllers/purchase_controller.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/widgets/add_purchase_line/configurable_purchase_presentation_body.dart';
-import 'package:punto_frio_donde_angel/modules/purchase/widgets/add_purchase_line/legacy_purchase_presentation_body.dart';
 
 /// Abre el sheet de surtido (configurable y legacy usan el mismo modal).
 void openAddPurchaseLineSheet(ProductModel product) {
@@ -31,21 +30,16 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
   final _qtyController = TextEditingController(text: '1');
   final _costController = TextEditingController();
 
-  late final bool _isConfigurable;
   SalePresentationPick? _selected;
   String? _selectedId;
-  UnitType _legacyType = UnitType.box;
 
   @override
   void initState() {
     super.initState();
-    _isConfigurable = isConfigurablePurchaseProduct(widget.product);
-    if (_isConfigurable) {
-      final sole = solePurchasePresentationPick(widget.product);
-      if (sole != null) {
-        _selected = sole;
-        _selectedId = sole.id;
-      }
+    final sole = solePurchasePresentationPick(widget.product);
+    if (sole != null) {
+      _selected = sole;
+      _selectedId = sole.id;
     }
   }
 
@@ -56,8 +50,7 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
     super.dispose();
   }
 
-  bool get _canConfirm =>
-      !_isConfigurable || (_selected != null && _selectedId != null);
+  bool get _canConfirm => _selected != null && _selectedId != null;
 
   void _confirm() {
     final qty = int.tryParse(_qtyController.text.trim()) ?? 0;
@@ -70,25 +63,16 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
       return;
     }
 
-    if (_isConfigurable) {
-      final pick = _selected;
-      if (pick == null) return;
-      _purchase.addConfigurableProductToPurchase(
-        product: widget.product,
-        salePresentationId: pick.id,
-        presentationDisplayName: pick.name,
-        presentationConversionFactor: pick.conversionFactor,
-        quantity: qty,
-        costCop: cost,
-      );
-    } else {
-      _purchase.addProductToPurchase(
-        widget.product,
-        _legacyType,
-        qty,
-        cost,
-      );
-    }
+    final pick = _selected;
+    if (pick == null) return;
+    _purchase.addConfigurableProductToPurchase(
+      product: widget.product,
+      salePresentationId: pick.id,
+      presentationDisplayName: pick.name,
+      presentationConversionFactor: pick.conversionFactor,
+      quantity: qty,
+      costCop: cost,
+    );
     Get.back<void>();
   }
 
@@ -149,23 +133,16 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                     ),
                   ),
                   Expanded(
-                    child: _isConfigurable
-                        ? ConfigurablePurchasePresentationBody(
-                            product: widget.product,
-                            selectedPresentationId: _selectedId,
-                            onPresentationSelected: (pick) {
-                              setState(() {
-                                _selected = pick;
-                                _selectedId = pick.id;
-                              });
-                            },
-                          )
-                        : LegacyPurchasePresentationBody(
-                            product: widget.product,
-                            selectedType: _legacyType,
-                            onTypeChanged: (t) =>
-                                setState(() => _legacyType = t),
-                          ),
+                    child: ConfigurablePurchasePresentationBody(
+                      product: widget.product,
+                      selectedPresentationId: _selectedId,
+                      onPresentationSelected: (pick) {
+                        setState(() {
+                          _selected = pick;
+                          _selectedId = pick.id;
+                        });
+                      },
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

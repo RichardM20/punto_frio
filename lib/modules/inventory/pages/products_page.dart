@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/actions/run_legacy_product_migration.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 /// Listado de productos del inventario con filtro por nombre.
@@ -15,17 +16,16 @@ class ProductsPage extends GetView<InventoryController> {
       appBar: AppBar(
         title: const Text('Productos'),
         actions: [
+          // TODO(migration): remove after all users migrated.
+          IconButton(
+            icon: const Icon(Icons.auto_fix_high),
+            tooltip: 'Migrar productos legacy',
+            onPressed: runLegacyProductMigration,
+          ),
           IconButton(
             icon: const Icon(Icons.low_priority),
             tooltip: 'Filtrar bajo stock',
             onPressed: controller.filterProductsByStock,
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_outlined, color: Colors.red),
-            onPressed: () async {
-              await AuthController.to.logout();
-              Get.offAllNamed(Routes.LOGIN);
-            },
           ),
         ],
       ),
@@ -33,6 +33,7 @@ class ProductsPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SearchProductInput(
+            padding: EdgeInsets.all(16),
             controller: controller.productSearchController,
             onChanged: controller.filterProducts,
           ),
@@ -65,14 +66,7 @@ class ProductsPage extends GetView<InventoryController> {
                     return SizedBox(
                       width: LayoutService.inventoryMobileCardMaxWidth,
                       child: GestureDetector(
-                        onTap: () {
-                          // Configurable: flujo principal. Legacy (sin pricing_mode): formulario cerveza.
-                          if (product.isConfigurableProduct) {
-                            openConfigureProductPage(product: product);
-                          } else {
-                            Get.to(ProductFormPage(product: product));
-                          }
-                        },
+                        onTap: () => openConfigureProductPage(product: product),
                         child: CardInventoryProduct(
                           product: product,
                           expandInGridCell: false,

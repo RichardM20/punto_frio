@@ -52,24 +52,6 @@ class PurchaseController extends GetxController {
     purchasePaymentSplits.refresh();
   }
 
-  /// Añade una línea legacy (UnitType cerveza).
-  void addProductToPurchase(
-    ProductModel product,
-    UnitType type,
-    int quantity,
-    int cost,
-  ) {
-    _addPurchaseLine(
-      CartItemModel(
-        product: product,
-        unitType: type,
-        temperature: Temperature.ambient,
-        quantity: quantity,
-        cost: cost,
-      ),
-    );
-  }
-
   /// Añade línea con [sale_presentations] (cantidad × factor → `stockUnits`).
   void addConfigurableProductToPurchase({
     required ProductModel product,

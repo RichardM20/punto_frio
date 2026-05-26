@@ -50,28 +50,16 @@ String cartLineSubtitle(CartItemModel item) {
 
 /// Subtotal COP de la línea.
 int cartLineSubtotalCop(CartItemModel item) {
-  if (!item.isConfigurableLine) {
-    final price = item.product.prices[item.priceKey] ?? 0;
-    return price * item.quantity;
-  }
-  final price = item.unitPriceCop!;
-  final factor = item.presentationConversionFactor!;
-  if (factor < 1) return 0;
-  if (cartQuantityUsesBaseUnits(item)) {
-    return price * item.quantity;
-  }
+  final price = item.unitPriceCop ?? 0;
   return price * item.quantity;
 }
 
 /// Unidades a descontar de [ProductModel.stockUnits] (siempre en unidad base).
 int cartLineUnitsToDeduct(CartItemModel item) {
-  if (cartLineUsesConfigurablePresentation(item)) {
-    if (cartQuantityUsesBaseUnits(item)) {
-      return item.quantity;
-    }
-    return item.quantity * item.presentationConversionFactor!;
+  if (cartQuantityUsesBaseUnits(item)) {
+    return item.quantity;
   }
-  return item.quantity * item.product.unitsPerPresentation(item.unitType);
+  return item.quantity * (item.presentationConversionFactor ?? 1);
 }
 
 /// Paso al pulsar + / − en el resumen.
@@ -82,8 +70,7 @@ int cartQuantityStep(CartItemModel item) {
 
 /// Precio unitario mostrado bajo la cantidad.
 String cartLineUnitPriceHint(CartItemModel item) {
-  if (!item.isConfigurableLine) return '';
-  final price = item.unitPriceCop!;
+  final price = item.unitPriceCop ?? 0;
   if (cartQuantityUsesBaseUnits(item)) {
     final suffix = conversionSuffixForBaseUnit(item.product.baseUnitType);
     return '$price COP / $suffix';

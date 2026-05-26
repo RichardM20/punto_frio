@@ -349,7 +349,7 @@ class _SearchProductInputState extends State<SearchProductInput> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: widget.padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: widget.padding ?? const EdgeInsets.fromLTRB(0, 12, 0, 8),
       child: CustomTextField(
         controller: widget.controller,
         hintText: widget.hintText,

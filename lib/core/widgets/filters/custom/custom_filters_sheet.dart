@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/sales/controllers/history_sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_filters/history_sales_filter_category_chips.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_filters/history_sales_filters_panel.dart';
 
 /// Abre el sheet custom de filtros del historial de ventas.
-void showCustomHistorySalesFiltersSheet() {
+void showCustomFiltersSheet({
+  required Future<void> Function({DateTimeRange<DateTime>? range})
+  onSelectedPeriodRange,
+  required Future<void> Function(String categoryId) onSelectedCategoryId,
+  required DateTimeRange<DateTime> initialRange,
+  required String initialCategoryId,
+}) {
   Get.bottomSheet<void>(
-    const CustomHistorySalesFiltersSheet(),
+    CustomFiltersSheet(
+      initialRange: initialRange,
+      initialCategoryId: initialCategoryId,
+      onSelectedPeriodRange: onSelectedPeriodRange,
+      onSelectedCategoryId: onSelectedCategoryId,
+    ),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     enableDrag: true,
@@ -16,28 +24,36 @@ void showCustomHistorySalesFiltersSheet() {
 }
 
 /// Bottom sheet de filtros del historial (estado local + [HistoryController] al aplicar).
-class CustomHistorySalesFiltersSheet extends StatefulWidget {
-  const CustomHistorySalesFiltersSheet({super.key});
+class CustomFiltersSheet extends StatefulWidget {
+  const CustomFiltersSheet({
+    super.key,
+    required this.onSelectedPeriodRange,
+    required this.onSelectedCategoryId,
+    required this.initialRange,
+    required this.initialCategoryId,
+  });
+
+  final Future<void> Function({DateTimeRange<DateTime>? range})
+  onSelectedPeriodRange;
+  final Future<void> Function(String categoryId) onSelectedCategoryId;
+  final DateTimeRange<DateTime> initialRange;
+  final String initialCategoryId;
 
   @override
-  State<CustomHistorySalesFiltersSheet> createState() =>
-      _CustomHistorySalesFiltersSheetState();
+  State<CustomFiltersSheet> createState() => _CustomFiltersSheetState();
 }
 
-class _CustomHistorySalesFiltersSheetState
-    extends State<CustomHistorySalesFiltersSheet> {
+class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
   late DateTimeRange _pendingRange;
   late String _pendingCategoryId;
   bool _categoriesExpanded = false;
   bool _applying = false;
 
-  HistoryController get _history => HistoryController.to;
-
   @override
   void initState() {
     super.initState();
-    _pendingRange = _history.selectedRange.value;
-    _pendingCategoryId = _history.selectedCategoryId.value;
+    _pendingRange = widget.initialRange;
+    _pendingCategoryId = widget.initialCategoryId;
     _categoriesExpanded = salesHistoryCategoryRequiresExpandedPreview(
       _pendingCategoryId,
     );
@@ -56,16 +72,14 @@ class _CustomHistorySalesFiltersSheetState
     if (_applying) return;
     setState(() => _applying = true);
     try {
-      final rangeChanged =
-          !_sameRange(_pendingRange, _history.selectedRange.value);
-      final categoryChanged =
-          _pendingCategoryId != _history.selectedCategoryId.value;
+      final rangeChanged = !_sameRange(_pendingRange, widget.initialRange);
+      final categoryChanged = _pendingCategoryId != widget.initialCategoryId;
 
       if (rangeChanged) {
-        await _history.loadSalesForRange(range: _pendingRange);
+        await widget.onSelectedPeriodRange(range: _pendingRange);
       }
       if (categoryChanged) {
-        await _history.setCategoryFilter(_pendingCategoryId);
+        await widget.onSelectedCategoryId(_pendingCategoryId);
       }
       if (mounted) Get.back<void>();
     } finally {
@@ -80,7 +94,7 @@ class _CustomHistorySalesFiltersSheetState
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
-      title: 'Filtros de reporte',
+      title: 'Filtros',
       backgroundColor: AppDesignTokens.surface,
       titleTrailing: IconButton(
         tooltip: 'Cerrar',
@@ -88,6 +102,7 @@ class _CustomHistorySalesFiltersSheetState
         icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
       ),
       body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
         child: HistorySalesFiltersPanel(
           padding: EdgeInsets.zero,
           periodRange: _pendingRange,

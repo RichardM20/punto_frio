@@ -3,8 +3,8 @@ import 'package:punto_frio_donde_angel/data/models/sales/sale_detail_model.dart'
 import 'package:punto_frio_donde_angel/data/models/sales/sales_models.dart';
 
 /// Constantes de reparto sugerido (margen neto repartible).
-const int kWeekSummaryOwnerSharePercent = 60;
-const int kWeekSummaryReinversionSharePercent = 40;
+const int kWeekSummaryOwnerSharePercent = 25;
+const int kWeekSummaryReinversionSharePercent = 75;
 
 /// Porcentaje **entero** `value / sales * 100` (truncación hacia cero).
 ///
@@ -23,9 +23,8 @@ int? ratioPercentOfRepartoBase(int baseRepartoCop, int valueCop) {
 }
 
 /// `base = max(0, margenNeto)`; luego 60 % dueño (entero) y el resto a inversión.
-({int gananciaDuenoCop, int inversionSugeridaCop}) repartoSugeridoFromMargenNeto(
-  int margenNetoCop,
-) {
+({int gananciaDuenoCop, int inversionSugeridaCop})
+repartoSugeridoFromMargenNeto(int margenNetoCop) {
   final base = margenNetoCop < 0 ? 0 : margenNetoCop;
   final ganancia = (base * kWeekSummaryOwnerSharePercent) ~/ 100;
   final inversion = base - ganancia;

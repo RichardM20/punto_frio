@@ -210,7 +210,7 @@ class ProductConfigureController extends GetxController {
 
   Future<void> _bootstrapProduct() async {
     final preset = _initialProduct;
-    if (preset != null && preset.isConfigurableProduct) {
+    if (preset != null) {
       loadFromProduct(preset);
       return;
     }
@@ -230,14 +230,6 @@ class ProductConfigureController extends GetxController {
         if (Get.isRegistered<ProductConfigureController>()) {
           Get.back();
         }
-        return;
-      }
-      if (!loaded.isConfigurableProduct) {
-        CustomSnackbar.showError(
-          title: 'Producto',
-          message: 'Este producto usa el formulario clásico.',
-        );
-        Get.back();
         return;
       }
       loadFromProduct(loaded);

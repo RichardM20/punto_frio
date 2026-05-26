@@ -31,7 +31,7 @@ class ConfigurableProductMapper {
     required int minimumThreshold,
   }) {
     final mode = pricingUiMode;
-    final prices = _legacyPricesFromPresentations(presentations, mode);
+    final prices = legacyPricesFromPresentations(presentations, mode);
     final margins = _targetMarginsFromPresentations(
       presentations,
       mode,
@@ -142,7 +142,7 @@ class ConfigurableProductMapper {
   }
 
   /// Mapea nombres de plantilla conocidos a llaves legacy `unit` / `sixpack` / `box`.
-  static Map<String, int> _legacyPricesFromPresentations(
+  static Map<String, int> legacyPricesFromPresentations(
     List<SalePresentationModel> presentations,
     ProductPricingUiMode mode,
   ) {

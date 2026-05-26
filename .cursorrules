@@ -16,7 +16,7 @@ Antes de escribir o modificar UI en `lib/modules/` o `lib/core/widgets/`:
 
 **Responsive (móvil + web):** `LayoutService`, `ResponsivePageWidth`, `formColumnMaxWidth`, `LayoutBuilder` — detalle en `ui-custom-widgets-reuse.mdc` y `docs/ARCHITECTURE.md` (carpeta `core/`).
 
-**Bottom sheets (resumen):** `Get.bottomSheet` (`isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`) + contenido en **`RoundedDraggableSheetShell`** (`lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart`): título fijo, `body` scrolleable, pie con **`PrimaryButton`** / **`OutlinedPrimaryButton`**. Referencias: `openRegisterOperationalExpenseSheet`, `showCustomHistorySalesFiltersSheet`, `SalesSummary`, `DetailSaleModal`. **No** usar `showModalBottomSheet`, layout manual de handle/título ni `FilledButton` suelto en el pie.
+**Bottom sheets (resumen):** `Get.bottomSheet` (`isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`) + contenido en **`RoundedDraggableSheetShell`** (`lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart`): título fijo, `body` scrolleable, pie con **`PrimaryButton`** / **`OutlinedPrimaryButton`**. Referencias: `openRegisterOperationalExpenseSheet`, `showCustomFiltersSheet`, `SalesSummary`, `DetailSaleModal`. **No** usar `showModalBottomSheet`, layout manual de handle/título ni `FilledButton` suelto en el pie.
 
 **Inputs:** **`CustomTextField`** / **`PriceInputField`** (montos COP); **no** `TextField`/`TextFormField` ad-hoc salvo excepción justificada.
 

@@ -1,4 +1,3 @@
-import 'package:punto_frio_donde_angel/data/models/general/presentation_enum.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
@@ -21,19 +20,15 @@ class SalePresentationPick {
 
 /// Producto vendible con [ProductModel.salePresentations] no vacío.
 bool isConfigurableSaleProduct(ProductModel product) =>
-    product.isConfigurableProduct && product.salePresentations.isNotEmpty;
+    product.salePresentations.isNotEmpty;
 
-/// Paso de temperatura solo en modo dual; legacy siempre lo muestra.
+/// Paso de temperatura solo en modo dual.
 bool saleLineNeedsTemperatureStep(ProductModel product) {
-  if (!isConfigurableSaleProduct(product)) return true;
   return product.pricingUiMode == ProductPricingUiMode.dual;
 }
 
 /// Temperatura por defecto cuando el paso de temperatura se omite.
 Temperature defaultTemperatureForSale(ProductModel product) {
-  if (!isConfigurableSaleProduct(product)) {
-    return Temperature.cold;
-  }
   return switch (product.pricingUiMode) {
     ProductPricingUiMode.single => Temperature.cold,
     ProductPricingUiMode.coldOnly => Temperature.cold,
@@ -107,92 +102,50 @@ Temperature temperatureForQuickSaleAdd({
   required ProductModel product,
   required Temperature selectedOnSalesGrid,
 }) {
-  if (!isConfigurableSaleProduct(product)) {
-    return selectedOnSalesGrid;
-  }
   if (saleLineNeedsTemperatureStep(product)) {
     return selectedOnSalesGrid;
   }
   return defaultTemperatureForSale(product);
 }
 
-/// Legacy: cuenta presentaciones con precio > 0 para la temperatura del grid.
-UnitType? soleLegacyUnitTypeWithPrice({
-  required ProductModel product,
-  required Temperature temperature,
-}) {
-  final isCold = temperature == Temperature.cold;
-  UnitType? found;
-  for (final u in UnitType.values) {
-    if (product.getPrice(u, isCold) <= 0) continue;
-    if (found != null) return null;
-    found = u;
-  }
-  return found;
-}
-
 /// Datos para agregar al carrito sin abrir el sheet de venta (una sola presentación).
 class QuickSaleLineAdd {
-  const QuickSaleLineAdd.configurable({
+  const QuickSaleLineAdd({
     required this.temperature,
     required this.salePresentationId,
     required this.presentationDisplayName,
     required this.presentationConversionFactor,
     required this.unitPriceCop,
-  }) : unitType = UnitType.unit;
-
-  const QuickSaleLineAdd.legacy({
-    required this.temperature,
-    required this.unitType,
-  }) : salePresentationId = null,
-       presentationDisplayName = null,
-       presentationConversionFactor = null,
-       unitPriceCop = null;
+  });
 
   final Temperature temperature;
-  final UnitType unitType;
-  final String? salePresentationId;
-  final String? presentationDisplayName;
-  final int? presentationConversionFactor;
-  final int? unitPriceCop;
-
-  bool get isConfigurable =>
-      salePresentationId != null && salePresentationId!.isNotEmpty;
+  final String salePresentationId;
+  final String presentationDisplayName;
+  final int presentationConversionFactor;
+  final int unitPriceCop;
 }
 
 /// Resuelve alta rápida al carrito si solo hay una presentación vendible.
 ///
-/// Configurable: una entrada en [salePresentationPicks] (temperatura según modo/dual).
-/// Legacy: una sola [UnitType] con precio > 0 para [selectedOnSalesGrid].
 /// Retorna `null` si debe abrirse el sheet (0 o más de una opción).
 QuickSaleLineAdd? resolveQuickSaleLineAdd({
   required ProductModel product,
   required Temperature selectedOnSalesGrid,
 }) {
-  if (isConfigurableSaleProduct(product)) {
-    final temp = temperatureForQuickSaleAdd(
-      product: product,
-      selectedOnSalesGrid: selectedOnSalesGrid,
-    );
-    final pick = soleSalePresentationPick(product: product, temperature: temp);
-    if (pick == null) return null;
-    return QuickSaleLineAdd.configurable(
-      temperature: temp,
-      salePresentationId: pick.id,
-      presentationDisplayName: pick.name,
-      presentationConversionFactor: pick.conversionFactor,
-      unitPriceCop: pick.priceCop,
-    );
-  }
+  if (!isConfigurableSaleProduct(product)) return null;
 
-  final soleUnit = soleLegacyUnitTypeWithPrice(
+  final temp = temperatureForQuickSaleAdd(
     product: product,
-    temperature: selectedOnSalesGrid,
+    selectedOnSalesGrid: selectedOnSalesGrid,
   );
-  if (soleUnit == null) return null;
-  return QuickSaleLineAdd.legacy(
-    temperature: selectedOnSalesGrid,
-    unitType: soleUnit,
+  final pick = soleSalePresentationPick(product: product, temperature: temp);
+  if (pick == null) return null;
+  return QuickSaleLineAdd(
+    temperature: temp,
+    salePresentationId: pick.id,
+    presentationDisplayName: pick.name,
+    presentationConversionFactor: pick.conversionFactor,
+    unitPriceCop: pick.priceCop,
   );
 }
 
@@ -201,9 +154,6 @@ String saleTemperatureLabelForDisplay({
   required ProductModel product,
   required Temperature temperature,
 }) {
-  if (!isConfigurableSaleProduct(product)) {
-    return temperature.label;
-  }
   return switch (product.pricingUiMode) {
     ProductPricingUiMode.single => 'Precio único',
     ProductPricingUiMode.coldOnly => Temperature.cold.label,

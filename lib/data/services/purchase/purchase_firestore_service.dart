@@ -149,14 +149,10 @@ class PurchaseFirestoreService {
             'total_cost': item.cost,
             'units_added': item.unitsToDeduct,
           };
-          if (cartLineUsesConfigurablePresentation(item)) {
-            detail['unit_type'] = 'sale_presentation';
-            detail['sale_presentation_id'] = item.salePresentationId;
-            detail['presentation_name'] = item.presentationDisplayName;
-            detail['conversion_factor'] = item.presentationConversionFactor;
-          } else {
-            detail['unit_type'] = item.unitType.value;
-          }
+          detail['unit_type'] = 'sale_presentation';
+          detail['sale_presentation_id'] = item.salePresentationId;
+          detail['presentation_name'] = item.presentationDisplayName;
+          detail['conversion_factor'] = item.presentationConversionFactor;
           transaction.set(detailRef, detail);
         }
 
@@ -189,6 +185,14 @@ class PurchaseFirestoreService {
               recalculatedPriceProductNames.add(model.name);
             } else {
               updatedWeightedCostOnlyProductNames.add(model.name);
+            }
+            if (outcome.newSalePresentations != null) {
+              update['sale_presentations'] = outcome.newSalePresentations!
+                  .map((p) => salePresentationToFirestore(p, model.pricingUiMode))
+                  .toList();
+            }
+            if (outcome.newCostPerBaseUnitCop != null) {
+              update['cost_per_base_unit_cop'] = outcome.newCostPerBaseUnitCop;
             }
           }
 

@@ -20,7 +20,12 @@ class HistoryPage extends GetView<HistoryController> {
           IconButton(
             icon: const Icon(Icons.tune),
             tooltip: 'Filtros de reporte',
-            onPressed: showCustomHistorySalesFiltersSheet,
+            onPressed: () => showCustomFiltersSheet(
+              onSelectedPeriodRange: controller.loadSalesForRange,
+              onSelectedCategoryId: controller.setCategoryFilter,
+              initialRange: controller.selectedRange.value,
+              initialCategoryId: controller.selectedCategoryId.value,
+            ),
           ),
         ],
       ),

@@ -10,6 +10,7 @@ abstract final class AppDesignTokens {
   static const Color primary = Color(0xFF153998);
 
   static const Color primaryLight = Color.fromARGB(255, 200, 219, 255);
+  static const Color primaryExtraLight = Color.fromARGB(255, 236, 242, 255);
 
   static const Color onPrimary = Color(0xFFFFFFFF);
 

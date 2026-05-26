@@ -14,23 +14,14 @@ bool tryQuickAddSaleLineToCart(ProductModel product) {
   if (add == null) return false;
 
   sales.selectedTemp.value = add.temperature;
-  sales.selectedType.value = add.unitType;
-  if (add.isConfigurable) {
-    sales.addToCart(
-      product: product,
-      temp: add.temperature,
-      salePresentationId: add.salePresentationId,
-      presentationDisplayName: add.presentationDisplayName,
-      presentationConversionFactor: add.presentationConversionFactor,
-      unitPriceCop: add.unitPriceCop,
-    );
-  } else {
-    sales.addToCart(
-      product: product,
-      type: add.unitType,
-      temp: add.temperature,
-    );
-  }
+  sales.addToCart(
+    product: product,
+    temp: add.temperature,
+    salePresentationId: add.salePresentationId,
+    presentationDisplayName: add.presentationDisplayName,
+    presentationConversionFactor: add.presentationConversionFactor,
+    unitPriceCop: add.unitPriceCop,
+  );
   return true;
 }
 
@@ -62,18 +53,15 @@ class AddSaleLineSheet extends StatefulWidget {
 class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
   final SalesController _salesController = SalesController.to;
 
-  late final bool _isConfigurable;
   late final bool _needsTemperatureStep;
 
   late _SaleLineSheetStep _step;
   Temperature? _temperature;
-  UnitType? _unit;
   String? _selectedPresentationId;
 
   @override
   void initState() {
     super.initState();
-    _isConfigurable = isConfigurableSaleProduct(widget.product);
     _needsTemperatureStep = saleLineNeedsTemperatureStep(widget.product);
     if (_needsTemperatureStep) {
       _step = _SaleLineSheetStep.temperature;
@@ -92,18 +80,9 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
     setState(() => _step = _SaleLineSheetStep.temperature);
   }
 
-  void _confirmLegacy(UnitType unit) {
-    final temp = _temperature!;
-    _salesController.selectedTemp.value = temp;
-    _salesController.selectedType.value = unit;
-    _salesController.addToCart(product: widget.product, type: unit, temp: temp);
-    Get.back<void>();
-  }
-
   void _confirmConfigurable(SalePresentationPick pick) {
     final temp = _temperature!;
     _salesController.selectedTemp.value = temp;
-    _salesController.selectedType.value = UnitType.unit;
     _salesController.addToCart(
       product: widget.product,
       temp: temp,
@@ -213,25 +192,13 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
       );
     }
 
-    if (_isConfigurable) {
-      return ConfigurablePresentationBody(
-        product: widget.product,
-        temperature: _temperature!,
-        selectedPresentationId: _selectedPresentationId,
-        onPresentationSelected: (pick) {
-          setState(() => _selectedPresentationId = pick.id);
-          0.3.delay(() => _confirmConfigurable(pick));
-        },
-      );
-    }
-
-    return PresentationBody(
-      temperature: _temperature,
+    return ConfigurablePresentationBody(
       product: widget.product,
-      unit: _unit,
-      onUnitSelected: (unit) {
-        setState(() => _unit = unit);
-        0.3.delay(() => _confirmLegacy(unit));
+      temperature: _temperature!,
+      selectedPresentationId: _selectedPresentationId,
+      onPresentationSelected: (pick) {
+        setState(() => _selectedPresentationId = pick.id);
+        0.3.delay(() => _confirmConfigurable(pick));
       },
     );
   }

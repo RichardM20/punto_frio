@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_filters/history_sales_filter_section_label.dart';
 
 /// Panel de filtros por periodo + bloque de categorías (solo diseño; estado vía parámetros).
 ///

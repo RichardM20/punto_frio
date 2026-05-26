@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_filters/sales_history_category_chip.dart';
 
 /// Bottom sheet con todas las categorías del catálogo (uso puntual fuera del sheet principal).
 Future<void> showSalesHistoryCategorySheet({

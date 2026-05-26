@@ -16,9 +16,6 @@ class PurchaseProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final configurable = isConfigurablePurchaseProduct(product);
-
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
@@ -33,11 +30,12 @@ class PurchaseProductCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
+            spacing: 12,
             children: [
               _ProductThumb(imageUrl: product.imageUrl),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  spacing: 4,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -51,7 +49,6 @@ class PurchaseProductCard extends StatelessWidget {
                         height: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
                       'Stock: ${purchaseProductStockLabel(product)}',
                       style: TextStyle(
@@ -59,34 +56,12 @@ class PurchaseProductCard extends StatelessWidget {
                         color: Colors.grey.shade600,
                       ),
                     ),
-                    if (configurable) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppDesignTokens.variationColdSurface,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'Configurable',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppDesignTokens.primary,
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
               Material(
-                color: AppDesignTokens.primary,
-                borderRadius: BorderRadius.circular(12),
+                color: AppDesignTokens.primaryExtraLight,
+                borderRadius: BorderRadius.circular(60),
                 child: InkWell(
                   onTap: onAdd,
                   borderRadius: BorderRadius.circular(12),
@@ -95,7 +70,7 @@ class PurchaseProductCard extends StatelessWidget {
                     height: 44,
                     child: Icon(
                       Icons.add,
-                      color: cs.onPrimary,
+                      color: AppDesignTokens.primary,
                       size: 24,
                     ),
                   ),

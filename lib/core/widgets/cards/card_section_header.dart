@@ -39,7 +39,7 @@ class CardSectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ],
         ),
         if (showDivider) ...[

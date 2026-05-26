@@ -77,19 +77,19 @@ class DebtLineModel {
 }
 
 /// Construye [CartItemModel] para venta ledger al liquidar fiado.
+///
+/// Both configurable and legacy debt lines produce a cart item with
+/// `unitPriceCop` and `presentationConversionFactor` so that
+/// `cartLineSubtotalCop` / `cartLineUnitsToDeduct` work uniformly.
 CartItemModel cartItemFromDebtLine(DebtLineModel line) {
-  final prices = <String, int>{};
-  if (!line.isConfigurableLine) {
-    prices['${line.legacyUnitType!.value}_${line.temperature.value}'] =
-        line.unitPriceCop;
-  }
   final product = ProductModel(
     id: line.productId,
     name: line.productNameSnapshot,
     stockUnits: 0,
     minimumThreshold: 0,
-    prices: prices,
+    prices: const {},
   );
+
   if (line.isConfigurableLine) {
     return CartItemModel(
       product: product,
@@ -102,10 +102,21 @@ CartItemModel cartItemFromDebtLine(DebtLineModel line) {
       unitPriceCop: line.unitPriceCop,
     );
   }
+
+  final legacyType = line.legacyUnitType ?? UnitType.unit;
+  final factor = switch (legacyType) {
+    UnitType.unit => 1,
+    UnitType.sixpack => 6,
+    UnitType.box => 24,
+  };
   return CartItemModel(
     product: product,
-    unitType: line.legacyUnitType!,
+    unitType: legacyType,
     temperature: line.temperature,
     quantity: line.quantity,
+    salePresentationId: legacyType.value,
+    presentationDisplayName: legacyType.label,
+    presentationConversionFactor: factor,
+    unitPriceCop: line.unitPriceCop,
   );
 }

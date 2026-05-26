@@ -23,69 +23,69 @@ void main() {
   }
 
   group('ConfigurableProductMapper + ProductFirestoreService', () {
-    test('guarda producto configurable en products con sale_presentations', () async {
-      final ctx = await createContext();
-      final product = ConfigurableProductMapper.fromConfigureDraft(
-        productId: null,
-        name: 'Alitas BBQ',
-        costReferenceTemplateId: 'unidad',
-        costReferenceInputCop: 2000,
-        description: 'Pollo marinado',
-        categoryId: kCategoryIdOtros,
-        categoryOtherLabel: 'Alitas',
-        baseUnitType: kBaseUnitUnidad,
-        sellCold: false,
-        sellAmbient: false,
-        pricingUiMode: ProductPricingUiMode.single,
-        costPerBaseUnitCop: 2000,
-        unitsPerBox: 24,
-        presentations: [
-          SalePresentationModel(
-            id: 'pres_1',
-            name: 'Unidad',
-            conversionFactor: 1,
-            priceSingleCop: 3500,
-            stockQuantity: 10,
-          ),
-        ],
-        stockUnits: 10,
-        minimumThreshold: 5,
-      );
+    test(
+      'guarda producto configurable en products con sale_presentations',
+      () async {
+        final ctx = await createContext();
+        final product = ConfigurableProductMapper.fromConfigureDraft(
+          productId: null,
+          name: 'Alitas BBQ',
+          costReferenceTemplateId: 'unidad',
+          costReferenceInputCop: 2000,
+          description: 'Pollo marinado',
+          categoryId: kCategoryIdOtros,
+          categoryOtherLabel: 'Alitas',
+          baseUnitType: kBaseUnitUnidad,
+          sellCold: false,
+          sellAmbient: false,
+          pricingUiMode: ProductPricingUiMode.single,
+          costPerBaseUnitCop: 2000,
+          unitsPerBox: 24,
+          presentations: [
+            SalePresentationModel(
+              id: 'pres_1',
+              name: 'Unidad',
+              conversionFactor: 1,
+              priceSingleCop: 3500,
+              stockQuantity: 10,
+            ),
+          ],
+          stockUnits: 10,
+          minimumThreshold: 5,
+        );
 
-      await ctx.svc.addProduct(data: product.toFirestore(), userId: userId);
+        await ctx.svc.addProduct(data: product.toFirestore(), userId: userId);
 
-      final docs = await ctx.fs.collection(names.collectionNameProduct).get();
-      expect(docs.docs.length, 1);
-      final data = docs.docs.first.data();
+        final docs = await ctx.fs.collection(names.collectionNameProduct).get();
+        expect(docs.docs.length, 1);
+        final data = docs.docs.first.data();
 
-      expect(data['name'], 'Alitas BBQ');
-      expect(data['description'], 'Pollo marinado');
-      expect(data['category_id'], kCategoryIdOtros);
-      expect(data['category_other_label'], 'Alitas');
-      expect(data['base_unit_type'], kBaseUnitUnidad);
-      expect(data['pricing_mode'], 'single');
-      expect(data['sell_cold'], false);
-      expect(data['sell_ambient'], false);
-      expect(data['cost_per_base_unit_cop'], 2000);
-      expect(data['stockUnits'], 10);
-      expect(data['minimumThreshold'], 5);
-      expect(data['user_id'], userId);
+        expect(data['name'], 'Alitas BBQ');
+        expect(data['description'], 'Pollo marinado');
+        expect(data['category_id'], kCategoryIdOtros);
+        expect(data['category_other_label'], 'Alitas');
+        expect(data['base_unit_type'], kBaseUnitUnidad);
+        expect(data['pricing_mode'], 'single');
+        expect(data['sell_cold'], false);
+        expect(data['sell_ambient'], false);
+        expect(data['cost_per_base_unit_cop'], 2000);
+        expect(data['stockUnits'], 10);
+        expect(data['minimumThreshold'], 5);
+        expect(data['user_id'], userId);
 
-      final salePres = data['sale_presentations'] as List;
-      expect(salePres.length, 1);
-      expect(salePres.first['name'], 'Unidad');
-      expect(salePres.first['price_single_cop'], 3500);
-      expect(salePres.first['stock_quantity'], 10);
+        final salePres = data['sale_presentations'] as List;
+        expect(salePres.length, 1);
+        expect(salePres.first['name'], 'Unidad');
+        expect(salePres.first['price_single_cop'], 3500);
+        expect(salePres.first['stock_quantity'], 10);
 
-      final loaded = ProductModel.fromFirestore(
-        data,
-        docs.docs.first.id,
-      );
-      expect(loaded.isConfigurableProduct, isTrue);
-      expect(loaded.salePresentations.length, 1);
-      expect(loaded.salePresentations.first.priceSingleCop, 3500);
-      expect(loaded.salePresentations.first.stockQuantity, 10);
-    });
+        final loaded = ProductModel.fromFirestore(data, docs.docs.first.id);
+        expect(loaded.pricingMode, isNotEmpty);
+        expect(loaded.salePresentations.length, 1);
+        expect(loaded.salePresentations.first.priceSingleCop, 3500);
+        expect(loaded.salePresentations.first.stockQuantity, 10);
+      },
+    );
 
     test('round-trip gramos: costo base y stock mínimo', () async {
       final ctx = await createContext();
@@ -189,11 +189,12 @@ void main() {
         userId: userId,
       );
 
-      final data = (await ctx.fs
-              .collection(names.collectionNameProduct)
-              .doc(docId)
-              .get())
-          .data()!;
+      final data =
+          (await ctx.fs
+                  .collection(names.collectionNameProduct)
+                  .doc(docId)
+                  .get())
+              .data()!;
       expect(data['name'], 'Refresco XL');
       expect(data['stockUnits'], 30);
       expect(data['minimumThreshold'], 8);
@@ -215,7 +216,9 @@ void main() {
         costPerBaseUnitCop: 50,
         prices: {},
       );
-      final ref = ConfigurableProductMapper.inferCostReference(product: product);
+      final ref = ConfigurableProductMapper.inferCostReference(
+        product: product,
+      );
       expect(ref.templateId, 'mililitros');
     });
   });

@@ -3,14 +3,12 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
-/// Listado de compras del día con detalle en bottom sheet.
+/// Listado de compras del periodo con detalle en pantalla dedicada.
 class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
   const PurchaseHistoryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.sizeOf(context).height * 0.7;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Historial de compras'),
@@ -49,7 +47,6 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
                         itemBuilder: (context, index) {
                           return PurchaseCard(
                             purchase: controller.purchases[index],
-                            sheetMaxHeight: maxH,
                           );
                         },
                       ),

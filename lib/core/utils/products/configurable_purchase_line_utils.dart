@@ -4,11 +4,11 @@ import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart'
 
 /// Producto surtible con [ProductModel.salePresentations] no vacío.
 bool isConfigurablePurchaseProduct(ProductModel product) =>
-    isConfigurableSaleProduct(product);
+    product.salePresentations.isNotEmpty;
 
 /// Presentaciones disponibles para compra (no filtra por precio de venta).
 List<SalePresentationPick> purchasePresentationPicks(ProductModel product) {
-  if (!isConfigurablePurchaseProduct(product)) return [];
+  if (product.salePresentations.isEmpty) return [];
   return [
     for (final p in product.salePresentations)
       SalePresentationPick(
@@ -43,10 +43,7 @@ String purchaseCartLineIngressLabel(CartItemModel item) {
   return 'Ingresan: $qty $suffix ($units $base) · $cost';
 }
 
-/// Sufijo de cantidad en compra configurable o legacy.
+/// Sufijo de cantidad en compra.
 String cartQuantityLabelForPurchase(CartItemModel item) {
-  if (cartLineUsesConfigurablePresentation(item)) {
-    return presentationQuantitySuffix(item.presentationDisplayName);
-  }
-  return item.unitType.label.toLowerCase();
+  return presentationQuantitySuffix(item.presentationDisplayName);
 }

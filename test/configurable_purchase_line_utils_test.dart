@@ -1,9 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:punto_frio_donde_angel/core/utils/products/configurable_purchase_line_utils.dart';
-import 'package:punto_frio_donde_angel/core/utils/products/cart_line_quantity_utils.dart';
-import 'package:punto_frio_donde_angel/data/models/inventory/cart_product_model.dart';
-import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
-import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
 void main() {

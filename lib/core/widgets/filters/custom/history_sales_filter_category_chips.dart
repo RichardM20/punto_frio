@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/history_filters/sales_history_category_chip.dart';
 
 /// Chips de categoría del sheet de filtros (preview + Ver más / Ver menos).
 class HistorySalesFilterCategoryChips extends StatelessWidget {
