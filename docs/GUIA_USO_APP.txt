@@ -1,13 +1,13 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
-  Última actualización: 15 de mayo de 2026.
+  Última actualización: 26 de mayo de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
-presentación (unidad, sixpack, caja) y temperatura, registrar compras con
-costo, controlar cuentas de efectivo y banco, y administrar fiados por
-deudor. Los montos se manejan en pesos colombianos (COP).
+presentación (unidad, sixpack, caja u otras que configures) y temperatura,
+registrar compras con costo, controlar cuentas de efectivo y banco, y
+administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
 
 --------------------------------------------------------------------------------
 1. PRIMER ACCESO
@@ -46,11 +46,19 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 3. INVENTARIO
 --------------------------------------------------------------------------------
 
-3.1  Qué ves en la lista
-     - Cada producto muestra el stock total en unidades y, cuando aplica, un
-       desglose en caja (24 unidades), sixpack (6) y unidades sueltas.
-     - Si el producto está bajo de stock según el umbral configurado, la tarjeta
-       puede mostrar un aviso de REABASTECER.
+3.1  Qué ves en la lista de productos
+     - Cada producto aparece en una tarjeta con:
+       • Ícono o imagen del producto (arriba a la izquierda).
+       • Nombre y stock total en unidades (por ejemplo «Total: 120 Unds.»).
+       • Chips con las **presentaciones de venta** configuradas (por ejemplo
+         «Unidad — 1 Unds», «Sixpack — 6 Unds», «Caja — 24 Unds»). El número
+         de chips depende de cuántas presentaciones tenga ese producto.
+       • Sección de **Precios (COP)** con acento azul a la izquierda: muestra
+         una tabla con cada presentación y sus precios según el tipo de
+         producto — puede mostrar una sola columna «Precio», o dos columnas
+         «Caliente» y «Fría» si el producto maneja ambas temperaturas.
+     - Si el producto está bajo de stock según su umbral, la tarjeta muestra un
+       borde rojo y una etiqueta **REABASTECER** arriba a la derecha.
 
 3.2  Encontrar productos en la lista
      - No hay un campo de búsqueda por nombre en esta pantalla: recorre la
@@ -153,18 +161,66 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        dueño y en **Reinversiones** las decisiones de reinvertir; puedes
        actualizar cada lista deslizando hacia abajo.
 
-3.5  Crear o editar un producto
-     - Toca el producto o usa la acción de agregar producto según la pantalla.
-     - Indica **cuántas unidades equivalen a una caja** para ese producto (por
-       defecto 24; puede ser 12, 30 u otro valor entre 1 y 999). El desglose de
-       inventario físico (cajas, sixpacks y unidades sueltas) y el costo «por
-       caja» usan ese número.
-     - Completa stock total (o ajústalo con el desglose), costo por caja y los
-       precios de venta por presentación y temperatura (fría / clima) que uses.
-     - Puedes usar sugerencias de precio según costo y porcentaje de margen
-       que indiques en el formulario (el margen es bruto sobre el precio de
-       venta).
-     - Guarda los cambios al terminar.
+3.5  Crear o editar un producto (productos configurables)
+     - Desde la pestaña **Productos**, toca el botón flotante **Añadir
+       producto** para crear uno nuevo, o toca la tarjeta de un producto
+       existente para editarlo. Se abre la pantalla de configuración.
+
+3.5.1  Datos básicos
+     - Indica el **nombre** del producto, selecciona la **categoría** (cervezas,
+       gaseosas/jugos, licores, snacks, lácteos, abarrotes, congelados,
+       cigarrillos/tabaco, etc.) y la **unidad base** (unidades, mililitros,
+       gramos, etc.).
+     - La unidad base determina cómo se mide el stock interno del producto.
+
+3.5.2  Presentaciones de venta
+     - Cada producto tiene **presentaciones de venta** que definen cómo lo
+       vendes al público. Ejemplos:
+       • Para una cerveza: Unidad (1 und), Sixpack (6 unds), Caja (24 unds).
+       • Para un aceite: Mililitros (1 ml), Litro (1000 ml).
+       • Para un snack: Unidad (1 und), Paquete (10 unds).
+     - Para agregar una presentación, toca **Agregar presentación**. Se abre
+       una hoja donde defines:
+       • **Nombre** de la presentación (ej. «Litro», «Caja», «Paquete»).
+       • **Factor de conversión**: cuántas unidades base equivale esa
+         presentación (ej. 1 litro = 1000 ml si la base es mililitros).
+       • **Tipo de variación de precio**: si el producto maneja solo un precio,
+         solo precio frío, solo precio al clima, o ambos (frío y al clima).
+     - Puedes tener **varias presentaciones** por producto. Cada una aparece
+       como un chip en la tarjeta del inventario.
+     - Para editar una presentación existente, toca su tarjeta.
+     - Para eliminar una presentación, usa el ícono de eliminar en la tarjeta
+       de la presentación.
+
+3.5.3  Precios de venta
+     - Los precios se configuran **por presentación** y, si aplica, **por
+       temperatura** (fría / al clima).
+     - Si el producto solo maneja un tipo de temperatura, solo verás una
+       columna de precio; si maneja ambas, verás las dos.
+     - Puedes usar las **sugerencias de precio** basadas en el costo por caja
+       y el porcentaje de margen que indiques. La app calcula el precio
+       sugerido automáticamente.
+
+3.5.4  Cálculo de stock
+     - Puedes ajustar el stock total del producto ingresando las cantidades
+       por presentación (cuántas cajas, cuántos sixpacks, cuántas unidades
+       sueltas tienes). La app suma todo y muestra el total en unidades base.
+     - También puedes escribir directamente el total en unidades si lo
+       prefieres.
+
+3.5.5  Atributos de variación
+     - Configura el **umbral mínimo** de stock para que la app muestre la
+       alerta REABASTECER cuando el inventario baje de ese nivel.
+     - Indica las **unidades por caja** para el producto (por defecto 24;
+       puede ser 12, 30 u otro valor entre 1 y 999). Esto afecta el cálculo
+       de costos y el desglose del inventario.
+
+3.5.6  Guardar
+     - Al guardar, el producto queda disponible en todo el sistema: ventas,
+       compras, fiados e inventario.
+     - Si un producto antiguo no tiene presentaciones configuradas, la app lo
+       muestra con las presentaciones estándar (Unidad, Sixpack, Caja) de
+       forma automática.
 
 
 --------------------------------------------------------------------------------
@@ -173,18 +229,21 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 4.1  Ve a la pestaña "Ventas".
 
-4.2  En la lista de productos verás nombre, precio (según tu última elección en
-     esta pantalla) y stock. Pulsa el botón de agregar (carrito) en la tarjeta:
-     se abre una hoja deslizable. Primero elige la temperatura (fría o al clima)
-     y pulsa Continuar, o Cancelar para cerrar sin cambios. Después elige la
-     presentación (unidad, sixpack o caja) viendo el precio orientativo; en
-     «caja» la etiqueta muestra cuántas unidades equivalen a esa caja (p. ej.
-     ×12 o ×24) según lo configurado en el producto en Inventario → Productos.
-     Puedes volver con «Cambiar temperatura», cerrar con la X o confirmar.
+4.2  En la lista de productos verás nombre, precio y stock. Pulsa el botón de
+     agregar (carrito) en la tarjeta: se abre una hoja deslizable.
 
-4.3  Al pulsar Confirmar en ese segundo paso se agrega al carrito una línea con
-     la combinación temperatura/presentación elegida. En el carrito puedes
-     aumentar o disminuir cantidades por línea.
+4.2.1  Productos con dos temperaturas (fría / al clima)
+     - Primero elige la temperatura (fría o al clima) y pulsa Continuar, o
+       Cancelar para cerrar sin cambios.
+     - Después elige la presentación viendo el precio por cada una. Puedes
+       volver con «Cambiar temperatura», cerrar con la X o confirmar.
+
+4.2.2  Productos con un solo precio o sin variación de temperatura
+     - La app salta directamente al paso de elegir la presentación con su
+       precio. Elige la que corresponda y confirma.
+
+4.3  Al pulsar Confirmar se agrega al carrito una línea con la combinación
+     elegida. En el carrito puedes aumentar o disminuir cantidades por línea.
 
 4.4  Abre el resumen del carrito cuando estés listo.
 
@@ -229,10 +288,24 @@ deudor. Los montos se manejan en pesos colombianos (COP).
      periodo. Usa las pastillas Día / Semana / Mes, las flechas o toca el rango
      en modo Día para abrir el calendario y cambiar de periodo.
 
-5.3  Toca una venta para ver el detalle: productos, cantidades, presentación,
-     temperatura, impacto en inventario y cómo se cobró.
+5.3  Buscar por producto
+     - Usa el campo de búsqueda para filtrar ventas que incluyan un producto
+       específico por nombre. La búsqueda es flexible: ignora mayúsculas,
+       tildes y caracteres especiales.
 
-5.4  Cierra el detalle cuando termines; vuelves al listado.
+5.4  Filtrar por categoría de producto
+     - Debajo del buscador verás chips con las categorías de producto
+       (Cervezas, Gaseosas/Jugos, Licores, etc.) más una opción «Todas».
+     - Toca una categoría para ver solo las ventas que incluyan productos de
+       esa categoría en el periodo elegido.
+     - Si hay muchas categorías, toca «Ver más» para abrir la lista completa
+       de categorías disponibles.
+
+5.5  Toca una venta para ver el detalle completo en una pantalla dedicada:
+     productos vendidos con presentación y temperatura, cantidades, impacto
+     en inventario y cómo se cobró (métodos de pago).
+
+5.6  Usa el botón de volver para regresar al listado.
 
 
 --------------------------------------------------------------------------------
@@ -243,6 +316,9 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 
 6.2  Busca el producto a surtir y agrégalo al carrito con la cantidad y el
      costo de esa línea (según cómo registres la compra en el negocio).
+     - Para productos configurables, elige la presentación en la que compraste
+       (por ejemplo, si compraste por caja, elige «Caja»). El sistema convierte
+       automáticamente a unidades base para el inventario.
 
 6.3  Revisa el resumen del carrito antes de confirmar
      - Cuando ya agregaste líneas al carrito de compra, aparece abajo el botón
@@ -302,24 +378,50 @@ deudor. Los montos se manejan en pesos colombianos (COP).
 7.2  Elige el periodo (día, semana o mes) como en el historial de ventas y
      revisa las compras registradas y el total de ese periodo.
 
-7.3  Abre una compra para ver líneas de detalle y cómo se pagó.
+7.3  Abre una compra para ver el detalle en una pantalla dedicada: líneas de
+     producto con la presentación en que se compró, cantidades, costo y cómo
+     se pagó.
 
-7.4  Cierra el detalle para volver al listado.
+7.4  Usa el botón de volver para regresar al listado.
 
 
 --------------------------------------------------------------------------------
 8. CONCEPTOS ÚTILES
 --------------------------------------------------------------------------------
 
-8.1  Stock siempre en unidades "reales": 1 unidad = 1, 1 sixpack = 6 unidades,
-     1 caja = 24 unidades.
+8.1  Stock siempre en unidades base: si la unidad base es «unidades», 1 unidad
+     = 1, 1 sixpack = 6, 1 caja = las unidades que hayas configurado por caja.
+     Si la unidad base es «mililitros», 1 litro = 1000 ml, etc.
 
-8.2  Los precios de venta pueden tener clave por presentación y temperatura
-     (por ejemplo unidad fría vs sixpack clima); revisa el formulario del
-     producto. La **caja** puede ser de distinto tamaño en unidades (12, 24,
-     30, etc.): se configura en «Unidades por caja» al crear o editar el producto.
+8.2  Presentaciones de venta
+     - Cada producto define sus propias presentaciones. Un producto puede tener
+       desde una presentación (por ejemplo solo «Unidad») hasta varias (por
+       ejemplo «Unidad», «Sixpack», «Caja»).
+     - Cada presentación tiene un **factor de conversión** que dice cuántas
+       unidades base equivale (por ejemplo Sixpack = 6 unidades).
+     - Los precios se fijan **por presentación** y **por temperatura** (si el
+       producto maneja ambas). Un sixpack frío puede tener un precio distinto
+       a un sixpack al clima.
+     - La **caja** puede ser de distinto tamaño (12, 24, 30 u otro número de
+       unidades): se configura en «Unidades por caja» al crear o editar el
+       producto.
 
-8.3  Si algo falla al guardar, suele mostrarse un mensaje breve; vuelve a
+8.3  Tipos de variación de precio
+     - **Solo un precio**: el producto se vende al mismo precio sin importar
+       temperatura (por ejemplo snacks, abarrotes).
+     - **Solo frío** o **solo al clima**: el producto solo se vende en una
+       temperatura; solo verás una columna de precio.
+     - **Frío y al clima (dual)**: el producto tiene dos precios por cada
+       presentación; verás columnas «Caliente» y «Fría» en la tarjeta y al
+       momento de vender.
+
+8.4  Productos antiguos (legacy)
+     - Los productos creados antes de la actualización v2.0 que no tengan
+       presentaciones configuradas se muestran con las presentaciones estándar
+       (Unidad, Sixpack, Caja de 24) de forma automática. No necesitas hacer
+       nada; si quieres personalizar sus presentaciones, edita el producto.
+
+8.5  Si algo falla al guardar, suele mostrarse un mensaje breve; vuelve a
      intentar o revisa conexión a internet si usas la versión en la nube.
 
 
@@ -360,6 +462,9 @@ deudor. Los montos se manejan en pesos colombianos (COP).
        buscar; la app sugiere coincidencias por nombre. Elige presentación y
        temperatura, cantidad y precio pactado por línea. El total del fiado es la
        suma de las líneas.
+     - Para productos configurables, las presentaciones que aparecen son las
+       que tiene configuradas ese producto (por ejemplo si solo tiene «Unidad»
+       y «Caja», solo esas aparecen para elegir).
      - Antes de guardar aparece un modal de confirmación con resumen: deudor,
        líneas, unidades a descontar y total en COP.
      - Ese mismo modal muestra el impacto en inventario por producto (stock
@@ -401,6 +506,39 @@ deudor. Los montos se manejan en pesos colombianos (COP).
      - Si no puedes guardar fiados o abonos, puede faltar configuración en la
        nube (reglas de seguridad de Firebase) para tu usuario; consulta con
        quien administra el proyecto.
+
+
+--------------------------------------------------------------------------------
+10. NOVEDADES DE LA VERSIÓN 2.0
+--------------------------------------------------------------------------------
+
+10.1  Productos configurables
+     - Ahora cada producto define sus propias **presentaciones de venta**. Ya no
+       estás limitado a «Unidad, Sixpack, Caja»: puedes crear las que necesites
+       (Litro, Paquete, Display, etc.) con el factor de conversión que
+       corresponda.
+     - Los productos antiguos siguen funcionando igual y muestran las
+       presentaciones estándar automáticamente.
+
+10.2  Tarjeta de producto rediseñada
+     - Las tarjetas en el inventario ahora muestran las presentaciones como
+       chips individuales con su factor de conversión, y una sección de precios
+       con formato de tabla clara (con acento azul), adaptada a si el producto
+       maneja una o dos temperaturas.
+
+10.3  Detalle de venta y compra en pantalla completa
+     - El detalle de una venta o compra desde el historial ahora se abre en
+       una pantalla dedicada (en lugar de una hoja inferior), con mejor espacio
+       para ver productos, presentaciones y métodos de pago.
+
+10.4  Filtros en historial de ventas
+     - Búsqueda por nombre de producto dentro del periodo.
+     - Filtro por categoría de producto (chips de categoría).
+
+10.5  Diseño visual unificado
+     - Todos los colores, estilos de texto y el tema visual de la app se
+       centralizaron para una apariencia más consistente y profesional en
+       todas las pantallas.
 
 
 --------------------------------------------------------------------------------
