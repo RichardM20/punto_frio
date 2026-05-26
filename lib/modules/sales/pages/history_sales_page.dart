@@ -9,13 +9,13 @@ class HistoryPage extends GetView<HistoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppDesignTokens.background,
+      backgroundColor: AppDesignColors.background,
       appBar: AppBar(
         centerTitle: false,
         title: const Text('Historial de ventas'),
-        backgroundColor: AppDesignTokens.primary,
-        foregroundColor: AppDesignTokens.onPrimary,
-        iconTheme: const IconThemeData(color: AppDesignTokens.onPrimary),
+        backgroundColor: AppDesignColors.primary,
+        foregroundColor: AppDesignColors.onPrimary,
+        iconTheme: const IconThemeData(color: AppDesignColors.onPrimary),
         actions: [
           IconButton(
             icon: const Icon(Icons.tune),

@@ -21,7 +21,7 @@ class SummaryBanner extends GetView<PurchaseHistoryController> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.indigo.shade700,
+              color: AppDesignColors.primary,
               borderRadius: BorderRadius.circular(15),
             ),
             child: Column(

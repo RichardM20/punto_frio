@@ -29,7 +29,7 @@ class IconTitleSwitchRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -53,7 +53,7 @@ class IconTitleSwitchRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppDesignTokens.onSurface,
+                    color: AppDesignColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -75,7 +75,7 @@ class IconTitleSwitchRow extends StatelessWidget {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             trackColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return AppDesignTokens.primary;
+                return AppDesignColors.primary;
               }
               return Colors.grey.shade300;
             }),

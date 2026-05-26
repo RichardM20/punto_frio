@@ -21,7 +21,6 @@ class ConfigurablePresentationBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final picks = salePresentationPicks(
       product: product,
       temperature: temperature,
@@ -35,7 +34,7 @@ class ConfigurablePresentationBody extends StatelessWidget {
           'Configúralo en Inventario.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: cs.onSurface.withValues(alpha: 0.7),
+            color: AppDesignColors.onSurface.withValues(alpha: 0.7),
           ),
         ),
       );
@@ -52,7 +51,6 @@ class ConfigurablePresentationBody extends StatelessWidget {
             _PresentationRow(
               pick: picks[i],
               selected: selectedPresentationId == picks[i].id,
-              cs: cs,
               suffix: product.baseUnitType,
               onTap: () => onPresentationSelected(picks[i]),
             ),
@@ -67,14 +65,12 @@ class _PresentationRow extends StatelessWidget {
   const _PresentationRow({
     required this.pick,
     required this.selected,
-    required this.cs,
     required this.suffix,
     required this.onTap,
   });
 
   final SalePresentationPick pick;
   final bool selected;
-  final ColorScheme cs;
   final String suffix;
   final VoidCallback onTap;
 
@@ -87,7 +83,6 @@ class _PresentationRow extends StatelessWidget {
 
     return PresentationTileCard.listRow(
       selected: selected,
-      cs: cs,
       icon: Icons.layers_outlined,
       title: '${pick.name} (×${pick.conversionFactor} $convSuffix)',
       priceLine: priceLine,

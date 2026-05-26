@@ -20,15 +20,15 @@ class SalesHistoryCategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final bg = selected
-        ? AppDesignTokens.primary
+        ? AppDesignColors.primary
         : accent
         ? cs.primaryContainer.withValues(alpha: 0.35)
         : Colors.grey.shade100;
     final fg = selected
         ? Colors.white
         : accent
-        ? AppDesignTokens.primary
-        : cs.onSurface;
+        ? AppDesignColors.primary
+        : AppDesignColors.onSurface;
 
     return Material(
       color: Colors.transparent,
@@ -43,9 +43,9 @@ class SalesHistoryCategoryChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
               color: selected
-                  ? AppDesignTokens.primary
+                  ? AppDesignColors.primary
                   : accent
-                  ? AppDesignTokens.primary.withValues(alpha: 0.4)
+                  ? AppDesignColors.primary.withValues(alpha: 0.4)
                   : Colors.grey.shade300,
             ),
             boxShadow: selected

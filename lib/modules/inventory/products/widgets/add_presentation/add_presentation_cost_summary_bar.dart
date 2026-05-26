@@ -24,9 +24,9 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppDesignTokens.variationColdSurface,
+        color: AppDesignColors.variationColdSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFB8C9E8)),
+        border: Border.all(color: AppDesignColors.variationColdBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,10 +37,7 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
               children: [
                 Text(
                   'Costo por Presentación',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade700,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -52,7 +49,7 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: AppDesignTokens.primary,
+                        color: AppDesignColors.primary,
                       ),
                     ),
                     Text(
@@ -73,10 +70,7 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
             children: [
               Text(
                 'Margen de Ganancia Prom.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade700,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                 textAlign: TextAlign.right,
               ),
               const SizedBox(height: 4),
@@ -87,7 +81,7 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
                     Icon(
                       Icons.trending_up,
                       size: 20,
-                      color: AppDesignTokens.primary,
+                      color: AppDesignColors.primary,
                     ),
                     const SizedBox(width: 4),
                   ],
@@ -96,7 +90,7 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: AppDesignTokens.primary,
+                      color: AppDesignColors.primary,
                     ),
                   ),
                 ],

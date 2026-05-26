@@ -37,7 +37,7 @@ class OwnerProfitReinvestCard extends StatelessWidget {
                   record.suggestedAmountCop.toCOP,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: AppDesignColors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -45,7 +45,7 @@ class OwnerProfitReinvestCard extends StatelessWidget {
             Text(
               'Sin débito en cuenta · $stamp',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             Text(

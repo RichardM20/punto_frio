@@ -65,14 +65,14 @@ class CreateDebtDraftLineCard extends StatelessWidget {
                       Text(
                         subtitle,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                        color: AppDesignColors.onSurfaceVariant,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: Icon(Icons.delete_outline, color: cs.error),
+              ),
+              IconButton(
+                icon: Icon(Icons.delete_outline, color: AppDesignColors.error),
                   tooltip: 'Quitar línea',
                   onPressed: onDelete,
                 ),
@@ -85,14 +85,14 @@ class CreateDebtDraftLineCard extends StatelessWidget {
                 Text(
                   '${line.quantity} $qtySuffix × ${line.unitPriceCop.toCOP}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
+                    color: AppDesignColors.onSurfaceVariant,
                   ),
                 ),
                 Text(
                   line.lineTotalCop.toCOP,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: cs.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               ],

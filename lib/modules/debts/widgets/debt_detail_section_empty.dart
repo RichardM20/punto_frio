@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Estado vacío para secciones del detalle de deuda (líneas o abonos).
 class DebtDetailSectionEmpty extends StatelessWidget {
@@ -14,7 +15,6 @@ class DebtDetailSectionEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Card(
       elevation: 0,
@@ -27,13 +27,13 @@ class DebtDetailSectionEmpty extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
         child: Row(
           children: [
-            Icon(icon, size: 32, color: cs.onSurfaceVariant),
+            Icon(icon, size: 32, color: AppDesignColors.onSurfaceVariant),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 message,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
+                  color: AppDesignColors.onSurfaceVariant,
                   height: 1.35,
                 ),
               ),

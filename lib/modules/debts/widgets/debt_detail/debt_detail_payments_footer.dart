@@ -17,7 +17,6 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Card(
       elevation: 0,
@@ -34,7 +33,7 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
               'Resumen de abonos',
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: cs.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
@@ -68,7 +67,7 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
                   pendienteCop.toCOP,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: pendienteCop > 0 ? cs.error : cs.primary,
+                    color: pendienteCop > 0 ? AppDesignColors.error : AppDesignColors.primary,
                   ),
                 ),
               ],

@@ -205,7 +205,7 @@ class _EmptyHistoryPlaceholder extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 52, color: theme.colorScheme.outline),
+                Icon(icon, size: 52, color: AppDesignColors.outline),
                 const SizedBox(height: 20),
                 Text(
                   title,
@@ -219,7 +219,7 @@ class _EmptyHistoryPlaceholder extends StatelessWidget {
                   message,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: AppDesignColors.onSurfaceVariant,
                     height: 1.45,
                   ),
                 ),

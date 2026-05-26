@@ -34,7 +34,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     final theme = Theme.of(context);
-    final accent = AppDesignTokens.primary;
+    final accent = AppDesignColors.primary;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
@@ -121,7 +121,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 child: OutlinedPrimaryButton(
                   label: 'Agregar método de pago',
                   icon: Icons.add,
-                  color: AppDesignTokens.primary,
+                  color: AppDesignColors.primary,
                   onPressed: _openAddPurchasePaymentSplitSheet,
                 ),
               );
@@ -137,7 +137,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 child: TextButton(
                   onPressed: controller.splitPurchasePaymentsFiftyFifty,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppDesignTokens.primary,
+                    foregroundColor: AppDesignColors.primary,
                   ),
                   child: const Text('Repartir 50/50'),
                 ),

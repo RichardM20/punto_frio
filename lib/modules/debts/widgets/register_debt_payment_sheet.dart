@@ -118,7 +118,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
                   'Pendiente: ${debt.remainingAmountCop.toCOP}',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               );
@@ -143,7 +143,6 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
         final loading = controller.isSubmitting.value;
         final debt = controller.debt.value;
         final pending = debt?.remainingAmountCop ?? 0;
-        final cs = Theme.of(context).colorScheme;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -152,7 +151,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
                 isLoading: loading,
                 label: 'Pagar total',
                 icon: Icons.payments_outlined,
-                color: cs.primary,
+                color: AppDesignColors.primary,
                 onPressed: pending > 0 ? _payTotalDebt : null,
               ),
             ),
@@ -162,7 +161,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
                 isLoading: loading,
                 label: 'Registrar',
                 icon: Icons.save,
-                color: cs.primary,
+                color: AppDesignColors.primary,
                 onPressed: _submit,
               ),
             ),

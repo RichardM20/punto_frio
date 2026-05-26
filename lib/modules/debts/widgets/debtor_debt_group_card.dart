@@ -59,7 +59,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                           DecoratedBox(
                             decoration: BoxDecoration(
                               color: open
-                                  ? Colors.indigo.shade200
+                                  ? AppDesignColors.primaryLight
                                   : Colors.green.shade100,
                               borderRadius: BorderRadius.circular(4),
                             ),
@@ -72,7 +72,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                                 (open ? 'Con saldo' : 'Sin saldo activo')
                                     .toUpperCase(),
                                 style: TextStyle(
-                                  color: open ? Colors.indigo : Colors.green,
+                                  color: open ? AppDesignColors.primary : AppDesignColors.success,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 10,
                                 ),
@@ -104,7 +104,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
-                      color: Colors.indigo.shade700,
+                      color: AppDesignColors.primary,
                     ),
                   ),
                   if (group.openDebtCount > 1 &&

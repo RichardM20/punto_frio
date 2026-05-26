@@ -81,7 +81,6 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final maxH = MediaQuery.sizeOf(context).height * 0.55;
     final filtered = _filtered;
 
@@ -96,11 +95,11 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
               bottom: Radius.circular(16),
             ),
             child: ColoredBox(
-              color: cs.surface,
+              color: AppDesignColors.surface,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SheetDragHandle(color: cs.outlineVariant),
+                  SheetDragHandle(color: AppDesignColors.outlineVariant),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
                     child: Row(
@@ -115,7 +114,7 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
                         ),
                         IconButton(
                           onPressed: () => Get.back<void>(),
-                          icon: Icon(Icons.close, color: cs.onSurface),
+                          icon: Icon(Icons.close, color: AppDesignColors.onSurface),
                         ),
                       ],
                     ),

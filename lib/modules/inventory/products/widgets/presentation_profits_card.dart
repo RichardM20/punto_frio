@@ -114,7 +114,7 @@ class _PresentationProfitCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
               ),
             ),
             Text(
@@ -158,7 +158,7 @@ class _ProfitTableHeader extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
               ),
             ),
           ),
@@ -171,7 +171,7 @@ class _ProfitTableHeader extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
               ),
             ),
           ),
@@ -184,7 +184,7 @@ class _ProfitTableHeader extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
               ),
             ),
           ),
@@ -200,7 +200,7 @@ class _ProfitTableHeader extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
-                    color: AppDesignTokens.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               ],
@@ -222,8 +222,8 @@ class _ChannelProfitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final positive = channel.marginCop >= 0;
     final marginColor = positive
-        ? const Color(0xFF2E7D32)
-        : const Color(0xFFC62828);
+        ? AppDesignColors.success
+        : AppDesignColors.error;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),

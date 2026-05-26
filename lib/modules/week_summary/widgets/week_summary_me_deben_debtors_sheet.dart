@@ -29,7 +29,7 @@ void openWeekSummaryMeDebenDebtorsSheet({
                   '${rows.length} ${rows.length == 1 ? 'deudor' : 'deudores'}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: AppDesignColors.onSurfaceVariant,
                   ),
                 ),
               ),

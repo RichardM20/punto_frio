@@ -1,0 +1,82 @@
+---
+description: Limita clases y funciones por archivo de UI; fuerza separación en widgets/ y utils/
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/**/*.dart
+alwaysApply: false
+---
+
+# Separación de archivos UI — máximo de clases y funciones
+
+Cada archivo `.dart` de UI debe ser **cohesivo y breve**. Acumular muchas clases o funciones auxiliares en un solo archivo dificulta la lectura, el review y la reutilización.
+
+## Límites por archivo
+
+| Métrica | Máximo orientativo | Acción si se supera |
+|---------|--------------------|---------------------|
+| Clases (públicas + privadas) | **3** | Extraer sub-widgets a archivos propios en `widgets/` del módulo |
+| Funciones/métodos top-level | **2** | Mover helpers a `utils/` del módulo o `core/utils/` si son transversales |
+| Líneas totales | **~250** (widget compuesto) / **~150** (widget simple) | Dividir en sub-widgets o extraer lógica |
+
+## Dónde colocar lo extraído
+
+```
+lib/modules/<modulo>/
+  pages/           ← Página principal (Scaffold, layout)
+  widgets/         ← Sub-widgets del módulo (1 clase pública por archivo)
+  utils/           ← Helpers de presentación/formato propios del módulo
+  controllers/     ← Lógica de estado (GetX)
+
+lib/core/
+  widgets/         ← Widgets transversales (usados en 2+ módulos)
+  utils/           ← Helpers transversales
+```
+
+## Reglas de extracción
+
+1. **1 widget público por archivo.** Los widgets privados auxiliares (`_MiHelper`) son aceptables solo si:
+   - Son menores a ~40 líneas, Y
+   - Se usan exclusivamente en ese archivo, Y
+   - El archivo total no supera los límites.
+2. **Funciones top-level** (`_buildX`, `_formatY`): si pasan de 15 líneas o se usan en más de un widget, moverlas a `utils/`.
+3. **Data classes auxiliares** (como `_PriceRow`, `_FilterOption`): si se usan solo en un widget, mantener en el mismo archivo; si se comparten, mover a `models/` o `utils/`.
+4. **Nombrar archivos por su widget principal:** `card_inventory_product.dart` → contiene `CardInventoryProduct`; sus sub-widgets van en `card_inventory_product_header.dart`, `card_inventory_product_price_section.dart`, etc.
+
+## Ejemplo: antes y después
+
+❌ **Mal** — Un archivo con 5+ clases y 500 líneas:
+
+```dart
+// card_inventory_product.dart (540 líneas)
+class CardInventoryProduct extends StatelessWidget { ... }
+class _CardContent extends StatelessWidget { ... }
+class _ProductHeader extends StatelessWidget { ... }
+class _ProductIcon extends StatelessWidget { ... }
+class _StockRow extends StatelessWidget { ... }
+class _StockChip extends StatelessWidget { ... }
+class _PriceSection extends StatelessWidget { ... }
+class _PriceCell extends StatelessWidget { ... }
+class _PresentationPriceRow { ... }
+List<_PresentationPriceRow> _buildPresentationRows(...) { ... }
+```
+
+✅ **Bien** — Archivo principal corto que compone sub-widgets:
+
+```
+widgets/
+  card_inventory_product.dart          ← CardInventoryProduct (clase pública, <150 líneas)
+  card_product_header.dart             ← CardProductHeader + _ProductIcon
+  card_product_stock_row.dart          ← CardProductStockRow + _StockChip
+  card_product_price_section.dart      ← CardProductPriceSection + _PriceCell
+utils/
+  product_card_helpers.dart            ← PresentationPriceRow, buildPresentationRows()
+```
+
+## Checklist al crear/modificar UI
+
+- [ ] ¿El archivo tiene más de 3 clases? → Extraer.
+- [ ] ¿Hay funciones top-level de más de 15 líneas? → Mover a `utils/`.
+- [ ] ¿El archivo supera ~250 líneas? → Revisar qué extraer.
+- [ ] ¿Un widget privado supera ~40 líneas? → Hacerlo público en archivo propio.
+- [ ] ¿Un helper se repite en 2+ archivos del módulo? → Mover a `utils/` del módulo.
+- [ ] ¿Un helper se repite en 2+ módulos? → Mover a `core/utils/`.

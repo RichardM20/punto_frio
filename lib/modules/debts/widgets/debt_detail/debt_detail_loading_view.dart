@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Estado de carga del detalle de deuda.
 class DebtDetailLoadingView extends StatelessWidget {
@@ -7,18 +8,17 @@ class DebtDetailLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(color: cs.primary),
+          CircularProgressIndicator(color: AppDesignColors.primary),
           const SizedBox(height: 16),
           Text(
             'Cargando…',
             style: theme.textTheme.bodyLarge?.copyWith(
-              color: cs.onSurfaceVariant,
+              color: AppDesignColors.onSurfaceVariant,
             ),
           ),
         ],

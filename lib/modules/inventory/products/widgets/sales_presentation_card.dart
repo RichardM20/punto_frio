@@ -55,9 +55,9 @@ class SalesPresentationCard extends StatelessWidget {
   /// Abre [openAddPresentationSheet] en modo edición; `null` oculta el lápiz.
   final VoidCallback? onEdit;
 
-  static const Color _coldPriceBg = AppDesignTokens.variationColdSurface;
-  static const Color _coldPriceBorder = Color(0xFFB8C9E8);
-  static const Color _ambientPriceBorder = Color(0xFFFFE0B2);
+  static const Color _coldPriceBg = AppDesignColors.variationColdSurface;
+  static const Color _coldPriceBorder = AppDesignColors.variationColdBorder;
+  static const Color _ambientPriceBorder = AppDesignColors.variationAmbientBorder;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,7 @@ class SalesPresentationCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const ColoredBox(
-              color: AppDesignTokens.primary,
+              color: AppDesignColors.primary,
               child: SizedBox(width: 4),
             ),
             Expanded(
@@ -101,7 +101,7 @@ class SalesPresentationCard extends StatelessWidget {
                             onPressed: onEdit,
                             icon: Icon(
                               Icons.edit_outlined,
-                              color: AppDesignTokens.primary,
+                              color: AppDesignColors.primary,
                               size: 22,
                             ),
                             padding: EdgeInsets.zero,
@@ -145,7 +145,7 @@ class SalesPresentationCard extends StatelessWidget {
                             value: '$conversion',
                             suffix: conversionSuffix,
                             backgroundColor:
-                                AppDesignTokens.surfaceContainerLow,
+                                AppDesignColors.surfaceContainerLow,
                             borderColor: Colors.grey.shade300,
                             textAlign: TextAlign.center,
                           ),
@@ -157,7 +157,7 @@ class SalesPresentationCard extends StatelessWidget {
                                 ? costoPresentacionCop.toCOPCost
                                 : '—',
                             backgroundColor:
-                                AppDesignTokens.surfaceContainerLow,
+                                AppDesignColors.surfaceContainerLow,
                             borderColor: Colors.grey.shade300,
                             textAlign: TextAlign.start,
                           ),
@@ -177,7 +177,7 @@ class SalesPresentationCard extends StatelessWidget {
                               child: ReadOnlyValueBox(
                                 value: precioUnicoCop.toCOP,
                                 backgroundColor:
-                                    AppDesignTokens.surfaceContainerLow,
+                                    AppDesignColors.surfaceContainerLow,
                                 borderColor: Colors.grey.shade300,
                                 textAlign: TextAlign.start,
                               ),
@@ -189,7 +189,7 @@ class SalesPresentationCard extends StatelessWidget {
                               child: ReadOnlyValueBox(
                                 value: precioClimaCop.toCOP,
                                 backgroundColor:
-                                    AppDesignTokens.surfaceContainerLow,
+                                    AppDesignColors.surfaceContainerLow,
                                 borderColor: _ambientPriceBorder,
                                 textAlign: TextAlign.start,
                               ),
@@ -202,7 +202,7 @@ class SalesPresentationCard extends StatelessWidget {
                                 value: precioFrioCop.toCOP,
                                 backgroundColor: _coldPriceBg,
                                 borderColor: _coldPriceBorder,
-                                valueColor: AppDesignTokens.primary,
+                                valueColor: AppDesignColors.primary,
                                 textAlign: TextAlign.start,
                               ),
                             ),

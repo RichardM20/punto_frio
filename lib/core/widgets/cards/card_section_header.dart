@@ -28,14 +28,14 @@ class CardSectionHeader extends StatelessWidget {
         Row(
           spacing: 10,
           children: [
-            Icon(icon, size: 22, color: AppDesignTokens.primary),
+            Icon(icon, size: 22, color: AppDesignColors.primary),
             Expanded(
               child: Text(
                 title,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppDesignTokens.primary,
+                  color: AppDesignColors.primary,
                 ),
               ),
             ),

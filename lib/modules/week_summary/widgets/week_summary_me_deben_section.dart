@@ -21,7 +21,6 @@ class WeekSummaryMeDebenSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final rows = snapshot.debtPreviewRows;
     final inlineRows = rows.take(kWeekSummaryMeDebenInlineMaxRows).toList();
     final hasMoreThanInline = rows.length > kWeekSummaryMeDebenInlineMaxRows;
@@ -57,10 +56,10 @@ class WeekSummaryMeDebenSection extends StatelessWidget {
         if (inlineRows.isNotEmpty)
           Card(
             elevation: 0,
-            color: theme.colorScheme.surfaceContainerLow,
+            color: AppDesignColors.surfaceContainerLow,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
+              side: BorderSide(color: AppDesignColors.outlineVariant),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),

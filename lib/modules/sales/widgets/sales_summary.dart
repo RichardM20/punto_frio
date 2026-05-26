@@ -36,7 +36,7 @@ class SalesSummary extends GetView<SalesController> {
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
-      backgroundColor: AppDesignTokens.surface,
+      backgroundColor: AppDesignColors.surface,
       title: 'Resumen de venta',
       titleTrailing: IconButton(
         tooltip: 'Vaciar carrito',
@@ -76,7 +76,7 @@ class SalesSummary extends GetView<SalesController> {
                     }
                     return PaymentSplitCard(
                       salePaymentSplits: controller.salePaymentSplits,
-                      amountColor: AppDesignTokens.success,
+                      amountColor: AppDesignColors.success,
                       onRemove: (index) =>
                           controller.removeSalePaymentSplit(index),
                     );
@@ -90,7 +90,7 @@ class SalesSummary extends GetView<SalesController> {
                       child: OutlinedPrimaryButton(
                         label: 'Agregar método de pago',
                         icon: Icons.add,
-                        color: AppDesignTokens.primary,
+                        color: AppDesignColors.primary,
                         onPressed: _openAddSalePaymentSplitSheet,
                       ),
                     );
@@ -102,7 +102,7 @@ class SalesSummary extends GetView<SalesController> {
                     return TextButton(
                       onPressed: controller.splitSalePaymentsFiftyFifty,
                       style: TextButton.styleFrom(
-                        foregroundColor: AppDesignTokens.primary,
+                        foregroundColor: AppDesignColors.primary,
                       ),
                       child: const Text('Repartir 50/50'),
                     );
@@ -163,7 +163,7 @@ class SalesSummary extends GetView<SalesController> {
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 17,
-                              color: AppDesignTokens.onSurface,
+                              color: AppDesignColors.onSurface,
                             ),
                           ),
                           Text(
@@ -171,7 +171,7 @@ class SalesSummary extends GetView<SalesController> {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: AppDesignTokens.success,
+                              color: AppDesignColors.success,
                             ),
                           ),
                         ],
@@ -195,7 +195,7 @@ class SalesSummary extends GetView<SalesController> {
               child: OutlinedPrimaryButton(
                 label: 'Cancelar',
                 icon: Icons.close,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
                 onPressed: () => Get.back(),
               ),
             ),
@@ -204,7 +204,7 @@ class SalesSummary extends GetView<SalesController> {
                 isLoading: busy,
                 label: 'Confirmar venta',
                 icon: Icons.check_circle_outlined,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
                 onPressed: busy || !ok ? null : controller.confirmSale,
               ),
             ),
@@ -234,7 +234,7 @@ class SalesSummary extends GetView<SalesController> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: valueColor ?? AppDesignTokens.onSurface,
+              color: valueColor ?? AppDesignColors.onSurface,
             ),
           ),
         ],

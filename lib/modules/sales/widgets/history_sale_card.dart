@@ -136,7 +136,7 @@ class _QuantityNameRow extends StatelessWidget {
           TextSpan(
             text: '${saleDescriptionQuantityLabel(line)} ',
             style: const TextStyle(
-              color: AppDesignTokens.primary,
+              color: AppDesignColors.primary,
               fontWeight: FontWeight.bold,
               fontSize: 15,
             ),
@@ -146,7 +146,7 @@ class _QuantityNameRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: compact ? FontWeight.w500 : FontWeight.w500,
-              color: AppDesignTokens.onSurface,
+              color: AppDesignColors.onSurface,
             ),
           ),
         ],

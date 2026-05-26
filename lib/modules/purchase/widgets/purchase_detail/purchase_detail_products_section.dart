@@ -67,7 +67,7 @@ class _ProductDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = Colors.indigo.shade700;
+    final accent = AppDesignColors.primary;
     final segments = detail.historyDetailMetaLine
         .split(' · ')
         .map((s) => s.trim())
@@ -141,11 +141,9 @@ class _MetaChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.grey.shade300.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: Colors.grey.shade300.withValues(alpha: 0.6)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

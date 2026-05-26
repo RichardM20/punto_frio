@@ -4,7 +4,7 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 22 de mayo de 2026.
+**Última revisión:** 26 de mayo de 2026.
 
 **Guía de uso para el negocio (no técnica):** [`docs/GUIA_USO_APP.txt`](docs/GUIA_USO_APP.txt) — incluye **«Semana a semana»** (§ 3.4.1). **Tests:** mantener imports acordes a la estructura modular en `lib/data/` (modelos por subcarpeta, `general/firebase_service.dart`, etc.); ejecutar `flutter test` antes de entregas. **Módulo resumen operativo:** [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md).
 
@@ -53,6 +53,16 @@ Resumen de decisiones y piezas añadidas o alineadas en este frente (para onboar
 - **Evolutivo pendiente:** flag por producto «precios bloqueados»; umbral COP editable desde ajustes (hoy constante en código).
 
 ---
+
+### Design system centralizado y refactoring UI v2.0 (implementado)
+
+- **`AppDesignColors`** (`lib/core/theme/app_design_colors.dart`): fuente única de colores de marca, semánticos, neutrales y de variación. Se expandió con 15+ tokens nuevos (`primaryDark`, `primarySurface`, `secondary`, `onSecondary`, `onSurfaceVariant`, `background`, `surface`, `borderSubtle`, `divider`, `successSurface`, `error`, `onError`, `errorSurface`, `warning`, `warningSurface`, `variationColdBorder`, `variationAmbientBorder`). Prohibido usar `Colors.indigo.*`, `Colors.blue.*`, `Color(0xFF...)` de marca o `theme.colorScheme` directamente.
+- **`AppDesignTextStyles`** (`lib/core/theme/app_deding_text_styles.dart`): estilos de texto reutilizables con familias Inter/Manrope. Métodos estáticos con color override opcional (`boldInter14`, `regularInter12`, `extraBoldInter14`).
+- **`AppTheme`** (`lib/core/theme/app_theme.dart`): `ThemeData` centralizado (`AppTheme.light`) construido exclusivamente con `AppDesignColors`. Reemplazó el tema inline en `main.dart`.
+- **Migración masiva:** se reemplazaron ~55 colores hardcodeados de marca (indigo/blue/red/green/hex) y todas las referencias `theme.colorScheme` en ~100 archivos por tokens de `AppDesignColors`.
+- **Tarjeta de producto (`CardInventoryProduct`):** rediseñada con design system; separada en 4 archivos (`card_inventory_product.dart`, `card_product_header.dart`, `card_product_stock_row.dart`, `card_product_price_section.dart`) siguiendo la regla `ui-file-splitting.mdc`.
+- **Regla `ui-file-splitting.mdc`:** nueva regla que limita a ≤3 clases y ≤2 funciones top-level por archivo de UI; fuerza extracción a `widgets/` o `utils/` del módulo.
+- **Documentación actualizada:** `ARCHITECTURE.md`, `.cursorrules`, `ui-custom-widgets-reuse.mdc` incluyen las reglas obligatorias del design system.
 
 ## 🎯 Objetivo evolutivo
 

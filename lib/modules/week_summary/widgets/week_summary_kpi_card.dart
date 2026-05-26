@@ -43,7 +43,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
       WeekSummaryKpiVariant.highlight => (
           cs.primaryContainer,
           cs.onPrimaryContainer,
-          cs.primary.withValues(alpha: 0.12),
+          AppDesignColors.primary.withValues(alpha: 0.12),
           [
             BoxShadow(
               offset: const Offset(0, 4),
@@ -53,9 +53,9 @@ class WeekSummaryKpiCard extends StatelessWidget {
           ],
         ),
       WeekSummaryKpiVariant.reparto => (
-          cs.surfaceContainerLow,
-          cs.onSurface,
-          cs.outlineVariant,
+          AppDesignColors.surfaceContainerLow,
+          AppDesignColors.onSurface,
+          AppDesignColors.outlineVariant,
           [
             BoxShadow(
               offset: const Offset(0, 2),
@@ -65,9 +65,9 @@ class WeekSummaryKpiCard extends StatelessWidget {
           ],
         ),
       WeekSummaryKpiVariant.normal => (
-          cs.surface,
-          cs.onSurface,
-          cs.outlineVariant,
+          AppDesignColors.surface,
+          AppDesignColors.onSurface,
+          AppDesignColors.outlineVariant,
           [
             BoxShadow(
               offset: const Offset(0, 4),
@@ -80,12 +80,12 @@ class WeekSummaryKpiCard extends StatelessWidget {
 
     final labelColor = variant == WeekSummaryKpiVariant.highlight
         ? onBg.withValues(alpha: 0.9)
-        : cs.onSurfaceVariant;
+        : AppDesignColors.onSurfaceVariant;
     final amountColor = variant == WeekSummaryKpiVariant.highlight
         ? onBg
-        : (amountUsePrimaryColor ? cs.primary : onBg);
+        : (amountUsePrimaryColor ? AppDesignColors.primary : onBg);
     final pctColor = percentUseErrorColor
-        ? cs.error
+        ? AppDesignColors.error
         : onBg;
 
     final semanticsLabel = _buildSemanticsLabel();
@@ -136,7 +136,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
                       size: 22,
                       color: variant == WeekSummaryKpiVariant.highlight
                           ? onBg.withValues(alpha: 0.85)
-                          : cs.primary,
+                          : AppDesignColors.primary,
                     ),
                   ),
               ],
@@ -154,7 +154,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: variant == WeekSummaryKpiVariant.highlight
                       ? onBg.withValues(alpha: 0.85)
-                      : cs.onSurfaceVariant,
+                      : AppDesignColors.onSurfaceVariant,
                   fontStyle: subtitle!.contains('Según')
                       ? FontStyle.italic
                       : FontStyle.normal,

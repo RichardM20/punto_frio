@@ -66,7 +66,7 @@ class _PaymentSplitRow extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppDesignTokens.primaryLight.withValues(alpha: 0.4),
+                  color: AppDesignColors.primaryLight.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Padding(
@@ -74,7 +74,7 @@ class _PaymentSplitRow extends StatelessWidget {
                   child: Icon(
                     Icons.payments_outlined,
                     size: 24,
-                    color: AppDesignTokens.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
               ),
@@ -104,7 +104,7 @@ class _PaymentSplitRow extends StatelessWidget {
                 split.amountCop.toCOP,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppDesignTokens.primary,
+                  color: AppDesignColors.primary,
                 ),
               ),
             ],

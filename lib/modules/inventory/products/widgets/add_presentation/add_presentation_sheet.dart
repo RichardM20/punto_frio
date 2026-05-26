@@ -466,13 +466,13 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                                 ? 'Guardar cambios'
                                 : 'Agregar Presentación',
                             icon: _isEditing ? Icons.save : Icons.add,
-                            color: AppDesignTokens.primary,
+                            color: AppDesignColors.primary,
                             onPressed: _confirm,
                           ),
                           OutlinedPrimaryButton(
                             label: 'Cancelar',
                             icon: Icons.close,
-                            color: AppDesignTokens.primary,
+                            color: AppDesignColors.primary,
                             onPressed: () => Get.back(),
                           ),
                         ],

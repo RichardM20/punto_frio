@@ -31,13 +31,13 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Card(
-              color: Colors.indigo.shade50,
+              color: AppDesignColors.primaryExtraLight,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, color: Colors.indigo.shade800),
+                    Icon(Icons.info_outline, color: AppDesignColors.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -45,7 +45,7 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                         '«Total en cuentas» del inventario no cambia.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.indigo.shade900,
+                          color: AppDesignColors.primaryDark,
                         ),
                       ),
                     ),

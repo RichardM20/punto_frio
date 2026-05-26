@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Cabecera tipo «hero»: deuda total reconocida y pagos del periodo filtrado.
@@ -15,8 +16,7 @@ class SupplierDetailHeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final onHero = cs.onPrimary;
+    const onHero = AppDesignColors.onPrimary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -25,7 +25,7 @@ class SupplierDetailHeroSection extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: ColoredBox(
-            color: cs.primary,
+            color: AppDesignColors.primary,
             child: Stack(
               children: [
                 Positioned(

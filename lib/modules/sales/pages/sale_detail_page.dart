@@ -13,12 +13,12 @@ class SaleDetailPage extends GetView<HistoryController> {
     final sale = Get.arguments as SaleModel;
 
     return Scaffold(
-      backgroundColor: AppDesignTokens.background,
+      backgroundColor: AppDesignColors.background,
       appBar: AppBar(
         title: const Text('Detalle de venta'),
-        backgroundColor: AppDesignTokens.primary,
-        foregroundColor: AppDesignTokens.onPrimary,
-        iconTheme: const IconThemeData(color: AppDesignTokens.onPrimary),
+        backgroundColor: AppDesignColors.primary,
+        foregroundColor: AppDesignColors.onPrimary,
+        iconTheme: const IconThemeData(color: AppDesignColors.onPrimary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {

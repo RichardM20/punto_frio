@@ -19,7 +19,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? AppDesignTokens.primary;
+    final bg = color ?? AppDesignColors.primary;
     final enabled = onPressed != null && !isLoading;
     return SizedBox(
       width: double.infinity,
@@ -36,9 +36,9 @@ class PrimaryButton extends StatelessWidget {
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
-          foregroundColor: AppDesignTokens.onPrimary,
-          disabledBackgroundColor: AppDesignTokens.surfaceContainerLow,
-          disabledForegroundColor: AppDesignTokens.outline,
+          foregroundColor: AppDesignColors.onPrimary,
+          disabledBackgroundColor: AppDesignColors.surfaceContainerLow,
+          disabledForegroundColor: AppDesignColors.outline,
           elevation: enabled ? 2 : 0,
           shadowColor: Colors.black.withValues(alpha: 0.12),
           shape: RoundedRectangleBorder(
@@ -69,7 +69,7 @@ class OutlinedPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = color ?? AppDesignTokens.primary;
+    final accent = color ?? AppDesignColors.primary;
     return SizedBox(
       width: double.infinity,
       height: 55,

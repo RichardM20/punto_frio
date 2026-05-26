@@ -17,7 +17,7 @@ class HomeNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NavigationRail(
-      backgroundColor: Colors.indigo,
+      backgroundColor: AppDesignColors.primary,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
       unselectedIconTheme: const IconThemeData(color: Colors.white54),

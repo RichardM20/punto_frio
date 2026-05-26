@@ -56,16 +56,13 @@ class HistorySalesList extends GetView<HistoryController> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: AppDesignTokens.onSurface,
+                    color: AppDesignColors.onSurface,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${list.length} registros',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                 ),
               ],
             ),

@@ -16,7 +16,7 @@ class FinancialAccountsSection extends StatelessWidget {
     final fin = FinancialAccountsController.to;
 
     return Material(
-      color: Colors.indigo.shade50,
+      color: AppDesignColors.primaryExtraLight,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final layout = LayoutService.financialAccountsLayoutForWidth(
@@ -44,14 +44,14 @@ class FinancialAccountsSection extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.account_balance_wallet,
-                            color: Colors.indigo.shade800,
+                            color: AppDesignColors.primary,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Cuentas',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.indigo.shade900,
+                              color: AppDesignColors.primaryDark,
                               fontSize: rawW >= 600 ? 17 : 16,
                             ),
                           ),
@@ -75,7 +75,7 @@ class FinancialAccountsSection extends StatelessWidget {
                         Icon(
                           Icons.summarize_outlined,
                           size: rawW >= 600 ? 18 : 16,
-                          color: Colors.indigo.shade700,
+                          color: AppDesignColors.primary,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -84,7 +84,7 @@ class FinancialAccountsSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: rawW >= 600 ? 15 : 13,
                               fontWeight: FontWeight.w600,
-                              color: Colors.indigo.shade900,
+                              color: AppDesignColors.primaryDark,
                             ),
                           ),
                         ),

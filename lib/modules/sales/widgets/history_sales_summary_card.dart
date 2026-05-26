@@ -18,7 +18,7 @@ class HistorySalesSummaryCard extends GetView<HistoryController> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppDesignTokens.success,
+          color: AppDesignColors.success,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(

@@ -24,7 +24,7 @@ class HistorySalesEmptyList extends StatelessWidget {
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
-              color: AppDesignTokens.onSurface,
+              color: AppDesignColors.onSurface,
             ),
           ),
         ),
@@ -35,12 +35,7 @@ class HistorySalesEmptyList extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 const SizedBox(height: 80),
-                Center(
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+                Center(child: Text(message, textAlign: TextAlign.center)),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Deuda inexistente o no cargada.
 class DebtDetailNotFoundView extends StatelessWidget {
@@ -7,7 +8,6 @@ class DebtDetailNotFoundView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     return Center(
       child: Padding(
@@ -15,7 +15,7 @@ class DebtDetailNotFoundView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 48, color: cs.onSurfaceVariant),
+            Icon(Icons.search_off, size: 48, color: AppDesignColors.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
               'Deuda no encontrada.',

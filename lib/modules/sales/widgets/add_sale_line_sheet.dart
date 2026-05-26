@@ -97,7 +97,6 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final screenH = MediaQuery.sizeOf(context).height;
     final maxH = _step == _SaleLineSheetStep.temperature
         ? screenH * 0.41
@@ -116,11 +115,11 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
             bottom: Radius.circular(12),
           ),
           child: ColoredBox(
-            color: cs.surface,
+            color: AppDesignColors.surface,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SheetDragHandle(color: cs.outlineVariant),
+                SheetDragHandle(color: AppDesignColors.outlineVariant),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
                     20,
@@ -142,18 +141,18 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
                                   : 'Presentación',
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: cs.onSurface,
+                                color: AppDesignColors.onSurface,
                               ),
                             ),
                             LabeledRichText(
                               label: 'Selecciona para ',
                               value: name.capitalizeFirst ?? name,
                               labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: cs.onSurface.withValues(alpha: 0.55),
+                                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
                                 fontWeight: FontWeight.w500,
                               ),
                               valueStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: cs.onSurface,
+                                color: AppDesignColors.onSurface,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -164,15 +163,15 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
                         IconButton(
                           tooltip: 'Cerrar',
                           onPressed: () => Get.back<void>(),
-                          icon: Icon(Icons.close, color: cs.onSurface),
+                          icon: Icon(Icons.close, color: AppDesignColors.onSurface),
                         ),
                     ],
                   ),
                 ),
 
-                Expanded(child: _buildStepBody(cs)),
+                Expanded(child: _buildStepBody()),
 
-                _footer(cs, theme),
+                _footer(),
               ],
             ),
           ),
@@ -181,7 +180,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
     );
   }
 
-  Widget _buildStepBody(ColorScheme cs) {
+  Widget _buildStepBody() {
     if (_step == _SaleLineSheetStep.temperature) {
       return TemperatureBody(
         temperature: _temperature,
@@ -203,7 +202,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
     );
   }
 
-  Widget _footer(ColorScheme cs, ThemeData theme) {
+  Widget _footer() {
     if (_step == _SaleLineSheetStep.temperature) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -213,7 +212,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
             child: Text(
               'Cancelar',
               style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.55),
+                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -233,10 +232,10 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
         children: [
           TextButton.icon(
             onPressed: _goBackToPreviousStep,
-            icon: Icon(Icons.arrow_back_rounded, size: 20, color: cs.primary),
-            label: Text(
+            icon: const Icon(Icons.arrow_back_rounded, size: 20, color: AppDesignColors.primary),
+            label: const Text(
               'Cambiar temperatura',
-              style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppDesignColors.primary, fontWeight: FontWeight.w600),
             ),
           ),
         ],

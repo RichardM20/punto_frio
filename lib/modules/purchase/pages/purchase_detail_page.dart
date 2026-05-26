@@ -13,12 +13,12 @@ class PurchaseDetailPage extends GetView<PurchaseHistoryController> {
     final purchase = Get.arguments as PurchaseModel;
 
     return Scaffold(
-      backgroundColor: AppDesignTokens.background,
+      backgroundColor: AppDesignColors.background,
       appBar: AppBar(
         title: const Text('Detalle de compra'),
-        backgroundColor: Colors.indigo.shade700,
-        foregroundColor: AppDesignTokens.onPrimary,
-        iconTheme: const IconThemeData(color: AppDesignTokens.onPrimary),
+        backgroundColor: AppDesignColors.primary,
+        foregroundColor: AppDesignColors.onPrimary,
+        iconTheme: const IconThemeData(color: AppDesignColors.onPrimary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {

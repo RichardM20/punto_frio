@@ -79,7 +79,6 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
 
@@ -94,11 +93,11 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
               bottom: Radius.circular(16),
             ),
             child: ColoredBox(
-              color: cs.surface,
+              color: AppDesignColors.surface,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SheetDragHandle(color: cs.outlineVariant),
+                  SheetDragHandle(color: AppDesignColors.outlineVariant),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 8, 8),
                     child: Row(
@@ -127,7 +126,7 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                         IconButton(
                           tooltip: 'Cerrar',
                           onPressed: () => Get.back<void>(),
-                          icon: Icon(Icons.close, color: cs.onSurface),
+                          icon: Icon(Icons.close, color: AppDesignColors.onSurface),
                         ),
                       ],
                     ),
@@ -176,7 +175,7 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                         PrimaryButton(
                           label: 'Agregar al carrito',
                           icon: Icons.add_shopping_cart,
-                          color: AppDesignTokens.primary,
+                          color: AppDesignColors.primary,
                           onPressed: _canConfirm ? _confirm : null,
                         ),
                       ],

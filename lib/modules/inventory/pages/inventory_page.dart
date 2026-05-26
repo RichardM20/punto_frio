@@ -30,7 +30,7 @@ class InventoryPage extends GetView<InventoryController> {
             onPressed: openConfigureProductPage,
             icon: const Icon(Icons.add_circle_outline),
             label: const Text('AÑADIR PRODUCTO'),
-            style: TextButton.styleFrom(foregroundColor: Colors.blue.shade700),
+            style: TextButton.styleFrom(foregroundColor: AppDesignColors.primary),
           ),
           Expanded(
             child: Padding(

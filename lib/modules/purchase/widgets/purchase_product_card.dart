@@ -19,10 +19,10 @@ class PurchaseProductCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: AppDesignTokens.surface,
+      color: AppDesignColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: AppDesignTokens.outlineVariant),
+        side: BorderSide(color: AppDesignColors.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -45,7 +45,7 @@ class PurchaseProductCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppDesignTokens.onSurface,
+                        color: AppDesignColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -60,7 +60,7 @@ class PurchaseProductCard extends StatelessWidget {
                 ),
               ),
               Material(
-                color: AppDesignTokens.primaryExtraLight,
+                color: AppDesignColors.primaryExtraLight,
                 borderRadius: BorderRadius.circular(60),
                 child: InkWell(
                   onTap: onAdd,
@@ -70,7 +70,7 @@ class PurchaseProductCard extends StatelessWidget {
                     height: 44,
                     child: Icon(
                       Icons.add,
-                      color: AppDesignTokens.primary,
+                      color: AppDesignColors.primary,
                       size: 24,
                     ),
                   ),
@@ -113,12 +113,12 @@ class _ProductThumb extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
       ),
       child: const Icon(
         Icons.inventory_2_outlined,
-        color: AppDesignTokens.primary,
+        color: AppDesignColors.primary,
         size: 28,
       ),
     );

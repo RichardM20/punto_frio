@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+
 /// Tarjeta de precio de venta dentro de **PRECIO DINÁMICO** (input + margen estimado).
 class AddPresentationPricingCard extends StatelessWidget {
   const AddPresentationPricingCard({
@@ -94,7 +95,7 @@ class AddPresentationPricingCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppDesignTokens.primary,
+                  color: AppDesignColors.primary,
                 ),
               ),
             ],

@@ -30,7 +30,7 @@ class PurchaseDetailTotalHeroCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24),
             decoration: BoxDecoration(
-              color: Colors.indigo.shade700,
+              color: AppDesignColors.primary,
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(16)),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 import 'home_nav_destinations.dart';
 
@@ -19,7 +20,7 @@ class HomeBottomNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.indigo,
+      backgroundColor: AppDesignColors.primary,
       selectedIconTheme: const IconThemeData(color: Colors.white),
       unselectedIconTheme: const IconThemeData(color: Colors.white54),
       unselectedItemColor: Colors.white70,

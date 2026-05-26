@@ -12,8 +12,8 @@ class PurchaseHistoryPage extends GetView<PurchaseHistoryController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Historial de compras'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
+        backgroundColor: AppDesignColors.primary,
+        foregroundColor: AppDesignColors.onPrimary,
       ),
       body: ResponsivePageWidth(
         child: Center(

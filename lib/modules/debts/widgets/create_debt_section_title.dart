@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Título de bloque en formularios de deudas (título + subtítulo).
 class CreateDebtSectionTitle extends StatelessWidget {
@@ -18,7 +19,6 @@ class CreateDebtSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final titleText = uppercaseTitle ? title.toUpperCase() : title;
     final titleStyle = uppercaseTitle
         ? theme.textTheme.labelLarge?.copyWith(
@@ -26,7 +26,7 @@ class CreateDebtSectionTitle extends StatelessWidget {
             letterSpacing: 0.8,
             fontSize: 12,
             height: 16 / 12,
-            color: cs.onSurface,
+            color: AppDesignColors.onSurface,
           )
         : theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
@@ -40,7 +40,7 @@ class CreateDebtSectionTitle extends StatelessWidget {
         Text(
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: cs.onSurfaceVariant,
+            color: AppDesignColors.onSurfaceVariant,
             fontSize: 14,
             height: 20 / 14,
             fontWeight: FontWeight.w400,

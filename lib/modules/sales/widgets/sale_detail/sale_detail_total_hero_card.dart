@@ -30,7 +30,7 @@ class SaleDetailTotalHeroCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24),
             decoration: const BoxDecoration(
-              color: AppDesignTokens.primary,
+              color: AppDesignColors.primary,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Column(
@@ -84,10 +84,8 @@ class _PaymentStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasAnomaly = sale.hasAnomalousPaymentSplits;
     final label = hasAnomaly ? 'REVISAR TRAMOS' : 'PAGO COMPLETADO';
-    final bgColor =
-        hasAnomaly ? Colors.orange.shade100 : Colors.green.shade50;
-    final fgColor =
-        hasAnomaly ? Colors.orange.shade800 : Colors.green.shade700;
+    final bgColor = hasAnomaly ? Colors.orange.shade100 : Colors.green.shade50;
+    final fgColor = hasAnomaly ? Colors.orange.shade800 : Colors.green.shade700;
 
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -100,10 +100,16 @@ Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/wi
 - Mantener los barrels `lib/core/widgets/widgets.dart` y `lib/core/utils/utils.dart` como punto de entrada estable para imports reutilizables.
 - Al crear una pieza nueva en `core/`, ubicarla por categoría funcional; si resulta específica de un módulo, moverla a `lib/modules/<modulo>/widgets/` o utilitario del módulo.
 
-**Tema global (`lib/main.dart`) y chips de acción rápida**
+**Tema, colores y estilos de texto (centralizado en `lib/core/theme/`)**
 
-- El `ThemeData` fija **`colorScheme.primary`** / **`primaryColor`** en **`Colors.indigo`** (alineado con AppBar y FAB), **`primarySwatch: Colors.blue`** por compatibilidad con APIs legacy, y **`chipTheme.shape`** mediante **`quickActionChipShape`** en **`lib/core/utils/app/theme_utils.dart`** (borde `Colors.black12`, radio 8) para homogeneizar **`ActionChip`** en panel de cuentas y similares.
-- Para el mismo aspecto en nuevos chips, confiar en el tema o reutilizar **`quickActionChipShape`** (exportado vía `core/utils/utils.dart` → `core/core.dart`).
+| Archivo | Clase | Rol |
+|---------|-------|-----|
+| `app_design_colors.dart` | `AppDesignColors` | Fuente única de colores: marca (primary, primaryDark, primaryLight, secondary), semánticos (error, warning, success + surfaces), neutrales (onSurface, onSurfaceVariant, borderSubtle, divider), y variación de producto (cold/ambient icon, surface, border). **Prohibido** usar `Colors.indigo`, `Colors.blue`, `Color(0xFF...)` de marca o `theme.colorScheme` para obtener colores; si falta un token, agregarlo aquí. |
+| `app_deding_text_styles.dart` | `AppDesignTextStyles` | Estilos de texto reutilizables con familias Inter/Manrope. Cada método estático acepta un `Color?` override opcional. **No** crear `TextStyle(...)` locales con combinación color+peso+tamaño que ya exista aquí. |
+| `app_theme.dart` | `AppTheme` | `ThemeData` centralizado (`AppTheme.light`) construido exclusivamente con `AppDesignColors`. Se consume en `main.dart` como `theme: AppTheme.light`. **No** editar `ThemeData` inline en `main.dart`. |
+
+- **Chips de acción rápida:** `chipTheme.shape` usa `quickActionChipShape` de `lib/core/utils/app/theme_utils.dart` (borde `Colors.black12`, radio 8). Para nuevos chips, confiar en el tema o reutilizar `quickActionChipShape`.
+- **Colores estructurales** (`Colors.grey.*`, `Colors.white`, `Colors.black.*`, `Colors.transparent`) son aceptables para contextos locales de UI (sombras, bordes sutiles) donde no representen un token de marca.
 
 ---
 

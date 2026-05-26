@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
-/// Pie de resumen con fondo [AppDesignTokens.primary]: título, valor grande y etiqueta de unidad.
+/// Pie de resumen con fondo [AppDesignColors.primary]: título, valor grande y etiqueta de unidad.
 ///
 /// Usado en calculadora de stock y otros totales agregados en unidad base.
 class PrimaryTotalFooter extends StatelessWidget {
@@ -12,7 +12,7 @@ class PrimaryTotalFooter extends StatelessWidget {
     required this.unitLabel,
     this.unitSuffix = 'BASE',
     this.leadingIcon = Icons.inventory_2_outlined,
-    this.backgroundColor = AppDesignTokens.primary,
+    this.backgroundColor = AppDesignColors.primary,
   });
 
   /// Título a la izquierda (p. ej. «Total Inventario Inicial»).

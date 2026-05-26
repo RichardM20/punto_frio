@@ -95,7 +95,10 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     });
   }
 
-  void _advanceToDetails(SalePresentationPick pick, {bool skippedPresentation = false}) {
+  void _advanceToDetails(
+    SalePresentationPick pick, {
+    bool skippedPresentation = false,
+  }) {
     setState(() {
       _skippedPresentationStep = skippedPresentation;
       _pick = pick;
@@ -166,7 +169,6 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
 
@@ -191,11 +193,11 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
               bottom: Radius.circular(16),
             ),
             child: ColoredBox(
-              color: cs.surface,
+              color: AppDesignColors.surface,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SheetDragHandle(color: cs.outlineVariant),
+                  SheetDragHandle(color: AppDesignColors.outlineVariant),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 8, 8),
                     child: Row(
@@ -225,13 +227,13 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
                           IconButton(
                             tooltip: 'Cerrar',
                             onPressed: () => Get.back<void>(),
-                            icon: Icon(Icons.close, color: cs.onSurface),
+                            icon: Icon(Icons.close, color: AppDesignColors.onSurface),
                           ),
                       ],
                     ),
                   ),
-                  Expanded(child: _buildStepBody(cs)),
-                  _buildFooter(cs, theme),
+                  Expanded(child: _buildStepBody()),
+                  _buildFooter(),
                 ],
               ),
             ),
@@ -241,7 +243,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     );
   }
 
-  Widget _buildStepBody(ColorScheme cs) {
+  Widget _buildStepBody() {
     switch (_step) {
       case _DebtLineSheetStep.temperature:
         return TemperatureBody(
@@ -311,7 +313,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     }
   }
 
-  Widget _buildFooter(ColorScheme cs, ThemeData theme) {
+  Widget _buildFooter() {
     if (_step == _DebtLineSheetStep.temperature) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
@@ -321,7 +323,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
             child: Text(
               'Cancelar',
               style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.55),
+                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -336,10 +338,10 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
         child: TextButton.icon(
           onPressed: _goBackToTemperature,
-          icon: Icon(Icons.arrow_back_rounded, size: 20, color: cs.primary),
+          icon: Icon(Icons.arrow_back_rounded, size: 20, color: AppDesignColors.primary),
           label: Text(
             'Cambiar temperatura',
-            style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600),
+            style: TextStyle(color: AppDesignColors.primary, fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -357,13 +359,17 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
               children: [
                 TextButton.icon(
                   onPressed: _goBackFromDetails,
-                  icon: Icon(Icons.arrow_back_rounded, size: 20, color: cs.primary),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    size: 20,
+                    color: AppDesignColors.primary,
+                  ),
                   label: Text(
                     _skippedPresentationStep
                         ? 'Cambiar temperatura'
                         : 'Cambiar presentación',
                     style: TextStyle(
-                      color: cs.primary,
+                      color: AppDesignColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -374,7 +380,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
           PrimaryButton(
             label: 'Agregar al fiado',
             icon: Icons.add,
-            color: AppDesignTokens.primary,
+            color: AppDesignColors.primary,
             onPressed: _pick != null ? _confirm : null,
           ),
         ],

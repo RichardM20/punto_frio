@@ -103,7 +103,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                           width: 1,
                         ),
                         color: isSelected
-                            ? Colors.indigo
+                            ? AppDesignColors.primary
                             : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(100),
                         boxShadow: isSelected

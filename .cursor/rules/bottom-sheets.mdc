@@ -29,7 +29,7 @@ final maxH = MediaQuery.sizeOf(context).height * 0.75; // 0.55–0.85 según con
 return RoundedDraggableSheetShell(
   maxHeight: maxH,
   title: 'Título del sheet',
-  backgroundColor: AppDesignTokens.surface, // o theme.colorScheme.surface
+  backgroundColor: AppDesignColors.surface, // o theme.colorScheme.surface
   titleTrailing: IconButton(
     tooltip: 'Cerrar',
     onPressed: () => Get.back<void>(),
@@ -45,7 +45,7 @@ return RoundedDraggableSheetShell(
   footer: PrimaryButton(
     label: 'Acción principal',
     icon: Icons.check,
-    color: AppDesignTokens.primary,
+    color: AppDesignColors.primary,
     onPressed: onSubmit,
   ),
 );

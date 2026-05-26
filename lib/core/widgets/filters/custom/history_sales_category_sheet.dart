@@ -40,7 +40,7 @@ class _SalesHistoryCategorySheet extends StatelessWidget {
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Filtrar por categoría',
-      backgroundColor: AppDesignTokens.surface,
+      backgroundColor: AppDesignColors.surface,
       titleTrailing: IconButton(
         tooltip: 'Cerrar',
         onPressed: () => Get.back<void>(),

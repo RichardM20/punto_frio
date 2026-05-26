@@ -62,7 +62,7 @@ class _BuildCartItemState extends State<BuildCartItem> {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
-                    color: AppDesignTokens.onSurface,
+                    color: AppDesignColors.onSurface,
                     height: 1.25,
                   ),
                   maxLines: 2,
@@ -108,7 +108,7 @@ class _BuildCartItemState extends State<BuildCartItem> {
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
-                  color: AppDesignTokens.onSurface,
+                  color: AppDesignColors.onSurface,
                 ),
               ),
             ],
@@ -138,17 +138,17 @@ class _CartQuantityStepper extends StatelessWidget {
   final VoidCallback onEditingComplete;
 
   static const double _buttonSize = 24;
-  static const Color _decreaseColor = Color(0xFFE53935);
-  static const Color _increaseColor = AppDesignTokens.success;
+  static const Color _decreaseColor = AppDesignColors.error;
+  static const Color _increaseColor = AppDesignColors.success;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       decoration: BoxDecoration(
-        color: AppDesignTokens.surface,
+        color: AppDesignColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignTokens.outlineVariant, width: 1),
+        border: Border.all(color: AppDesignColors.outlineVariant, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

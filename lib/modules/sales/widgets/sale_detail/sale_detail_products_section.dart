@@ -110,7 +110,7 @@ class _ProductDetailCard extends StatelessWidget {
                     detail.subtotal.toCOP,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppDesignTokens.primary,
+                      color: AppDesignColors.primary,
                     ),
                   ),
                 ],
@@ -140,11 +140,9 @@ class _MetaChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.grey.shade300.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: Colors.grey.shade300.withValues(alpha: 0.6)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

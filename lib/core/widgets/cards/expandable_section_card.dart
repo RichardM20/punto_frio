@@ -78,7 +78,7 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                             Icon(
                               widget.icon,
                               size: 22,
-                              color: AppDesignTokens.primary,
+                              color: AppDesignColors.primary,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -87,7 +87,7 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: AppDesignTokens.primary,
+                                  color: AppDesignColors.primary,
                                 ),
                               ),
                             ),

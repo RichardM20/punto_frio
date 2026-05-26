@@ -12,17 +12,15 @@ class CreateProductPage extends GetView<ProductConfigureController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppDesignTokens.background,
+      backgroundColor: AppDesignColors.background,
       appBar: AppBar(
         title: Obx(
           () => Text(
-            controller.isEditing
-                ? 'Editar producto'
-                : 'Configurar producto',
+            controller.isEditing ? 'Editar producto' : 'Configurar producto',
           ),
         ),
-        backgroundColor: AppDesignTokens.primary,
-        foregroundColor: AppDesignTokens.onPrimary,
+        backgroundColor: AppDesignColors.primary,
+        foregroundColor: AppDesignColors.onPrimary,
         elevation: 0,
       ),
       body: Obx(() {
@@ -30,62 +28,62 @@ class CreateProductPage extends GetView<ProductConfigureController> {
           return const Center(child: CircularProgressIndicator());
         }
         return SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          spacing: 12,
-          children: [
-            ExpandableSectionCard(
-              icon: Icons.assignment_turned_in,
-              title: 'Datos Básicos',
-              initiallyExpanded: true,
-              child: const BasicDataCard(),
-            ),
-            const ExpandableSectionCard(
-              icon: Icons.tune,
-              title: 'Atributos de Variación',
-              child: VariationAttributesCard(),
-            ),
-            Obx(
-              () => ExpandableSectionCard(
-                icon: Icons.layers_outlined,
-                title: controller.presentationsSectionTitleValue,
-                trailing: TextButton.icon(
-                  onPressed: openAddPresentationSheet,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('AÑADIR'),
-                  style: TextButton.styleFrom(
-                    backgroundColor: AppDesignTokens.primaryLight,
-                    foregroundColor: AppDesignTokens.primary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    textStyle: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      letterSpacing: 0.4,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 12,
+            children: [
+              ExpandableSectionCard(
+                icon: Icons.assignment_turned_in,
+                title: 'Datos Básicos',
+                initiallyExpanded: true,
+                child: const BasicDataCard(),
+              ),
+              const ExpandableSectionCard(
+                icon: Icons.tune,
+                title: 'Atributos de Variación',
+                child: VariationAttributesCard(),
+              ),
+              Obx(
+                () => ExpandableSectionCard(
+                  icon: Icons.layers_outlined,
+                  title: controller.presentationsSectionTitleValue,
+                  trailing: TextButton.icon(
+                    onPressed: openAddPresentationSheet,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('AÑADIR'),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppDesignColors.primaryLight,
+                      foregroundColor: AppDesignColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        letterSpacing: 0.4,
+                      ),
                     ),
                   ),
+                  child: const ListPresentationCard(),
                 ),
-                child: const ListPresentationCard(),
               ),
-            ),
-            const ExpandableSectionCard(
-              icon: Icons.calculate_outlined,
-              title: 'Calculadora de Stock',
-              child: CalculateStockCard(),
-            ),
-            const ExpandableSectionCard(
-              icon: Icons.trending_up,
-              title: 'Ganancias por presentación',
-              child: PresentationProfitsCard(),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
+              const ExpandableSectionCard(
+                icon: Icons.calculate_outlined,
+                title: 'Calculadora de Stock',
+                child: CalculateStockCard(),
+              ),
+              const ExpandableSectionCard(
+                icon: Icons.trending_up,
+                title: 'Ganancias por presentación',
+                child: PresentationProfitsCard(),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         );
       }),
       bottomNavigationBar: SafeArea(
@@ -94,7 +92,7 @@ class CreateProductPage extends GetView<ProductConfigureController> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Obx(
             () => PrimaryButton(
-              color: AppDesignTokens.primary,
+              color: AppDesignColors.primary,
               label: controller.isEditing
                   ? 'Actualizar producto'
                   : 'Guardar producto',

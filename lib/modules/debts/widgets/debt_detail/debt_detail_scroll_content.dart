@@ -26,15 +26,13 @@ class DebtDetailScrollContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final lines = controller.lines;
     final payments = controller.payments;
     final bottomPad = showAbonoFab ? 150.0 : 28.0;
 
     return RefreshIndicator(
       onRefresh: () => controller.refreshDetails(showLoadingOverlay: false),
-      color: cs.primary,
+      color: AppDesignColors.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPad),
@@ -124,7 +122,7 @@ class _PaymentsGroupedPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        border: Border.all(color: AppDesignColors.borderSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),

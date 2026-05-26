@@ -35,4 +35,48 @@ abstract final class AppDesignTextStyles {
   static TextStyle semiboldInter12([Color? color]) {
     return _defaultStyle(FontWeight.w600, 12, color, fontFamilyInter);
   }
+
+  /// Family: Inter
+  /// Weight: Bold (FontWeight.w700)
+  /// Size: 14 · height: 1.2
+  /// Color: onSurface (override opcional)
+  static TextStyle boldInter14([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      14,
+      color ?? AppDesignColors.onSurface,
+    ).copyWith(height: 1.2);
+  }
+
+  /// Family: Inter
+  /// Weight: Bold (FontWeight.w700)
+  /// Size: 16 · height: 1.2
+  /// Color: onSurface (override opcional)
+  static TextStyle boldInter16([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      16,
+      color ?? AppDesignColors.onSurface,
+    ).copyWith(height: 1.2);
+  }
+
+  /// Family: Inter
+  /// Weight: Regular (FontWeight.w400)
+  /// Size: 12
+  /// Color: onSurfaceVariant (override opcional)
+  static TextStyle regularInter12([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w400,
+      12,
+      color ?? AppDesignColors.onSurfaceVariant,
+    );
+  }
+
+  /// Family: Inter
+  /// Weight: ExtraBold (FontWeight.w800)
+  /// Size: 14
+  /// Color: primary (override opcional)
+  static TextStyle extraBoldInter14([Color? color]) {
+    return _defaultStyle(FontWeight.w800, 14, color);
+  }
 }

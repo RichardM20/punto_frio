@@ -24,7 +24,7 @@ class ReadOnlyValueBox extends StatelessWidget {
   final Color backgroundColor;
   final Color borderColor;
 
-  /// Color del valor; por defecto [AppDesignTokens.onSurface].
+  /// Color del valor; por defecto [AppDesignColors.onSurface].
   final Color? valueColor;
 
   final TextAlign textAlign;
@@ -51,7 +51,7 @@ class ReadOnlyValueBox extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
-                color: valueColor ?? AppDesignTokens.onSurface,
+                color: valueColor ?? AppDesignColors.onSurface,
               ),
             ),
           ),

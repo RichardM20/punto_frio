@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Aviso informativo al pie del formulario (balance del deudor tras confirmar).
 class CreateDebtLimitReminderCard extends StatelessWidget {
@@ -22,7 +23,7 @@ class CreateDebtLimitReminderCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_rounded, color: cs.primary, size: 22),
+            Icon(Icons.info_rounded, color: AppDesignColors.primary, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -31,7 +32,7 @@ class CreateDebtLimitReminderCard extends StatelessWidget {
                   Text(
                     'Recordatorio de límites',
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: cs.primary,
+                      color: AppDesignColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -40,7 +41,7 @@ class CreateDebtLimitReminderCard extends StatelessWidget {
                     'Los créditos nuevos se sumarán al balance total del deudor '
                     'una vez confirmados.',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
+                      color: AppDesignColors.onSurfaceVariant,
                       height: 1.35,
                     ),
                   ),

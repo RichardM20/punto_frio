@@ -18,11 +18,10 @@ class PurchasePresentationOptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? AppDesignTokens.variationColdSurface
-          : AppDesignTokens.surface,
+          ? AppDesignColors.variationColdSurface
+          : AppDesignColors.surface,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -32,7 +31,7 @@ class PurchasePresentationOptionRow extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppDesignTokens.primary : cs.outlineVariant,
+              color: selected ? AppDesignColors.primary : AppDesignColors.outlineVariant,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -47,7 +46,7 @@ class PurchasePresentationOptionRow extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
-                        color: AppDesignTokens.onSurface,
+                        color: AppDesignColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -64,7 +63,7 @@ class PurchasePresentationOptionRow extends StatelessWidget {
               if (selected)
                 const Icon(
                   Icons.check_circle,
-                  color: AppDesignTokens.primary,
+                  color: AppDesignColors.primary,
                   size: 22,
                 ),
             ],

@@ -50,7 +50,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
         PrimaryButton(
           label: 'Agregar producto',
           icon: Icons.add_circle_outline,
-          color: cs.primary,
+          color: AppDesignColors.primary,
           onPressed: showCreateDebtAddLineDialog,
         ),
       ],

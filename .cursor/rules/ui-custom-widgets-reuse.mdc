@@ -79,6 +79,22 @@ Regla detallada: **`.cursor/rules/bottom-sheets.mdc`**. Resumen:
 - **Pie:** `PrimaryButton` / `OutlinedPrimaryButton`; no `FilledButton` ni columna manual con `SheetDragHandle` duplicado.
 - **Excepción** (`docs/ARCHITECTURE.md`): flujos multi-paso con cabecera variable (p. ej. `AddSaleLineSheet`) pueden usar `SheetDragHandle` sin shell completo.
 
+## Colores y estilos de texto (obligatorio)
+
+Todo color y estilo de texto debe provenir de los archivos centralizados en `lib/core/theme/`. **No duplicar ni hardcodear**.
+
+| Necesidad | Fuente obligatoria | Prohibido |
+|-----------|--------------------|-----------|
+| Colores de marca, semánticos, variación, neutrales | `AppDesignColors` (`lib/core/theme/app_design_colors.dart`) | `Colors.indigo.*`, `Colors.blue.*`, `Color(0xFF...)` sueltos, `Theme.of(context).colorScheme.*` para obtener colores |
+| Estilos de texto reutilizables | `AppDesignTextStyles` (`lib/core/theme/app_deding_text_styles.dart`) | `TextStyle(...)` locales con combinación color+peso+tamaño que ya exista en `AppDesignTextStyles` |
+| Tema global | `AppTheme` (`lib/core/theme/app_theme.dart`) | `ThemeData(...)` inline en `main.dart` u otro archivo |
+
+**Reglas:**
+- Si necesitas un color que no existe en `AppDesignColors`, **agrégalo ahí primero** con `///` doc y luego úsalo.
+- Si necesitas un estilo de texto reutilizable que no existe en `AppDesignTextStyles`, **agrégalo ahí primero** siguiendo el patrón (método estático con color override opcional vía `_defaultStyle`).
+- `Colors.grey.*`, `Colors.white`, `Colors.black.*`, `Colors.transparent` son aceptables para contextos locales de UI (sombras, bordes sutiles) donde no representen un token de marca.
+- Al cerrar UI, verificar que no haya `Colors.indigo`, `Colors.blue`, `Color(0xFF...)` de marca ni `theme.colorScheme` para colores.
+
 ## Preferencias del proyecto
 
 - Inputs: preferir `CustomTextField` sobre `TextField`/`TextFormField` ad-hoc.

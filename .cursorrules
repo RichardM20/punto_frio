@@ -20,4 +20,9 @@ Antes de escribir o modificar UI en `lib/modules/` o `lib/core/widgets/`:
 
 **Inputs:** **`CustomTextField`** / **`PriceInputField`** (montos COP); **no** `TextField`/`TextFormField` ad-hoc salvo excepción justificada.
 
-**Cierre de UI:** al terminar, verificar explícitamente reutilización de `core/widgets`, patrón de sheet si aplica, y responsive en 360 / 600 / 1280+ px.
+**Colores y estilos de texto (obligatorio):**
+- **Colores:** usar exclusivamente **`AppDesignColors`** (`lib/core/theme/app_design_colors.dart`). **Prohibido** `Colors.indigo`, `Colors.blue`, `Color(0xFF...)` sueltos ni `Theme.of(context).colorScheme` para obtener colores; todo color de marca, semántico o de variación debe existir como constante en `AppDesignColors`. Si falta un token, agregarlo ahí primero.
+- **Estilos de texto:** usar **`AppDesignTextStyles`** (`lib/core/theme/app_deding_text_styles.dart`) para estilos reutilizables. **No** crear `TextStyle(...)` locales con color/peso/tamaño que ya exista en `AppDesignTextStyles`; si falta un estilo, agregarlo siguiendo el patrón del archivo (método estático con color override opcional).
+- **Tema global:** definido en **`AppTheme`** (`lib/core/theme/app_theme.dart`); no editar `ThemeData` inline en `main.dart`.
+
+**Cierre de UI:** al terminar, verificar explícitamente reutilización de `core/widgets`, patrón de sheet si aplica, colores desde `AppDesignColors`, estilos desde `AppDesignTextStyles`, y responsive en 360 / 600 / 1280+ px.

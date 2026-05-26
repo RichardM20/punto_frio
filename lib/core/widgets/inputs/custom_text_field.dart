@@ -293,7 +293,7 @@ class CompactNumericField extends StatelessWidget {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: AppDesignTokens.primary,
+          color: AppDesignColors.primary,
           height: 1.2,
         ),
         decoration: InputDecoration(
@@ -317,7 +317,7 @@ class CompactNumericField extends StatelessWidget {
               : const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
                   borderSide: BorderSide(
-                    color: AppDesignTokens.primary,
+                    color: AppDesignColors.primary,
                     width: 1.5,
                   ),
                 ),

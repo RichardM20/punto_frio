@@ -279,10 +279,10 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Colors.indigo.shade50,
+      color: AppDesignColors.primaryExtraLight,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.indigo.shade100),
+        side: BorderSide(color: AppDesignColors.primaryLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +298,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                     Icon(
                       Icons.price_change_outlined,
                       size: 22,
-                      color: Colors.indigo.shade800,
+                      color: AppDesignColors.primary,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -309,7 +309,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                             'Costo y precios al confirmar',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: Colors.indigo.shade900,
+                              color: AppDesignColors.primaryDark,
                               fontSize: 15,
                             ),
                           ),
@@ -356,7 +356,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.indigo.shade900,
+                      color: AppDesignColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -369,7 +369,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
               (r) => Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(color: Colors.indigo.shade100),
+                  side: BorderSide(color: AppDesignColors.primaryLight),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -411,7 +411,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: Colors.indigo.shade800,
+                                          color: AppDesignColors.primary,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -421,7 +421,7 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                                 ),
                                 Icon(
                                   Icons.chevron_right,
-                                  color: Colors.indigo.shade400,
+                                  color: AppDesignColors.primaryLight,
                                 ),
                               ],
                             ),
@@ -626,7 +626,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.indigo.shade700,
+                  color: AppDesignColors.primary,
                 ),
               ),
             ],
@@ -664,15 +664,15 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.indigo.shade300),
-                      color: Colors.indigo.shade50,
+                      border: Border.all(color: AppDesignColors.primaryLight),
+                      color: AppDesignColors.primaryExtraLight,
                     ),
                     child: Text(
                       row.costReferenceLabel,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: Colors.indigo.shade700,
+                        color: AppDesignColors.primary,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -751,7 +751,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                       : FontStyle.normal,
                   color: row.retailEffect ==
                           PurchaseWeightedPreviewRetailEffect.pricesRecalculated
-                      ? Colors.indigo.shade700
+                      ? AppDesignColors.primary
                       : Colors.grey.shade700,
                 ),
               ),

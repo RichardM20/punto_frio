@@ -47,7 +47,7 @@ class _PaymentSplitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = Colors.indigo.shade700;
+    final accent = AppDesignColors.primary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -70,7 +70,7 @@ class _PaymentSplitRow extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Colors.indigo.shade50,
+                  color: AppDesignColors.primaryExtraLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Padding(

@@ -147,7 +147,7 @@ class _RegisterSupplierMovementSheetState
                         'Por pagar: ${due.toCOP}',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: AppDesignColors.primary,
                         ),
                       ),
                     );
@@ -207,8 +207,6 @@ class _RegisterSupplierMovementSheetState
             _noteController.text.isNotEmpty &&
             _amountController.text.isNotEmpty &&
             (_isDebt || _account != null);
-        final cs = Theme.of(context).colorScheme;
-
         if (_isDebt) {
           return PrimaryButton(
             label: 'Guardar',
@@ -226,7 +224,7 @@ class _RegisterSupplierMovementSheetState
                 isLoading: loading,
                 label: 'Pagar total',
                 icon: Icons.payments_outlined,
-                color: cs.primary,
+                color: AppDesignColors.primary,
                 onPressed: canPayTotal ? _payOutstandingTotal : null,
               ),
             ),

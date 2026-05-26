@@ -95,7 +95,7 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Filtros',
-      backgroundColor: AppDesignTokens.surface,
+      backgroundColor: AppDesignColors.surface,
       titleTrailing: IconButton(
         tooltip: 'Cerrar',
         onPressed: () => Get.back<void>(),
@@ -119,7 +119,7 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
       footer: PrimaryButton(
         label: 'Aplicar filtros',
         icon: Icons.check,
-        color: AppDesignTokens.primary,
+        color: AppDesignColors.primary,
         isLoading: _applying,
         onPressed: _applying ? null : _applyFilters,
       ),

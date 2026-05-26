@@ -11,7 +11,6 @@ class DebtDetailSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final open = debt.status == DebtStatus.open;
 
     return Card(
@@ -45,7 +44,7 @@ class DebtDetailSummaryCard extends StatelessWidget {
             Text(
               'Creada: ${formatShortDateTime(debt.createdAt)}',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             if (!open && debt.closedAt != null) ...[
@@ -53,7 +52,7 @@ class DebtDetailSummaryCard extends StatelessWidget {
               Text(
                 'Cerrada: ${formatShortDateTime(debt.closedAt!)}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
+                  color: AppDesignColors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -65,14 +64,14 @@ class DebtDetailSummaryCard extends StatelessWidget {
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 18,
-                    color: cs.primary,
+                    color: AppDesignColors.primary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Venta: ${debt.saleId}',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.primary,
+                        color: AppDesignColors.primary,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
                       ),
@@ -104,7 +103,7 @@ class DebtDetailSummaryCard extends StatelessWidget {
               label: 'Pendiente',
               value: debt.remainingAmountCop.toCOP,
               emphasize: true,
-              valueColor: open ? cs.error : cs.primary,
+              valueColor: open ? AppDesignColors.error : AppDesignColors.primary,
             ),
           ],
         ),
@@ -164,8 +163,8 @@ class _SummaryAmountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final defaultColor = emphasize
-        ? (valueColor ?? theme.colorScheme.primary)
-        : theme.colorScheme.onSurface;
+        ? (valueColor ?? AppDesignColors.primary)
+        : AppDesignColors.onSurface;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -175,7 +174,7 @@ class _SummaryAmountRow extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+            color: AppDesignColors.onSurfaceVariant,
             fontWeight: emphasize ? FontWeight.w600 : FontWeight.w500,
           ),
         ),

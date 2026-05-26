@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Tarjeta de acción rápida del módulo de inventario.
 ///
@@ -42,7 +43,7 @@ class InventoryQuickActionTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(icon, size: 48, color: Colors.indigo),
+            Icon(icon, size: 48, color: AppDesignColors.primary),
             const SizedBox(height: 4),
             Text(
               label,

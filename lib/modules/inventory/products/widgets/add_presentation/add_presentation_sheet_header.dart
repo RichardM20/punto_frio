@@ -7,8 +7,7 @@ class AddPresentationSheetHeader extends StatelessWidget {
     super.key,
     required this.onClose,
     this.title = 'Agregar Presentación',
-    this.subtitle =
-        'Configure una nueva unidad para las ventas del producto',
+    this.subtitle = 'Configure una nueva unidad para las ventas del producto',
   });
 
   final VoidCallback onClose;
@@ -31,7 +30,7 @@ class AddPresentationSheetHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: AppDesignTokens.primary,
+                    color: AppDesignColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),

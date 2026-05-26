@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// [DropdownButtonHideUnderline] con altura fija compacta para campos con borde.
 class CustomDropdownHideUnderline<T> extends StatelessWidget {
@@ -35,7 +36,6 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(borderRadius),
     );
@@ -76,7 +76,7 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(borderRadius),
-                borderSide: BorderSide(color: cs.primary, width: 2),
+                borderSide: BorderSide(color: AppDesignColors.primary, width: 2),
               ),
             ),
             child: Container(
@@ -87,9 +87,9 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
                 underline: const SizedBox.shrink(),
                 isDense: true,
                 isExpanded: true,
-                icon: Icon(Icons.expand_more, color: cs.outline),
+                icon: Icon(Icons.expand_more, color: AppDesignColors.outline),
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: cs.onSurface,
+                  color: AppDesignColors.onSurface,
                   fontSize: 15,
                 ),
 

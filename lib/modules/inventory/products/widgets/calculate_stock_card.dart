@@ -117,7 +117,7 @@ class _MinimumStockRow extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
-                      color: AppDesignTokens.onSurface,
+                      color: AppDesignColors.onSurface,
                     ),
                   ),
                   Text(
@@ -133,10 +133,7 @@ class _MinimumStockRow extends StatelessWidget {
             ),
             IgnorePointer(
               ignoring: !enabled,
-              child: CompactNumericField(
-                controller: controller,
-                width: 96,
-              ),
+              child: CompactNumericField(controller: controller, width: 96),
             ),
             IgnorePointer(
               ignoring: !enabled,
@@ -217,7 +214,7 @@ class _PresentationStockRowState extends State<_PresentationStockRow> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -233,7 +230,7 @@ class _PresentationStockRowState extends State<_PresentationStockRow> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppDesignTokens.onSurface,
+                    color: AppDesignColors.onSurface,
                   ),
                 ),
                 Text(

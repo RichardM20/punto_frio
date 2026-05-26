@@ -25,8 +25,8 @@ class VariationAttributesCard extends GetView<ProductConfigureController> {
           Obx(
             () => IconTitleSwitchRow(
               leadingIcon: Icons.ac_unit,
-              iconColor: AppDesignTokens.variationColdIcon,
-              iconCircleColor: AppDesignTokens.variationColdSurface,
+              iconColor: AppDesignColors.variationColdIcon,
+              iconCircleColor: AppDesignColors.variationColdSurface,
               title: 'Venta de Producto Frío',
               subtitle: 'Habilita precio diferenciado para nevera',
               value: c.sellCold.value,
@@ -36,8 +36,8 @@ class VariationAttributesCard extends GetView<ProductConfigureController> {
           Obx(
             () => IconTitleSwitchRow(
               leadingIcon: Icons.wb_sunny_outlined,
-              iconColor: AppDesignTokens.variationAmbientIcon,
-              iconCircleColor: AppDesignTokens.variationAmbientSurface,
+              iconColor: AppDesignColors.variationAmbientIcon,
+              iconCircleColor: AppDesignColors.variationAmbientSurface,
               title: 'Venta al Clima',
               subtitle: 'Habilita precio estándar de estantería',
               value: c.sellAmbient.value,

@@ -14,7 +14,7 @@ Rediseño completo de la pantalla de historial de ventas, extracción de widgets
 
 ### 1. Página principal del historial (`lib/modules/sales/pages/history_sales_page.dart`)
 
-- **AppBar azul** (`AppDesignTokens.primary`) con título y botón `Icons.tune` que abre el sheet de filtros genérico.
+- **AppBar azul** (`AppDesignColors.primary`) con título y botón `Icons.tune` que abre el sheet de filtros genérico.
 - **Campo de búsqueda** con `SearchProductInput` (usa `CustomTextField` internamente). Filtra transacciones por nombre de producto en la descripción de la venta.
 - **Tarjeta de resumen** (`HistorySalesSummaryCard`): total de ventas del periodo y balance consolidado.
 - **Listado** (`HistorySalesList`) con pull-to-refresh, estados vacíos extraídos a `HistorySalesEmptyList`.

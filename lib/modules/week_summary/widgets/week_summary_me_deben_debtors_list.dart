@@ -31,7 +31,7 @@ class WeekSummaryMeDebenDebtorsList extends StatelessWidget {
             subtitle: Text(
               formatDebtPaymentRowStamp(r.createdAt),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppDesignColors.onSurfaceVariant,
               ),
             ),
             trailing: Text(

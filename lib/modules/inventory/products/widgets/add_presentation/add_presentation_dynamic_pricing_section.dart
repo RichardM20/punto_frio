@@ -45,7 +45,7 @@ class AddPresentationDynamicPricingSection
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppDesignTokens.surfaceContainerLow,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
@@ -59,7 +59,7 @@ class AddPresentationDynamicPricingSection
               Icon(
                 Icons.payments_outlined,
                 size: 18,
-                color: AppDesignTokens.primary,
+                color: AppDesignColors.primary,
               ),
               Text(
                 'PRECIO DINÁMICO',
@@ -76,8 +76,8 @@ class AddPresentationDynamicPricingSection
             AddPresentationPricingCard(
               title: 'PRECIO VENTA AL CLIMA',
               trailingIcon: Icons.wb_sunny_outlined,
-              trailingIconColor: AppDesignTokens.variationAmbientIcon,
-              trailingIconBg: AppDesignTokens.variationAmbientSurface,
+              trailingIconColor: AppDesignColors.variationAmbientIcon,
+              trailingIconBg: AppDesignColors.variationAmbientSurface,
               priceController: priceAmbientController,
               estimatedMarginLabel: marginEstAmbientLabel,
               onPriceChanged: onPriceChanged,
@@ -86,8 +86,8 @@ class AddPresentationDynamicPricingSection
             AddPresentationPricingCard(
               title: 'PRECIO VENTA FRÍA',
               trailingIcon: Icons.ac_unit,
-              trailingIconColor: AppDesignTokens.variationColdIcon,
-              trailingIconBg: AppDesignTokens.variationColdSurface,
+              trailingIconColor: AppDesignColors.variationColdIcon,
+              trailingIconBg: AppDesignColors.variationColdSurface,
               priceController: priceColdController,
               estimatedMarginLabel: marginEstColdLabel,
               onPriceChanged: onPriceChanged,
@@ -98,8 +98,8 @@ class AddPresentationDynamicPricingSection
             AddPresentationPricingCard(
               title: 'PRECIO VENTA',
               trailingIcon: Icons.sell_outlined,
-              trailingIconColor: AppDesignTokens.primary,
-              trailingIconBg: AppDesignTokens.variationColdSurface,
+              trailingIconColor: AppDesignColors.primary,
+              trailingIconBg: AppDesignColors.variationColdSurface,
               priceController: priceSingleController,
               estimatedMarginLabel: marginEstSingleLabel,
               onPriceChanged: onPriceChanged,
