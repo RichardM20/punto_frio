@@ -7,7 +7,9 @@ abstract final class AppTheme {
   static ThemeData get light => ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: AppDesignColors.background,
+
     chipTheme: ChipThemeData(
+      backgroundColor: AppDesignColors.surface,
       shape: quickActionChipShape,
       selectedColor: AppDesignColors.primary,
     ),

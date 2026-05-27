@@ -35,7 +35,7 @@ class RegisterForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Image.asset(AssetsUtils.logo, width: 250, height: 250),
+          Image.asset(AssetsUtils.logoT, width: 250, height: 250),
           const Text(
             'Únete a la gestión de inventario de cerveza más fácil',
             textAlign: TextAlign.center,
