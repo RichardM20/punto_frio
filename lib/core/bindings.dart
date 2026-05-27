@@ -8,8 +8,17 @@ class MainBindings extends Bindings {
   void dependencies() {
     // Proveemos servicios de acceso a datos, repositorios y controlador raíz.
     Get.lazyPut(
+      () => UserFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => UserProfileRepository(userFirestoreService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
       () => AuthRepository(
         authService: Get.find(),
+        userProfileRepository: Get.find(),
         userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
@@ -371,6 +380,14 @@ class AccountBalanceCreditHistoryBinding extends Bindings {
 }
 
 /// Dependencias para [CreateProductPage] (configurar producto Fase 1).
+/// Dependencias para [CreateAssistantPage].
+class CreateAssistantBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut(() => CreateAssistantController(authRepository: Get.find()));
+  }
+}
+
 class CreateProductBinding extends Bindings {
   @override
   void dependencies() {

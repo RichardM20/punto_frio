@@ -5,23 +5,24 @@ import 'package:punto_frio_donde_angel/modules/inventory/actions/run_legacy_prod
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 /// Listado de productos del inventario con filtro por nombre.
-///
-/// Usa [InventoryController.filterProducts] y [CustomTextField] según convención UI del repo.
 class ProductsPage extends GetView<InventoryController> {
   const ProductsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final caps = AuthorizationService.instance.capabilities;
+    final canManage = caps.canEditProducts;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Productos'),
         actions: [
-          // TODO(migration): remove after all users migrated.
-          IconButton(
-            icon: const Icon(Icons.auto_fix_high),
-            tooltip: 'Migrar productos legacy',
-            onPressed: runLegacyProductMigration,
-          ),
+          if (caps.canEditProducts)
+            IconButton(
+              icon: const Icon(Icons.auto_fix_high),
+              tooltip: 'Migrar productos legacy',
+              onPressed: runLegacyProductMigration,
+            ),
           IconButton(
             icon: const Icon(Icons.low_priority),
             tooltip: 'Filtrar bajo stock',
@@ -33,7 +34,7 @@ class ProductsPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SearchProductInput(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             controller: controller.productSearchController,
             onChanged: controller.filterProducts,
           ),
@@ -66,7 +67,9 @@ class ProductsPage extends GetView<InventoryController> {
                     return SizedBox(
                       width: LayoutService.inventoryMobileCardMaxWidth,
                       child: GestureDetector(
-                        onTap: () => openConfigureProductPage(product: product),
+                        onTap: canManage
+                            ? () => openConfigureProductPage(product: product)
+                            : null,
                         child: CardInventoryProduct(
                           product: product,
                           expandInGridCell: false,
@@ -80,11 +83,13 @@ class ProductsPage extends GetView<InventoryController> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: openConfigureProductPage,
-        label: const Text('Añadir producto'),
-        icon: const Icon(Icons.add),
-      ),
+      floatingActionButton: caps.canCreateProducts
+          ? FloatingActionButton.extended(
+              onPressed: openConfigureProductPage,
+              label: const Text('Añadir producto'),
+              icon: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }

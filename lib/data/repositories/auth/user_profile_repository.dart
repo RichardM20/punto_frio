@@ -1,0 +1,79 @@
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+
+/// Orquesta perfiles de usuario en Firestore `users/{uid}`.
+class UserProfileRepository {
+  UserProfileRepository({required UserFirestoreService userFirestoreService})
+    : _userFirestoreService = userFirestoreService;
+
+  final UserFirestoreService _userFirestoreService;
+
+  Future<UserProfileModel?> getProfile(String uid) =>
+      _userFirestoreService.getProfile(uid);
+
+  /// Tras login o sync al abrir app: lee perfil en Firestore.
+  ///
+  /// Sin documento `users/{uid}` (cuentas pre-RBAC) → crea `owner`.
+  /// Valida `owner_user_id` en ayudantes.
+  Future<UserProfileModel> resolveProfileForSession({
+    required String uid,
+    required String email,
+    required String displayName,
+  }) async {
+    final existing = await _userFirestoreService.getProfile(uid);
+    if (existing != null) {
+      existing.validateBusinessContext();
+      return existing;
+    }
+
+    return createOwnerProfile(uid: uid, email: email, name: displayName);
+  }
+
+  /// Solo el rol; preferir [resolveProfileForSession] para tenant compartido.
+  Future<AppRole> resolveRoleForSession({
+    required String uid,
+    required String email,
+    required String displayName,
+  }) async {
+    final profile = await resolveProfileForSession(
+      uid: uid,
+      email: email,
+      displayName: displayName,
+    );
+    return profile.role;
+  }
+
+  /// Perfil dueño — registro público y migración en primer login sin doc `users`.
+  Future<UserProfileModel> createOwnerProfile({
+    required String uid,
+    required String email,
+    required String name,
+  }) {
+    return _userFirestoreService.upsertProfile(
+      uid: uid,
+      email: email,
+      name: name,
+      role: AppRole.owner,
+    );
+  }
+
+  /// Perfil ayudante — solo desde la app con sesión dueño ([createAssistantAccount]).
+  Future<UserProfileModel> createAssistantProfile({
+    required String uid,
+    required String email,
+    required String name,
+    required String ownerUserId,
+  }) {
+    final trimmedOwner = ownerUserId.trim();
+    if (trimmedOwner.isEmpty) {
+      throw const ValidationFailure('Dueño del negocio no válido.');
+    }
+    return _userFirestoreService.upsertProfile(
+      uid: uid,
+      email: email,
+      name: name,
+      role: AppRole.assistant,
+      ownerUserId: trimmedOwner,
+    );
+  }
+}

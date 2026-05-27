@@ -7,12 +7,12 @@ class AccountChip extends StatelessWidget {
     super.key,
     required this.account,
     this.nameMaxWidth = 160,
-    required this.onDelete,
+    this.onDelete,
   });
 
   final FinancialAccountModel account;
   final double nameMaxWidth;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -83,23 +83,27 @@ class AccountChip extends StatelessWidget {
                   ),
                 ],
               ),
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  size: 22,
-                  color: Colors.red.shade700,
+              if (onDelete != null)
+                IconButton(
+                  icon: Icon(
+                    Icons.delete_outline,
+                    size: 22,
+                    color: Colors.red.shade700,
+                  ),
+                  tooltip: 'Eliminar cuenta',
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.all(4),
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  onPressed: onDelete,
                 ),
-                tooltip: 'Eliminar cuenta',
-                padding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  minimumSize: Size.zero,
-                  padding: const EdgeInsets.all(4),
-                ),
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                onPressed: onDelete,
-              ),
             ],
           ),
         ),

@@ -89,6 +89,9 @@ String get collectionNameOwnerProfitWithdrawals =>
 String get collectionNameOwnerProfitReinvestDecisions =>
     _collectionName('owner_profit_reinvest_decisions');
 
+/// Perfiles de usuario (`role`, nombre, email) para RBAC.
+String get collectionNameUsers => _collectionName('users');
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de

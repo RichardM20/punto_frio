@@ -28,7 +28,7 @@ class SalesRepository {
     final raw = await _salesService.getSales(
       startInclusive: startInclusive,
       endExclusive: endExclusive,
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
     );
     return raw.map(SaleModel.fromFirestore).toList();
   }
@@ -83,7 +83,7 @@ class SalesRepository {
           subtotalBeforeDiscount: subtotalBeforeDiscount,
           discountAmount: discountAmount,
           total: total,
-          userId: _userSessionStorage.userId,
+          userId: _userSessionStorage.businessUserId,
           userName: _userSessionStorage.userName,
           paymentSplits: paymentSplits,
           saleRecordedAt: saleRecordedAt,

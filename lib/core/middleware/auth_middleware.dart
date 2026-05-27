@@ -17,10 +17,16 @@ class AuthMiddleware extends GetMiddleware {
     // CASO 2: El usuario SÍ está logueado e intenta ir al Login o Registro
     // Esto es lo que necesitas para que al abrir la app se vaya al Home
     if (isLoggedIn &&
-        (route == Routes.LOGIN ||
-            route == Routes.REGISTER ||
-            route == Routes.INITIAL)) {
+        (route == Routes.LOGIN || route == Routes.INITIAL)) {
       return const RouteSettings(name: Routes.HOME);
+    }
+
+    if (isLoggedIn && route == Routes.REGISTER) {
+      return const RouteSettings(name: Routes.HOME);
+    }
+
+    if (!isLoggedIn && route == Routes.REGISTER) {
+      return null;
     }
 
     // En cualquier otro caso, dejar pasar

@@ -4,7 +4,9 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 26 de mayo de 2026.
+**Última revisión:** 27 de mayo de 2026.
+
+**Roles (dueño / ayudante):** [`docs/ROLES_AND_PERMISSIONS.md`](docs/ROLES_AND_PERMISSIONS.md) — matriz, rutas protegidas y reglas Firestore sugeridas en [`docs/firestore_rules_roles.md`](docs/firestore_rules_roles.md).
 
 **Guía de uso para el negocio (no técnica):** [`docs/GUIA_USO_APP.txt`](docs/GUIA_USO_APP.txt) — incluye **«Semana a semana»** (§ 3.4.1). **Tests:** mantener imports acordes a la estructura modular en `lib/data/` (modelos por subcarpeta, `general/firebase_service.dart`, etc.); ejecutar `flutter test` antes de entregas. **Módulo resumen operativo:** [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md).
 
@@ -173,6 +175,7 @@ lib/
 ### Autenticación y núcleo
 
 - Autenticación, middleware de rutas, sesión.
+- **RBAC dueño / ayudante (MVP):** rol en Firestore `users/{uid}.role` (`owner` | `assistant`); sesión local con `session_user_role` y `session_owner_user_id` (ayudante); **`businessUserId`** en repositorios = negocio del dueño (inventario/ventas/fiados compartidos, no cuenta vacía del ayudante); ayudantes con `owner_user_id` al crearlos; `RoleCapabilities` + `AuthorizationService`; `RoleMiddleware`; UI restringida para ayudante; **registro público → dueño**; **alta ayudante** (`Routes.CREATE_ASSISTANT`) vincula `owner_user_id` al dueño logueado. Reglas: [`docs/firestore_rules_roles.md`](docs/firestore_rules_roles.md) (`businessUserId()` en reglas). Ayudantes creados antes del tenant: añadir `owner_user_id` en consola o recrear cuenta.
 - **Core:** `StockMovementService`, `LoggerService`, `LayoutService` (breakpoints web, métricas panel cuentas), **`pickCalendarDayForFilter`**, **`PaymentMethodAccountSelector`**, **`AddPaymentSplitSheet`** / **`showAddPaymentSplitDialog`** (total/restante sugerido), **`PaymentSplitCard`** / **`DetailPaymentSplitsList`**, **`RoundedDraggableSheetShell`** / **`SheetDragHandle`**, **`DocumentLineDetailCard`** / **`HistoryDetailSectionTitle`**, **`OutlinedPrimaryButton`**, manejo de errores centralizado (`AppFailure` / `FailureMapper`).
 - **`main.dart`:** `WidgetsFlutterBinding.ensureInitialized()`, `await initializeDateFormatting('es')` (requerido para `DateFormat` con locale), dependencia **`flutter_localizations`** con `localizationsDelegates` (`GlobalMaterialLocalizations`, `GlobalWidgetsLocalizations`, `GlobalCupertinoLocalizations`), `locale` / `fallbackLocale` `es` — necesario para **`showDatePicker`** y textos Material localizados. **`ThemeData`:** `ColorScheme` con **primario índigo**, **`chipTheme.shape`** vía **`quickActionChipShape`** (`lib/core/utils/app/theme_utils.dart`) para **`ActionChip`** consistentes en panel de cuentas.
 
@@ -278,7 +281,8 @@ lib/
 - **Evolutivo fiados:** edición avanzada de deudor, anulación de deuda abierta con política de stock, reglas/índices en Firebase si faltan en un entorno.
 - **Anulación de ventas** con reversión de stock (y reverso de saldo en cuenta cuando aplique).
 - **Reportes de utilidad neta**; descuento en métricas de ingresos.
-- **Roles** (dueño/ayudante), exportaciones PDF/CSV; ampliar cobertura de tests más allá de promedio ponderado, compra y **transferencias de saldo** (servicios/flows restantes).
+- Exportaciones PDF/CSV; ampliar cobertura de tests más allá de promedio ponderado, compra y **transferencias de saldo** (servicios/flows restantes).
+- **Roles:** desplegar reglas Firestore de [`docs/firestore_rules_roles.md`](docs/firestore_rules_roles.md) en consola Firebase (enforcement backend).
 - Informes agregados que distingan ventas con `payment_mode` / múltiples filas por `payment_splits`.
 - **Post–promedio ponderado:** pendiente flag por producto «precios bloqueados» y umbral COP configurable en UI (hoy 500 fijo en `kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices`).
 
@@ -357,8 +361,8 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [x] **Productos configurables — fiado** (`AddDebtLineSheet`, Firestore `sale_presentation`).
 - [ ] **Productos configurables — test E2E** `saveSale` con línea configurable (`fake_cloud_firestore`).
 - [x] **Productos configurables — edición estable** (binding alta, dropdown costo ml/g, `stock_quantity` + hydrate calculadora).
-- [ ] **Productos configurables — historial compra UI** (`PurchaseDetailModel` + detalle con `presentation_name` / `sale_presentation`).
-- [ ] **Productos configurables — vista previa compra** costo/precios al confirmar por `sale_presentations` (no solo mapa `prices` legacy).
+- [x] **Productos configurables — historial compra UI** (`PurchaseDetailModel` + detalle con `presentation_name` / `sale_presentation`).
+- [x] **Productos configurables — vista previa compra** costo/precios al confirmar por `sale_presentations` (no solo mapa `prices` legacy).
 - [x] **Historial ventas — filtro por categoría** (chips + «Ver más» sheet; `category_id` en detalle de venta).
 
 ### Prioridad media
@@ -371,7 +375,8 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 
 ### Prioridad baja
 
-- [ ] Dashboard ejecutivo, export PDF/CSV, roles dueño/ayudante (fases 4–5 en [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md)).
+- [x] **Roles dueño/ayudante (MVP app):** `users/{uid}.role`, middleware, UI y alta ayudante por dueño — ver [`docs/ROLES_AND_PERMISSIONS.md`](docs/ROLES_AND_PERMISSIONS.md).
+- [ ] Dashboard ejecutivo, export PDF/CSV (fases 4–5 en [`docs/ROADMAP_REPORTS_DASHBOARD.md`](docs/ROADMAP_REPORTS_DASHBOARD.md)).
 - [ ] Ampliar tests (stock/moneda, más casos de compra, otros servicios); revisión de índices Firestore para históricos. *Base:* `weighted_average_pricing_test.dart`, `purchase_weighted_preview_test.dart`, **`balance_transfer_record_test.dart`**, **`financial_transfer_balance_fake_firestore_test.dart`**, **`account_balance_credit_fake_firestore_test.dart`**, **`widget_test.dart`** (transferencias).
 - [ ] `toFirestore` en `FinancialAccountModel` si se edita cuenta desde cliente sin servicio dedicado.
 - [x] Historial en UI de transferencias (`balance_transfers` por fecha, ruta `Routes.BALANCE_TRANSFER_HISTORY`, acceso desde panel de cuentas y pantalla de transferencia); índice compuesto si la query lo exige.

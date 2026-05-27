@@ -88,6 +88,8 @@ Aquí va lo **compartido** entre módulos:
 - **Extensiones** (p. ej. moneda `.toCOP` en `core/extensions/`).
 - **Errores:** `AppFailure`, `FailureMapper`, presentación vía snackbars.
 - **Servicios de app** no-Firestore: logger, layout, utilidades de UI (`LayoutService`, etc.).
+- **Autorización (RBAC):** `lib/core/auth/` — `AppRole`, `RoleCapabilities`, `AuthorizationService`; sesión con rol en `UserSessionStorageService`; middleware `RoleMiddleware` en rutas GetX. Perfil Firestore: `users/{uid}` vía `UserFirestoreService` / `UserProfileRepository`. Matriz y despliegue de reglas: [`firestore_rules_roles.md`](firestore_rules_roles.md).
+- **Tenant de negocio (dueño / ayudante):** `UserSessionStorageService.userId` = uid de Auth (login, middleware). `businessUserId` = tenant para Firestore: dueño → su `userId`; ayudante → `owner_user_id` del perfil (`users/{assistantUid}`). Repositorios inyectan **`businessUserId`** en queries y escrituras (`user_id` en documentos = dueño). `user_name` en ventas/fiados = nombre de quien opera (ayudante o dueño). Alta ayudante: `createAssistantProfile(ownerUserId: uid del dueño logueado)`.
 
 **UI responsive (móvil + web):** toda pantalla nueva debe usar ancho disponible con `LayoutBuilder`/`MediaQuery`, acotar columnas anchas con `LayoutService.maxContentWidth`, y en formularios en vista ancha limitar la columna con `LayoutService.formColumnMaxWidth` y padding horizontal según ancho (ver `LayoutService.financialAccountsLayoutForWidth`). Detalle y checklist en `.cursor/rules/ui-custom-widgets-reuse.mdc` (sección *Responsive móvil y web*).
 
@@ -193,7 +195,7 @@ Las pantallas **Historial de ventas** (`HistoryPage`, módulo `sales/`) e **Hist
 |-------|-----------|-----|
 | UI periodo + total | `HistoryDailySummaryBanner`, `SummaryBanner` | `PeriodSelector` + total COP del listado cargado (suma de `total_final` / `total_cost` según módulo). |
 | Controllers | `HistoryController`, `PurchaseHistoryController` | **`selectedRange`** (`Rx<DateTimeRange>`); **`loadSalesForRange`** / **`loadPurchasesForRange`** (y wrappers **`loadSalesForDay`** / **`loadPurchasesForDay`** si se necesita un día calendario explícito). |
-| Repositorio | `SalesRepository.getSales`, `PurchaseRepository.getPurchases` | Parámetros **`startInclusive`**, **`endExclusive`**; inyectan `userId` de sesión hacia el servicio. |
+| Repositorio | `SalesRepository.getSales`, `PurchaseRepository.getPurchases` | Parámetros **`startInclusive`**, **`endExclusive`**; inyectan **`businessUserId`** de sesión hacia el servicio. |
 | Servicio | `SalesFirestoreService.getSales`, `PurchaseFirestoreService.getPurchases` | Query: `user_id`, `date` ∈ **[startInclusive, endExclusive)**, `orderBy('date', descending: true)`. |
 
 **Índices Firestore:** al combinar `where` en `date` con `orderBy`, la consola puede pedir un índice compuesto (`user_id` + `date`).

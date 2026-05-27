@@ -9,6 +9,12 @@ presentación (unidad, sixpack, caja u otras que configures) y temperatura,
 registrar compras con costo, controlar cuentas de efectivo y banco, y
 administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
 
+Importante sobre usuarios y negocio compartido:
+- **Dueño** y **ayudante** pueden iniciar sesión con su propio correo y contraseña.
+- El ayudante **no trabaja en una cuenta vacía**: opera sobre el mismo negocio del
+  dueño (mismo inventario, ventas y fiados), según permisos asignados.
+- Todo lo que registra el ayudante queda en los datos del negocio del dueño.
+
 --------------------------------------------------------------------------------
 1. PRIMER ACCESO
 --------------------------------------------------------------------------------
@@ -40,6 +46,15 @@ administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
 2.5  En Inventario también existe acceso rápido al módulo de Productos
      (listado completo con búsqueda por nombre), separado del listado visual
      de tarjetas del inventario.
+
+2.6  Roles y permisos (dueño / ayudante)
+     - **Dueño:** acceso completo a configuración y administración.
+     - **Ayudante:** puede vender, gestionar fiados y ver inventario/productos del
+       negocio del dueño, pero con restricciones administrativas.
+     - Restricciones clave del ayudante en esta versión:
+       • No puede eliminar cuentas financieras.
+       • No puede ejecutar la migración de productos legacy a configurable.
+       • No puede crear/editar productos, ni entrar a módulos financieros de dueño.
 
 
 --------------------------------------------------------------------------------
@@ -87,6 +102,9 @@ administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
      - Para dar de baja una cuenta con saldo, el sistema puede pedirte que
        transfieras el saldo a otra cuenta; así el dinero no se pierde en el
        registro.
+     - Permisos por rol:
+       • Dueño: puede crear, transferir, ingresar saldo y eliminar cuentas.
+       • Ayudante: solo visualiza cuentas y totales; no puede eliminar cuentas.
 
 3.3.1  Tarjeta «Deudores» (fiados)
      - En la misma pantalla Inventario, debajo del bloque de cuentas, hay una
@@ -165,6 +183,8 @@ administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
      - Desde la pestaña **Productos**, toca el botón flotante **Añadir
        producto** para crear uno nuevo, o toca la tarjeta de un producto
        existente para editarlo. Se abre la pantalla de configuración.
+     - La acción de migrar productos legacy a configurable es solo para dueño.
+       Si inicias como ayudante, esa opción no está disponible.
 
 3.5.1  Datos básicos
      - Indica el **nombre** del producto, selecciona la **categoría** (cervezas,

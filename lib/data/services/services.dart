@@ -2,6 +2,7 @@
 export 'general/firebase_service.dart';
 export 'general/sale_firestore_transaction_writes.dart';
 export 'auth/auth_firebase_service.dart';
+export 'auth/user_firestore_service.dart';
 export 'inventory/product_firestore_service.dart';
 export 'sales/sales_firestore_service.dart';
 export 'purchase/purchase_firestore_service.dart';

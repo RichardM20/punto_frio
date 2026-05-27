@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Autenticación con Firebase Auth (email/contraseña y sesión).
 class AuthFirebaseService {
+  static const _secondaryAppName = 'AssistantCreator';
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   /// Iniciar sesión con correo y contraseña
@@ -25,11 +28,39 @@ class AuthFirebaseService {
         password: userData['password'] ?? '',
       );
 
-      // Guardamos el nombre en el perfil de Firebase Auth
       await credential.user?.updateDisplayName(userData['name'] ?? '');
-
-      // Forzamos la recarga para que el cambio de nombre sea visible de inmediato
       await credential.user?.reload();
+      return credential;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Crea cuenta de ayudante sin cerrar la sesión del dueño (app Firebase secundaria).
+  Future<UserCredential> createAssistantAccount({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    FirebaseApp secondaryApp;
+    try {
+      secondaryApp = Firebase.app(_secondaryAppName);
+    } catch (_) {
+      secondaryApp = await Firebase.initializeApp(
+        name: _secondaryAppName,
+        options: Firebase.app().options,
+      );
+    }
+
+    final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
+    try {
+      final credential = await secondaryAuth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      await credential.user?.updateDisplayName(name.trim());
+      await credential.user?.reload();
+      await secondaryAuth.signOut();
       return credential;
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);
