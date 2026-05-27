@@ -14,7 +14,7 @@ class FinancialAccountsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fin = FinancialAccountsController.to;
-
+    final caps = AuthorizationService.instance.capabilities;
     return Material(
       color: AppDesignColors.primaryExtraLight,
       child: LayoutBuilder(
@@ -58,11 +58,12 @@ class FinancialAccountsSection extends StatelessWidget {
                         ],
                       ),
                     ),
-                    ActionChip(
-                      avatar: const Icon(Icons.add_circle_outline, size: 18),
-                      label: const Text('Nueva cuenta'),
-                      onPressed: _openCreateDialog,
-                    ),
+                    if (caps.canManageFinancialAccounts)
+                      ActionChip(
+                        avatar: const Icon(Icons.add_circle_outline, size: 18),
+                        label: const Text('Nueva cuenta'),
+                        onPressed: _openCreateDialog,
+                      ),
                   ],
                 ),
 
@@ -125,8 +126,10 @@ class FinancialAccountsSection extends StatelessWidget {
                               return AccountChip(
                                 account: fin.accounts[index],
                                 nameMaxWidth: rawW >= 900 ? 220 : 180,
-                                onDelete: () =>
-                                    _openDeleteDialog(fin.accounts[index]),
+                                onDelete: caps.canManageFinancialAccounts
+                                    ? () =>
+                                          _openDeleteDialog(fin.accounts[index])
+                                    : null,
                               );
                             },
                             itemCount: fin.accounts.length,

@@ -8,9 +8,9 @@ class HomeController extends GetxController {
   // Índice de la pestaña seleccionada
   final RxInt currentIndex = 0.obs;
 
-  /// Cambia el índice de la pestaña activa del `BottomNavigationBar`.
-  void changeIndex(int index) {
-    LoggerService.debug('HomeController', 'Cambiando a pestaña: $index');
-    currentIndex.value = index;
+  /// Cambia la pantalla activa del shell (`0` inventario … `3` compras).
+  void changeToScreen(int screenIndex) {
+    LoggerService.debug('HomeController', 'Cambiando a pantalla: $screenIndex');
+    currentIndex.value = screenIndex;
   }
 }

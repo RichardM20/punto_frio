@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -14,7 +15,14 @@ class LoggedUserIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = UserSessionStorageService.instance.userName;
+    final session = UserSessionStorageService.instance;
+    final roleLabel = switch (session.role) {
+      AppRole.owner => 'Dueño',
+      AppRole.assistant => 'Ayudante',
+      null => '',
+    };
+    final name = session.userName;
+    final label = roleLabel.isEmpty ? name : '$name · $roleLabel';
     return switch (_layout) {
       _LoggedUserLayout.rail => _RailBody(label: label),
       _LoggedUserLayout.mobileBar => _MobileBarBody(label: label),

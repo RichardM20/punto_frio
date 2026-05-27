@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/middleware/auth_middleware.dart';
+import 'package:punto_frio_donde_angel/core/middleware/role_middleware.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 abstract class Routes {
@@ -54,6 +55,9 @@ abstract class Routes {
   static const OWNER_PROFIT_DISPOSITION_HISTORY =
       '/owner_profit_disposition_history';
 
+  /// Alta de cuenta ayudante (solo dueño).
+  static const CREATE_ASSISTANT = '/create_assistant';
+
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
 
@@ -86,37 +90,43 @@ abstract class AppPages {
       name: Routes.CONFIGURE_PRODUCT,
       page: () => const CreateProductPage(),
       binding: CreateProductBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.CONFIGURE_PRODUCT_EDIT,
       page: () => const CreateProductPage(),
       binding: CreateProductBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.BALANCE_TRANSFER,
       page: () => const BalanceTransferPage(),
       binding: BalanceTransferBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.BALANCE_TRANSFER_HISTORY,
       page: () => const BalanceTransferHistoryPage(),
       binding: BalanceTransferHistoryBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.ACCOUNT_BALANCE_CREDIT,
       page: () => const AccountBalanceCreditPage(),
       binding: AccountBalanceCreditBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.ACCOUNT_BALANCE_CREDIT_HISTORY,
       page: () => const AccountBalanceCreditHistoryPage(),
       binding: AccountBalanceCreditHistoryBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.CREATE_ASSISTANT,
+      page: () => const CreateAssistantPage(),
+      binding: CreateAssistantBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.DEBTS,
@@ -145,14 +155,19 @@ abstract class AppPages {
       name: Routes.SUPPLIERS,
       page: () => const SuppliersPage(),
       bindings: [SuppliersBinding(), CreateSupplierBinding()],
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
 
+    GetPage(
+      name: Routes.SUPPLIER_CREATE,
+      page: () => const CreateSupplierPage(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
     GetPage(
       name: Routes.SUPPLIER_DETAIL,
       page: () => const SupplierDetailPage(),
       binding: SupplierDetailBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.OPERATIONAL_EXPENSES,
@@ -161,7 +176,7 @@ abstract class AppPages {
         OperationalExpensesBinding(),
         RegisterOperationalExpenseBinding(),
       ],
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.SALE_DETAIL,
@@ -177,13 +192,13 @@ abstract class AppPages {
       name: Routes.WEEK_SUMMARY,
       page: () => const WeekSummaryPage(),
       binding: WeekSummaryBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
       name: Routes.OWNER_PROFIT_DISPOSITION_HISTORY,
       page: () => const OwnerProfitDispositionHistoryPage(),
       binding: OwnerProfitDispositionHistoryBinding(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
   ];
 }

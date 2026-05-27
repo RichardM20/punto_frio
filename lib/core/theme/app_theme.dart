@@ -20,6 +20,7 @@ abstract final class AppTheme {
       foregroundColor: AppDesignColors.onPrimary,
     ),
     appBarTheme: AppBarTheme(
+      centerTitle: false,
       backgroundColor: AppDesignColors.primary,
       foregroundColor: AppDesignColors.onSurface,
       iconTheme: IconThemeData(color: AppDesignColors.onPrimary),

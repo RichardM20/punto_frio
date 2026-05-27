@@ -16,7 +16,7 @@ class OperationalExpenseRepository {
   /// Stream de proveedores tipados del usuario autenticado.
   Stream<List<SupplierModel>> watchSuppliers() {
     return _service
-        .watchSuppliers(_userSessionStorage.userId)
+        .watchSuppliers(_userSessionStorage.businessUserId)
         .map(
           (list) => list
               .map(
@@ -30,7 +30,7 @@ class OperationalExpenseRepository {
   /// Crea proveedor con saldo inicial opcional.
   Future<String> createSupplier(CreateSupplierParams params) {
     return _service.createSupplier(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       name: params.name,
       phone: params.phone,
       email: params.email,
@@ -40,7 +40,7 @@ class OperationalExpenseRepository {
   /// Registra deuda reconocida o pago a proveedor (Firestore atómico).
   Future<void> registerSupplierMovement(RegisterSupplierMovementParams params) {
     return _service.registerSupplierMovement(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       params: params,
     );
   }
@@ -58,7 +58,7 @@ class OperationalExpenseRepository {
     required DateTime endExclusive,
   }) async {
     final maps = await _service.getOperationalExpenses(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       startInclusive: startInclusive,
       endExclusive: endExclusive,
     );
@@ -77,7 +77,7 @@ class OperationalExpenseRepository {
     RegisterOperationalExpenseParams params,
   ) {
     return _service.registerOperationalExpense(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       params: params,
     );
   }

@@ -4,16 +4,16 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'home_nav_destinations.dart';
 
 /// Barra inferior del home (móvil): [BottomNavigationBar] con estilo índigo.
-///
-/// [type] fijo para que con 4+ ítems no cambie a modo shifting (fondos blancos).
 class HomeBottomNavigationBar extends StatelessWidget {
   const HomeBottomNavigationBar({
     super.key,
-    required this.currentIndex,
+    required this.destinations,
+    required this.currentNavIndex,
     required this.onTap,
   });
 
-  final int currentIndex;
+  final List<HomeNavDestination> destinations;
+  final int currentNavIndex;
   final ValueChanged<int> onTap;
 
   @override
@@ -27,10 +27,10 @@ class HomeBottomNavigationBar extends StatelessWidget {
       ),
       unselectedItemColor: AppDesignColors.onSurfaceVariantLight,
       selectedItemColor: AppDesignColors.surface,
-      currentIndex: currentIndex,
+      currentIndex: currentNavIndex,
       onTap: onTap,
       items: [
-        for (final d in kHomeNavDestinations)
+        for (final d in destinations)
           BottomNavigationBarItem(icon: Icon(d.icon), label: d.label),
       ],
     );

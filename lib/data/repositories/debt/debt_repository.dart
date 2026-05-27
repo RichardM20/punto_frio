@@ -16,7 +16,7 @@ class DebtRepository {
   /// Deudores del usuario actual (stream en vivo).
   Stream<List<DebtorModel>> watchDebtors() {
     return _service
-        .watchDebtors(_userSessionStorage.userId)
+        .watchDebtors(_userSessionStorage.businessUserId)
         .map(
           (list) => list
               .map((m) => DebtorModel.fromMap(m, m['id'] as String? ?? ''))
@@ -27,7 +27,7 @@ class DebtRepository {
   /// Deudas del usuario (stream en vivo).
   Stream<List<DebtModel>> watchDebts() {
     return _service
-        .watchDebts(_userSessionStorage.userId)
+        .watchDebts(_userSessionStorage.businessUserId)
         .map(
           (list) => list
               .map((m) => DebtModel.fromMap(m, m['id'] as String? ?? ''))
@@ -38,7 +38,7 @@ class DebtRepository {
   /// Crea un deudor para el [userId] de sesión y devuelve su id.
   Future<String> createDebtor({required String name, String phone = ''}) {
     return _service.createDebtor(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       name: name,
       phone: phone,
     );
@@ -48,7 +48,7 @@ class DebtRepository {
   Future<String> createDebt(CreateDebtParams params) {
     return _service.createDebt(
       params,
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       userName: _userSessionStorage.userName,
     );
   }
@@ -59,7 +59,7 @@ class DebtRepository {
     required List<CreateDebtLineInput> lines,
   }) {
     return _service.appendLinesToOpenDebt(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       debtId: debtId,
       lines: lines,
     );
@@ -68,7 +68,7 @@ class DebtRepository {
   /// Registra un abono (y cierra con venta ledger si liquida).
   Future<void> registerDebtPayment(RegisterDebtPaymentParams params) {
     return _service.registerDebtPayment(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       params: params,
     );
   }

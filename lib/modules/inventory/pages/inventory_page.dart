@@ -8,6 +8,8 @@ class InventoryPage extends GetView<InventoryController> {
 
   @override
   Widget build(BuildContext context) {
+    final caps = AuthorizationService.instance.capabilities;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Inventario de Cervezas'),
@@ -26,12 +28,15 @@ class InventoryPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const FinancialAccountsSection(),
-          TextButton.icon(
-            onPressed: openConfigureProductPage,
-            icon: const Icon(Icons.add_circle_outline),
-            label: const Text('AÑADIR PRODUCTO'),
-            style: TextButton.styleFrom(foregroundColor: AppDesignColors.primary),
-          ),
+          if (caps.canCreateProducts)
+            TextButton.icon(
+              onPressed: openConfigureProductPage,
+              icon: const Icon(Icons.add_circle_outline),
+              label: const Text('AÑADIR PRODUCTO'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppDesignColors.primary,
+              ),
+            ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -43,21 +48,30 @@ class InventoryPage extends GetView<InventoryController> {
                       icon: Icons.receipt_long,
                       onTap: () => Get.toNamed(Routes.DEBTS),
                     ),
-                    InventoryQuickActionItem(
-                      label: 'Proveedores',
-                      icon: Icons.storefront_outlined,
-                      onTap: () => Get.toNamed(Routes.SUPPLIERS),
-                    ),
-                    InventoryQuickActionItem(
-                      label: 'Gastos',
-                      icon: Icons.payments_outlined,
-                      onTap: () => Get.toNamed(Routes.OPERATIONAL_EXPENSES),
-                    ),
-                    InventoryQuickActionItem(
-                      label: 'Semana a semana',
-                      icon: Icons.insights_outlined,
-                      onTap: () => Get.toNamed(Routes.WEEK_SUMMARY),
-                    ),
+                    if (caps.canAccessSuppliers)
+                      InventoryQuickActionItem(
+                        label: 'Proveedores',
+                        icon: Icons.storefront_outlined,
+                        onTap: () => Get.toNamed(Routes.SUPPLIERS),
+                      ),
+                    if (caps.canAccessOperationalExpenses)
+                      InventoryQuickActionItem(
+                        label: 'Gastos',
+                        icon: Icons.payments_outlined,
+                        onTap: () => Get.toNamed(Routes.OPERATIONAL_EXPENSES),
+                      ),
+                    if (caps.canViewWeekSummary)
+                      InventoryQuickActionItem(
+                        label: 'Semana a semana',
+                        icon: Icons.insights_outlined,
+                        onTap: () => Get.toNamed(Routes.WEEK_SUMMARY),
+                      ),
+                    if (caps.canCreateAssistants)
+                      InventoryQuickActionItem(
+                        label: 'Crear ayudante',
+                        icon: Icons.person_add_alt_1,
+                        onTap: openCreateAssistantPage,
+                      ),
                   ],
                 ),
               ),
