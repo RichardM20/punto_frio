@@ -29,11 +29,11 @@ class InventoryQuickActionTile extends StatelessWidget {
           minHeight: minTileSize,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignColors.surface,
           borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.shade300,
+              color: AppDesignColors.outlineVariant,
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -42,9 +42,9 @@ class InventoryQuickActionTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 4,
           children: [
             Icon(icon, size: 48, color: AppDesignColors.primary),
-            const SizedBox(height: 4),
             Text(
               label,
               textAlign: TextAlign.center,

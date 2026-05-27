@@ -20,6 +20,7 @@ class AccountChip extends StatelessWidget {
       height: 120,
       constraints: const BoxConstraints(maxWidth: 190),
       child: Card(
+        color: AppDesignColors.surface,
         elevation: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

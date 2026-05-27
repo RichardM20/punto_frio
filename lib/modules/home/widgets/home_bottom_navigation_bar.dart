@@ -21,18 +21,17 @@ class HomeBottomNavigationBar extends StatelessWidget {
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       backgroundColor: AppDesignColors.primary,
-      selectedIconTheme: const IconThemeData(color: Colors.white),
-      unselectedIconTheme: const IconThemeData(color: Colors.white54),
-      unselectedItemColor: Colors.white70,
-      selectedItemColor: Colors.white,
+      selectedIconTheme: IconThemeData(color: AppDesignColors.surface),
+      unselectedIconTheme: IconThemeData(
+        color: AppDesignColors.onSurfaceVariantLight,
+      ),
+      unselectedItemColor: AppDesignColors.onSurfaceVariantLight,
+      selectedItemColor: AppDesignColors.surface,
       currentIndex: currentIndex,
       onTap: onTap,
       items: [
         for (final d in kHomeNavDestinations)
-          BottomNavigationBarItem(
-            icon: Icon(d.icon),
-            label: d.label,
-          ),
+          BottomNavigationBarItem(icon: Icon(d.icon), label: d.label),
       ],
     );
   }

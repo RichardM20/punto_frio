@@ -180,7 +180,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       _getRangeFromDate(DateTime.now(), _selectedPeriod).start,
     );
     return Container(
-      constraints: BoxConstraints(maxWidth: isSkiaWeb ? 360 : double.infinity),
+      constraints: BoxConstraints(maxWidth: kIsWeb ? 360 : double.infinity),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,

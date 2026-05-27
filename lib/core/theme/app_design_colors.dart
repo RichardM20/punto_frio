@@ -41,6 +41,9 @@ abstract final class AppDesignColors {
   /// Texto/iconos secundarios sobre superficies claras.
   static const Color onSurfaceVariant = Color(0xFF757575);
 
+  /// Texto/iconos secundarios sobre superficies claras.
+  static const Color onSurfaceVariantLight = Color(0xFFBDBDBD);
+
   /// Lienzo con más aire (p. ej. pantallas dashboard web, scaffolds).
   static const Color background = Color(0xFFF8F9FC);
 

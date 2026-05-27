@@ -24,7 +24,7 @@ class CustomScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: isSkiaWeb
+      appBar: kIsWeb
           ? null
           : AppBar(
               title: Text(title),
@@ -38,12 +38,12 @@ class CustomScaffold extends StatelessWidget {
             ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-          isSkiaWeb ? 140 : 16,
-          isSkiaWeb ? 42 : 16,
-          isSkiaWeb ? 140 : 16,
-          isSkiaWeb ? 72 : 16,
+          kIsWeb ? 140 : 16,
+          kIsWeb ? 42 : 16,
+          kIsWeb ? 140 : 16,
+          kIsWeb ? 72 : 16,
         ),
-        child: isSkiaWeb ? bodyWeb : ResponsivePageWidth(child: bodyMobile),
+        child: kIsWeb ? bodyWeb : ResponsivePageWidth(child: bodyMobile),
       ),
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,

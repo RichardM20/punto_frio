@@ -20,10 +20,17 @@ class HomeNavigationRail extends StatelessWidget {
       backgroundColor: AppDesignColors.primary,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
-      unselectedIconTheme: const IconThemeData(color: Colors.white54),
-      selectedIconTheme: const IconThemeData(color: Colors.white),
-      unselectedLabelTextStyle: const TextStyle(color: Colors.white54),
-      selectedLabelTextStyle: const TextStyle(color: Colors.white),
+      unselectedIconTheme: IconThemeData(
+        color: AppDesignColors.onSurfaceVariantLight,
+      ),
+      selectedIconTheme: IconThemeData(color: AppDesignColors.primary),
+      unselectedLabelTextStyle: TextStyle(
+        color: AppDesignColors.onSurfaceVariantLight,
+      ),
+      selectedLabelTextStyle: TextStyle(
+        color: AppDesignColors.surface,
+        fontWeight: FontWeight.bold,
+      ),
       labelType: NavigationRailLabelType.all,
       destinations: [
         for (final d in kHomeNavDestinations)

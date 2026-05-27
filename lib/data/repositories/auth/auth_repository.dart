@@ -30,9 +30,12 @@ class AuthRepository {
   Future<User?> signUp(AuthModel authModel) async {
     try {
       final credential = await _authService.signUp(authModel.toJson());
+      final sessionUserName = (credential.user?.displayName ?? '').trim().isNotEmpty
+          ? credential.user!.displayName!.trim()
+          : authModel.name.trim();
       _userSessionStorage.saveSessionUser(
         userId: credential.user?.uid ?? '',
-        userName: credential.user?.displayName ?? '',
+        userName: sessionUserName,
       );
       return credential.user;
     } catch (e) {

@@ -51,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Image.asset(AssetsUtils.logo, width: 250, height: 250),
+            Image.asset(AssetsUtils.logoT, width: 250, height: 250),
             CustomTextField(
               controller: emailController,
               label: 'Correo electrónico',
