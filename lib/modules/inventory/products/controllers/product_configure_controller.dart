@@ -527,6 +527,12 @@ class ProductConfigureController extends GetxController {
 
   /// Valida el borrador, persiste en Firestore y cierra la pantalla.
   Future<void> saveProduct() async {
+    if (!AuthorizationService.instance.capabilities.canCreateProducts) {
+      CustomSnackbar.showFailure(
+        const PermissionFailure('Solo el dueño puede guardar productos.'),
+      );
+      return;
+    }
     final error = validateForSave();
     if (error != null) {
       CustomSnackbar.showError(title: 'Producto', message: error);

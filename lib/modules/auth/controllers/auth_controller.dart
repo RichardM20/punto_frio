@@ -14,21 +14,37 @@ class AuthController extends GetxController {
   }) : _authRepository = authRepository,
        _userSessionStorageService = userSessionStorageService;
 
-  // Observables para la UI
   final RxBool isLoading = false.obs;
-  final RxBool isObscure = true.obs; // Para mostrar/ocultar contraseña
+  final RxBool isObscure = true.obs;
 
-  /// Alternar visibilidad de contraseña
+  @override
+  void onInit() {
+    super.onInit();
+    _syncStoredSessionRole();
+  }
+
+  /// Alinea rol de sesión con Firestore (cuentas legacy → dueño si no hay perfil).
+  Future<void> _syncStoredSessionRole() async {
+    if (_userSessionStorageService.userId.isEmpty) return;
+    try {
+      await _authRepository.refreshStoredSessionRole();
+    } catch (e) {
+      LoggerService.error(
+        'AuthController',
+        'No se pudo sincronizar rol de sesión',
+        e,
+      );
+    }
+  }
+
   void toggleObscure() => isObscure.value = !isObscure.value;
 
-  /// Lógica de Inicio de Sesión
   Future<bool> login({required String email, required String password}) async {
     try {
       if (!isValidLogin(email: email, password: password)) {
         CustomSnackbar.showFailure(
           ValidationFailure('Email y contraseña no válidos'),
         );
-
         return false;
       }
 
@@ -39,7 +55,6 @@ class AuthController extends GetxController {
         'AuthController',
         'Usuario autenticado exitosamente',
       );
-
       return true;
     } catch (e) {
       LoggerService.error('AuthController', 'Error en login', e);
@@ -50,7 +65,7 @@ class AuthController extends GetxController {
     }
   }
 
-  /// Lógica de Registro
+  /// Registro público: la cuenta queda como dueño (`users.role = owner`).
   Future<bool> register({
     required String name,
     required String email,
@@ -61,7 +76,7 @@ class AuthController extends GetxController {
         return false;
       }
 
-      LoggerService.info('AuthController', 'Registrando nuevo usuario: $email');
+      LoggerService.info('AuthController', 'Registrando dueño: $email');
       isLoading.value = true;
       await _authRepository.signUp(
         AuthModel(
@@ -79,7 +94,6 @@ class AuthController extends GetxController {
         title: '¡Bienvenido!',
         message: 'Cuenta creada correctamente',
       );
-
       return true;
     } catch (e) {
       LoggerService.error('AuthController', 'Error en registro', e);
@@ -90,7 +104,6 @@ class AuthController extends GetxController {
     }
   }
 
-  /// Cierra sesión en Firebase y limpia dependencias de inventario/ventas del GetX.
   Future<void> logout() async {
     LoggerService.info('AuthController', 'Cerrando sesión del usuario');
     await _authRepository.logout();
@@ -99,11 +112,9 @@ class AuthController extends GetxController {
     LoggerService.success('AuthController', 'Sesión cerrada exitosamente');
   }
 
-  /// Comprueba email y contraseña no vacíos antes de [login].
   bool isValidLogin({required String email, required String password}) =>
       email.isNotEmpty && password.isNotEmpty;
 
-  /// Comprueba nombre, email y contraseña (mín. 6 caracteres) antes de [register].
   bool isValidRegister({
     required String name,
     required String email,

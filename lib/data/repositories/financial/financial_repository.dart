@@ -22,7 +22,7 @@ class FinancialRepository {
   /// Mapeo: cada mapa del servicio (incluye `id`) pasa por [FinancialAccountModel.fromMap].
   Stream<List<FinancialAccountModel>> watchActiveAccounts() {
     return _service
-        .watchActiveAccounts(_userSessionStorage.userId)
+        .watchActiveAccounts(_userSessionStorage.businessUserId)
         .map((maps) => maps.map(FinancialAccountModel.fromMap).toList());
   }
 
@@ -42,7 +42,7 @@ class FinancialRepository {
     int initialBalance = 0,
   }) {
     return _service.createAccount(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       name: name,
       accountType: accountType,
       initialBalance: initialBalance,
@@ -63,7 +63,7 @@ class FinancialRepository {
     String? transferToAccountId,
   }) {
     return _service.deactivateAccount(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       fromAccountId: fromAccountId,
       transferToAccountId: transferToAccountId,
     );
@@ -92,7 +92,7 @@ class FinancialRepository {
         fromAccountId: fromAccountId,
         toAccountId: toAccountId,
         amountCop: amountCop,
-        userId: _userSessionStorage.userId,
+        userId: _userSessionStorage.businessUserId,
         performedByName: performedByName,
         note: note,
       ),
@@ -106,7 +106,7 @@ class FinancialRepository {
     int limit = 100,
   }) async {
     final maps = await _service.getBalanceTransfers(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       limit: limit,
     );
     return maps.map(BalanceTransferRecord.fromMap).toList();
@@ -125,7 +125,7 @@ class FinancialRepository {
       CreditAccountBalanceParams(
         accountId: accountId,
         amountCop: amountCop,
-        userId: _userSessionStorage.userId,
+        userId: _userSessionStorage.businessUserId,
         performedByName: performedByName,
         note: note,
       ),
@@ -137,7 +137,7 @@ class FinancialRepository {
     int limit = 100,
   }) async {
     final maps = await _service.getAccountBalanceCredits(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       limit: limit,
     );
     return maps.map(AccountBalanceCreditRecord.fromMap).toList();
@@ -148,7 +148,7 @@ class FinancialRepository {
     required String calendarMonthKey,
   }) {
     return _service.getOwnerProfitDispositionStatus(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       calendarMonthKey: calendarMonthKey,
     );
   }
@@ -164,7 +164,7 @@ class FinancialRepository {
   }) {
     return _service.recordOwnerProfitWithdrawal(
       RecordOwnerProfitWithdrawalParams(
-        userId: _userSessionStorage.userId,
+        userId: _userSessionStorage.businessUserId,
         calendarMonthKey: calendarMonthKey,
         accountId: accountId,
         amountCop: amountCop,
@@ -184,7 +184,7 @@ class FinancialRepository {
   }) {
     return _service.recordOwnerProfitReinvestDecision(
       RecordOwnerProfitReinvestParams(
-        userId: _userSessionStorage.userId,
+        userId: _userSessionStorage.businessUserId,
         calendarMonthKey: calendarMonthKey,
         performedByName: performedByName,
         suggestedAmountCop: suggestedAmountCop,
@@ -197,7 +197,7 @@ class FinancialRepository {
     int limit = 100,
   }) async {
     final maps = await _service.getOwnerProfitWithdrawals(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       limit: limit,
     );
     return maps.map(OwnerProfitWithdrawalRecord.fromMap).toList();
@@ -206,7 +206,7 @@ class FinancialRepository {
   Future<List<OwnerProfitReinvestDecisionRecord>>
   getOwnerProfitReinvestDecisions({int limit = 100}) async {
     final maps = await _service.getOwnerProfitReinvestDecisions(
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       limit: limit,
     );
     return maps.map(OwnerProfitReinvestDecisionRecord.fromMap).toList();

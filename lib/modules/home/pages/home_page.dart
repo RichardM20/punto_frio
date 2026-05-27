@@ -6,14 +6,25 @@ import 'package:punto_frio_donde_angel/modules/modules.dart';
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
 
+  static final List<Widget> _screens = [
+    const InventoryPage(),
+    const ProductsPage(),
+    const SalesPage(),
+    const PurchasePage(),
+  ];
+
+  int _navIndexForScreen(
+    int screenIndex,
+    List<HomeNavDestination> destinations,
+  ) {
+    final idx = destinations.indexWhere((d) => d.screenIndex == screenIndex);
+    return idx < 0 ? 0 : idx;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<Widget> screens = [
-      const InventoryPage(),
-      const ProductsPage(),
-      const SalesPage(),
-      const PurchasePage(),
-    ];
+    final caps = AuthorizationService.instance.capabilities;
+    final destinations = homeNavDestinationsFor(caps);
 
     return Scaffold(
       body: LayoutBuilder(
@@ -23,18 +34,24 @@ class HomePage extends GetView<HomeController> {
               children: [
                 Obx(
                   () => HomeNavigationRail(
-                    selectedIndex: controller.currentIndex.value,
-                    onDestinationSelected: controller.changeIndex,
+                    destinations: destinations,
+                    selectedNavIndex: _navIndexForScreen(
+                      controller.currentIndex.value,
+                      destinations,
+                    ),
+                    onDestinationSelected: (navIndex) => controller.changeToScreen(
+                      destinations[navIndex].screenIndex,
+                    ),
                   ),
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
                 Expanded(
-                  child: Obx(() => screens[controller.currentIndex.value]),
+                  child: Obx(() => _screens[controller.currentIndex.value]),
                 ),
               ],
             );
           }
-          return Obx(() => screens[controller.currentIndex.value]);
+          return Obx(() => _screens[controller.currentIndex.value]);
         },
       ),
       bottomNavigationBar: context.width <= 600
@@ -43,10 +60,15 @@ class HomePage extends GetView<HomeController> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const LoggedUserIndicator.mobileBar(),
-
                   HomeBottomNavigationBar(
-                    currentIndex: controller.currentIndex.value,
-                    onTap: controller.changeIndex,
+                    destinations: destinations,
+                    currentNavIndex: _navIndexForScreen(
+                      controller.currentIndex.value,
+                      destinations,
+                    ),
+                    onTap: (navIndex) => controller.changeToScreen(
+                      destinations[navIndex].screenIndex,
+                    ),
                   ),
                 ],
               ),

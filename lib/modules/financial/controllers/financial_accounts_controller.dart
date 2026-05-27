@@ -49,6 +49,12 @@ class FinancialAccountsController extends GetxController {
     required AccountType accountType,
     int initialBalance = 0,
   }) async {
+    if (!AuthorizationService.instance.capabilities.canManageFinancialAccounts) {
+      CustomSnackbar.showFailure(
+        const PermissionFailure('Solo el dueño puede gestionar cuentas.'),
+      );
+      return;
+    }
     try {
       LoggerService.info(
         'FinancialAccountsController',
@@ -76,6 +82,12 @@ class FinancialAccountsController extends GetxController {
     String? transferToAccountId,
     required FinancialAccountModel account,
   }) async {
+    if (!AuthorizationService.instance.capabilities.canManageFinancialAccounts) {
+      CustomSnackbar.showFailure(
+        const PermissionFailure('Solo el dueño puede eliminar cuentas.'),
+      );
+      return;
+    }
     final others = accounts.where((a) => a.id != account.id).toList();
     if (others.isEmpty && account.currentBalance > 0) {
       CustomSnackbar.showFailure(

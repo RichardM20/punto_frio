@@ -16,7 +16,7 @@ class ProductRepository {
   /// Lectura puntual del catálogo (p. ej. CMV en resumen semanal).
   Future<List<ProductModel>> fetchProductsOnce() async {
     final maps = await _productService.fetchProductsSnapshot(
-      _userSessionStorage.userId,
+      _userSessionStorage.businessUserId,
     );
     return maps
         .map((m) => ProductModel.fromFirestore(m, m['id'] as String? ?? ''))
@@ -27,7 +27,7 @@ class ProductRepository {
   Future<ProductModel?> fetchProductById(String productId) async {
     final map = await _productService.fetchProductById(
       productId: productId,
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
     );
     if (map == null) return null;
     return ProductModel.fromFirestore(map, map['id'] as String? ?? productId);
@@ -35,7 +35,7 @@ class ProductRepository {
 
   /// Retorna el stream de productos mapeando JSON a `ProductModel`.
   Stream<List<ProductModel>> getProductsStream() {
-    return _productService.streamProducts(_userSessionStorage.userId).map((
+    return _productService.streamProducts(_userSessionStorage.businessUserId).map((
       snapshotList,
     ) {
       return snapshotList.map<ProductModel>((json) {
@@ -56,13 +56,13 @@ class ProductRepository {
       if (product.id.isEmpty) {
         await _productService.addProduct(
           data: data,
-          userId: _userSessionStorage.userId,
+          userId: _userSessionStorage.businessUserId,
         );
       } else {
         await _productService.updateProduct(
           productId: product.id,
           data: data,
-          userId: _userSessionStorage.userId,
+          userId: _userSessionStorage.businessUserId,
         );
       }
     } catch (e) {

@@ -1,13 +1,20 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
+import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 import 'package:punto_frio_donde_angel/core/services/preferences_storage.dart';
 
-/// Persistencia local segura de la sesión básica (uid y nombre) del usuario.
+/// Persistencia local segura de la sesión básica (uid, nombre y rol) del usuario.
 ///
 /// Se implementa como singleton para que cualquier capa pueda leer el mismo
 /// estado en memoria sin reinstanciar almacenamiento.
+///
+/// - [userId]: uid de Firebase Auth (quién inició sesión).
+/// - [businessUserId]: tenant de negocio (`user_id` en Firestore operativo).
 class UserSessionStorageService {
   static const _userIdKey = 'session_user_id';
   static const _userNameKey = 'session_user_name';
+  static const _userRoleKey = 'session_user_role';
+  static const _ownerUserIdKey = 'session_owner_user_id';
 
   static final UserSessionStorageService instance =
       UserSessionStorageService._internal();
@@ -19,17 +26,56 @@ class UserSessionStorageService {
 
   String _userId = '';
   String _userName = '';
+  AppRole? _role;
+  String _ownerUserId = '';
 
-  /// `uid` almacenado en caché de memoria.
+  /// `uid` de Auth almacenado en caché de memoria.
   String get userId => _userId;
 
   /// Nombre del usuario almacenado en caché de memoria.
   String get userName => _userName;
 
+  /// Rol activo en sesión (`null` si no se resolvió aún).
+  AppRole? get role => _role;
+
+  /// Dueño del negocio (solo ayudantes; vacío si es dueño).
+  String get ownerUserId => _ownerUserId;
+
+  /// Tenant para consultas y escrituras en Firestore (productos, ventas, etc.).
+  String get businessUserId {
+    if (_role == AppRole.assistant) {
+      return _ownerUserId.trim();
+    }
+    return _userId.trim();
+  }
+
+  /// Valida que un ayudante tenga dueño vinculado antes de operar el negocio.
+  void validateBusinessContext() {
+    if (_role == AppRole.assistant && businessUserId.isEmpty) {
+      throw const ValidationFailure(
+        'Perfil de ayudante incompleto. Contacta al dueño del negocio.',
+      );
+    }
+  }
+
   /// Carga del storage seguro la sesión persistida y actualiza caché en memoria.
   Future<void> loadFromStorage() async {
     _userId = (await _secureStorage.read(key: _userIdKey) ?? '').trim();
     _userName = (await _secureStorage.read(key: _userNameKey) ?? '').trim();
+    _ownerUserId =
+        (await _secureStorage.read(key: _ownerUserIdKey) ?? '').trim();
+    _role = AppRoleFirestore.fromFirestoreValue(
+      await _secureStorage.read(key: _userRoleKey),
+    );
+
+    // Cuentas creadas antes del módulo de roles: sesión con uid pero sin rol guardado.
+    if (_userId.isNotEmpty && _role == null) {
+      _role = AppRole.owner;
+      await _secureStorage.write(
+        key: _userRoleKey,
+        value: AppRoleFirestore.toFirestoreValue(AppRole.owner),
+      );
+    }
 
     final isinstalled = PreferencesStorage.instance.isInstallApp;
     if (isinstalled) {
@@ -37,27 +83,52 @@ class UserSessionStorageService {
     }
   }
 
-  /// Guarda `userId` y `userName` en storage seguro y caché en memoria.
+  /// Guarda sesión en storage seguro y caché en memoria.
   Future<void> saveSessionUser({
     required String userId,
     required String userName,
+    required AppRole role,
+    String ownerUserId = '',
   }) async {
     final normalizedUserId = userId.trim();
     final normalizedUserName = userName.trim();
+    final normalizedOwner = ownerUserId.trim();
     _userId = normalizedUserId;
     _userName = normalizedUserName;
+    _role = role;
+    _ownerUserId = role == AppRole.assistant ? normalizedOwner : '';
 
     await PreferencesStorage.instance.setInstallApp(false);
     await _secureStorage.write(key: _userIdKey, value: normalizedUserId);
     await _secureStorage.write(key: _userNameKey, value: normalizedUserName);
+    await _secureStorage.write(
+      key: _userRoleKey,
+      value: AppRoleFirestore.toFirestoreValue(role),
+    );
+    if (_ownerUserId.isNotEmpty) {
+      await _secureStorage.write(
+        key: _ownerUserIdKey,
+        value: _ownerUserId,
+      );
+    } else {
+      await _secureStorage.delete(key: _ownerUserIdKey);
+    }
+
+    if (role == AppRole.assistant) {
+      validateBusinessContext();
+    }
   }
 
   /// Elimina la sesión local del storage seguro y limpia caché en memoria.
   Future<void> clear() async {
     _userId = '';
     _userName = '';
+    _role = null;
+    _ownerUserId = '';
     PreferencesStorage.instance.clear();
     await _secureStorage.delete(key: _userIdKey);
     await _secureStorage.delete(key: _userNameKey);
+    await _secureStorage.delete(key: _userRoleKey);
+    await _secureStorage.delete(key: _ownerUserIdKey);
   }
 }

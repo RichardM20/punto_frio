@@ -2,6 +2,7 @@
 export 'financial/account_balance_credit_record.dart';
 export 'financial/account_type.dart';
 export 'auth/auth_model.dart';
+export 'auth/user_profile_model.dart';
 export 'financial/balance_transfer_record.dart';
 export 'inventory/cart_product_model.dart';
 export 'debt/create_debt_line_input.dart';

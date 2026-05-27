@@ -7,18 +7,20 @@ import 'home_nav_destinations.dart';
 class HomeNavigationRail extends StatelessWidget {
   const HomeNavigationRail({
     super.key,
-    required this.selectedIndex,
+    required this.destinations,
+    required this.selectedNavIndex,
     required this.onDestinationSelected,
   });
 
-  final int selectedIndex;
+  final List<HomeNavDestination> destinations;
+  final int selectedNavIndex;
   final ValueChanged<int> onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
     return NavigationRail(
       backgroundColor: AppDesignColors.primary,
-      selectedIndex: selectedIndex,
+      selectedIndex: selectedNavIndex,
       onDestinationSelected: onDestinationSelected,
       unselectedIconTheme: IconThemeData(
         color: AppDesignColors.onSurfaceVariantLight,
@@ -33,14 +35,13 @@ class HomeNavigationRail extends StatelessWidget {
       ),
       labelType: NavigationRailLabelType.all,
       destinations: [
-        for (final d in kHomeNavDestinations)
+        for (final d in destinations)
           NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
       ],
-      trailing: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: const LoggedUserIndicator.rail(),
+      trailing: const Padding(
+        padding: EdgeInsets.all(8),
+        child: LoggedUserIndicator.rail(),
       ),
-
       trailingAtBottom: true,
     );
   }

@@ -34,7 +34,7 @@ class PurchaseRepository {
     );
     return _purchaseService.registerPurchase(
       params,
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
       userName: _userSessionStorage.userName,
     );
   }
@@ -51,7 +51,7 @@ class PurchaseRepository {
     final raw = await _purchaseService.getPurchases(
       startInclusive: startInclusive,
       endExclusive: endExclusive,
-      userId: _userSessionStorage.userId,
+      userId: _userSessionStorage.businessUserId,
     );
     return raw.map(PurchaseModel.fromFirestore).toList();
   }
