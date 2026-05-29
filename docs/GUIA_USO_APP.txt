@@ -192,6 +192,13 @@ Importante sobre usuarios y negocio compartido:
        cigarrillos/tabaco, etc.) y la **unidad base** (unidades, mililitros,
        gramos, etc.).
      - La unidad base determina cómo se mide el stock interno del producto.
+     - Opcional: **código de barras** del producto. Si lo registras, podrás
+       localizarlo más rápido al vender (escáner en celular) y la app evita
+       duplicar el mismo código en otro producto del negocio.
+     - En **celular o tablet**, junto al campo de código de barras hay un botón
+       de **escáner** (cámara) para leer el código sin teclearlo. En **navegador
+       web** ese botón no aparece; puedes escribir el código a mano o usar un
+       lector USB en el futuro.
 
 3.5.2  Presentaciones de venta
      - Cada producto tiene **presentaciones de venta** que definen cómo lo
@@ -249,8 +256,19 @@ Importante sobre usuarios y negocio compartido:
 
 4.1  Ve a la pestaña "Ventas".
 
-4.2  En la lista de productos verás nombre, precio y stock. Pulsa el botón de
-     agregar (carrito) en la tarjeta: se abre una hoja deslizable.
+4.2  Buscar y agregar productos
+     - Arriba verás un **campo de búsqueda** (ícono de lupa). Escribe parte del
+       nombre del producto: se abre una **lista desplegable** con coincidencias.
+     - Toca una fila de la lista o el botón **+** azul a la derecha para agregar
+       ese producto. Si no hay resultados, verás el mensaje «Sin coincidencias».
+     - Para limpiar lo escrito, usa la **X** del campo de búsqueda.
+     - En **celular o tablet**, a la derecha del buscador hay un botón de
+       **escáner** (código de barras). Al leer un código que esté registrado en
+       un producto, se abre la misma hoja de venta que al elegirlo en la lista.
+       En **web** no hay escáner; usa la búsqueda por nombre o el código escrito
+       al configurar el producto.
+     - Al elegir un producto se abre una **hoja deslizable** (no una grilla de
+       tarjetas en pantalla).
 
 4.2.1  Productos con dos temperaturas (fría / al clima)
      - Primero elige la temperatura (fría o al clima) y pulsa Continuar, o
@@ -262,27 +280,25 @@ Importante sobre usuarios y negocio compartido:
      - La app salta directamente al paso de elegir la presentación con su
        precio. Elige la que corresponda y confirma.
 
-4.3  Al pulsar Confirmar se agrega al carrito una línea con la combinación
-     elegida. En el carrito puedes aumentar o disminuir cantidades por línea.
+4.3  Carrito en la misma pantalla
+     - Al confirmar la hoja, la línea aparece en el **carrito** debajo del
+       buscador (tarjetas blancas). Puedes aumentar o disminuir cantidades en
+       cada línea.
+     - Si el carrito está vacío, verás un mensaje para que agregues el primer
+       producto con la búsqueda o el escáner.
 
-4.4  Abre el resumen del carrito cuando estés listo.
+4.4  Checkout (pagos, descuento y fecha)
+     - Más abajo en el mismo scroll están **métodos de pago**, **descuento** y
+       **fecha de venta** (fila «Fecha de venta» con el día elegido).
+     - Por defecto la fecha es **hoy**. Tócala para abrir el calendario y elegir
+       otro día entre el 1 de enero de 2020 y hoy (no fechas futuras).
+     - La hora de registro es la del momento en que confirmas la venta; lo que
+       cambia en historial y reportes es el **día contable** que elijas.
 
-4.5  Fecha de venta
-     - En el mismo resumen (modal «Resumen de venta»), arriba de la lista de
-       productos del carrito, aparece la fila «Fecha de venta» con el día
-       elegido.
-     - Por defecto viene el día de hoy. Si debes registrar una venta con fecha
-       de otro día (por ejemplo te enteraste tarde o corres un ajuste del día
-       anterior), toca esa fila: se abre el calendario y puedes elegir otro
-       día entre el 1 de enero de 2020 y hoy. No se permiten fechas futuras.
-     - La hora en que guardas la venta sigue siendo la del momento en que
-       confirmas; lo que cambia es el día contable en el historial y reportes
-       por periodo.
-
-4.6  Descuento
+4.5  Descuento
      - Puedes aplicar un descuento global a la venta en COP si corresponde.
 
-4.7  Forma de cobro
+4.6  Forma de cobro
      - Puedes registrar un solo método de pago o dos (por ejemplo parte en
        efectivo y parte en banco).
      - Elige el tipo (efectivo o banco) y la cuenta correspondiente, e indica el
@@ -293,8 +309,17 @@ Importante sobre usuarios y negocio compartido:
      - En el modal para agregar tramo puedes ver cuánto llevas asignado y el
        restante sugerido para terminar de distribuir el cobro.
 
-4.8  Confirma la venta. El stock baja y las cuentas elegidas se actualizan en
-     la misma operación.
+4.7  Confirmar
+     - En la **parte inferior fija** de la pantalla verás el **total a cobrar**
+       y los botones **Vaciar** (limpia el carrito y los pagos) y **Confirmar
+       venta**.
+     - Al confirmar, el stock baja y las cuentas elegidas se actualizan en la
+       misma operación.
+
+4.8  Resumen en hoja (opcional)
+     - En otros flujos de la app puede abrirse el modal «Resumen de venta» con
+       las mismas secciones (carrito, pagos, descuento). La pantalla principal
+       de Ventas ya integra todo sin necesidad de abrir ese resumen.
 
 
 --------------------------------------------------------------------------------
@@ -554,8 +579,22 @@ Importante sobre usuarios y negocio compartido:
 10.4  Filtros en historial de ventas
      - Búsqueda por nombre de producto dentro del periodo.
      - Filtro por categoría de producto (chips de categoría).
+     - Filtro por **tipo de cuenta** del cobro: todas, solo efectivo, solo banco
+       o mixto (ventas con efectivo y banco en tramos distintos).
+     - Si eres **dueño**, filtro por **quién registró** la venta: todos, tú o
+       cada ayudante del negocio.
 
-10.5  Diseño visual unificado
+10.5  Ventas: búsqueda y pantalla unificada
+     - La pestaña Ventas ya no muestra una grilla de todos los productos: se
+       busca por nombre (lista desplegable) o se escanea el código en móvil.
+     - Carrito, pagos, descuento y confirmación en una sola pantalla, con total
+       fijo abajo.
+
+10.6  Código de barras en productos
+     - Campo opcional al crear o editar producto; escáner en móvil al configurar
+       y al vender.
+
+10.7  Diseño visual unificado
      - Todos los colores, estilos de texto y el tema visual de la app se
        centralizaron para una apariencia más consistente y profesional en
        todas las pantallas.
