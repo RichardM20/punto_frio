@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
-/// Fila de chips con las presentaciones de venta y su factor de conversión.
+/// Fila de chips con stock actual por presentación de venta.
 class CardProductStockRow extends StatelessWidget {
   const CardProductStockRow({super.key, required this.product});
 
@@ -10,32 +10,57 @@ class CardProductStockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final presentations = product.salePresentations;
-    if (presentations.length <= 3) {
+    final chips = _stockChips();
+    if (chips.isEmpty) return const SizedBox.shrink();
+
+    if (chips.length <= 3) {
       return Row(
         spacing: 6,
-        children: presentations.map((p) {
-          final suffix = conversionSuffixForBaseUnit(product.baseUnitType);
-          return Expanded(
-            child: _StockChip(
-              label: p.name,
-              suffix: '${p.conversionFactor} $suffix',
+        children: [
+          for (final chip in chips)
+            Expanded(
+              child: _StockChip(label: chip.label, suffix: chip.suffix),
             ),
-          );
-        }).toList(),
+        ],
       );
     }
     return Wrap(
       spacing: 6,
       runSpacing: 6,
-      children: presentations.map((p) {
-        final suffix = conversionSuffixForBaseUnit(product.baseUnitType);
-        return _StockChip(
-          label: p.name,
-          suffix: '${p.conversionFactor} $suffix',
-        );
-      }).toList(),
+      children: [
+        for (final chip in chips)
+          _StockChip(label: chip.label, suffix: chip.suffix),
+      ],
     );
+  }
+
+  List<({String label, String suffix})> _stockChips() {
+    final presentations = product.salePresentations;
+    if (presentations.isNotEmpty) {
+      final quantities = distributedPresentationQuantities(
+        presentations: presentations,
+        totalStockUnits: product.stockUnits,
+      );
+      final chips = <({String label, String suffix})>[];
+      for (var i = 0; i < presentations.length; i++) {
+        final qty = quantities[i];
+        final p = presentations[i];
+        chips.add((
+          label: p.name,
+          suffix: '$qty ${presentationQuantitySuffix(p.name)}',
+        ));
+      }
+      return chips;
+    }
+
+    return [
+      if (product.stockBoxes > 0)
+        (label: UnitType.box.label, suffix: '${product.stockBoxes} caj'),
+      if (product.stockSixpacks > 0)
+        (label: UnitType.sixpack.label, suffix: '${product.stockSixpacks} six'),
+      if (product.stockLooseUnits > 0)
+        (label: UnitType.unit.label, suffix: '${product.stockLooseUnits} und'),
+    ];
   }
 }
 
@@ -64,11 +89,7 @@ class _StockChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppDesignColors.onSurface,
-                ),
+                style: AppDesignTextStyles.boldInter14(),
               ),
             ),
             if (suffix != null) ...[
@@ -79,11 +100,7 @@ class _StockChip extends StatelessWidget {
                   suffix!,
                   maxLines: 1,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppDesignColors.onSurfaceVariant,
-                  ),
+                  style: AppDesignTextStyles.regularInter12(),
                 ),
               ),
             ],

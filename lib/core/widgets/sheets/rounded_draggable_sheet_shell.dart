@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart'
+    show AppDesignColors, AppDesignTextStyles;
 
 /// Envoltura para [Get.bottomSheet] / modales tipo hoja: márgenes laterales,
 /// esquinas redondeadas, barra de arrastre superior y [title] fijo (no scrollea).
@@ -41,8 +43,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final surface = backgroundColor ?? theme.colorScheme.surface;
+    final surface = backgroundColor ?? AppDesignColors.surface;
 
     return SafeArea(
       child: Padding(
@@ -61,7 +62,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SheetDragHandle(color: theme.colorScheme.outlineVariant),
+                    SheetDragHandle(color: AppDesignColors.outlineVariant),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
                       child: Row(
@@ -69,9 +70,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppDesignTextStyles.semiboldInter20(),
                             ),
                           ),
                           ?titleTrailing,
@@ -81,14 +80,14 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                     Divider(
                       height: 1,
                       thickness: 1,
-                      color: theme.dividerColor.withValues(alpha: 0.35),
+                      color: AppDesignColors.dividerAlpha35,
                     ),
                     Expanded(child: body),
                     if (footer != null) ...[
                       Divider(
                         height: 1,
                         thickness: 1,
-                        color: theme.dividerColor.withValues(alpha: 0.35),
+                        color: AppDesignColors.dividerAlpha35,
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),

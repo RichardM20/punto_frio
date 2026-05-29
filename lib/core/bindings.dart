@@ -167,7 +167,14 @@ class InventoryBinding extends Bindings {
     // Proveemos el servicio, repositorio y controlador
     Get.put(InventoryController(repository: Get.find()));
     Get.lazyPut(() => SalesController(repository: Get.find()), fenix: true);
-    Get.lazyPut(() => HistoryController(repository: Get.find()), fenix: true);
+    Get.lazyPut(
+      () => HistoryController(
+        repository: Get.find(),
+        userProfileRepository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
     Get.lazyPut(() => PurchaseController(repository: Get.find()), fenix: true);
     Get.lazyPut(
       () => PurchaseHistoryController(repository: Get.find()),

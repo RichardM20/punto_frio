@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/sales/widgets/add_sale_line_sheet.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
 ///
@@ -260,6 +261,23 @@ class SalesController extends GetxController {
     return filtered;
   }
 
+  /// Resuelve producto por código de barras contra el inventario en memoria.
+  ProductModel? resolveProductByBarcode(List<ProductModel> products, String code) {
+    return findProductByBarcode(products, code);
+  }
+
+  /// Abre el sheet de línea si hay producto; si no, snackbar.
+  void openSaleLineForProductOrNotify(ProductModel? product) {
+    if (product == null) {
+      CustomSnackbar.showError(
+        title: 'Producto no encontrado',
+        message: 'No hay producto con ese código o nombre.',
+      );
+      return;
+    }
+    openAddSaleLineSheet(product);
+  }
+
   /// Parsea texto de la UI (solo dígitos), actualiza [discountAmount] y acota al subtotal.
   void updateDiscount(String rawValue) {
     final parsed = extractNumbersOnly(rawValue) ?? 0;
@@ -350,7 +368,6 @@ class SalesController extends GetxController {
         'SalesController',
         'Venta completada exitosamente, total: $totalSales',
       );
-      Get.back();
       SchedulerBinding.instance.addPostFrameCallback((_) {
         CustomSnackbar.showSuccess(
           title: 'Venta Exitosa',

@@ -29,6 +29,7 @@ class ConfigurableProductMapper {
     required List<SalePresentationModel> presentations,
     required int stockUnits,
     required int minimumThreshold,
+    String? barcode,
   }) {
     final mode = pricingUiMode;
     final prices = legacyPricesFromPresentations(presentations, mode);
@@ -65,7 +66,14 @@ class ConfigurableProductMapper {
       targetMarginPercentAmbient: margins.ambient,
       targetMarginPercentCold: margins.cold,
       prices: prices,
+      barcode: _normalizeBarcode(barcode),
     );
+  }
+
+  static String? _normalizeBarcode(String? raw) {
+    if (raw == null) return null;
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   static int _legacyCostPerBoxCop({

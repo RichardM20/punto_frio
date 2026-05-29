@@ -2,6 +2,7 @@ export 'controllers/product_configure_controller.dart';
 export 'package:punto_frio_donde_angel/core/catalog/catalog.dart';
 export 'package:punto_frio_donde_angel/core/utils/utils.dart';
 export 'widgets/basic_data_card.dart';
+export 'widgets/product_cost_card.dart';
 export 'widgets/list_presentation_card.dart';
 export 'widgets/variation_atributes_card.dart';
 export 'widgets/sales_presentation_card.dart';

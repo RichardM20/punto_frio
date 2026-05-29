@@ -78,15 +78,16 @@ class LayoutService {
 
   /// Calcula [FinancialAccountsLayoutMetrics] a partir del ancho máximo del [LayoutBuilder].
   static FinancialAccountsLayoutMetrics financialAccountsLayoutForWidth(
-    double maxWidth,
-  ) {
+    double maxWidth, {
+    double? widePadding,
+  }) {
     return FinancialAccountsLayoutMetrics(
       rawWidth: maxWidth,
       contentWidth: math.min(maxWidth, maxContentWidth),
       useWrap: maxWidth >= financialAccountsWrapBreakpoint,
-      horizontalPadding: maxWidth >= financialAccountsWidePaddingBreakpoint
-          ? 24.0
-          : 16.0,
+      horizontalPadding:
+          widePadding ??
+          (maxWidth >= financialAccountsWidePaddingBreakpoint ? 24.0 : 16.0),
     );
   }
 

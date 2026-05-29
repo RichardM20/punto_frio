@@ -86,6 +86,10 @@ class InventoryController extends GetxController {
   List<ProductModel> get lowStockProducts =>
       products.where((p) => p.needsRestock).toList();
 
+  /// Suma de [ProductModel.inventoryValueCop] de todos los productos cargados.
+  int get totalInventoryValueCop =>
+      products.fold(0, (sum, p) => sum + p.inventoryValueCop);
+
   /// Guarda un nuevo producto o actualiza uno existente.
   ///
   /// Actualiza [isSavingProduct] durante la operación; ignora llamadas concurrentes.

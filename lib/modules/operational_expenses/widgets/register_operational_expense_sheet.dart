@@ -26,7 +26,6 @@ class RegisterOperationalExpenseSheet
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Registrar gasto',
-      backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: SingleChildScrollView(

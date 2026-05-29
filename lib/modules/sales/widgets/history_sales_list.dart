@@ -12,7 +12,9 @@ class HistorySalesList extends GetView<HistoryController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.isLoading.value) {
+      if (controller.isLoading.value ||
+          controller.isCategoryFilterLoading.value ||
+          controller.isAccountTypeFilterLoading.value) {
         return const Center(child: CircularProgressIndicator());
       }
 

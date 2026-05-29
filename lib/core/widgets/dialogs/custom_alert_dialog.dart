@@ -23,7 +23,7 @@ class CustomAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignColors.surface,
       insetPadding: EdgeInsets.symmetric(
         horizontal: LayoutService.dialogMaxWidth(context),
         vertical: 24,

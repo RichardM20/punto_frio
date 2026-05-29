@@ -1,0 +1,105 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
+import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
+import 'package:punto_frio_donde_angel/modules/sales/widgets/add_sale_line_sheet.dart';
+import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_product_search_dropfield.dart';
+
+/// Buscador de productos para ventas: dropfield custom + escáner en móvil.
+class SalesProductLookupField extends GetView<SalesController> {
+  SalesProductLookupField({super.key});
+
+  final _inventory = InventoryController.to;
+
+  void _onProductSelected(ProductModel product) {
+    openAddSaleLineSheet(product);
+  }
+
+  void _scanBarcode() {
+    openBarcodeScannerSheet(
+      onCodeDetected: (code) {
+        final products = _inventory.products.toList();
+        final product = controller.resolveProductByBarcode(products, code);
+        controller.openSaleLineForProductOrNotify(product);
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Obx(
+                  () => SalesProductSearchDropfield(
+                    textEditingController: _inventory.productSearchController,
+                    products: _inventory.products.toList(),
+                    onQueryChanged: controller.updateProductSearchQuery,
+                    onProductSelected: _onProductSelected,
+                  ),
+                ),
+              ),
+              if (!kIsWeb) _SalesBarcodeScannerButton(onTap: _scanBarcode),
+            ],
+          ),
+          Obx(() {
+            final query = controller.productSearchQuery.value;
+            if (query.isEmpty) return const SizedBox.shrink();
+
+            final matches = controller.filterProductsForSale(
+              _inventory.products.toList(),
+            );
+            if (matches.isNotEmpty) return const SizedBox.shrink();
+
+            return Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              child: Text(
+                'Sin coincidencias',
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceVariant,
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class _SalesBarcodeScannerButton extends StatelessWidget {
+  const _SalesBarcodeScannerButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppDesignColors.primary,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 50,
+          height: 50,
+          child: Icon(
+            Icons.qr_code_scanner,
+            color: AppDesignColors.onPrimary,
+            size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+}

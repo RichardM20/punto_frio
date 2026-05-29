@@ -40,7 +40,6 @@ class RecordOwnerProfitWithdrawalSheet
   @override
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.75;
-    final theme = Theme.of(context);
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
@@ -55,9 +54,7 @@ class RecordOwnerProfitWithdrawalSheet
               Text(
                 'Mes: ${controller.calendarMonthKey} · Sugerido: '
                 '${controller.suggestedAmountCop.toCOP}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppDesignColors.onSurfaceVariant,
-                ),
+                style: AppDesignTextStyles.semiboldInter16(),
               ),
               Obx(() {
                 final list = controller.accounts;

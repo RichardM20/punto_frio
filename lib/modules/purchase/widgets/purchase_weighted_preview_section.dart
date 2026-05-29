@@ -20,9 +20,7 @@ class _PurchaseWeightedPreviewTrend {
     var down = 0;
     var same = 0;
 
-    final prevById = {
-      for (final p in row.previousPresentations) p.id: p,
-    };
+    final prevById = {for (final p in row.previousPresentations) p.id: p};
 
     for (final np in newP) {
       final pp = prevById[np.id];
@@ -527,9 +525,7 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
       return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 440,
@@ -608,19 +604,24 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
             color: Colors.grey.shade100,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.inventory_2_outlined,
-                  size: 18, color: Colors.grey.shade700),
-              const SizedBox(width: 8),
-              Text(
-                'Stock actual: ${row.stockUnitsBefore} $suffix',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey.shade800,
-                ),
+              Row(
+                children: [
+                  Icon(
+                    Icons.inventory_2_outlined,
+                    size: 18,
+                    color: Colors.grey.shade700,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Stock actual: ${row.stockUnitsBefore} $suffix',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                  ),
+                ],
               ),
-              const Spacer(),
               Text(
                 '+ ${row.purchaseTotalUnits} $suffix entrantes',
                 style: TextStyle(
@@ -745,11 +746,13 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                 PurchaseWeightedPreviewSection._effectLabel(row),
                 style: TextStyle(
                   fontSize: 12,
-                  fontStyle: row.retailEffect ==
+                  fontStyle:
+                      row.retailEffect ==
                           PurchaseWeightedPreviewRetailEffect.pricesRecalculated
                       ? FontStyle.italic
                       : FontStyle.normal,
-                  color: row.retailEffect ==
+                  color:
+                      row.retailEffect ==
                           PurchaseWeightedPreviewRetailEffect.pricesRecalculated
                       ? AppDesignColors.primary
                       : Colors.grey.shade700,
@@ -800,9 +803,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
     ThemeData theme,
   ) {
     final newP = row.newPresentations!;
-    final prevById = {
-      for (final p in row.previousPresentations) p.id: p,
-    };
+    final prevById = {for (final p in row.previousPresentations) p.id: p};
     final mode = row.pricingUiMode;
     final isDual = mode == ProductPricingUiMode.dual;
     final channels = _activeChannels(mode);
@@ -919,9 +920,7 @@ class _PriceTableRow extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.shade200),
-        ),
+        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       child: Row(
@@ -942,10 +941,7 @@ class _PriceTableRow extends StatelessWidget {
                 if (channelLabel != null)
                   Text(
                     channelLabel!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
               ],
             ),
@@ -955,10 +951,7 @@ class _PriceTableRow extends StatelessWidget {
             child: Text(
               previousPrice.toCOP,
               textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade700,
-              ),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
             ),
           ),
           Expanded(

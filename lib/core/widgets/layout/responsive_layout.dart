@@ -52,10 +52,12 @@ class ResponsivePageWidth extends StatelessWidget {
     super.key,
     required this.child,
     this.alignment = Alignment.topCenter,
+    this.widePadding,
   });
 
   final Widget child;
   final AlignmentGeometry alignment;
+  final double? widePadding;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,7 @@ class ResponsivePageWidth extends StatelessWidget {
       builder: (context, constraints) {
         final layout = LayoutService.financialAccountsLayoutForWidth(
           constraints.maxWidth,
+          widePadding: widePadding,
         );
         final capped = math.min(
           constraints.maxWidth,

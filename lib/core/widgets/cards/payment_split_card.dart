@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart' show AppDesignColors;
 import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -118,7 +119,7 @@ class CardPaymentSplit extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 8),
-      color: Colors.grey.shade100,
+      color: AppDesignColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: Colors.grey.shade300, width: 1),

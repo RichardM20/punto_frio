@@ -50,27 +50,25 @@ class SaleBusinessDateRow extends StatelessWidget {
                   children: [
                     Text(
                       'Fecha de venta',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w400,
-                        height: 1.2,
-                      ),
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceVariant,
+                      ).copyWith(height: 1.2),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       formatDateLabel(date),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignColors.onSurface,
-                        height: 1.25,
-                      ),
+                      style: AppDesignTextStyles.boldInter14(
+                        AppDesignColors.onSurface,
+                      ).copyWith(fontSize: 16, height: 1.25),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 24),
+              Icon(
+                Icons.chevron_right,
+                color: AppDesignColors.onSurfaceVariantLight,
+                size: 24,
+              ),
             ],
           ),
         ),

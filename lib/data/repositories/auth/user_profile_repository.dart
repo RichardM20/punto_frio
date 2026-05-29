@@ -76,4 +76,8 @@ class UserProfileRepository {
       ownerUserId: trimmedOwner,
     );
   }
+
+  /// Ayudantes del dueño para filtros de historial.
+  Future<List<UserProfileModel>> fetchAssistantsForOwner(String ownerUserId) =>
+      _userFirestoreService.fetchAssistantsForOwner(ownerUserId);
 }

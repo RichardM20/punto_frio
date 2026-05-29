@@ -32,6 +32,7 @@ String presentationQuantitySuffix(String? presentationName) {
   final n = presentationName?.trim().toLowerCase() ?? '';
   if (n == 'mililitro' || n == 'ml' || n == 'mililitros') return 'ml';
   if (n == 'litro' || n == 'l' || n == 'litros') return 'L';
+  if (n == 'galón' || n == 'galon' || n == 'galones') return 'gal';
   if (n == 'gramo' || n == 'g' || n == 'gramos') return 'g';
   if (n == 'kilogramo' || n == 'kg' || n == 'kilogramos') return 'kg';
   if (n == 'unidad' || n == 'und' || n == 'unidades') return 'und';
