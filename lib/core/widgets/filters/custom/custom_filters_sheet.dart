@@ -7,15 +7,27 @@ void showCustomFiltersSheet({
   required Future<void> Function({DateTimeRange<DateTime>? range})
   onSelectedPeriodRange,
   required Future<void> Function(String categoryId) onSelectedCategoryId,
+  required Future<void> Function(String accountTypeId) onSelectedAccountTypeId,
+  required Future<void> Function(String operatorId) onSelectedOperatorId,
   required DateTimeRange<DateTime> initialRange,
   required String initialCategoryId,
+  required String initialAccountTypeId,
+  required String initialOperatorId,
+  required List<SalesHistoryOperatorOption> operatorOptions,
+  required bool showOperatorFilter,
 }) {
   Get.bottomSheet<void>(
     CustomFiltersSheet(
       initialRange: initialRange,
       initialCategoryId: initialCategoryId,
+      initialAccountTypeId: initialAccountTypeId,
+      initialOperatorId: initialOperatorId,
+      operatorOptions: operatorOptions,
+      showOperatorFilter: showOperatorFilter,
       onSelectedPeriodRange: onSelectedPeriodRange,
       onSelectedCategoryId: onSelectedCategoryId,
+      onSelectedAccountTypeId: onSelectedAccountTypeId,
+      onSelectedOperatorId: onSelectedOperatorId,
     ),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -29,15 +41,27 @@ class CustomFiltersSheet extends StatefulWidget {
     super.key,
     required this.onSelectedPeriodRange,
     required this.onSelectedCategoryId,
+    required this.onSelectedAccountTypeId,
+    required this.onSelectedOperatorId,
     required this.initialRange,
     required this.initialCategoryId,
+    required this.initialAccountTypeId,
+    required this.initialOperatorId,
+    required this.operatorOptions,
+    required this.showOperatorFilter,
   });
 
   final Future<void> Function({DateTimeRange<DateTime>? range})
   onSelectedPeriodRange;
   final Future<void> Function(String categoryId) onSelectedCategoryId;
+  final Future<void> Function(String accountTypeId) onSelectedAccountTypeId;
+  final Future<void> Function(String operatorId) onSelectedOperatorId;
   final DateTimeRange<DateTime> initialRange;
   final String initialCategoryId;
+  final String initialAccountTypeId;
+  final String initialOperatorId;
+  final List<SalesHistoryOperatorOption> operatorOptions;
+  final bool showOperatorFilter;
 
   @override
   State<CustomFiltersSheet> createState() => _CustomFiltersSheetState();
@@ -46,6 +70,8 @@ class CustomFiltersSheet extends StatefulWidget {
 class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
   late DateTimeRange _pendingRange;
   late String _pendingCategoryId;
+  late String _pendingAccountTypeId;
+  late String _pendingOperatorId;
   bool _categoriesExpanded = false;
   bool _applying = false;
 
@@ -54,6 +80,8 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
     super.initState();
     _pendingRange = widget.initialRange;
     _pendingCategoryId = widget.initialCategoryId;
+    _pendingAccountTypeId = widget.initialAccountTypeId;
+    _pendingOperatorId = widget.initialOperatorId;
     _categoriesExpanded = salesHistoryCategoryRequiresExpandedPreview(
       _pendingCategoryId,
     );
@@ -74,12 +102,21 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
     try {
       final rangeChanged = !_sameRange(_pendingRange, widget.initialRange);
       final categoryChanged = _pendingCategoryId != widget.initialCategoryId;
+      final accountChanged =
+          _pendingAccountTypeId != widget.initialAccountTypeId;
+      final operatorChanged = _pendingOperatorId != widget.initialOperatorId;
 
       if (rangeChanged) {
         await widget.onSelectedPeriodRange(range: _pendingRange);
       }
       if (categoryChanged) {
         await widget.onSelectedCategoryId(_pendingCategoryId);
+      }
+      if (accountChanged) {
+        await widget.onSelectedAccountTypeId(_pendingAccountTypeId);
+      }
+      if (operatorChanged) {
+        await widget.onSelectedOperatorId(_pendingOperatorId);
       }
       if (mounted) Get.back<void>();
     } finally {
@@ -89,8 +126,7 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final maxH = MediaQuery.sizeOf(context).height * 0.8;
+    final maxH = MediaQuery.sizeOf(context).height * 0.85;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
@@ -99,10 +135,10 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
       titleTrailing: IconButton(
         tooltip: 'Cerrar',
         onPressed: () => Get.back<void>(),
-        icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
+        icon: Icon(Icons.close, color: AppDesignColors.onSurface),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: HistorySalesFiltersPanel(
           padding: EdgeInsets.zero,
           periodRange: _pendingRange,
@@ -114,6 +150,17 @@ class _CustomFiltersSheetState extends State<CustomFiltersSheet> {
             onToggleExpanded: () =>
                 setState(() => _categoriesExpanded = !_categoriesExpanded),
           ),
+          accountTypeSection: HistorySalesFilterAccountTypeChips(
+            selectedAccountTypeId: _pendingAccountTypeId,
+            onSelected: (id) => setState(() => _pendingAccountTypeId = id),
+          ),
+          operatorSection: widget.showOperatorFilter
+              ? HistorySalesFilterOperatorChips(
+                  options: widget.operatorOptions,
+                  selectedOperatorId: _pendingOperatorId,
+                  onSelected: (id) => setState(() => _pendingOperatorId = id),
+                )
+              : null,
         ),
       ),
       footer: PrimaryButton(

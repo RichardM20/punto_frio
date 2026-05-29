@@ -142,12 +142,15 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ---
 
-## Módulo `sales/` — alta de línea desde la grilla (`AddSaleLineSheet`)
+## Módulo `sales/` — pantalla inline y alta de línea (`AddSaleLineSheet`)
 
-- **Pantalla:** `SalesPage` arma búsqueda + **`ListProducts`** (`lib/modules/sales/widgets/list_products.dart`) sin selectores globales de temperatura/presentación en el cuerpo principal.
-- **Sheet:** **`openAddSaleLineSheet`** / **`AddSaleLineSheet`** en `lib/modules/sales/widgets/add_sale_line_sheet.dart` (`Get.bottomSheet`, dos pasos): tarjetas de temperatura → **Continuar** / **Cancelar**; tarjetas de presentación con precios vía **`ProductModel.getPrice`** → **Confirmar** llama **`SalesController.addToCart`** y sincroniza **`selectedTemp`** / **`selectedType`** para alinear el precio mostrado en el grid.
-- **Implementación UI:** layout propio en ese archivo (cabecera con **X** en paso 2); reutiliza **`SheetDragHandle`** desde `core`; no usa **`RoundedDraggableSheetShell`** para poder variar pie y cabecera por paso.
-- **Dominio:** **`Temperature.ambient`** persiste igual; la clave de precios en modelo sigue siendo **`Caliente`** y la etiqueta «Al clima» es solo UI.
+- **Pantalla:** `SalesPage` — **`SalesProductLookupField`** con **`SalesProductSearchDropfield`** (`RawAutocomplete`, panel flotante; solo ventas) + escáner móvil (`BarcodeScannerSheet`, `findProductByBarcode`); carrito **`SalesCartSection`**, checkout **`SalesCheckoutSection`**, pie **`SalesConfirmBar`**. **`ListProducts`** queda como widget legacy, fuera del flujo principal.
+- **Animaciones:** `SalesCartItemEntrance` (entrada escalonada por índice), `AnimatedSwitcher` estado vacío ↔ carrito, `SalesConfirmBarEntrance`; util `sales_cart_line_key.dart`.
+- **Sheet:** **`openAddSaleLineSheet`** / **`AddSaleLineSheet`** en `lib/modules/sales/widgets/add_sale_line_sheet.dart` (`Get.bottomSheet`, dos pasos): temperatura → presentación → **`SalesController.addToCart`**.
+- **Historial:** filtros tipo cuenta y ayudante en **`CustomFiltersSheet`**; `sales_history_report_filters.dart`; tests `sales_history_report_filters_test.dart`, `product_barcode_lookup_test.dart`.
+- **Doc:** [`MODULE_SALES_INLINE.md`](MODULE_SALES_INLINE.md).
+- **Implementación sheet:** layout propio (cabecera **X** en paso 2); **`SheetDragHandle`**; no **`RoundedDraggableSheetShell`** (pasos variables).
+- **Dominio:** **`Temperature.ambient`** persiste igual; clave de precios **`Caliente`**; etiqueta UI «Al clima».
 
 ---
 

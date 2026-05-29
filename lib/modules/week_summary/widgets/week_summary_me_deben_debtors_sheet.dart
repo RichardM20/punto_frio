@@ -14,7 +14,6 @@ void openWeekSummaryMeDebenDebtorsSheet({
   Get.bottomSheet<void>(
     Builder(
       builder: (context) {
-        final theme = Theme.of(context);
         final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
         return RoundedDraggableSheetShell(
           maxHeight: maxHeight,
@@ -27,10 +26,7 @@ void openWeekSummaryMeDebenDebtorsSheet({
                 child: Text(
                   'Total pendiente: ${totalOpenDebtsRemainingCop.toCOP} · '
                   '${rows.length} ${rows.length == 1 ? 'deudor' : 'deudores'}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignColors.onSurfaceVariant,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter16(),
                 ),
               ),
               WeekSummaryMeDebenDebtorsList(rows: rows),

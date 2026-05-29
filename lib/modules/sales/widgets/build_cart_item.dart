@@ -3,7 +3,7 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
-/// Fila del carrito en el resumen de venta: cantidad editable y subtotal.
+/// Tarjeta de línea del carrito en la pantalla de venta.
 class BuildCartItem extends StatefulWidget {
   const BuildCartItem({super.key, required this.item, required this.index});
 
@@ -47,47 +47,55 @@ class _BuildCartItemState extends State<BuildCartItem> {
     final unitHint = cartLineUnitPriceHint(item);
 
     return Container(
-      margin: EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppDesignColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppDesignColors.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
-              spacing: 3,
+              spacing: 4,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.product.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: AppDesignColors.onSurface,
-                    height: 1.25,
-                  ),
+                  style: AppDesignTextStyles.boldInter14(
+                    AppDesignColors.onSurface,
+                  ).copyWith(fontSize: 16, height: 1.25),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   cartLineSubtitle(item),
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppDesignTextStyles.regularInter12(
+                    AppDesignColors.onSurfaceVariant,
+                  ).copyWith(fontSize: 13, fontWeight: FontWeight.w500),
                 ),
-                if (unitHint.isNotEmpty) ...[
+                if (unitHint.isNotEmpty)
                   Text(
                     unitHint,
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceVariantLight,
+                    ),
                   ),
-                ],
               ],
             ),
           ),
           const SizedBox(width: 12),
           Column(
-            spacing: 6,
+            spacing: 8,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               _CartQuantityStepper(
@@ -105,11 +113,9 @@ class _BuildCartItemState extends State<BuildCartItem> {
               ),
               Text(
                 item.subtotal.toCOP,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                  color: AppDesignColors.onSurface,
-                ),
+                style: AppDesignTextStyles.boldInter14(
+                  AppDesignColors.onSurface,
+                ).copyWith(fontSize: 16),
               ),
             ],
           ),
@@ -119,7 +125,7 @@ class _BuildCartItemState extends State<BuildCartItem> {
   }
 }
 
-/// Selector [−] cantidad [+] dentro de un contenedor con borde (resumen de venta).
+/// Selector [−] cantidad [+] compacto.
 class _CartQuantityStepper extends StatelessWidget {
   const _CartQuantityStepper({
     required this.controller,
@@ -137,47 +143,37 @@ class _CartQuantityStepper extends StatelessWidget {
   final void Function(String value) onQuantityChanged;
   final VoidCallback onEditingComplete;
 
-  static const double _buttonSize = 24;
-  static const Color _decreaseColor = AppDesignColors.error;
-  static const Color _increaseColor = AppDesignColors.success;
+  static const double _buttonSize = 28;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppDesignColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignColors.outlineVariant, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          _SolidCircleIconButton(
-            size: _buttonSize,
-            backgroundColor: _decreaseColor,
-            icon: Icons.remove,
-            onPressed: onDecrease,
-          ),
-          CompactNumericField(
-            controller: controller,
-            width: 70,
-            height: 35,
-            textAlign: TextAlign.center,
-            suffixText: unitSuffix.isEmpty ? null : unitSuffix,
-            borderless: true,
-            onChanged: onQuantityChanged,
-            onEditingComplete: onEditingComplete,
-          ),
-          _SolidCircleIconButton(
-            size: _buttonSize,
-            backgroundColor: _increaseColor,
-            icon: Icons.add,
-            onPressed: onIncrease,
-          ),
-        ],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        _SolidCircleIconButton(
+          size: _buttonSize,
+          backgroundColor: AppDesignColors.error,
+          icon: Icons.remove,
+          onPressed: onDecrease,
+        ),
+        CompactNumericField(
+          controller: controller,
+          width: unitSuffix.isEmpty ? 36 : 56,
+          height: 32,
+          textAlign: TextAlign.center,
+          suffixText: unitSuffix.isEmpty ? null : unitSuffix,
+          borderless: true,
+          onChanged: onQuantityChanged,
+          onEditingComplete: onEditingComplete,
+        ),
+        _SolidCircleIconButton(
+          size: _buttonSize,
+          backgroundColor: AppDesignColors.success,
+          icon: Icons.add,
+          onPressed: onIncrease,
+        ),
+      ],
     );
   }
 }
@@ -207,7 +203,7 @@ class _SolidCircleIconButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, color: Colors.white, size: size * 0.55),
+          child: Icon(icon, color: Colors.white, size: size * 0.5),
         ),
       ),
     );

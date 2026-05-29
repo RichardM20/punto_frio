@@ -79,4 +79,28 @@ abstract final class AppDesignTextStyles {
   static TextStyle extraBoldInter14([Color? color]) {
     return _defaultStyle(FontWeight.w800, 14, color);
   }
+
+  /// Family: Inter
+  /// Weight: Semibold (FontWeight.w600)
+  /// Size: 20
+  /// Color: onSurface (override opcional)
+  static TextStyle semiboldInter20([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      20,
+      color ?? AppDesignColors.onSurface,
+    );
+  }
+
+  /// Family: Inter
+  /// Weight: Semibold (FontWeight.w600)
+  /// Size: 16
+  /// Color: onSurfaceVariant (override opcional)
+  static TextStyle semiboldInter16([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      16,
+      color ?? AppDesignColors.onSurfaceVariant,
+    );
+  }
 }

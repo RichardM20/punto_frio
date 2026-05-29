@@ -1,0 +1,64 @@
+# Módulo ventas — pantalla inline, búsqueda y barcode
+
+**Última actualización:** mayo 2026.
+
+Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, búsqueda con dropfield, código de barras y animaciones de carrito.
+
+## Flujo de usuario
+
+1. En **Registrar venta**, el usuario escribe en el buscador o escanea (móvil).
+2. Al elegir un producto (tap en fila o botón **+**), se abre **`AddSaleLineSheet`** (temperatura → presentación → cantidad).
+3. Las líneas aparecen en **`SalesCartSection`**; pagos, descuento y fecha en **`SalesCheckoutSection`** (scroll).
+4. Pie fijo: **`SalesConfirmBar`** con total a cobrar, **Vaciar** y **Confirmar venta**.
+
+## Widgets principales
+
+| Widget | Ruta | Rol |
+|--------|------|-----|
+| `SalesProductLookupField` | `sales_product_lookup_field.dart` | Row buscador + escáner; mensaje «Sin coincidencias» |
+| `SalesProductSearchDropfield` | `sales_product_search_dropfield.dart` | Campo + overlay `RawAutocomplete` (máx. 8 ítems) |
+| `SalesCartSection` | `sales_cart_section.dart` | `SliverList` de `BuildCartItem` |
+| `SalesCheckoutSection` | `sales_checkout_section.dart` | Pagos, descuento, fecha de negocio |
+| `SalesConfirmBar` | `sales_confirm_bar.dart` | Pie fijo |
+| `SalesEmptyCartPrompt` | `sales_empty_cart_prompt.dart` | Estado vacío |
+
+## Búsqueda (dropfield)
+
+- Patrón visual alineado con **`CustomDropdownHideUnderline`** (deudores): altura 50, radio 12, borde primario al foco.
+- Panel desplegable: `Material` elevado, divisores, nombre en negrita, botón circular **+** primario.
+- Filtro: **`productsForAutocompleteOptions`** (`foldSpanishSearch`, prioridad por prefijo).
+- Solo muestra sugerencias si hay texto; al seleccionar limpia el campo y cierra el overlay.
+- Web: sin botón escáner; móvil: botón 50×50 junto al campo.
+
+## Código de barras
+
+- Campo opcional `barcode` en **`ProductModel`**; alta en **`BasicDataCard`** con **`BarcodeScannerSheet`** (`mobile_scanner`, solo `!kIsWeb`).
+- Ventas: **`findProductByBarcode`** → **`SalesController.openSaleLineForProductOrNotify`**.
+
+## Animaciones
+
+| Componente | Archivo | Comportamiento |
+|------------|---------|----------------|
+| Línea de carrito | `sales_cart_item_entrance.dart` | Fade + slide; delay 55 ms × índice (tope 6) |
+| Vacío ↔ carrito | `sales_page.dart` + `sales_page_content_transition.dart` | `AnimatedSwitcher` 340 ms |
+| Pie confirmar | `sales_confirm_bar_entrance.dart` | Entrada 120 ms después del primer ítem |
+
+Clave estable por línea: **`salesCartLineKey`** (`productId|presentation|temperature`) para no re-animar al incrementar cantidad.
+
+## Historial de ventas (filtros)
+
+- **`CustomFiltersSheet`**: tipo de cuenta (efectivo / banco / mixto) y operador (dueño: todos + ayudantes).
+- **`sales_history_report_filters.dart`**: `classifySalePaymentProfile`, `saleMatchesAccountTypeFilter`.
+- **`SaleModel`**: `userName`, `parentPaymentSplits` para filtrado sin N+1 en subcolección.
+
+## Tests
+
+- `test/product_barcode_lookup_test.dart`
+- `test/sales_history_report_filters_test.dart`
+- Suite completa: `flutter test` (198+ tests al cierre de esta iteración).
+
+## Referencias
+
+- [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) — contexto funcional y backlog.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — capas Controller → Repository → Service.
+- [`docs/ESTADO_HISTORIAL_VENTAS_Y_FILTROS.md`](ESTADO_HISTORIAL_VENTAS_Y_FILTROS.md) — historial y filtros previos.

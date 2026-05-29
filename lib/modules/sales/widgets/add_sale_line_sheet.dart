@@ -148,7 +148,9 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
                               label: 'Selecciona para ',
                               value: name.capitalizeFirst ?? name,
                               labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
+                                color: AppDesignColors.onSurface.withValues(
+                                  alpha: 0.55,
+                                ),
                                 fontWeight: FontWeight.w500,
                               ),
                               valueStyle: theme.textTheme.bodyMedium?.copyWith(
@@ -163,7 +165,10 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
                         IconButton(
                           tooltip: 'Cerrar',
                           onPressed: () => Get.back<void>(),
-                          icon: Icon(Icons.close, color: AppDesignColors.onSurface),
+                          icon: Icon(
+                            Icons.close,
+                            color: AppDesignColors.onSurface,
+                          ),
                         ),
                     ],
                   ),
@@ -186,7 +191,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
         temperature: _temperature,
         onTemperatureSelected: (temperature) {
           setState(() => _temperature = temperature);
-          0.3.delay(() => _advanceToPresentation());
+          0.1.delay(() => _advanceToPresentation());
         },
       );
     }
@@ -197,7 +202,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
       selectedPresentationId: _selectedPresentationId,
       onPresentationSelected: (pick) {
         setState(() => _selectedPresentationId = pick.id);
-        0.3.delay(() => _confirmConfigurable(pick));
+        0.1.delay(() => _confirmConfigurable(pick));
       },
     );
   }
@@ -232,10 +237,17 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
         children: [
           TextButton.icon(
             onPressed: _goBackToPreviousStep,
-            icon: const Icon(Icons.arrow_back_rounded, size: 20, color: AppDesignColors.primary),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: AppDesignColors.primary,
+            ),
             label: const Text(
               'Cambiar temperatura',
-              style: TextStyle(color: AppDesignColors.primary, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: AppDesignColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

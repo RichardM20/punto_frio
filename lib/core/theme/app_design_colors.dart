@@ -64,6 +64,9 @@ abstract final class AppDesignColors {
   /// Divisor estándar entre secciones.
   static const Color divider = Color(0xFFE0E0E0);
 
+  /// Divisor estándar entre secciones.
+  static const Color dividerAlpha35 = Color(0x59E0E0E0);
+
   // —— Semánticos ——
 
   /// Estados de éxito / tendencia positiva.

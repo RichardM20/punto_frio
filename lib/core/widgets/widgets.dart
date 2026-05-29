@@ -25,3 +25,4 @@ export 'cards/card_section_header.dart';
 export 'cards/expandable_section_card.dart';
 export 'cards/primary_total_footer.dart';
 export 'filters/filter.dart';
+export 'barcode/barcode_scanner_sheet.dart';

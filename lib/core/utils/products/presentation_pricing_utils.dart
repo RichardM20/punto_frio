@@ -196,11 +196,34 @@ List<SalePresentationModel> hydratePresentationStockFromTotal({
     return List<SalePresentationModel>.from(presentations);
   }
 
+  final quantities = distributedPresentationQuantities(
+    presentations: presentations,
+    totalStockUnits: totalStockUnits,
+  );
+
+  return [
+    for (var i = 0; i < presentations.length; i++)
+      presentations[i].copyWith(stockQuantity: quantities[i]),
+  ];
+}
+
+/// Reparte [totalStockUnits] de mayor a menor factor de conversión.
+///
+/// El sobrante que no completa la siguiente presentación se acumula en la de
+/// menor factor (p. ej. 76 und con caja×24 → 3 cajas y 4 und, sin sixpack).
+List<int> distributedPresentationQuantities({
+  required List<SalePresentationModel> presentations,
+  required int totalStockUnits,
+}) {
+  if (presentations.isEmpty || totalStockUnits <= 0) {
+    return List<int>.filled(presentations.length, 0);
+  }
+
   final byIndexFactor = <int, int>{
     for (var i = 0; i < presentations.length; i++)
-      i: presentations[i].conversionFactor < 1
-          ? 1
-          : presentations[i].conversionFactor,
+      i: normalizedPresentationConversionFactor(
+        presentations[i].conversionFactor,
+      ),
   };
 
   final order = byIndexFactor.keys.toList()
@@ -218,15 +241,15 @@ List<SalePresentationModel> hydratePresentationStockFromTotal({
   }
 
   if (remaining > 0) {
-    final smallestIndex = order.last;
-    quantities[smallestIndex] += remaining;
+    quantities[order.last] += remaining;
   }
 
-  return [
-    for (var i = 0; i < presentations.length; i++)
-      presentations[i].copyWith(stockQuantity: quantities[i]),
-  ];
+  return quantities;
 }
+
+/// Factor de conversión a unidad base; mínimo 1 (evita división por 0).
+int normalizedPresentationConversionFactor(int conversionFactor) =>
+    conversionFactor < 1 ? 1 : conversionFactor;
 
 /// `stock_units = Σ (cantidad_i × conversion_factor_i)`.
 int totalStockUnitsFromPresentations(List<SalePresentationModel> items) {

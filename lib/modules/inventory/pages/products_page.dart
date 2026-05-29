@@ -38,6 +38,17 @@ class ProductsPage extends GetView<InventoryController> {
             controller: controller.productSearchController,
             onChanged: controller.filterProducts,
           ),
+          Obx(() {
+            if (controller.isLoading.value || controller.products.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: ProductsInventoryValueBanner(
+                totalCop: controller.totalInventoryValueCop,
+              ),
+            );
+          }),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {

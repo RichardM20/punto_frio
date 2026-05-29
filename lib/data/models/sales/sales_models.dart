@@ -22,6 +22,12 @@ class SaleModel {
   /// `payment_mode == split` pero en el padre solo hay un tramo resumido (p. ej. tramos en subcolección).
   final bool defersPaymentSplitDetail;
 
+  /// Nombre de quien registró la venta (`user_name` en Firestore).
+  final String userName;
+
+  /// Tramos resumidos en el documento padre (legacy o primer tramo); vacío si solo subcolección.
+  final List<PaymentSplit> parentPaymentSplits;
+
   /// Crea la entidad de venta con sus datos agregados.
   SaleModel({
     required this.id,
@@ -35,6 +41,8 @@ class SaleModel {
     required this.paymentMode,
     this.hasAnomalousPaymentSplits = false,
     this.defersPaymentSplitDetail = false,
+    this.userName = '',
+    this.parentPaymentSplits = const [],
   });
 
   /// Construye una venta desde un documento de Firestore serializado.
@@ -70,6 +78,8 @@ class SaleModel {
       paymentMode: storedMode,
       hasAnomalousPaymentSplits: rawLen > 2,
       defersPaymentSplitDetail: defers,
+      userName: (data['user_name'] as String? ?? '').trim(),
+      parentPaymentSplits: splits,
     );
   }
 }

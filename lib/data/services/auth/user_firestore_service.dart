@@ -28,6 +28,32 @@ class UserFirestoreService {
     }
   }
 
+  /// Lista ayudantes vinculados a un dueño (`owner_user_id` + `role == assistant`).
+  ///
+  /// Puede requerir índice compuesto en Firestore: `owner_user_id` ASC, `role` ASC.
+  Future<List<UserProfileModel>> fetchAssistantsForOwner(
+    String ownerUserId,
+  ) async {
+    final trimmedOwner = ownerUserId.trim();
+    if (trimmedOwner.isEmpty) return const [];
+    try {
+      final snapshot = await _usersCol
+          .where('owner_user_id', isEqualTo: trimmedOwner)
+          .where('role', isEqualTo: AppRoleFirestore.assistant)
+          .get();
+      return snapshot.docs
+          .map(
+            (doc) => UserProfileModel.fromFirestore(
+              uid: doc.id,
+              data: _normalizeTimestamps(doc.data()),
+            ),
+          )
+          .toList();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
   /// Crea o actualiza el perfil del usuario autenticado.
   Future<UserProfileModel> upsertProfile({
     required String uid,

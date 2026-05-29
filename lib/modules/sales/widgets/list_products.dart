@@ -15,6 +15,7 @@ class ListProducts extends GetView<SalesController> {
     return Column(
       children: [
         SearchProductInput(
+          hintText: 'Buscar producto',
           controller: inventoryController.productSearchController,
           onChanged: controller.updateProductSearchQuery,
         ),

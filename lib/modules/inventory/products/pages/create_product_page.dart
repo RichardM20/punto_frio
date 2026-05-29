@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/products/product.dart';
 
-/// Pantalla principal del flujo **Configurar producto** (cinco secciones + guardar).
+/// Pantalla principal del flujo **Configurar producto** (seis secciones + guardar).
 ///
 /// Requiere [ProductConfigureController] vía binding. Persistencia: [ProductConfigureController.saveProduct].
 class CreateProductPage extends GetView<ProductConfigureController> {
@@ -37,6 +37,12 @@ class CreateProductPage extends GetView<ProductConfigureController> {
                 title: 'Datos Básicos',
                 initiallyExpanded: true,
                 child: const BasicDataCard(),
+              ),
+              const ExpandableSectionCard(
+                icon: Icons.payments_outlined,
+                title: 'Costos del producto',
+                initiallyExpanded: false,
+                child: ProductCostCard(),
               ),
               const ExpandableSectionCard(
                 icon: Icons.tune,

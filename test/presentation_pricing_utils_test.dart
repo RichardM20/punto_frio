@@ -65,6 +65,62 @@ void main() {
     });
   });
 
+  group('distributedPresentationQuantities', () {
+    test('76 und con caja×24: 3 cajas y 4 und, sin sixpack', () {
+      final items = [
+        SalePresentationModel(id: 'u', name: 'Unidad', conversionFactor: 1),
+        SalePresentationModel(id: 's', name: 'Sixpack', conversionFactor: 6),
+        SalePresentationModel(id: 'c', name: 'Caja', conversionFactor: 24),
+      ];
+      final qty = distributedPresentationQuantities(
+        presentations: items,
+        totalStockUnits: 76,
+      );
+      final byName = {
+        for (var i = 0; i < items.length; i++) items[i].name: qty[i],
+      };
+      expect(byName['Caja'], 3);
+      expect(byName['Sixpack'], 0);
+      expect(byName['Unidad'], 4);
+    });
+
+    test('2000 ml: 2 litros, sin galón ni mililitros sueltos', () {
+      final items = [
+        SalePresentationModel(id: 'ml', name: 'Mililitros', conversionFactor: 1),
+        SalePresentationModel(id: 'l', name: 'Litro', conversionFactor: 1000),
+        SalePresentationModel(id: 'gal', name: 'Galón', conversionFactor: 3785),
+      ];
+      final qty = distributedPresentationQuantities(
+        presentations: items,
+        totalStockUnits: 2000,
+      );
+      final byName = {
+        for (var i = 0; i < items.length; i++) items[i].name: qty[i],
+      };
+      expect(byName['Galón'], 0);
+      expect(byName['Litro'], 2);
+      expect(byName['Mililitros'], 0);
+    });
+
+    test('3785 ml: 1 galón exacto, resto en cero', () {
+      final items = [
+        SalePresentationModel(id: 'ml', name: 'Mililitros', conversionFactor: 1),
+        SalePresentationModel(id: 'l', name: 'Litro', conversionFactor: 1000),
+        SalePresentationModel(id: 'gal', name: 'Galón', conversionFactor: 3785),
+      ];
+      final qty = distributedPresentationQuantities(
+        presentations: items,
+        totalStockUnits: 3785,
+      );
+      final byName = {
+        for (var i = 0; i < items.length; i++) items[i].name: qty[i],
+      };
+      expect(byName['Galón'], 1);
+      expect(byName['Litro'], 0);
+      expect(byName['Mililitros'], 0);
+    });
+  });
+
   group('totalStockUnitsFromPresentations', () {
     test('suma cantidad × factor por presentación', () {
       final items = [

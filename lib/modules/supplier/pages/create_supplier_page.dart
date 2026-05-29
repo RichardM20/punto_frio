@@ -37,7 +37,6 @@ class CreateSupplierPage extends GetView<CreateSupplierController> {
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Nuevo proveedor',
-      backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: SingleChildScrollView(

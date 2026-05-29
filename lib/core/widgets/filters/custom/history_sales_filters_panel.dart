@@ -14,6 +14,10 @@ class HistorySalesFiltersPanel extends StatelessWidget {
     this.padding,
     this.periodSectionLabel = 'PERIODO',
     this.categorySectionLabel = 'CATEGORÍAS',
+    this.accountTypeSection,
+    this.accountTypeSectionLabel = 'TIPO DE CUENTA',
+    this.operatorSection,
+    this.operatorSectionLabel = 'AYUDANTE',
     this.initialPeriod,
   });
 
@@ -28,6 +32,14 @@ class HistorySalesFiltersPanel extends StatelessWidget {
 
   final String periodSectionLabel;
   final String categorySectionLabel;
+
+  /// Chips de tipo de cuenta; omitir si null.
+  final Widget? accountTypeSection;
+  final String accountTypeSectionLabel;
+
+  /// Chips de operador; omitir si null (p. ej. sesión ayudante).
+  final Widget? operatorSection;
+  final String operatorSectionLabel;
 
   /// Chips, listas u otro selector de categoría definido por el módulo padre.
   final Widget categorySection;
@@ -56,6 +68,18 @@ class HistorySalesFiltersPanel extends StatelessWidget {
           HistorySalesFilterSectionLabel(categorySectionLabel),
           const SizedBox(height: 10),
           categorySection,
+          if (accountTypeSection != null) ...[
+            const SizedBox(height: 20),
+            HistorySalesFilterSectionLabel(accountTypeSectionLabel),
+            const SizedBox(height: 10),
+            accountTypeSection!,
+          ],
+          if (operatorSection != null) ...[
+            const SizedBox(height: 20),
+            HistorySalesFilterSectionLabel(operatorSectionLabel),
+            const SizedBox(height: 10),
+            operatorSection!,
+          ],
         ],
       ),
     );

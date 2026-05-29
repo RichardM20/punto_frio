@@ -122,7 +122,6 @@ class _RegisterSupplierMovementSheetState
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: title,
-      backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: SingleChildScrollView(
