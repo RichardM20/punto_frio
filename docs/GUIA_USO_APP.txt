@@ -192,13 +192,6 @@ Importante sobre usuarios y negocio compartido:
        cigarrillos/tabaco, etc.) y la **unidad base** (unidades, mililitros,
        gramos, etc.).
      - La unidad base determina cómo se mide el stock interno del producto.
-     - Opcional: **código de barras** del producto. Si lo registras, podrás
-       localizarlo más rápido al vender (escáner en celular) y la app evita
-       duplicar el mismo código en otro producto del negocio.
-     - En **celular o tablet**, junto al campo de código de barras hay un botón
-       de **escáner** (cámara) para leer el código sin teclearlo. En **navegador
-       web** ese botón no aparece; puedes escribir el código a mano o usar un
-       lector USB en el futuro.
 
 3.5.2  Presentaciones de venta
      - Cada producto tiene **presentaciones de venta** que definen cómo lo
@@ -213,6 +206,9 @@ Importante sobre usuarios y negocio compartido:
          presentación (ej. 1 litro = 1000 ml si la base es mililitros).
        • **Tipo de variación de precio**: si el producto maneja solo un precio,
          solo precio frío, solo precio al clima, o ambos (frío y al clima).
+       • **Código de barras** (opcional): cada presentación puede tener su
+         propio código. En celular/tablet puedes escanearlo al crear o editar
+         la presentación. Debe ser único en todo el inventario del negocio.
      - Puedes tener **varias presentaciones** por producto. Cada una aparece
        como un chip en la tarjeta del inventario.
      - Para editar una presentación existente, toca su tarjeta.
@@ -263,10 +259,11 @@ Importante sobre usuarios y negocio compartido:
        ese producto. Si no hay resultados, verás el mensaje «Sin coincidencias».
      - Para limpiar lo escrito, usa la **X** del campo de búsqueda.
      - En **celular o tablet**, a la derecha del buscador hay un botón de
-       **escáner** (código de barras). Al leer un código que esté registrado en
-       un producto, se abre la misma hoja de venta que al elegirlo en la lista.
-       En **web** no hay escáner; usa la búsqueda por nombre o el código escrito
-       al configurar el producto.
+       **escáner** (código de barras). Al leer un código registrado en una
+       **presentación**, se abre la venta con esa presentación preseleccionada
+       (o se agrega al carrito si no hace falta elegir temperatura).
+       En **web** no hay escáner; puedes escribir el código en el buscador si
+       lo conoces.
      - Al elegir un producto se abre una **hoja deslizable** (no una grilla de
        tarjetas en pantalla).
 
@@ -590,9 +587,9 @@ Importante sobre usuarios y negocio compartido:
      - Carrito, pagos, descuento y confirmación en una sola pantalla, con total
        fijo abajo.
 
-10.6  Código de barras en productos
-     - Campo opcional al crear o editar producto; escáner en móvil al configurar
-       y al vender.
+10.6  Código de barras por presentación
+     - Cada presentación de venta puede tener su propio código; escáner al
+       configurar presentación y al vender (móvil).
 
 10.7  Diseño visual unificado
      - Todos los colores, estilos de texto y el tema visual de la app se

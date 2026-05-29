@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -72,6 +73,8 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
   /// Precio venta único COP (precio dinámico).
   late final TextEditingController _priceSingleCtrl;
 
+  late final TextEditingController _barcodeCtrl;
+
   bool _priceIsManualCold = false;
   bool _priceIsManualAmbient = false;
   bool _priceIsManualSingle = false;
@@ -94,8 +97,11 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     _priceAmbientCtrl = TextEditingController();
     _priceSingleCtrl = TextEditingController();
 
+    _barcodeCtrl = TextEditingController();
+
     if (_isEditing) {
       final p = controller.presentations[widget.editIndex!];
+      _barcodeCtrl.text = p.barcode ?? '';
       _selectedTemplateId = templateIdForPresentation(
         presentationName: p.name,
         conversionFactor: p.conversionFactor,
@@ -134,6 +140,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     _priceColdCtrl.dispose();
     _priceAmbientCtrl.dispose();
     _priceSingleCtrl.dispose();
+    _barcodeCtrl.dispose();
     super.dispose();
   }
 
@@ -266,6 +273,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     final draft = SalePresentationDraft(
       nombre: template.label,
       conversionFactor: _conversionFactor,
+      barcode: _barcodeCtrl.text.trim().isEmpty ? null : _barcodeCtrl.text.trim(),
       precioFrioCop: controller.showPrecioFrio
           ? (extractNumbersOnly(_priceColdCtrl.text) ?? 0)
           : controller.showPrecioUnico
@@ -354,6 +362,38 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                             suffixText: _conversionSuffix,
                             validator: (_) => null,
                             onChanged: (_) => _onPriceOrConversionChanged(),
+                          ),
+                          const SizedBox(height: 16),
+                          const AddPresentationSheetLabel('CÓDIGO DE BARRAS'),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                child: CustomTextField(
+                                  controller: _barcodeCtrl,
+                                  hintText: 'Opcional — EAN / UPC',
+                                  validator: (_) => null,
+                                ),
+                              ),
+                              if (!kIsWeb)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: IconButton.filled(
+                                    tooltip: 'Escanear código',
+                                    onPressed: () => openBarcodeScannerSheet(
+                                      onCodeDetected: (code) {
+                                        _barcodeCtrl.text = code;
+                                      },
+                                    ),
+                                    icon: const Icon(Icons.qr_code_scanner),
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: AppDesignColors.primary,
+                                      foregroundColor: AppDesignColors.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 16),
                           if (controller.showPrecioFrio &&

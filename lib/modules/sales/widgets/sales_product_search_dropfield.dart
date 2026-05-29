@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
+import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 
 /// Campo de búsqueda con panel desplegable flotante para la pantalla de ventas.
 class SalesProductSearchDropfield extends StatefulWidget {
@@ -8,7 +9,7 @@ class SalesProductSearchDropfield extends StatefulWidget {
     super.key,
     required this.textEditingController,
     required this.products,
-    required this.onProductSelected,
+    required this.onOptionSelected,
     this.onQueryChanged,
     this.hintText = 'Buscar producto',
     this.optionsMaxHeight = 240,
@@ -17,7 +18,7 @@ class SalesProductSearchDropfield extends StatefulWidget {
 
   final TextEditingController textEditingController;
   final List<ProductModel> products;
-  final ValueChanged<ProductModel> onProductSelected;
+  final ValueChanged<SaleProductLookupOption> onOptionSelected;
   final ValueChanged<String>? onQueryChanged;
   final String hintText;
   final double optionsMaxHeight;
@@ -67,11 +68,11 @@ class _SalesProductSearchDropfieldState
     setState(() {});
   }
 
-  void _selectProduct(ProductModel product) {
+  void _selectOption(SaleProductLookupOption option) {
     widget.textEditingController.clear();
     widget.onQueryChanged?.call('');
     _focusNode.unfocus();
-    widget.onProductSelected(product);
+    widget.onOptionSelected(option);
   }
 
   InputDecoration _fieldDecoration({required bool hasText}) {
@@ -119,26 +120,25 @@ class _SalesProductSearchDropfieldState
     );
   }
 
-  Iterable<ProductModel> _optionsBuilder(TextEditingValue value) {
+  Iterable<SaleProductLookupOption> _optionsBuilder(TextEditingValue value) {
     final query = value.text.trim();
-    if (query.isEmpty) return const Iterable<ProductModel>.empty();
+    if (query.isEmpty) return const Iterable<SaleProductLookupOption>.empty();
 
-    return productsForAutocompleteOptions(
+    return saleProductLookupOptions(
       products: widget.products,
       query: query,
-      maxWhenEmptyQuery: 0,
       maxWhenFiltered: widget.maxResults,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return RawAutocomplete<ProductModel>(
+    return RawAutocomplete<SaleProductLookupOption>(
       textEditingController: widget.textEditingController,
       focusNode: _focusNode,
-      displayStringForOption: (product) => product.name,
+      displayStringForOption: (option) => option.displayLabel,
       optionsBuilder: _optionsBuilder,
-      onSelected: _selectProduct,
+      onSelected: _selectOption,
       fieldViewBuilder:
           (context, fieldController, fieldFocus, onFieldSubmitted) {
             return SizedBox(
@@ -185,10 +185,10 @@ class _SalesProductSearchDropfieldState
                   color: AppDesignColors.borderSubtle,
                 ),
                 itemBuilder: (context, index) {
-                  final product = items[index];
+                  final option = items[index];
                   return _SalesProductDropfieldOptionRow(
-                    product: product,
-                    onAdd: () => onSelected(product),
+                    option: option,
+                    onAdd: () => onSelected(option),
                   );
                 },
               ),
@@ -202,15 +202,20 @@ class _SalesProductSearchDropfieldState
 
 class _SalesProductDropfieldOptionRow extends StatelessWidget {
   const _SalesProductDropfieldOptionRow({
-    required this.product,
+    required this.option,
     required this.onAdd,
   });
 
-  final ProductModel product;
+  final SaleProductLookupOption option;
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
+    final hasPresentation =
+        option.presentationId != null &&
+        option.presentationName != null &&
+        option.presentationName!.trim().isNotEmpty;
+
     return InkWell(
       onTap: onAdd,
       child: Padding(
@@ -218,13 +223,27 @@ class _SalesProductDropfieldOptionRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                product.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppDesignTextStyles.boldInter14(
-                  AppDesignColors.onSurface,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasPresentation ? option.product.name : option.displayLabel,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppDesignTextStyles.boldInter14(
+                      AppDesignColors.onSurface,
+                    ),
+                  ),
+                  if (hasPresentation) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      option.presentationName!.trim(),
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(width: 10),

@@ -75,15 +75,11 @@ class ProductModel {
   /// Ejemplo: "unidad_fria" => 5000, "sixpack_clima" => 28000
   final Map<String, int> prices;
 
-  /// Código de barras opcional (EAN/UPC u otro); único por tenant si se define.
-  final String? barcode;
-
   /// Crea una entidad de producto lista para inventario y ventas.
   ProductModel({
     required this.id,
     required this.name,
     this.description = '',
-    this.barcode,
     required this.stockUnits,
     this.imageUrl,
     required this.minimumThreshold,
@@ -308,14 +304,7 @@ class ProductModel {
       targetMarginPercentAmbient: _intField(json, 'targetMarginPercentAmbient'),
       targetMarginPercentCold: _intField(json, 'targetMarginPercentCold'),
       prices: _pricesFromFirestore(json['prices']),
-      barcode: _optionalTrimmedString(json['barcode']),
     );
-  }
-
-  static String? _optionalTrimmedString(dynamic raw) {
-    if (raw == null) return null;
-    final s = raw is String ? raw.trim() : raw.toString().trim();
-    return s.isEmpty ? null : s;
   }
 
   static num _numField(Map<String, dynamic> json, String key) {
@@ -359,8 +348,6 @@ class ProductModel {
       'targetMarginPercentAmbient': targetMarginPercentAmbient,
       'targetMarginPercentCold': targetMarginPercentCold,
       'prices': prices,
-      if (barcode != null && barcode!.trim().isNotEmpty)
-        'barcode': barcode!.trim(),
     };
   }
 
@@ -387,7 +374,6 @@ class ProductModel {
     int? targetMarginPercentAmbient,
     int? targetMarginPercentCold,
     Map<String, int>? prices,
-    String? barcode,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -415,7 +401,6 @@ class ProductModel {
       targetMarginPercentCold:
           targetMarginPercentCold ?? this.targetMarginPercentCold,
       prices: prices ?? this.prices,
-      barcode: barcode ?? this.barcode,
     );
   }
 

@@ -32,8 +32,9 @@ Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, 
 
 ## Código de barras
 
-- Campo opcional `barcode` en **`ProductModel`**; alta en **`BasicDataCard`** con **`BarcodeScannerSheet`** (`mobile_scanner`, solo `!kIsWeb`).
-- Ventas: **`findProductByBarcode`** → **`SalesController.openSaleLineForProductOrNotify`**.
+- Campo opcional `barcode` en cada **`SalePresentationModel`** / `sale_presentations[]`; alta en **`AddPresentationSheet`** con **`BarcodeScannerSheet`** (`mobile_scanner`, solo `!kIsWeb`).
+- Ventas: **`findPresentationByBarcode`** → **`SalesController.openSaleLineForBarcodeMatch`** (producto + presentación preseleccionada).
+- Búsqueda texto: **`saleProductLookupOptions`** (nombre + coincidencia exacta por código de presentación).
 
 ## Animaciones
 
@@ -53,7 +54,8 @@ Clave estable por línea: **`salesCartLineKey`** (`productId|presentation|temper
 
 ## Tests
 
-- `test/product_barcode_lookup_test.dart`
+- `test/presentation_barcode_lookup_test.dart`
+- `test/sale_product_lookup_options_test.dart`
 - `test/sales_history_report_filters_test.dart`
 - Suite completa: `flutter test` (198+ tests al cierre de esta iteración).
 

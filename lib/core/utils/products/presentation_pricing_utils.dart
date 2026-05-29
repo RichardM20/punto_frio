@@ -276,6 +276,7 @@ SalePresentationModel salePresentationFromDraft({
         id: presId,
         name: draft.nombre,
         conversionFactor: draft.conversionFactor,
+        barcode: _normalizeBarcode(draft.barcode),
         priceSingleCop: draft.precioFrioCop > 0
             ? draft.precioFrioCop
             : draft.precioClimaCop,
@@ -287,6 +288,7 @@ SalePresentationModel salePresentationFromDraft({
         id: presId,
         name: draft.nombre,
         conversionFactor: draft.conversionFactor,
+        barcode: _normalizeBarcode(draft.barcode),
         priceColdCop: draft.precioFrioCop,
         stockQuantity: stockQuantity,
         priceIsManualCold: draft.priceIsManualCold,
@@ -296,6 +298,7 @@ SalePresentationModel salePresentationFromDraft({
         id: presId,
         name: draft.nombre,
         conversionFactor: draft.conversionFactor,
+        barcode: _normalizeBarcode(draft.barcode),
         priceAmbientCop: draft.precioClimaCop,
         stockQuantity: stockQuantity,
         priceIsManualAmbient: draft.priceIsManualAmbient,
@@ -305,6 +308,7 @@ SalePresentationModel salePresentationFromDraft({
         id: presId,
         name: draft.nombre,
         conversionFactor: draft.conversionFactor,
+        barcode: _normalizeBarcode(draft.barcode),
         priceColdCop: draft.precioFrioCop,
         priceAmbientCop: draft.precioClimaCop,
         stockQuantity: stockQuantity,
@@ -392,4 +396,10 @@ List<SalePresentationModel> refreshPresentationsPricesAfterCostChange({
         return next;
     }
   }).toList();
+}
+
+String? _normalizeBarcode(String? raw) {
+  if (raw == null) return null;
+  final trimmed = raw.trim();
+  return trimmed.isEmpty ? null : trimmed;
 }

@@ -103,4 +103,16 @@ abstract final class AppDesignTextStyles {
       color ?? AppDesignColors.onSurfaceVariant,
     );
   }
+
+  /// Family: Inter
+  /// Weight: Regular (FontWeight.w400)
+  /// Size: 14
+  /// Color: onSurfaceVariant (override opcional)
+  static TextStyle regularInter15([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w400,
+      14,
+      color ?? AppDesignColors.onSurfaceVariant,
+    );
+  }
 }

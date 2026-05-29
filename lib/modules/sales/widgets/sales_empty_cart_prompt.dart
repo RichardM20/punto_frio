@@ -13,8 +13,8 @@ class SalesEmptyCartPrompt extends GetView<SalesController> {
     openBarcodeScannerSheet(
       onCodeDetected: (code) {
         final products = InventoryController.to.products.toList();
-        final product = controller.resolveProductByBarcode(products, code);
-        controller.openSaleLineForProductOrNotify(product);
+        final match = controller.resolvePresentationByBarcode(products, code);
+        controller.openSaleLineForBarcodeMatch(match);
       },
     );
   }
@@ -41,7 +41,7 @@ class SalesEmptyCartPrompt extends GetView<SalesController> {
               ).copyWith(fontSize: 18),
             ),
             Text(
-              'Usa el buscador de arriba o escanea el código de barras del producto.',
+              'Usa el buscador de arriba o escanea el código de barras de la presentación.',
               textAlign: TextAlign.center,
               style: AppDesignTextStyles.regularInter12(
                 AppDesignColors.onSurfaceVariant,

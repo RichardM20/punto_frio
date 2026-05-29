@@ -49,6 +49,7 @@ class ListPresentationCard extends GetView<ProductConfigureController> {
               showPrecioClima: c.showPrecioClima,
               showPrecioUnico: c.showPrecioUnico,
               conversionSuffix: c.conversionSuffix,
+              barcode: p.barcode,
               onDelete: () => c.removePresentationAt(index),
               onEdit: () => openAddPresentationSheet(editIndex: index),
             );

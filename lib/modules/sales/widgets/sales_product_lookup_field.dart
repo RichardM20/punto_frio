@@ -2,10 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/add_sale_line_sheet.dart';
+import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_product_search_dropfield.dart';
 
 /// Buscador de productos para ventas: dropfield custom + escáner en móvil.
@@ -14,16 +13,12 @@ class SalesProductLookupField extends GetView<SalesController> {
 
   final _inventory = InventoryController.to;
 
-  void _onProductSelected(ProductModel product) {
-    openAddSaleLineSheet(product);
-  }
-
   void _scanBarcode() {
     openBarcodeScannerSheet(
       onCodeDetected: (code) {
         final products = _inventory.products.toList();
-        final product = controller.resolveProductByBarcode(products, code);
-        controller.openSaleLineForProductOrNotify(product);
+        final match = controller.resolvePresentationByBarcode(products, code);
+        controller.openSaleLineForBarcodeMatch(match);
       },
     );
   }
@@ -45,7 +40,7 @@ class SalesProductLookupField extends GetView<SalesController> {
                     textEditingController: _inventory.productSearchController,
                     products: _inventory.products.toList(),
                     onQueryChanged: controller.updateProductSearchQuery,
-                    onProductSelected: _onProductSelected,
+                    onOptionSelected: controller.openSaleLineForLookupOption,
                   ),
                 ),
               ),
@@ -56,10 +51,11 @@ class SalesProductLookupField extends GetView<SalesController> {
             final query = controller.productSearchQuery.value;
             if (query.isEmpty) return const SizedBox.shrink();
 
-            final matches = controller.filterProductsForSale(
-              _inventory.products.toList(),
+            final options = saleProductLookupOptions(
+              products: _inventory.products.toList(),
+              query: query,
             );
-            if (matches.isNotEmpty) return const SizedBox.shrink();
+            if (options.isNotEmpty) return const SizedBox.shrink();
 
             return Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 4),

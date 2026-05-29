@@ -15,6 +15,7 @@ class SalesPresentationCard extends StatelessWidget {
     required this.showPrecioClima,
     this.showPrecioUnico = false,
     this.conversionSuffix = 'Unds',
+    this.barcode,
     required this.onDelete,
     this.onEdit,
   });
@@ -48,6 +49,9 @@ class SalesPresentationCard extends StatelessWidget {
 
   /// Sufijo de conversión (und, g, ml).
   final String conversionSuffix;
+
+  /// Código de barras de la presentación (solo lectura en tarjeta).
+  final String? barcode;
 
   /// Elimina la presentación de la lista.
   final VoidCallback onDelete;
@@ -135,6 +139,13 @@ class SalesPresentationCard extends StatelessWidget {
                       borderColor: Colors.grey.shade300,
                       textAlign: TextAlign.start,
                     ),
+                    if (barcode != null && barcode!.trim().isNotEmpty)
+                      Text(
+                        'Código: ${barcode!.trim()}',
+                        style: AppDesignTextStyles.regularInter12(
+                          AppDesignColors.onSurfaceVariant,
+                        ),
+                      ),
                     Row(
                       spacing: 12,
                       crossAxisAlignment: CrossAxisAlignment.start,

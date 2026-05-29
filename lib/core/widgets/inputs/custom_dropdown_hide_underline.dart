@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart' show AppDesignTextStyles;
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// [DropdownButtonHideUnderline] con altura fija compacta para campos con borde.
@@ -35,9 +36,21 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
   final String? labelText;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(borderRadius),
+    );
+    final menuTheme = Theme.of(context).copyWith(
+      hoverColor: AppDesignColors.primaryExtraLight,
+      focusColor: AppDesignColors.primaryExtraLight,
+      splashColor: AppDesignColors.primaryLight.withValues(alpha: 0.35),
+      textTheme: Theme.of(context).textTheme.copyWith(
+        titleMedium: AppDesignTextStyles.regularInter15(
+          AppDesignColors.onSurface,
+        ),
+        bodyMedium: AppDesignTextStyles.regularInter15(
+          AppDesignColors.onSurface,
+        ),
+      ),
     );
 
     return Column(
@@ -47,7 +60,9 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
         if (labelText != null) ...[
           Text(
             labelText!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: AppDesignTextStyles.semiboldInter12(
+              AppDesignColors.onSurface,
+            ),
           ),
           const SizedBox(height: 4),
         ],
@@ -60,6 +75,9 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
                 vertical: 4,
               ),
               labelText: showDecorationLabel ? label : null,
+              labelStyle: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
+              ),
               hintText: null,
               prefixIcon: prefixIcon,
               prefixIconConstraints: prefixIcon == null
@@ -72,30 +90,38 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
               border: border,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(borderRadius),
-                borderSide: BorderSide(color: Colors.grey.shade400),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.outlineVariant,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(borderRadius),
-                borderSide: BorderSide(color: AppDesignColors.primary, width: 2),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.primary,
+                  width: 2,
+                ),
               ),
             ),
             child: Container(
               alignment: Alignment.centerLeft,
               height: height,
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: DropdownButton<T>(
-                underline: const SizedBox.shrink(),
-                isDense: true,
-                isExpanded: true,
-                icon: Icon(Icons.expand_more, color: AppDesignColors.outline),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppDesignColors.onSurface,
-                  fontSize: 15,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Theme(
+                data: menuTheme,
+                child: DropdownButton<T>(
+                  underline: const SizedBox.shrink(),
+                  isDense: true,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  dropdownColor: AppDesignColors.surface,
+                  icon: Icon(Icons.expand_more, color: AppDesignColors.outline),
+                  style: AppDesignTextStyles.regularInter15(
+                    AppDesignColors.onSurface,
+                  ),
+                  value: initialValue,
+                  items: items,
+                  onChanged: onChanged,
                 ),
-
-                value: initialValue,
-                items: items,
-                onChanged: onChanged,
               ),
             ),
           ),

@@ -97,6 +97,31 @@ SalePresentationPick? soleSalePresentationPick({
   return picks.first;
 }
 
+/// Presentación concreta para [temperature], o `null` si no tiene precio vendible.
+SalePresentationPick? salePresentationPickById({
+  required ProductModel product,
+  required Temperature temperature,
+  required String presentationId,
+}) {
+  if (!isConfigurableSaleProduct(product)) return null;
+  for (final p in product.salePresentations) {
+    if (p.id != presentationId) continue;
+    final price = salePriceCopForPresentation(
+      presentation: p,
+      mode: product.pricingUiMode,
+      temperature: temperature,
+    );
+    if (price <= 0) return null;
+    return SalePresentationPick(
+      id: p.id,
+      name: p.name,
+      conversionFactor: p.conversionFactor,
+      priceCop: price,
+    );
+  }
+  return null;
+}
+
 /// Temperatura para alta rápida: en dual usa la del grid; si no, la del modo de precio.
 Temperature temperatureForQuickSaleAdd({
   required ProductModel product,
@@ -123,6 +148,34 @@ class QuickSaleLineAdd {
   final String presentationDisplayName;
   final int presentationConversionFactor;
   final int unitPriceCop;
+}
+
+/// Resuelve alta rápida para una presentación concreta (sin paso dual de temperatura).
+QuickSaleLineAdd? resolveQuickSaleLineAddForPresentation({
+  required ProductModel product,
+  required String presentationId,
+  required Temperature selectedOnSalesGrid,
+}) {
+  if (!isConfigurableSaleProduct(product)) return null;
+  if (saleLineNeedsTemperatureStep(product)) return null;
+
+  final temp = temperatureForQuickSaleAdd(
+    product: product,
+    selectedOnSalesGrid: selectedOnSalesGrid,
+  );
+  final pick = salePresentationPickById(
+    product: product,
+    temperature: temp,
+    presentationId: presentationId,
+  );
+  if (pick == null) return null;
+  return QuickSaleLineAdd(
+    temperature: temp,
+    salePresentationId: pick.id,
+    presentationDisplayName: pick.name,
+    presentationConversionFactor: pick.conversionFactor,
+    unitPriceCop: pick.priceCop,
+  );
 }
 
 /// Resuelve alta rápida al carrito si solo hay una presentación vendible.

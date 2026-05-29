@@ -14,7 +14,7 @@ export 'products/presentation_sheet_pricing_utils.dart';
 export 'products/configurable_sale_line_utils.dart';
 export 'products/configurable_purchase_line_utils.dart';
 export 'products/cart_line_quantity_utils.dart';
-export 'products/product_barcode_lookup.dart';
+export 'products/presentation_barcode_lookup.dart';
 export 'products/debt_line_display_utils.dart';
 export 'sales/sales_history_category_filter.dart';
 export 'sales/sales_history_report_filters.dart';
