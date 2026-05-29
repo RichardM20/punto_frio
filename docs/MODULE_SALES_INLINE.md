@@ -61,4 +61,5 @@ Clave estable por línea: **`salesCartLineKey`** (`productId|presentation|temper
 
 - [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) — contexto funcional y backlog.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — capas Controller → Repository → Service.
+- [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt) — guía de usuario (secciones 3.5.1, 4 y 10.4–10.6).
 - [`docs/ESTADO_HISTORIAL_VENTAS_Y_FILTROS.md`](ESTADO_HISTORIAL_VENTAS_Y_FILTROS.md) — historial y filtros previos.
