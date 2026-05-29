@@ -144,10 +144,10 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ## Módulo `sales/` — pantalla inline y alta de línea (`AddSaleLineSheet`)
 
-- **Pantalla:** `SalesPage` — **`SalesProductLookupField`** con **`SalesProductSearchDropfield`** (`RawAutocomplete`, panel flotante; solo ventas) + escáner móvil (`BarcodeScannerSheet`, `findProductByBarcode`); carrito **`SalesCartSection`**, checkout **`SalesCheckoutSection`**, pie **`SalesConfirmBar`**. **`ListProducts`** queda como widget legacy, fuera del flujo principal.
+- **Pantalla:** `SalesPage` — **`SalesProductLookupField`** con **`SalesProductSearchDropfield`** (`RawAutocomplete`, panel flotante; solo ventas) + escáner móvil (`BarcodeScannerSheet`, **`findPresentationByBarcode`**); carrito **`SalesCartSection`**, checkout **`SalesCheckoutSection`**, pie **`SalesConfirmBar`**. **`ListProducts`** queda como widget legacy, fuera del flujo principal.
 - **Animaciones:** `SalesCartItemEntrance` (entrada escalonada por índice), `AnimatedSwitcher` estado vacío ↔ carrito, `SalesConfirmBarEntrance`; util `sales_cart_line_key.dart`.
 - **Sheet:** **`openAddSaleLineSheet`** / **`AddSaleLineSheet`** en `lib/modules/sales/widgets/add_sale_line_sheet.dart` (`Get.bottomSheet`, dos pasos): temperatura → presentación → **`SalesController.addToCart`**.
-- **Historial:** filtros tipo cuenta y ayudante en **`CustomFiltersSheet`**; `sales_history_report_filters.dart`; tests `sales_history_report_filters_test.dart`, `product_barcode_lookup_test.dart`.
+- **Historial:** filtros tipo cuenta y ayudante en **`CustomFiltersSheet`**; `sales_history_report_filters.dart`; tests `sales_history_report_filters_test.dart`, `presentation_barcode_lookup_test.dart`.
 - **Doc:** [`MODULE_SALES_INLINE.md`](MODULE_SALES_INLINE.md).
 - **Implementación sheet:** layout propio (cabecera **X** en paso 2); **`SheetDragHandle`**; no **`RoundedDraggableSheetShell`** (pasos variables).
 - **Dominio:** **`Temperature.ambient`** persiste igual; clave de precios **`Caliente`**; etiqueta UI «Al clima».

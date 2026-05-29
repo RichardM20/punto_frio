@@ -12,6 +12,9 @@ Map<String, dynamic> salePresentationToFirestore(
     'conversion_factor': presentation.conversionFactor,
     'stock_quantity': presentation.stockQuantity,
   };
+  if (presentation.barcode != null && presentation.barcode!.trim().isNotEmpty) {
+    map['barcode'] = presentation.barcode!.trim();
+  }
   switch (mode) {
     case ProductPricingUiMode.single:
       map['price_single_cop'] = presentation.priceSingleCop;
@@ -56,10 +59,18 @@ SalePresentationModel salePresentationFromFirestore(
     return int.tryParse(v.toString()) ?? 0;
   }
 
+  String? optionalBarcode(String key) {
+    final raw = json[key];
+    if (raw == null) return null;
+    final s = raw is String ? raw.trim() : raw.toString().trim();
+    return s.isEmpty ? null : s;
+  }
+
   return SalePresentationModel(
     id: json['id']?.toString() ?? '',
     name: json['name']?.toString() ?? '',
     conversionFactor: intField('conversion_factor'),
+    barcode: optionalBarcode('barcode'),
     priceSingleCop: mode == ProductPricingUiMode.single
         ? intField('price_single_cop')
         : 0,

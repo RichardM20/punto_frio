@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 import 'package:punto_frio_donde_angel/modules/sales/widgets/add_sale_line_sheet.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
@@ -261,9 +262,50 @@ class SalesController extends GetxController {
     return filtered;
   }
 
-  /// Resuelve producto por código de barras contra el inventario en memoria.
+  /// Resuelve producto + presentación por código de barras en memoria.
+  PresentationBarcodeMatch? resolvePresentationByBarcode(
+    List<ProductModel> products,
+    String code,
+  ) {
+    return findPresentationByBarcode(products, code);
+  }
+
+  /// @deprecated Use [resolvePresentationByBarcode].
   ProductModel? resolveProductByBarcode(List<ProductModel> products, String code) {
-    return findProductByBarcode(products, code);
+    return resolvePresentationByBarcode(products, code)?.product;
+  }
+
+  /// Abre línea de venta desde opción del buscador (nombre o barcode de presentación).
+  void openSaleLineForLookupOption(SaleProductLookupOption option) {
+    final presentationId = option.presentationId?.trim();
+    if (presentationId != null && presentationId.isNotEmpty) {
+      if (tryQuickAddSaleLineToCart(
+        option.product,
+        preselectedPresentationId: presentationId,
+      )) {
+        return;
+      }
+      openAddSaleLineSheet(
+        option.product,
+        preselectedPresentationId: presentationId,
+      );
+      return;
+    }
+    openSaleLineForProductOrNotify(option.product);
+  }
+
+  /// Abre línea desde match de escáner; snackbar si no hay coincidencia.
+  void openSaleLineForBarcodeMatch(PresentationBarcodeMatch? match) {
+    if (match == null) {
+      CustomSnackbar.showError(
+        title: 'Producto no encontrado',
+        message: 'No hay presentación con ese código de barras.',
+      );
+      return;
+    }
+    openSaleLineForLookupOption(
+      saleProductLookupOptionFromBarcodeMatch(match),
+    );
   }
 
   /// Abre el sheet de línea si hay producto; si no, snackbar.

@@ -6,6 +6,7 @@ class SalePresentationModel {
     required this.id,
     required this.name,
     required this.conversionFactor,
+    this.barcode,
     this.priceSingleCop = 0,
     this.priceColdCop = 0,
     this.priceAmbientCop = 0,
@@ -18,6 +19,10 @@ class SalePresentationModel {
   final String id;
   final String name;
   final int conversionFactor;
+
+  /// Código de barras opcional (EAN/UPC u otro); único por tenant si se define.
+  final String? barcode;
+
   final int priceSingleCop;
   final int priceColdCop;
   final int priceAmbientCop;
@@ -39,6 +44,7 @@ class SalePresentationModel {
     String? id,
     String? name,
     int? conversionFactor,
+    String? barcode,
     int? priceSingleCop,
     int? priceColdCop,
     int? priceAmbientCop,
@@ -51,6 +57,7 @@ class SalePresentationModel {
       id: id ?? this.id,
       name: name ?? this.name,
       conversionFactor: conversionFactor ?? this.conversionFactor,
+      barcode: barcode ?? this.barcode,
       priceSingleCop: priceSingleCop ?? this.priceSingleCop,
       priceColdCop: priceColdCop ?? this.priceColdCop,
       priceAmbientCop: priceAmbientCop ?? this.priceAmbientCop,

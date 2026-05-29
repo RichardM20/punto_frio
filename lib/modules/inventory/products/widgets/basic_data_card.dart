@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -25,37 +24,6 @@ class BasicDataCard extends GetView<ProductConfigureController> {
             labelText: 'NOMBRE DEL PRODUCTO',
             hintText: 'Ej: Cerveza Club Colombia',
             validator: (_) => null,
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 8,
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  controller: c.barcodeController,
-                  labelText: 'CÓDIGO DE BARRAS',
-                  hintText: 'Opcional — EAN / UPC',
-                  validator: (_) => null,
-                ),
-              ),
-              if (!kIsWeb)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: IconButton.filled(
-                    tooltip: 'Escanear código',
-                    onPressed: () => openBarcodeScannerSheet(
-                      onCodeDetected: (code) {
-                        c.barcodeController.text = code;
-                      },
-                    ),
-                    icon: const Icon(Icons.qr_code_scanner),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppDesignColors.primary,
-                      foregroundColor: AppDesignColors.onPrimary,
-                    ),
-                  ),
-                ),
-            ],
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,

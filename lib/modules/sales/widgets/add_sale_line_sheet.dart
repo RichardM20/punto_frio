@@ -5,9 +5,21 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
 /// Aplica [resolveQuickSaleLineAdd] en [SalesController]; `true` si no hace falta el sheet.
-bool tryQuickAddSaleLineToCart(ProductModel product) {
+bool tryQuickAddSaleLineToCart(
+  ProductModel product, {
+  String? preselectedPresentationId,
+}) {
   final sales = SalesController.to;
-  final add = resolveQuickSaleLineAdd(
+  QuickSaleLineAdd? add;
+  if (preselectedPresentationId != null &&
+      preselectedPresentationId.trim().isNotEmpty) {
+    add = resolveQuickSaleLineAddForPresentation(
+      product: product,
+      presentationId: preselectedPresentationId.trim(),
+      selectedOnSalesGrid: sales.selectedTemp.value,
+    );
+  }
+  add ??= resolveQuickSaleLineAdd(
     product: product,
     selectedOnSalesGrid: sales.selectedTemp.value,
   );
@@ -25,13 +37,24 @@ bool tryQuickAddSaleLineToCart(ProductModel product) {
   return true;
 }
 
-/// Abre el bottom sheet para agregar una línea al carrito desde la grilla de ventas.
+/// Abre el bottom sheet para agregar una línea al carrito.
 ///
 /// Si hay una sola presentación vendible, [tryQuickAddSaleLineToCart] y no se abre modal.
-void openAddSaleLineSheet(ProductModel product) {
-  if (tryQuickAddSaleLineToCart(product)) return;
+void openAddSaleLineSheet(
+  ProductModel product, {
+  String? preselectedPresentationId,
+}) {
+  if (tryQuickAddSaleLineToCart(
+    product,
+    preselectedPresentationId: preselectedPresentationId,
+  )) {
+    return;
+  }
   Get.bottomSheet<void>(
-    AddSaleLineSheet(product: product),
+    AddSaleLineSheet(
+      product: product,
+      preselectedPresentationId: preselectedPresentationId,
+    ),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     enableDrag: true,
@@ -42,9 +65,14 @@ enum _SaleLineSheetStep { temperature, presentation }
 
 /// Estado interno del flujo temperatura → presentación (ver [openAddSaleLineSheet]).
 class AddSaleLineSheet extends StatefulWidget {
-  const AddSaleLineSheet({super.key, required this.product});
+  const AddSaleLineSheet({
+    super.key,
+    required this.product,
+    this.preselectedPresentationId,
+  });
 
   final ProductModel product;
+  final String? preselectedPresentationId;
 
   @override
   State<AddSaleLineSheet> createState() => _AddSaleLineSheetState();
@@ -63,6 +91,10 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
   void initState() {
     super.initState();
     _needsTemperatureStep = saleLineNeedsTemperatureStep(widget.product);
+    _selectedPresentationId = widget.preselectedPresentationId?.trim().isNotEmpty ==
+            true
+        ? widget.preselectedPresentationId!.trim()
+        : null;
     if (_needsTemperatureStep) {
       _step = _SaleLineSheetStep.temperature;
     } else {

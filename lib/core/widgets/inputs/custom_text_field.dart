@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:punto_frio_donde_angel/core/core.dart' show AppDesignTextStyles;
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/input_formatters.dart';
 
@@ -49,10 +50,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText != null) ...[
-          Text(
-            labelText!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
+          Text(labelText!, style: AppDesignTextStyles.semiboldInter12()),
           const SizedBox(height: 4),
         ],
 
@@ -131,10 +129,7 @@ class CustomMultilineTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText != null) ...[
-          Text(
-            labelText!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
+          Text(labelText!, style: AppDesignTextStyles.semiboldInter12()),
           const SizedBox(height: 4),
         ],
         TextFormField(
@@ -202,10 +197,7 @@ class PriceInputField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText != null) ...[
-          Text(
-            labelText!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
+          Text(labelText!, style: AppDesignTextStyles.semiboldInter12()),
           const SizedBox(height: 4),
         ],
         Flexible(

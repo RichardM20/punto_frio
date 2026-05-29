@@ -44,9 +44,6 @@ class ProductConfigureController extends GetxController {
   /// Descripción opcional.
   final TextEditingController descriptionController = TextEditingController();
 
-  /// Código de barras opcional (EAN/UPC).
-  final TextEditingController barcodeController = TextEditingController();
-
   /// Etiqueta libre cuando [categoryId] es «otros» (mín. 2 caracteres al guardar).
   final TextEditingController categoryOtherController = TextEditingController();
 
@@ -252,7 +249,6 @@ class ProductConfigureController extends GetxController {
     isLoadingProduct.value = false;
     nameController.clear();
     descriptionController.clear();
-    barcodeController.clear();
     categoryOtherController.clear();
     categoryId.value = kCategoryIdOtros;
     baseUnitType.value = kBaseUnitUnidad;
@@ -271,7 +267,6 @@ class ProductConfigureController extends GetxController {
     _stockUnitsFallback = product.stockUnits;
     nameController.text = product.name;
     descriptionController.text = product.description;
-    barcodeController.text = product.barcode ?? '';
     categoryId.value = product.categoryId;
     if (product.categoryId == kCategoryIdOtros) {
       categoryOtherController.text = product.categoryOtherLabel ?? '';
@@ -505,22 +500,35 @@ class ProductConfigureController extends GetxController {
     if (minimumStockBaseUnits <= 0) {
       return 'Indique el stock mínimo en ${stockTotalLabel.toLowerCase()} base';
     }
-    final barcodeErr = _validateBarcodeUnique();
+    final barcodeErr = _validatePresentationBarcodesUnique();
     if (barcodeErr != null) return barcodeErr;
     return null;
   }
 
-  /// Rechaza códigos duplicados en el catálogo del tenant (excepto el producto en edición).
-  String? _validateBarcodeUnique() {
-    final code = barcodeController.text.trim();
-    if (code.isEmpty) return null;
+  /// Rechaza códigos duplicados entre presentaciones del borrador y del catálogo.
+  String? _validatePresentationBarcodesUnique() {
+    final seenInDraft = <String>{};
+    for (final p in presentations) {
+      final code = p.barcode?.trim() ?? '';
+      if (code.isEmpty) continue;
+      final key = code.toLowerCase();
+      if (seenInDraft.contains(key)) {
+        return 'El código «$code» está repetido en dos presentaciones de este producto';
+      }
+      seenInDraft.add(key);
+    }
+
     if (!Get.isRegistered<InventoryController>()) return null;
     final selfId = editingProductId.value?.trim() ?? '';
-    for (final p in InventoryController.to.products) {
-      if (p.id == selfId) continue;
-      final other = p.barcode?.trim() ?? '';
-      if (other.isNotEmpty && other.toLowerCase() == code.toLowerCase()) {
-        return 'El código de barras ya está asignado a «${p.name}»';
+    for (final code in seenInDraft) {
+      for (final product in InventoryController.to.products) {
+        if (product.id == selfId) continue;
+        for (final pres in product.salePresentations) {
+          final other = pres.barcode?.trim() ?? '';
+          if (other.isNotEmpty && other.toLowerCase() == code) {
+            return 'El código ya está en «${product.name} — ${pres.name}»';
+          }
+        }
       }
     }
     return null;
@@ -568,9 +576,6 @@ class ProductConfigureController extends GetxController {
         productId: editingProductId.value,
         name: nameController.text,
         description: descriptionController.text,
-        barcode: barcodeController.text.trim().isEmpty
-            ? null
-            : barcodeController.text.trim(),
         categoryId: categoryId.value,
         categoryOtherLabel: isCategoryOtros
             ? categoryOtherController.text
@@ -614,7 +619,6 @@ class ProductConfigureController extends GetxController {
     unitsPerBoxFocusNode.dispose();
     nameController.dispose();
     descriptionController.dispose();
-    barcodeController.dispose();
     categoryOtherController.dispose();
     costInputController.dispose();
     unitsPerBoxController.dispose();
