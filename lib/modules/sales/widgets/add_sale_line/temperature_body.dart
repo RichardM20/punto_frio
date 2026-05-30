@@ -27,12 +27,13 @@ class TemperatureBody extends StatelessWidget {
                 selected: temperature == Temperature.cold,
                 selectedBg: AppDesignColors.primary,
                 selectedOnColor: AppDesignColors.onPrimary,
-                unselectedBg: const Color(0xFFF4F5F7),
+                unselectedBg: AppDesignColors.surfaceContainerLow,
                 title: Temperature.cold.label,
                 subtitle: 'Ideal para beber',
                 icon: Icons.ac_unit_rounded,
-                iconCircleSelected: Colors.white24,
-                iconCircleUnselected: Colors.grey.shade200,
+                iconCircleSelected:
+                    AppDesignColors.onPrimary.withValues(alpha: 0.24),
+                iconCircleUnselected: AppDesignColors.divider,
                 iconColorSelected: AppDesignColors.onPrimary,
                 iconColorUnselected: AppDesignColors.primary,
                 onTap: () => onTemperatureSelected(Temperature.cold),
@@ -44,14 +45,15 @@ class TemperatureBody extends StatelessWidget {
                 selected: temperature == Temperature.ambient,
                 selectedBg: AppDesignColors.primary,
                 selectedOnColor: AppDesignColors.onPrimary,
-                unselectedBg: const Color(0xFFF4F5F7),
+                unselectedBg: AppDesignColors.surfaceContainerLow,
                 title: 'Al clima',
                 subtitle: 'Sin refrigerar',
                 icon: Icons.wb_sunny_rounded,
-                iconCircleSelected: Colors.white24,
-                iconCircleUnselected: Colors.grey.shade200,
+                iconCircleSelected:
+                    AppDesignColors.onPrimary.withValues(alpha: 0.24),
+                iconCircleUnselected: AppDesignColors.divider,
                 iconColorSelected: AppDesignColors.onPrimary,
-                iconColorUnselected: Colors.orange.shade700,
+                iconColorUnselected: AppDesignColors.variationAmbientIcon,
                 onTap: () => onTemperatureSelected(Temperature.ambient),
               ),
             ),
@@ -94,10 +96,11 @@ class _TemperatureOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = selected ? selectedBg : unselectedBg;
-    final onMain = selected ? selectedOnColor : const Color(0xFF2D2D2D);
+    final onMain =
+        selected ? selectedOnColor : AppDesignColors.onSurface;
     final onSub = selected
         ? selectedOnColor.withValues(alpha: 0.92)
-        : Colors.grey.shade600;
+        : AppDesignColors.onSurfaceVariant;
 
     return Material(
       color: bg,
@@ -127,22 +130,14 @@ class _TemperatureOptionCard extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: onMain,
-                ),
+                style: AppDesignTextStyles.extraBoldInter18(onMain),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                  color: onSub,
-                ),
+                style: AppDesignTextStyles.semiboldInter13(onSub)
+                    .copyWith(height: 1.2),
               ),
             ],
           ),

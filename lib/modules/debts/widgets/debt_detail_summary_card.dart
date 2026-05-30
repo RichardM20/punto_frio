@@ -10,14 +10,15 @@ class DebtDetailSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final open = debt.status == DebtStatus.open;
 
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.55)),
+        side: BorderSide(
+          color: AppDesignColors.divider.withValues(alpha: 0.55),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -30,10 +31,9 @@ class DebtDetailSummaryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     debt.debtorName,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    ),
+                    style: AppDesignTextStyles.extraBoldInter18(
+                      AppDesignColors.onSurface,
+                    ).copyWith(height: 1.15),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -43,16 +43,16 @@ class DebtDetailSummaryCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               'Creada: ${formatShortDateTime(debt.createdAt)}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             if (!open && debt.closedAt != null) ...[
               const SizedBox(height: 4),
               Text(
                 'Cerrada: ${formatShortDateTime(debt.closedAt!)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppDesignColors.onSurfaceVariant,
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -70,11 +70,9 @@ class DebtDetailSummaryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Venta: ${debt.saleId}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppDesignColors.primary,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.2,
-                      ),
+                      style: AppDesignTextStyles.semiboldInter12(
+                        AppDesignColors.primary,
+                      ).copyWith(letterSpacing: 0.2),
                     ),
                   ),
                 ],
@@ -84,7 +82,7 @@ class DebtDetailSummaryCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Divider(
                 height: 1,
-                color: theme.dividerColor.withValues(alpha: 0.45),
+                color: AppDesignColors.divider.withValues(alpha: 0.45),
               ),
             ),
             _SummaryAmountRow(
@@ -119,13 +117,10 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final bg = open
-        ? theme.colorScheme.errorContainer
-        : theme.colorScheme.primaryContainer;
-    final fg = open
-        ? theme.colorScheme.onErrorContainer
-        : theme.colorScheme.onPrimaryContainer;
+        ? AppDesignColors.errorSurface
+        : AppDesignColors.primaryExtraLight;
+    final fg = open ? AppDesignColors.error : AppDesignColors.primary;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -136,10 +131,7 @@ class _StatusChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Text(
           open ? 'Abierta' : 'Pagada',
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppDesignTextStyles.semiboldInter14(fg),
         ),
       ),
     );
@@ -161,7 +153,6 @@ class _SummaryAmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final defaultColor = emphasize
         ? (valueColor ?? AppDesignColors.primary)
         : AppDesignColors.onSurface;
@@ -173,21 +164,19 @@ class _SummaryAmountRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: AppDesignColors.onSurfaceVariant,
-            fontWeight: emphasize ? FontWeight.w600 : FontWeight.w500,
-          ),
+          style: emphasize
+              ? AppDesignTextStyles.semiboldInter16(
+                  AppDesignColors.onSurfaceVariant,
+                )
+              : AppDesignTextStyles.regularInter16(
+                  AppDesignColors.onSurfaceVariant,
+                ),
         ),
         Text(
           value,
-          style:
-              (emphasize
-                      ? theme.textTheme.titleMedium
-                      : theme.textTheme.bodyLarge)
-                  ?.copyWith(
-                    fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-                    color: defaultColor,
-                  ),
+          style: emphasize
+              ? AppDesignTextStyles.extraBoldInter16(defaultColor)
+              : AppDesignTextStyles.semiboldInter16(defaultColor),
         ),
       ],
     );

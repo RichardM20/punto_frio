@@ -81,29 +81,29 @@ class _PurchaseWeightedPreviewTrend {
     if (row.retailEffect == PurchaseWeightedPreviewRetailEffect.noCostChange) {
       return (
         label: 'Costo igual',
-        fg: Colors.grey.shade800,
-        bg: Colors.grey.shade400,
+        fg: AppDesignColors.onSurfaceStrong,
+        bg: AppDesignColors.onSurfaceVariantLight,
       );
     }
     final cmp = row.newCostPerBoxCOP.compareTo(row.previousCostPerBoxCOP);
     if (cmp > 0) {
       return (
         label: 'Costo sube',
-        fg: Colors.green.shade900,
-        bg: Colors.green.shade500,
+        fg: AppDesignColors.onSuccessStrong,
+        bg: AppDesignColors.success,
       );
     }
     if (cmp < 0) {
       return (
         label: 'Costo baja',
-        fg: Colors.red.shade900,
-        bg: Colors.red.shade400,
+        fg: AppDesignColors.error,
+        bg: AppDesignColors.error,
       );
     }
     return (
       label: 'Costo igual',
-      fg: Colors.blueGrey.shade800,
-      bg: Colors.blueGrey.shade400,
+      fg: AppDesignColors.onSurfaceStrong,
+      bg: AppDesignColors.onSurfaceVariantLight,
     );
   }
 
@@ -117,34 +117,34 @@ class _PurchaseWeightedPreviewTrend {
       case PurchaseWeightedPreviewRetailEffect.costOnly:
         return (
           label: 'Precios sin cambio',
-          fg: Colors.blueGrey.shade800,
-          bg: Colors.blueGrey.shade400,
+          fg: AppDesignColors.onSurfaceStrong,
+          bg: AppDesignColors.onSurfaceVariantLight,
         );
       case PurchaseWeightedPreviewRetailEffect.pricesRecalculated:
         switch (pricesTrendKind(row)) {
           case _PricesTrendKind.up:
             return (
               label: 'Precios suben',
-              fg: Colors.green.shade900,
-              bg: Colors.green.shade500,
+              fg: AppDesignColors.onSuccessStrong,
+              bg: AppDesignColors.success,
             );
           case _PricesTrendKind.down:
             return (
               label: 'Precios bajan',
-              fg: Colors.red.shade900,
-              bg: Colors.red.shade400,
+              fg: AppDesignColors.error,
+              bg: AppDesignColors.error,
             );
           case _PricesTrendKind.mixed:
             return (
               label: 'Precios suben y bajan',
-              fg: Colors.deepOrange.shade900,
-              bg: Colors.deepOrange.shade500,
+              fg: AppDesignColors.onWarning,
+              bg: AppDesignColors.warning,
             );
           case _PricesTrendKind.same:
             return (
               label: 'Precios igual',
-              fg: Colors.blueGrey.shade800,
-              bg: Colors.blueGrey.shade400,
+              fg: AppDesignColors.onSurfaceStrong,
+              bg: AppDesignColors.onSurfaceVariantLight,
             );
           case _PricesTrendKind.notApplicable:
             return null;
@@ -196,10 +196,8 @@ class _TrendTag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: AppDesignTextStyles.semiboldInter11(foreground).copyWith(
           fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: foreground,
           height: 1.1,
         ),
       ),
@@ -305,20 +303,16 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                         children: [
                           Text(
                             'Costo y precios al confirmar',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignColors.primaryDark,
-                              fontSize: 15,
+                            style: AppDesignTextStyles.semiboldInter15(
+                              AppDesignColors.primaryDark,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             _globalSubtitle(rows),
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.35,
-                              color: Colors.grey.shade800,
-                            ),
+                            style: AppDesignTextStyles.regularInter12(
+                              AppDesignColors.onSurfaceStrong,
+                            ).copyWith(height: 1.35),
                           ),
                         ],
                       ),
@@ -330,11 +324,9 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     'No hay productos con cambio de costo en esta compra.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
-                      fontStyle: FontStyle.italic,
-                    ),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceMuted,
+                    ).copyWith(fontStyle: FontStyle.italic),
                   ),
                 ] else ...[
                   const SizedBox(height: 10),
@@ -342,19 +334,15 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                     'Por producto: activa o desactiva si los precios de venta siguen el nuevo '
                     'costo (solo si el cambio de costo es al menos '
                     '${kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices.toCOP}).',
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.35,
-                      color: Colors.grey.shade800,
-                    ),
+                    style: AppDesignTextStyles.regularInter11(
+                      AppDesignColors.onSurfaceStrong,
+                    ).copyWith(height: 1.35),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Toca el nombre o la flecha para ver el detalle:',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppDesignColors.primaryDark,
+                    style: AppDesignTextStyles.semiboldInter12(
+                      AppDesignColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -398,18 +386,16 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
                                     children: [
                                       Text(
                                         r.productName,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 15,
+                                        style: AppDesignTextStyles.semiboldInter15(
+                                          AppDesignColors.onSurface,
                                         ),
                                       ),
                                       Text(
                                         _productSubtitle(r),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: AppDesignColors.primary,
+                                        style: AppDesignTextStyles.regularInter11(
+                                          AppDesignColors.primary,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -459,7 +445,9 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 '$unchangedCount producto(s) en el carrito sin cambio de costo.',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                style: AppDesignTextStyles.regularInter11(
+                  AppDesignColors.onSurfaceMuted,
+                ),
               ),
             ),
           ],
@@ -474,7 +462,6 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
   BuildContext context,
   PurchaseWeightedPreviewRow row,
 ) {
-  final theme = Theme.of(context);
   final showsPriceTable =
       row.retailEffect ==
           PurchaseWeightedPreviewRetailEffect.pricesRecalculated &&
@@ -499,8 +486,7 @@ Future<void> showPurchaseWeightedPreviewProductDialog(
                   children: [
                     Text(
                       row.productName,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                      style: AppDesignTextStyles.extraBoldInter18().copyWith(
                         fontSize: 22,
                       ),
                     ),
@@ -569,9 +555,9 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
   final PurchaseWeightedPreviewRow row;
 
   static Color _deltaColor(int previous, int next) {
-    if (next > previous) return Colors.green.shade800;
-    if (next < previous) return Colors.red.shade800;
-    return Colors.grey.shade800;
+    if (next > previous) return AppDesignColors.onSuccess;
+    if (next < previous) return AppDesignColors.error;
+    return AppDesignColors.onSurfaceStrong;
   }
 
   static IconData _deltaIcon(int previous, int next) {
@@ -589,7 +575,6 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final hasCostChange =
         row.retailEffect != PurchaseWeightedPreviewRetailEffect.noCostChange;
     final suffix = row.stockUnitSuffix;
@@ -601,7 +586,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.grey.shade100,
+            color: AppDesignColors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
@@ -613,21 +598,21 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                   Icon(
                     Icons.inventory_2_outlined,
                     size: 18,
-                    color: Colors.grey.shade700,
+                    color: AppDesignColors.onSurfaceMuted,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     'Stock actual: ${row.stockUnitsBefore} $suffix',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                    style: AppDesignTextStyles.regularInter13(
+                      AppDesignColors.onSurfaceStrong,
+                    ),
                   ),
                 ],
               ),
               Text(
                 '+ ${row.purchaseTotalUnits} $suffix entrantes',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppDesignColors.primary,
+                style: AppDesignTextStyles.semiboldInter13(
+                  AppDesignColors.primary,
                 ),
               ),
             ],
@@ -639,9 +624,9 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppDesignColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: AppDesignColors.borderSubtle),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,12 +635,9 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                 children: [
                   Text(
                     'CAMBIO DE COSTO',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: Colors.grey.shade700,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter11(
+                      AppDesignColors.onSurfaceMuted,
+                    ).copyWith(letterSpacing: 0.6),
                   ),
                   const SizedBox(width: 8),
                   Container(
@@ -670,10 +652,10 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                     ),
                     child: Text(
                       row.costReferenceLabel,
-                      style: TextStyle(
+                      style: AppDesignTextStyles.semiboldInter11(
+                        AppDesignColors.primary,
+                      ).copyWith(
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignColors.primary,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -684,11 +666,9 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
               if (hasCostChange) ...[
                 Text(
                   row.previousCostPerBoxCOP.toCOP,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey.shade500,
-                    decoration: TextDecoration.lineThrough,
-                  ),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.hint,
+                  ).copyWith(decoration: TextDecoration.lineThrough),
                 ),
                 const SizedBox(height: 2),
                 Row(
@@ -697,10 +677,8 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                   children: [
                     Text(
                       row.newCostPerBoxCOP.toCOP,
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A1A2E),
+                      style: AppDesignTextStyles.extraBoldManrope26(
+                        AppDesignColors.onSurface,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -721,10 +699,8 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                         row.previousCostPerBoxCOP,
                         row.newCostPerBoxCOP,
                       ),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: _deltaColor(
+                      style: AppDesignTextStyles.semiboldInter14(
+                        _deltaColor(
                           row.previousCostPerBoxCOP,
                           row.newCostPerBoxCOP,
                         ),
@@ -735,27 +711,26 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
               ] else
                 Text(
                   '${row.previousCostPerBoxCOP.toCOP} (sin cambio)',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.grey.shade700,
+                  style: AppDesignTextStyles.boldInter18(
+                    AppDesignColors.onSurfaceMuted,
                   ),
                 ),
               const SizedBox(height: 10),
               Text(
                 PurchaseWeightedPreviewSection._effectLabel(row),
-                style: TextStyle(
-                  fontSize: 12,
+                style: AppDesignTextStyles.regularInter12(
+                  row.retailEffect ==
+                          PurchaseWeightedPreviewRetailEffect
+                              .pricesRecalculated
+                      ? AppDesignColors.primary
+                      : AppDesignColors.onSurfaceMuted,
+                ).copyWith(
                   fontStyle:
                       row.retailEffect ==
-                          PurchaseWeightedPreviewRetailEffect.pricesRecalculated
+                          PurchaseWeightedPreviewRetailEffect
+                              .pricesRecalculated
                       ? FontStyle.italic
                       : FontStyle.normal,
-                  color:
-                      row.retailEffect ==
-                          PurchaseWeightedPreviewRetailEffect.pricesRecalculated
-                      ? AppDesignColors.primary
-                      : Colors.grey.shade700,
                 ),
               ),
             ],
@@ -774,46 +749,39 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
             children: [
               Text(
                 'Precios de venta sugeridos',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade900,
+                style: AppDesignTextStyles.semiboldInter14(
+                  AppDesignColors.onSurface,
                 ),
               ),
               const Spacer(),
               Text(
                 'NUEVOS VS ACTUALES',
-                style: TextStyle(
+                style: AppDesignTextStyles.semiboldInter11(
+                  AppDesignColors.hint,
+                ).copyWith(
                   fontSize: 9,
-                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
-                  color: Colors.grey.shade500,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          _suggestedPricesTable(row, theme),
+          _suggestedPricesTable(row),
         ],
       ],
     );
   }
 
-  static Widget _suggestedPricesTable(
-    PurchaseWeightedPreviewRow row,
-    ThemeData theme,
-  ) {
+  static Widget _suggestedPricesTable(PurchaseWeightedPreviewRow row) {
     final newP = row.newPresentations!;
     final prevById = {for (final p in row.previousPresentations) p.id: p};
     final mode = row.pricingUiMode;
     final isDual = mode == ProductPricingUiMode.dual;
     final channels = _activeChannels(mode);
 
-    final headerStyle = TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.4,
-      color: Colors.grey.shade500,
-    );
+    final headerStyle = AppDesignTextStyles.regularInter10(
+      AppDesignColors.hint,
+    ).copyWith(letterSpacing: 0.4);
 
     return Column(
       children: [
@@ -849,7 +817,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Divider(height: 1, color: Colors.grey.shade300),
+        Divider(height: 1, color: AppDesignColors.divider),
         // Data rows
         ...newP.expand((np) {
           final pp = prevById[np.id];
@@ -920,7 +888,7 @@ class _PriceTableRow extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        border: Border(bottom: BorderSide(color: AppDesignColors.borderSubtle)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       child: Row(
@@ -933,15 +901,14 @@ class _PriceTableRow extends StatelessWidget {
                 if (showName)
                   Text(
                     presentationName,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter14(),
                   ),
                 if (channelLabel != null)
                   Text(
                     channelLabel!,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
@@ -951,7 +918,9 @@ class _PriceTableRow extends StatelessWidget {
             child: Text(
               previousPrice.toCOP,
               textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+              style: AppDesignTextStyles.regularInter13(
+                AppDesignColors.onSurfaceMuted,
+              ),
             ),
           ),
           Expanded(
@@ -972,11 +941,7 @@ class _PriceTableRow extends StatelessWidget {
                   child: Text(
                     newPrice.toCOP,
                     textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: deltaColor,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter13(deltaColor),
                   ),
                 ),
               ],

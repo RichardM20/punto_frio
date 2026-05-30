@@ -162,7 +162,7 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: AppDesignColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: Column(
@@ -176,7 +176,7 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: AppDesignColors.divider,
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
@@ -184,16 +184,14 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                 Text(
                   'Agregar método de pago',
                   textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: AppDesignTextStyles.semiboldInter20(),
                 ),
                 if (widget.totalDueCop != null) ...[
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
+                      color: AppDesignColors.successSurface,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.green.shade100),
+                      border: Border.all(color: AppDesignColors.successBorder),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -208,19 +206,15 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                               Expanded(
                                 child: Text(
                                   widget.totalDueLabel,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade800,
-                                    fontWeight: FontWeight.w600,
+                                  style: AppDesignTextStyles.semiboldInter13(
+                                    AppDesignColors.onSurfaceStrong,
                                   ),
                                 ),
                               ),
                               Text(
                                 widget.totalDueCop!.toCOP,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green.shade800,
+                                style: AppDesignTextStyles.boldInter16(
+                                  AppDesignColors.onSuccess,
                                 ),
                               ),
                             ],
@@ -230,7 +224,7 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Divider(
                                 height: 1,
-                                color: Colors.green.shade200,
+                                color: AppDesignColors.successBorderStrong,
                               ),
                             ),
                             Padding(
@@ -240,18 +234,15 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                                   Expanded(
                                     child: Text(
                                       'Ya en otros métodos',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey.shade700,
+                                      style: AppDesignTextStyles.regularInter12(
+                                        AppDesignColors.onSurfaceMuted,
                                       ),
                                     ),
                                   ),
                                   Text(
                                     widget.alreadyAllocatedCop.toCOP,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.grey.shade800,
+                                    style: AppDesignTextStyles.semiboldInter13(
+                                      AppDesignColors.onSurfaceStrong,
                                     ),
                                   ),
                                 ],
@@ -264,18 +255,15 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                                   Expanded(
                                     child: Text(
                                       'Restante sugerido',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey.shade700,
+                                      style: AppDesignTextStyles.regularInter12(
+                                        AppDesignColors.onSurfaceMuted,
                                       ),
                                     ),
                                   ),
                                   Text(
                                     (_remainingCop ?? 0).toCOP,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green.shade900,
+                                    style: AppDesignTextStyles.boldInter14(
+                                      AppDesignColors.onSuccessStrong,
                                     ),
                                   ),
                                 ],
@@ -312,9 +300,8 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       'Método: ${_method.displayName}',
-                      style: TextStyle(
-                        color: Colors.grey.shade800,
-                        fontWeight: FontWeight.w600,
+                      style: AppDesignTextStyles.semiboldInter14(
+                        AppDesignColors.onSurfaceStrong,
                       ),
                     ),
                   ),
@@ -324,9 +311,8 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                     child: Text(
                       'No hay cuentas de ${_method.displayName} disponibles. '
                       'Crea una en Inventario (panel Cuentas).',
-                      style: TextStyle(
-                        color: Colors.orange.shade800,
-                        fontSize: 13,
+                      style: AppDesignTextStyles.regularInter13(
+                        AppDesignColors.onWarning,
                       ),
                     ),
                   )

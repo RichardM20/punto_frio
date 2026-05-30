@@ -64,8 +64,6 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Obx(() {
       final n = controller.lines.length;
       final total = controller.draftTotalCop;
@@ -83,7 +81,7 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
+                color: AppDesignColors.onSurface.withValues(alpha: 0.08),
                 offset: const Offset(0, -6),
                 blurRadius: 24,
               ),
@@ -116,20 +114,17 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
                               children: [
                                 Text(
                                   'TOTAL PACTADO',
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: AppDesignColors.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                    letterSpacing: 0.5,
-                                  ),
+                                  style: AppDesignTextStyles.semiboldInter12(
+                                    AppDesignColors.onSurfaceVariant,
+                                  ).copyWith(letterSpacing: 0.5),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   n == 0
                                       ? 'Sin líneas'
                                       : '$n ${n == 1 ? 'línea' : 'líneas'}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppDesignColors.onSurfaceVariant,
+                                  style: AppDesignTextStyles.regularInter12(
+                                    AppDesignColors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -137,12 +132,9 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
                           ),
                           Text(
                             total.toCOP,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 26,
-                              height: 32 / 26,
-                              color: AppDesignColors.primary,
-                            ),
+                            style: AppDesignTextStyles.extraBoldManrope26(
+                              AppDesignColors.primary,
+                            ).copyWith(height: 32 / 26),
                           ),
                         ],
                       ),
@@ -152,8 +144,8 @@ class CreateDebtSummaryBar extends GetView<CreateDebtController> {
                     const SizedBox(height: 8),
                     Text(
                       'Selecciona un deudor para confirmar.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppDesignColors.error,
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.error,
                       ),
                     ),
                   ],

@@ -74,13 +74,9 @@ class CardProductPriceSection extends StatelessWidget {
 
             child: Row(
               children: [
-                const Text(
+                Text(
                   'Precios (COP)',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppDesignColors.primary,
-                  ),
+                  style: _sectionTitleStyle,
                 ),
               ],
             ),
@@ -114,17 +110,12 @@ class CardProductPriceSection extends StatelessWidget {
     );
   }
 
-  static const _headerStyle = TextStyle(
-    fontSize: 12.5,
-    fontWeight: FontWeight.w600,
-    color: AppDesignColors.onSurfaceVariant,
-  );
+  static final TextStyle _sectionTitleStyle =
+      AppDesignTextStyles.boldInter13(AppDesignColors.primary);
 
-  static const _labelStyle = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w700,
-    color: AppDesignColors.onSurface,
-  );
+  static final TextStyle _headerStyle = AppDesignTextStyles.semiboldInter13();
+
+  static final TextStyle _labelStyle = AppDesignTextStyles.boldInter14();
 
   Map<int, TableColumnWidth> _columnWidths(int totalCols) {
     if (totalCols == 2) {
@@ -146,8 +137,8 @@ class CardProductPriceSection extends StatelessWidget {
       children: [
         const SizedBox(height: 22),
         if (showSingle)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               'Precio',
               textAlign: TextAlign.right,
@@ -155,8 +146,8 @@ class CardProductPriceSection extends StatelessWidget {
             ),
           ),
         if (showAmbient)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               'Caliente',
               textAlign: TextAlign.right,
@@ -164,8 +155,8 @@ class CardProductPriceSection extends StatelessWidget {
             ),
           ),
         if (showCold)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               'Fría',
               textAlign: TextAlign.right,
@@ -214,10 +205,8 @@ class _PriceCell extends StatelessWidget {
             text,
             textAlign: TextAlign.right,
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: cop <= 0
+            style: AppDesignTextStyles.semiboldInter15(
+              cop <= 0
                   ? AppDesignColors.onSurfaceVariant
                   : AppDesignColors.primary,
             ),

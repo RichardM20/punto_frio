@@ -28,22 +28,21 @@ class AccountBalanceCreditCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.add_circle_outline, color: Colors.green.shade700),
+                Icon(
+                  Icons.add_circle_outline,
+                  color: AppDesignColors.onSuccess,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     '$accountLabel$typeLabel',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
+                    style: AppDesignTextStyles.boldInter14(),
                   ),
                 ),
                 Text(
                   record.amountCop.toCOP,
-                  style: TextStyle(
-                    color: Colors.green.shade700,
-                    fontWeight: FontWeight.w700,
+                  style: AppDesignTextStyles.boldInter14(
+                    AppDesignColors.onSuccess,
                   ),
                 ),
               ],
@@ -51,17 +50,21 @@ class AccountBalanceCreditCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Registrado por: ${record.performedByName}',
-              style: const TextStyle(fontSize: 13),
+              style: AppDesignTextStyles.regularInter13(),
             ),
             const SizedBox(height: 4),
             Text(
               createdLabel,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceMuted,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               'Nota: ${record.note}',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceStrong,
+              ),
             ),
           ],
         ),

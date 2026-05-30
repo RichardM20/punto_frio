@@ -7,8 +7,6 @@ class DebtDetailLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -17,8 +15,8 @@ class DebtDetailLoadingView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Cargando…',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: AppDesignColors.onSurfaceVariant,
+            style: AppDesignTextStyles.regularInter16(
+              AppDesignColors.onSurfaceVariant,
             ),
           ),
         ],

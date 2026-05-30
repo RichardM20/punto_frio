@@ -61,7 +61,9 @@ class RecordOwnerProfitWithdrawalSheet
                 if (list.isEmpty) {
                   return Text(
                     'No hay cuentas activas. Crea una en Inventario.',
-                    style: TextStyle(color: AppDesignColors.error),
+                    style: AppDesignTextStyles.regularInter14(
+                      AppDesignColors.error,
+                    ),
                   );
                 }
                 return CustomDropdownHideUnderline<FinancialAccountModel>(

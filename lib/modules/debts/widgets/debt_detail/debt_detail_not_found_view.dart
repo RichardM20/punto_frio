@@ -7,8 +7,6 @@ class DebtDetailNotFoundView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -20,7 +18,9 @@ class DebtDetailNotFoundView extends StatelessWidget {
             Text(
               'Deuda no encontrada.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
+              style: AppDesignTextStyles.semiboldInter16(
+                AppDesignColors.onSurface,
+              ),
             ),
           ],
         ),

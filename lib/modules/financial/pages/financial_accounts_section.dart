@@ -49,9 +49,9 @@ class FinancialAccountsSection extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             'Cuentas',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: AppDesignColors.primaryDark,
+                            style: AppDesignTextStyles.boldInter16(
+                              AppDesignColors.primaryDark,
+                            ).copyWith(
                               fontSize: rawW >= 600 ? 17 : 16,
                             ),
                           ),
@@ -82,10 +82,10 @@ class FinancialAccountsSection extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Total en cuentas: ${total.toCOP}',
-                            style: TextStyle(
+                            style: AppDesignTextStyles.semiboldInter14(
+                              AppDesignColors.primaryDark,
+                            ).copyWith(
                               fontSize: rawW >= 600 ? 15 : 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppDesignColors.primaryDark,
                             ),
                           ),
                         ),
@@ -104,9 +104,10 @@ class FinancialAccountsSection extends StatelessWidget {
                             'Agrega al menos una cuenta de efectivo y/o banco '
                             'para registrar compras y ventas.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: AppDesignTextStyles.regularInter12(
+                              AppDesignColors.onSurfaceMuted,
+                            ).copyWith(
                               fontSize: rawW >= 600 ? 13 : 12,
-                              color: Colors.grey.shade700,
                             ),
                           ),
                         ),

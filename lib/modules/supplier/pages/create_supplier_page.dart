@@ -44,14 +44,12 @@ class CreateSupplierPage extends GetView<CreateSupplierController> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Card(
-                color: Theme.of(
-                  context,
-                ).colorScheme.primaryContainer.withValues(alpha: 0.30),
-                child: const Padding(
-                  padding: EdgeInsets.all(12),
+                color: AppDesignColors.primaryExtraLight.withValues(alpha: 0.30),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: Text(
                     'Registra la ficha del proveedor. Campos opcionales: teléfono y email.',
-                    style: TextStyle(fontSize: 13),
+                    style: AppDesignTextStyles.regularInter13(),
                   ),
                 ),
               ),

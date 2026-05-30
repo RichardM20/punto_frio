@@ -37,7 +37,9 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
               children: [
                 Text(
                   'Costo por Presentación',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                  style: AppDesignTextStyles.regularInter12(
+                    AppDesignColors.onSurfaceMuted,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -46,18 +48,13 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
                   children: [
                     Text(
                       costPerPresentationLabel,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppDesignColors.primary,
+                      style: AppDesignTextStyles.boldInter20(
+                        AppDesignColors.primary,
                       ),
                     ),
                     Text(
                       '(Calculado)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                      ),
+                      style: AppDesignTextStyles.regularInter11(),
                     ),
                   ],
                 ),
@@ -70,7 +67,9 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
             children: [
               Text(
                 'Margen de Ganancia Prom.',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceMuted,
+                ),
                 textAlign: TextAlign.right,
               ),
               const SizedBox(height: 4),
@@ -87,10 +86,8 @@ class AddPresentationCostSummaryBar extends StatelessWidget {
                   ],
                   Text(
                     avgMarginCopLabel,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppDesignColors.primary,
+                    style: AppDesignTextStyles.boldInter20(
+                      AppDesignColors.primary,
                     ),
                   ),
                 ],

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:punto_frio_donde_angel/core/core.dart' show AppDesignTextStyles;
-import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/input_formatters.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -77,18 +76,18 @@ class CustomTextField extends StatelessWidget {
               suffixText: suffixText,
               labelText: label,
               hintText: hintText,
-              hintStyle: TextStyle(color: Colors.grey.shade500),
+              hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
               prefixIcon: icon != null ? Icon(icon) : null,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade400),
+                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade400),
+                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppDesignColors.surface,
             ),
             // Validación por defecto si no se pasa una personalizada
             validator:
@@ -143,13 +142,13 @@ class CustomMultilineTextField extends StatelessWidget {
           decoration: InputDecoration(
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey.shade400),
+              borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
             ),
             hintText: hintText,
-            hintStyle: TextStyle(color: Colors.grey.shade500),
+            hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppDesignColors.surface,
           ),
         ),
       ],
@@ -213,10 +212,10 @@ class PriceInputField extends StatelessWidget {
             decoration: InputDecoration(
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.grey.shade400),
+                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
               ),
               hintText: hintText,
-              hintStyle: TextStyle(color: Colors.grey.shade500),
+              hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
               prefixText: showCurrencyPrefix ? '\$ ' : null,
               prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
               border: OutlineInputBorder(
@@ -269,7 +268,7 @@ class CompactNumericField extends StatelessWidget {
     final noBorder = InputBorder.none;
     final outlined = OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: Colors.grey.shade300),
+      borderSide: const BorderSide(color: AppDesignColors.divider),
     );
 
     return SizedBox(
@@ -282,21 +281,15 @@ class CompactNumericField extends StatelessWidget {
         textAlign: textAlign,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: AppDesignColors.primary,
-          height: 1.2,
-        ),
+        style: AppDesignTextStyles.extraBoldInter16(AppDesignColors.primary)
+            .copyWith(height: 1.2),
         decoration: InputDecoration(
           filled: !borderless,
-          fillColor: Colors.white,
+          fillColor: AppDesignColors.surface,
           isDense: true,
           suffixText: suffixText,
-          suffixStyle: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: Colors.grey.shade600,
+          suffixStyle: AppDesignTextStyles.semiboldInter12(
+            AppDesignColors.onSurfaceVariant,
           ),
           contentPadding: EdgeInsets.symmetric(
             horizontal: borderless ? 2 : 10,

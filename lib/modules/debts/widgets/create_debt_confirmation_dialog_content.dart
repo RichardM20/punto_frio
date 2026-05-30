@@ -21,8 +21,6 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -32,9 +30,8 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
           children: [
             Text(
               debtorName.isEmpty ? 'Deudor sin nombre' : debtorName,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignColors.primary,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -42,8 +39,8 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Productos',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -53,15 +50,17 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
                 child: Text(
                   '${line.product.name} - ${createDebtLineSubtitle(line)} · '
                   'x${line.quantity} (${line.unitsToDeduct} u. inv.) · ${line.lineTotalCop.toCOP}',
-                  style: theme.textTheme.bodyMedium,
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurface,
+                  ),
                 ),
               ),
             ),
             const Divider(height: 24),
             Text(
               'Impacto en inventario',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -71,24 +70,24 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
                 child: Text(
                   '${item.productName}: ${item.currentStockUnits}u -> ${item.projectedStockUnits}u '
                   '(-${item.unitsToDeduct}u)',
-                  style: theme.textTheme.bodyMedium,
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurface,
+                  ),
                 ),
               ),
             ),
             const Divider(height: 24),
             Text(
               'Total a descontar: $totalUnitsToDeduct unidades',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'Total fiado: ${totalAmountCop.toCOP}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: AppDesignColors.primary,
-                fontWeight: FontWeight.w800,
+              style: AppDesignTextStyles.extraBoldInter16(
+                AppDesignColors.primary,
               ),
             ),
           ],

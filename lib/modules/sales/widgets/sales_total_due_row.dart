@@ -18,15 +18,15 @@ class SalesTotalDueRow extends GetView<SalesController> {
           children: [
             Text(
               'Total a cobrar',
-              style: AppDesignTextStyles.boldInter14(
+              style: AppDesignTextStyles.extraBoldInter18(
                 AppDesignColors.onSurface,
-              ).copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
             ),
             Text(
               controller.total.toCOP,
-              style: AppDesignTextStyles.boldInter14(
+              style: AppDesignTextStyles.extraBoldInter26(
                 AppDesignColors.success,
-              ).copyWith(fontSize: 26, fontWeight: FontWeight.w800),
+              ),
             ),
           ],
         ),

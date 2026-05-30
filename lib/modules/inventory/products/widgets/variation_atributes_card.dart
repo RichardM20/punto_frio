@@ -16,7 +16,7 @@ class VariationAttributesCard extends GetView<ProductConfigureController> {
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.08),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: Colors.white,
+      color: AppDesignColors.surface,
       child: Column(
         spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.stretch,

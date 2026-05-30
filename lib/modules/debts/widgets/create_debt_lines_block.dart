@@ -9,8 +9,6 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -27,7 +25,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
           return Container(
             constraints: BoxConstraints(maxHeight: 260),
             decoration: BoxDecoration(
-              color: cs.surfaceContainerLowest,
+              color: AppDesignColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(12),
             ),
             clipBehavior: Clip.antiAlias,

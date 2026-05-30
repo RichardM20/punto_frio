@@ -38,11 +38,20 @@ abstract final class AppDesignColors {
   /// Texto principal sobre superficies claras.
   static const Color onSurface = Color(0xFF191C1E);
 
-  /// Texto/iconos secundarios sobre superficies claras.
+  /// Texto secundario con más contraste que [onSurfaceVariant] (≈ grey.shade800).
+  static const Color onSurfaceStrong = Color(0xFF424242);
+
+  /// Texto/iconos secundarios sobre superficies claras (≈ grey.shade600).
   static const Color onSurfaceVariant = Color(0xFF757575);
 
-  /// Texto/iconos secundarios sobre superficies claras.
+  /// Texto terciario / apagado (≈ grey.shade700).
+  static const Color onSurfaceMuted = Color(0xFF616161);
+
+  /// Texto/iconos tenues (≈ grey.shade400).
   static const Color onSurfaceVariantLight = Color(0xFFBDBDBD);
+
+  /// Placeholders e hints de inputs (≈ grey.shade500).
+  static const Color hint = Color(0xFF9E9E9E);
 
   /// Lienzo con más aire (p. ej. pantallas dashboard web, scaffolds).
   static const Color background = Color(0xFFF8F9FC);
@@ -61,6 +70,9 @@ abstract final class AppDesignColors {
   /// Borde sutil tipo slate (cards, separadores de lista).
   static const Color borderSubtle = Color(0xFFF1F5F9);
 
+  /// Borde de chip de acción (≈ Colors.black12).
+  static const Color borderChip = Color(0x1F000000);
+
   /// Divisor estándar entre secciones.
   static const Color divider = Color(0xFFE0E0E0);
 
@@ -75,6 +87,21 @@ abstract final class AppDesignColors {
   /// Fondo suave de éxito (badges, indicadores).
   static const Color successSurface = Color(0xFFE8F5E9);
 
+  /// Borde suave sobre [successSurface].
+  static const Color successBorder = Color(0xFFC8E6C9);
+
+  /// Borde más marcado en bloques de total / restante.
+  static const Color successBorderStrong = Color(0xFFA5D6A7);
+
+  /// Texto de éxito con alto contraste sobre fondos claros.
+  static const Color onSuccess = Color(0xFF2E7D32);
+
+  /// Texto de éxito muy oscuro (totales destacados).
+  static const Color onSuccessStrong = Color(0xFF1B5E20);
+
+  /// Fondo flotante del snackbar de éxito (80 % opacidad).
+  static const Color successSnackbar = Color.fromRGBO(76, 175, 80, 0.8);
+
   /// Error / tendencia negativa / eliminación.
   static const Color error = Color(0xFFE53935);
 
@@ -84,11 +111,20 @@ abstract final class AppDesignColors {
   /// Fondo suave de error (badges, alertas).
   static const Color errorSurface = Color(0xFFFFEBEE);
 
+  /// Fondo flotante del snackbar de error (90 % opacidad).
+  static const Color errorSnackbar = Color.fromRGBO(255, 82, 82, 0.9);
+
   /// Advertencia / pendiente / atención.
   static const Color warning = Color(0xFFF57C00);
 
+  /// Texto de advertencia con alto contraste (≈ orange.shade800).
+  static const Color onWarning = Color(0xFFEF6C00);
+
   /// Fondo suave de advertencia.
   static const Color warningSurface = Color(0xFFFFF3E0);
+
+  /// Fondo flotante del snackbar informativo.
+  static const Color infoSnackbar = Color(0xFF546E7A);
 
   // —— Variación de producto: frío / clima (iconos, switches, precios) ——
 

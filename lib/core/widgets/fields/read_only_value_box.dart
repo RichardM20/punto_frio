@@ -48,20 +48,16 @@ class ReadOnlyValueBox extends StatelessWidget {
               textAlign: textAlign,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: valueColor ?? AppDesignColors.onSurface,
+              style: AppDesignTextStyles.boldInter16(
+                valueColor ?? AppDesignColors.onSurface,
               ),
             ),
           ),
           if (suffix != null)
             Text(
               suffix!,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey.shade600,
+              style: AppDesignTextStyles.regularInter13(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
         ],

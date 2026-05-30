@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/app/app_version_utils.dart';
 
 /// Texto ligero para exponer la versión activa de la app.
@@ -23,7 +25,11 @@ class AppVersionLabel extends StatelessWidget {
         return Text(
           versionLabel,
           textAlign: TextAlign.center,
-          style: style ?? TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style:
+              style ??
+              AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
+              ),
         );
       },
     );

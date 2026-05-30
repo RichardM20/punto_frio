@@ -131,9 +131,7 @@ class _RegisterSupplierMovementSheetState
             children: [
               Text(
                 intro,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                style: AppDesignTextStyles.semiboldInter14(),
               ),
               if (!_isDebt)
                 Obx(() {
@@ -144,9 +142,8 @@ class _RegisterSupplierMovementSheetState
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
                         'Por pagar: ${due.toCOP}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppDesignColors.primary,
+                        style: AppDesignTextStyles.boldInter14(
+                          AppDesignColors.primary,
                         ),
                       ),
                     );
@@ -159,7 +156,9 @@ class _RegisterSupplierMovementSheetState
                   if (list.isEmpty) {
                     return Text(
                       'No hay cuentas activas. Crea una en Inventario.',
-                      style: TextStyle(color: Colors.orange.shade800),
+                      style: AppDesignTextStyles.regularInter14(
+                        AppDesignColors.onWarning,
+                      ),
                     );
                   }
                   return CustomDropdownHideUnderline<FinancialAccountModel>(

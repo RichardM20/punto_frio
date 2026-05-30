@@ -15,7 +15,6 @@ class SaleDetailProductsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final count = details.isNotEmpty ? details.length : itemsCount;
 
     return Column(
@@ -25,18 +24,15 @@ class SaleDetailProductsSection extends StatelessWidget {
           children: [
             Text(
               'PRODUCTOS',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Colors.grey.shade700,
-                letterSpacing: 0.8,
-              ),
+              style: AppDesignTextStyles.boldInter12(
+                AppDesignColors.onSurfaceMuted,
+              ).copyWith(letterSpacing: 0.8),
             ),
             const Spacer(),
             Text(
               '$count Items',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
+              style: AppDesignTextStyles.regularInter13(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
           ],
@@ -48,7 +44,9 @@ class SaleDetailProductsSection extends StatelessWidget {
             child: Center(
               child: Text(
                 'Sin líneas de detalle',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: AppDesignTextStyles.regularInter13(
+                  AppDesignColors.onSurfaceVariant,
+                ),
               ),
             ),
           )
@@ -66,7 +64,6 @@ class _ProductDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final segments = detail.historyDetailMetaLine
         .split(' · ')
         .map((s) => s.trim())
@@ -77,9 +74,9 @@ class _ProductDetailCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppDesignColors.borderSubtle),
           boxShadow: [
             BoxShadow(
               offset: const Offset(0, 1),
@@ -99,18 +96,16 @@ class _ProductDetailCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       detail.productName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                      ),
+                      style: AppDesignTextStyles.boldInter14(
+                        AppDesignColors.onSurface,
+                      ).copyWith(height: 1.3),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Text(
                     detail.subtotal.toCOP,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppDesignColors.primary,
+                    style: AppDesignTextStyles.extraBoldInter14(
+                      AppDesignColors.primary,
                     ),
                   ),
                 ],
@@ -142,18 +137,17 @@ class _MetaChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: AppDesignColors.outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: Colors.grey.shade700,
-            height: 1.25,
-          ),
+          style: AppDesignTextStyles.regularInter11(
+            AppDesignColors.onSurfaceMuted,
+          ).copyWith(height: 1.25),
         ),
       ),
     );

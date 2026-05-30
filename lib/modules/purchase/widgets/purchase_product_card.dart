@@ -42,18 +42,14 @@ class PurchaseProductCard extends StatelessWidget {
                       product.name.capitalizeFirst ?? product.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppDesignColors.onSurface,
-                        height: 1.2,
-                      ),
+                      style: AppDesignTextStyles.semiboldInter15(
+                        AppDesignColors.onSurface,
+                      ).copyWith(height: 1.2),
                     ),
                     Text(
                       'Stock: ${purchaseProductStockLabel(product)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceVariant,
                       ),
                     ),
                   ],

@@ -17,7 +17,7 @@ class CalculateStockCard extends GetView<ProductConfigureController> {
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.08),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: Colors.white,
+      color: AppDesignColors.surface,
       child: Column(
         spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -28,14 +28,14 @@ class CalculateStockCard extends GetView<ProductConfigureController> {
               return Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: AppDesignColors.outlineVariant),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   'Agregue al menos una presentación de venta para calcular '
                   'el inventario inicial.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade600, height: 1.35),
+                  style: AppDesignTextStyles.regularInter12().copyWith(height: 1.35),
                 ),
               );
             }
@@ -99,9 +99,9 @@ class _MinimumStockRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade300),
+          border: Border.all(color: AppDesignColors.outlineVariant),
         ),
         child: Row(
           spacing: 12,
@@ -113,20 +113,13 @@ class _MinimumStockRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: AppDesignColors.onSurface,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter11(
+                      AppDesignColors.onSurface,
+                    ).copyWith(letterSpacing: 0.5),
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      height: 1.3,
-                    ),
+                    style: AppDesignTextStyles.regularInter12().copyWith(height: 1.3),
                   ),
                 ],
               ),
@@ -139,10 +132,8 @@ class _MinimumStockRow extends StatelessWidget {
               ignoring: !enabled,
               child: Text(
                 suffix,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade700,
+                style: AppDesignTextStyles.semiboldInter13(
+                  AppDesignColors.onSurfaceMuted,
                 ),
               ),
             ),
@@ -227,15 +218,13 @@ class _PresentationStockRowState extends State<_PresentationStockRow> {
               children: [
                 Text(
                   widget.presentation.name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignColors.onSurface,
+                  style: AppDesignTextStyles.semiboldInter15(
+                    AppDesignColors.onSurface,
                   ),
                 ),
                 Text(
                   hint,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: AppDesignTextStyles.regularInter12(),
                 ),
               ],
             ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Título de bloque con icono opcional (reparto sugerido en roadmap / mockups).
 class WeekSummarySectionTitle extends StatelessWidget {
@@ -16,7 +16,6 @@ class WeekSummarySectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Semantics(
       header: true,
       child: Column(
@@ -37,9 +36,8 @@ class WeekSummarySectionTitle extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignColors.onSurfaceVariant,
+                  style: AppDesignTextStyles.semiboldInter16(
+                    AppDesignColors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -48,10 +46,9 @@ class WeekSummarySectionTitle extends StatelessWidget {
           if (subtitle != null && subtitle!.trim().isNotEmpty)
             Text(
               subtitle!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
-                height: 1.3,
-              ),
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
+              ).copyWith(height: 1.3),
             ),
         ],
       ),

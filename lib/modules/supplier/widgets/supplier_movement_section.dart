@@ -10,30 +10,31 @@ class SupplierMovementSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     if (movements.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+            color: AppDesignColors.surfaceContainerLow.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppDesignColors.outlineVariant.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: AppDesignColors.outlineVariant.withValues(alpha: 0.5),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             child: Row(
               children: [
-                Icon(Icons.inbox_outlined, color: AppDesignColors.outline, size: 28),
+                Icon(
+                  Icons.inbox_outlined,
+                  color: AppDesignColors.outline,
+                  size: 28,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Sin registros para este periodo.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppDesignColors.onSurfaceVariant,
-                    ),
+                    style: AppDesignTextStyles.regularInter14(),
                   ),
                 ),
               ],
@@ -53,14 +54,12 @@ class SupplierMovementSection extends StatelessWidget {
                       ? Icons.payments_outlined
                       : Icons.receipt_long_outlined,
                   color: movement.movementType == SupplierMovementType.payment
-                      ? Colors.green
-                      : Colors.red,
+                      ? AppDesignColors.success
+                      : AppDesignColors.error,
                 ),
                 title: Text(
                   formatShortDateWithDayNameEs(movement.movementDate),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppDesignTextStyles.boldInter14(),
                 ),
 
                 subtitle: Padding(
@@ -86,20 +85,14 @@ class SupplierMovementSection extends StatelessWidget {
                       movement.movementType == SupplierMovementType.payment
                           ? 'Pago'
                           : 'Deuda',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppDesignTextStyles.boldInter14(),
                     ),
                     Text(
                       movement.amountCop.toCOP,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color:
-                            movement.movementType ==
-                                SupplierMovementType.payment
-                            ? Colors.green
-                            : Colors.red,
+                      style: AppDesignTextStyles.boldInter16(
+                        movement.movementType == SupplierMovementType.payment
+                            ? AppDesignColors.success
+                            : AppDesignColors.error,
                       ),
                     ),
                   ],

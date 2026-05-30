@@ -7,15 +7,12 @@ class CreateDebtLimitReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.12),
+        color: AppDesignColors.primaryExtraLight,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: cs.primaryContainer.withValues(alpha: 0.22),
+          color: AppDesignColors.primaryLight.withValues(alpha: 0.55),
         ),
       ),
       child: Padding(
@@ -31,19 +28,17 @@ class CreateDebtLimitReminderCard extends StatelessWidget {
                 children: [
                   Text(
                     'Recordatorio de límites',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: AppDesignColors.primary,
-                      fontWeight: FontWeight.w600,
+                    style: AppDesignTextStyles.semiboldInter14(
+                      AppDesignColors.primary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Los créditos nuevos se sumarán al balance total del deudor '
                     'una vez confirmados.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppDesignColors.onSurfaceVariant,
-                      height: 1.35,
-                    ),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceVariant,
+                    ).copyWith(height: 1.35),
                   ),
                 ],
               ),

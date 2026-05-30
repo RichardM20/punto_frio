@@ -57,18 +57,20 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
           children: [
             Text(
               widget.account.name,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: AppDesignTextStyles.semiboldInter14(),
             ),
             const SizedBox(height: 8),
             Text(
               'Saldo actual: ${widget.account.currentBalance.toCOP}',
-              style: TextStyle(color: Colors.grey.shade800),
+              style: AppDesignTextStyles.regularInter14(
+                AppDesignColors.onSurfaceStrong,
+              ),
             ),
             if (widget.account.currentBalance > 0) ...[
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'El saldo se transferirá a la cuenta que elijas.',
-                style: TextStyle(fontSize: 13),
+                style: AppDesignTextStyles.regularInter13(),
               ),
             ],
             if (others.isNotEmpty) ...[
@@ -93,7 +95,9 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
               const SizedBox(height: 8),
               Text(
                 'Última cuenta con saldo en cero: se desactivará sin transferencia.',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceMuted,
+                ),
               ),
             ],
           ],

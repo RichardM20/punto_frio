@@ -29,10 +29,10 @@ class PurchaseReviewSummaryBar extends GetView<PurchaseController> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignColors.surface,
           boxShadow: [
             BoxShadow(
-              color: const Color.fromRGBO(0, 0, 0, .01),
+              color: AppDesignColors.onSurface.withValues(alpha: 0.01),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),

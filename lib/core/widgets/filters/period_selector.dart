@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
 import 'package:punto_frio_donde_angel/core/utils/pickers/calendar_day_filter_picker.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -183,7 +185,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       constraints: BoxConstraints(maxWidth: kIsWeb ? 360 : double.infinity),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -201,7 +203,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
           Center(
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: AppDesignColors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(40),
               ),
               child: Row(
@@ -231,7 +233,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
                     onPressed: () => _navigateRange(-1),
                     icon: const Icon(Icons.chevron_left),
                     style: IconButton.styleFrom(
-                      backgroundColor: Colors.grey.shade100,
+                      backgroundColor: AppDesignColors.surfaceContainerLow,
                       shape: const CircleBorder(),
                     ),
                   ),
@@ -240,18 +242,15 @@ class _PeriodSelectorState extends State<PeriodSelector> {
                       children: [
                         Text(
                           _formatRangeTitle(_selectedRange, _selectedPeriod),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
+                          style: AppDesignTextStyles.semiboldInter16(
+                            AppDesignColors.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           _formatRangeSubtitle(_selectedRange),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
+                          style: AppDesignTextStyles.regularInter13(
+                            AppDesignColors.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -263,7 +262,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
                         : null,
                     icon: const Icon(Icons.chevron_right),
                     style: IconButton.styleFrom(
-                      backgroundColor: Colors.grey.shade100,
+                      backgroundColor: AppDesignColors.surfaceContainerLow,
                       shape: const CircleBorder(),
                     ),
                   ),
@@ -278,8 +277,6 @@ class _PeriodSelectorState extends State<PeriodSelector> {
 
   /// Renderiza una opción del selector de periodo.
   Widget _buildPillOption(PeriodFilter type, String label) {
-    final theme = Theme.of(context);
-
     final isSelected = _selectedPeriod == type;
     return GestureDetector(
       onTap: () => _updatePeriod(type),
@@ -287,7 +284,7 @@ class _PeriodSelectorState extends State<PeriodSelector> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? theme.primaryColor : Colors.transparent,
+          color: isSelected ? AppDesignColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(40),
           boxShadow: isSelected
               ? [
@@ -301,10 +298,14 @@ class _PeriodSelectorState extends State<PeriodSelector> {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.grey.shade600,
-          ),
+          style: (isSelected
+                  ? AppDesignTextStyles.semiboldInter14(
+                      AppDesignColors.onPrimary,
+                    )
+                  : AppDesignTextStyles.regularInter14(
+                      AppDesignColors.onSurfaceVariant,
+                    ))
+              .copyWith(fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500),
         ),
       ),
     );

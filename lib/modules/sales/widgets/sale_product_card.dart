@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 
 class SaleProductCard extends StatelessWidget {
@@ -17,7 +18,7 @@ class SaleProductCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 1.5,
-      color: Colors.grey.shade100,
+      color: AppDesignColors.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -35,7 +36,8 @@ class SaleProductCard extends StatelessWidget {
                   right: 6,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.blueGrey.shade50.withValues(alpha: 0.95),
+                      color: AppDesignColors.primaryExtraLight
+                          .withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Padding(
@@ -45,10 +47,8 @@ class SaleProductCard extends StatelessWidget {
                       ),
                       child: Text(
                         'STOCK: ${product.stockUnits}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.blueGrey.shade700,
+                        style: AppDesignTextStyles.boldInter12(
+                          AppDesignColors.primaryDark,
                         ),
                       ),
                     ),
@@ -69,12 +69,9 @@ class SaleProductCard extends StatelessWidget {
                     (product.name).capitalizeFirst ?? '',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2D2D2D),
-                      height: 1.1,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter16(
+                      AppDesignColors.onSurface,
+                    ).copyWith(height: 1.1),
                   ),
                 ),
                 Tooltip(
@@ -86,14 +83,14 @@ class SaleProductCard extends StatelessWidget {
                       height: 44,
                       width: 44,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
+                        color: AppDesignColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       padding: const EdgeInsets.all(6),
-                      child: Icon(
+                      child: const Icon(
                         Icons.add_shopping_cart_outlined,
                         size: 20,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: AppDesignColors.onPrimary,
                       ),
                     ),
                   ),
@@ -137,14 +134,21 @@ class _ProductCardImage extends StatelessWidget {
 
   Widget _fallbackImage() {
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.amber.shade50, Colors.amber.shade200],
+          colors: [
+            AppDesignColors.warningSurface,
+            AppDesignColors.variationAmbientBorder,
+          ],
         ),
       ),
-      child: Icon(Icons.sports_bar, size: 60, color: Colors.amber.shade700),
+      child: Icon(
+        Icons.sports_bar,
+        size: 60,
+        color: AppDesignColors.variationAmbientIcon,
+      ),
     );
   }
 }

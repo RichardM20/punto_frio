@@ -27,27 +27,19 @@ class AddPresentationSheetHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignColors.primary,
-                  ),
+                  style: AppDesignTextStyles.boldInter20(AppDesignColors.primary),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                    height: 1.3,
-                  ),
+                  style: AppDesignTextStyles.regularInter13().copyWith(height: 1.3),
                 ),
               ],
             ),
           ),
           IconButton(
             onPressed: onClose,
-            icon: Icon(Icons.close, color: Colors.grey.shade700),
+            icon: Icon(Icons.close, color: AppDesignColors.onSurfaceMuted),
             visualDensity: VisualDensity.compact,
           ),
         ],

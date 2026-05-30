@@ -34,7 +34,6 @@ class _SalesHistoryCategorySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final maxH = MediaQuery.sizeOf(context).height * 0.55;
 
     return RoundedDraggableSheetShell(
@@ -44,7 +43,7 @@ class _SalesHistoryCategorySheet extends StatelessWidget {
       titleTrailing: IconButton(
         tooltip: 'Cerrar',
         onPressed: () => Get.back<void>(),
-        icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
+        icon: Icon(Icons.close, color: AppDesignColors.onSurface),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -54,10 +53,9 @@ class _SalesHistoryCategorySheet extends StatelessWidget {
             Text(
               'Mismo catálogo que Configurar producto. Se listan ventas del '
               'periodo con al menos un producto de la categoría.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
+              ).copyWith(height: 1.35),
             ),
             const SizedBox(height: 12),
             Wrap(

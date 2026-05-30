@@ -10,7 +10,6 @@ class OwnerProfitReinvestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final stamp = record.createdAt != null
         ? formatShortDateTime(record.createdAt!)
         : '—';
@@ -28,34 +27,31 @@ class OwnerProfitReinvestCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Reinversión · ${record.calendarMonthKey}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppDesignTextStyles.boldInter14(),
                   ),
                 ),
                 Text(
                   record.suggestedAmountCop.toCOP,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignColors.onSurfaceVariant,
+                  style: AppDesignTextStyles.semiboldInter12(
+                    AppDesignColors.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
             Text(
               'Sin débito en cuenta · $stamp',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             Text(
               'Por ${record.performedByName}',
-              style: theme.textTheme.bodySmall,
+              style: AppDesignTextStyles.regularInter12(),
             ),
             if (record.note != null)
               Text(
                 record.note!,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: AppDesignTextStyles.regularInter12().copyWith(
                   fontStyle: FontStyle.italic,
                 ),
               ),

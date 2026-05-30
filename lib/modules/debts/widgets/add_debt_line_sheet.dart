@@ -168,7 +168,6 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
 
@@ -208,16 +207,15 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
                             children: [
                               Text(
                                 title,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                                style: AppDesignTextStyles.extraBoldInter18(
+                                  AppDesignColors.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 name,
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  fontWeight: FontWeight.w600,
+                                style: AppDesignTextStyles.semiboldInter14(
+                                  AppDesignColors.onSurfaceMuted,
                                 ),
                               ),
                             ],
@@ -282,10 +280,8 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
               if (_pick != null)
                 Text(
                   '${_pick!.name} · ${saleTemperatureLabelForDisplay(product: widget.product, temperature: _temperature!)}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade700,
-                    fontWeight: FontWeight.w600,
+                  style: AppDesignTextStyles.semiboldInter13(
+                    AppDesignColors.onSurfaceMuted,
                   ),
                 ),
               const SizedBox(height: 12),
@@ -305,7 +301,9 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
               const SizedBox(height: 8),
               Text(
                 'Precio por unidad de la presentación elegida (puedes ajustarlo al pactar con el cliente).',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -322,9 +320,8 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
             onPressed: () => Get.back<void>(),
             child: Text(
               'Cancelar',
-              style: TextStyle(
-                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
-                fontWeight: FontWeight.w600,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
           ),
@@ -341,7 +338,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
           icon: Icon(Icons.arrow_back_rounded, size: 20, color: AppDesignColors.primary),
           label: Text(
             'Cambiar temperatura',
-            style: TextStyle(color: AppDesignColors.primary, fontWeight: FontWeight.w600),
+            style: AppDesignTextStyles.semiboldInter14(AppDesignColors.primary),
           ),
         ),
       );
@@ -368,9 +365,8 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
                     _skippedPresentationStep
                         ? 'Cambiar temperatura'
                         : 'Cambiar presentación',
-                    style: TextStyle(
-                      color: AppDesignColors.primary,
-                      fontWeight: FontWeight.w600,
+                    style: AppDesignTextStyles.semiboldInter14(
+                      AppDesignColors.primary,
                     ),
                   ),
                 ),

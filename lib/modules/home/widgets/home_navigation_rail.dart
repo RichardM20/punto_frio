@@ -26,12 +26,11 @@ class HomeNavigationRail extends StatelessWidget {
         color: AppDesignColors.onSurfaceVariantLight,
       ),
       selectedIconTheme: IconThemeData(color: AppDesignColors.primary),
-      unselectedLabelTextStyle: TextStyle(
-        color: AppDesignColors.onSurfaceVariantLight,
+      unselectedLabelTextStyle: AppDesignTextStyles.regularInter12(
+        AppDesignColors.onSurfaceVariantLight,
       ),
-      selectedLabelTextStyle: TextStyle(
-        color: AppDesignColors.surface,
-        fontWeight: FontWeight.bold,
+      selectedLabelTextStyle: AppDesignTextStyles.boldInter12(
+        AppDesignColors.surface,
       ),
       labelType: NavigationRailLabelType.all,
       destinations: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -31,7 +32,7 @@ class PrimaryButton extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             isLoading ? 'Cargando...' : label,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style: AppDesignTextStyles.boldInter16(AppDesignColors.onPrimary),
           ),
         ),
         style: ElevatedButton.styleFrom(
@@ -80,7 +81,7 @@ class OutlinedPrimaryButton extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             isLoading ? 'Cargando...' : label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: AppDesignTextStyles.semiboldInter14(accent),
           ),
         ),
         style: OutlinedButton.styleFrom(

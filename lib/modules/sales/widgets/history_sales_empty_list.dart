@@ -17,14 +17,12 @@ class HistorySalesEmptyList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Text(
             'Transacciones',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: AppDesignColors.onSurface,
+            style: AppDesignTextStyles.boldInter16(
+              AppDesignColors.onSurface,
             ),
           ),
         ),

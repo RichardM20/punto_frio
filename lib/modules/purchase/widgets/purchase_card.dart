@@ -34,13 +34,15 @@ class PurchaseCard extends GetView<PurchaseHistoryController> {
             if (purchase.hasAnomalousPaymentSplits)
               Text(
                 'Varios tramos de pago',
-                style: TextStyle(color: Colors.orange.shade800, fontSize: 12),
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onWarning,
+                ),
               ),
           ],
         ),
         trailing: Text(
           purchase.totalCost.toCOP,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: AppDesignTextStyles.boldInter14(),
         ),
       ),
     );

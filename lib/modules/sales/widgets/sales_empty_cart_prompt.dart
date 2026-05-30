@@ -36,16 +36,16 @@ class SalesEmptyCartPrompt extends GetView<SalesController> {
             Text(
               'Agrega productos a la venta',
               textAlign: TextAlign.center,
-              style: AppDesignTextStyles.boldInter14(
+              style: AppDesignTextStyles.boldInter18(
                 AppDesignColors.onSurface,
-              ).copyWith(fontSize: 18),
+              ),
             ),
             Text(
               'Usa el buscador de arriba o escanea el código de barras de la presentación.',
               textAlign: TextAlign.center,
-              style: AppDesignTextStyles.regularInter12(
+              style: AppDesignTextStyles.regularInter14(
                 AppDesignColors.onSurfaceVariant,
-              ).copyWith(height: 1.4, fontSize: 14),
+              ).copyWith(height: 1.4),
             ),
             if (!kIsWeb)
               PrimaryButton(

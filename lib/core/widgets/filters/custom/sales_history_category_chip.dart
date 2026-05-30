@@ -23,9 +23,9 @@ class SalesHistoryCategoryChip extends StatelessWidget {
         ? AppDesignColors.primary
         : accent
         ? cs.primaryContainer.withValues(alpha: 0.35)
-        : Colors.grey.shade100;
+        : AppDesignColors.surfaceContainerLow;
     final fg = selected
-        ? Colors.white
+        ? AppDesignColors.onPrimary
         : accent
         ? AppDesignColors.primary
         : AppDesignColors.onSurface;
@@ -46,12 +46,12 @@ class SalesHistoryCategoryChip extends StatelessWidget {
                   ? AppDesignColors.primary
                   : accent
                   ? AppDesignColors.primary.withValues(alpha: 0.4)
-                  : Colors.grey.shade300,
+                  : AppDesignColors.divider,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
+                      color: AppDesignColors.borderChip,
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -60,11 +60,7 @@ class SalesHistoryCategoryChip extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: TextStyle(
-              color: fg,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
+            style: AppDesignTextStyles.semiboldInter13(fg),
           ),
         ),
       ),

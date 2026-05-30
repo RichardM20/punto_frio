@@ -15,7 +15,7 @@ class InventoryPage extends GetView<InventoryController> {
         title: const Text('Inventario de Cervezas'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout_outlined, color: Colors.red),
+            icon: const Icon(Icons.logout_outlined, color: AppDesignColors.error),
             onPressed: () async {
               await AuthController.to.logout();
               Get.offAllNamed(Routes.LOGIN);

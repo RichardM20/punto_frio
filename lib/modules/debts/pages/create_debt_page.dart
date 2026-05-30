@@ -11,7 +11,6 @@ class CreateDebtPage extends GetView<CreateDebtController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final bottomInset =
         MediaQuery.of(context).padding.bottom + 100; // espacio sobre barra fija
 
@@ -21,16 +20,12 @@ class CreateDebtPage extends GetView<CreateDebtController> {
         backgroundColor: AppDesignColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shadowColor: Colors.black.withValues(alpha: 0.05),
+        shadowColor: AppDesignColors.onSurface.withValues(alpha: 0.05),
         scrolledUnderElevation: 2,
         iconTheme: IconThemeData(color: AppDesignColors.primary),
         title: Text(
           'Nuevo fiado',
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: AppDesignColors.primary,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: AppDesignTextStyles.boldInter18(AppDesignColors.primary),
         ),
       ),
       body: ResponsivePageWidth(

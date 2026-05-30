@@ -78,7 +78,6 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
 
@@ -108,16 +107,13 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                             children: [
                               Text(
                                 'Surtir producto',
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: AppDesignTextStyles.extraBoldInter18(),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 name,
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  fontWeight: FontWeight.w600,
+                                style: AppDesignTextStyles.semiboldInter14(
+                                  AppDesignColors.onSurfaceMuted,
                                 ),
                               ),
                             ],

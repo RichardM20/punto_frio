@@ -13,7 +13,7 @@ class BasicDataCard extends GetView<ProductConfigureController> {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: Colors.white,
+      color: AppDesignColors.surface,
       child: Column(
         spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/core.dart' show AppDesignColors;
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -23,11 +23,11 @@ class DetailPaymentSplitsList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
           'Sin datos de pago en el documento.',
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+          style: AppDesignTextStyles.regularInter13(),
         ),
       );
     }
-    final accent = amountColor ?? Colors.grey.shade900;
+    final accent = amountColor ?? AppDesignColors.onSurface;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,10 +37,8 @@ class DetailPaymentSplitsList extends StatelessWidget {
           child: Text(
             'Método(s) de pago',
             textAlign: TextAlign.start,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.grey.shade800,
+            style: AppDesignTextStyles.boldInter16(
+              AppDesignColors.onSurfaceStrong,
             ),
           ),
         ),
@@ -69,7 +67,7 @@ class PaymentSplitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = amountColor ?? Colors.grey.shade900;
+    final accent = amountColor ?? AppDesignColors.onSurface;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
@@ -79,10 +77,8 @@ class PaymentSplitCard extends StatelessWidget {
           child: Text(
             'Método s de pago',
             textAlign: TextAlign.start,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.grey.shade800,
+            style: AppDesignTextStyles.boldInter16(
+              AppDesignColors.onSurfaceStrong,
             ),
           ),
         ),
@@ -122,7 +118,7 @@ class CardPaymentSplit extends StatelessWidget {
       color: AppDesignColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade300, width: 1),
+        side: const BorderSide(color: AppDesignColors.divider, width: 1),
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, 10, hasRemove ? 4 : 12, 10),
@@ -131,7 +127,7 @@ class CardPaymentSplit extends StatelessWidget {
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppDesignColors.surface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Padding(
@@ -139,7 +135,7 @@ class CardPaymentSplit extends StatelessWidget {
                 child: Icon(
                   Icons.payments_outlined,
                   size: 22,
-                  color: Colors.grey.shade700,
+                  color: AppDesignColors.onSurfaceMuted,
                 ),
               ),
             ),
@@ -150,30 +146,21 @@ class CardPaymentSplit extends StatelessWidget {
                 children: [
                   Text(
                     split.paymentMethodLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade600,
+                    style: AppDesignTextStyles.semiboldInter12().copyWith(
                       letterSpacing: 0.2,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     split.financialAccountName,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.grey.shade900,
+                    style: AppDesignTextStyles.boldInter16(
+                      AppDesignColors.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     split.amountCop.toCOP,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: accent,
-                    ),
+                    style: AppDesignTextStyles.boldInter18(accent),
                   ),
                 ],
               ),
@@ -182,7 +169,10 @@ class CardPaymentSplit extends StatelessWidget {
               IconButton(
                 tooltip: 'Quitar',
                 onPressed: onRemove,
-                icon: Icon(Icons.close_rounded, color: Colors.grey.shade600),
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: AppDesignColors.onSurfaceVariant,
+                ),
               ),
           ],
         ),

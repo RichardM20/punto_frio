@@ -36,10 +36,12 @@ class RegisterForm extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Image.asset(AssetsUtils.logoT, width: 250, height: 250),
-          const Text(
+          Text(
             'Únete a la gestión de inventario de cerveza más fácil',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, color: Colors.grey),
+            style: AppDesignTextStyles.semiboldInter18(
+              AppDesignColors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 32),
           CustomTextField(

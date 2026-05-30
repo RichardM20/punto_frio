@@ -17,14 +17,12 @@ class CreateDebtDraftLineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final subtitle = createDebtLineSubtitle(line);
     final qtySuffix = presentationQuantitySuffix(line.presentationDisplayName);
 
     return Card(
       elevation: 2,
-      shadowColor: Colors.black.withValues(alpha: 0.06),
+      shadowColor: AppDesignColors.onSurface.withValues(alpha: 0.06),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -40,13 +38,12 @@ class CreateDebtDraftLineCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 16,
-                  backgroundColor: cs.primaryContainer,
-                  foregroundColor: cs.onPrimaryContainer,
+                  backgroundColor: AppDesignColors.primaryExtraLight,
+                  foregroundColor: AppDesignColors.primary,
                   child: Text(
                     indexLabel,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                    style: AppDesignTextStyles.boldInter13(
+                      AppDesignColors.primary,
                     ),
                   ),
                 ),
@@ -57,22 +54,22 @@ class CreateDebtDraftLineCard extends StatelessWidget {
                     children: [
                       Text(
                         line.product.name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        style: AppDesignTextStyles.semiboldInter14(
+                          AppDesignColors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppDesignColors.onSurfaceVariant,
+                        style: AppDesignTextStyles.regularInter12(
+                          AppDesignColors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: Icon(Icons.delete_outline, color: AppDesignColors.error),
+                IconButton(
+                  icon: Icon(Icons.delete_outline, color: AppDesignColors.error),
                   tooltip: 'Quitar línea',
                   onPressed: onDelete,
                 ),
@@ -84,15 +81,14 @@ class CreateDebtDraftLineCard extends StatelessWidget {
               children: [
                 Text(
                   '${line.quantity} $qtySuffix × ${line.unitPriceCop.toCOP}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppDesignColors.onSurfaceVariant,
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurfaceVariant,
                   ),
                 ),
                 Text(
                   line.lineTotalCop.toCOP,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignColors.primary,
+                  style: AppDesignTextStyles.extraBoldInter16(
+                    AppDesignColors.primary,
                   ),
                 ),
               ],

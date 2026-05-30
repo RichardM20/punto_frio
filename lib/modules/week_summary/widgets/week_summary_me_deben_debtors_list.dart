@@ -16,7 +16,6 @@ class WeekSummaryMeDebenDebtorsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       children: [
         for (final r in rows)
@@ -24,21 +23,17 @@ class WeekSummaryMeDebenDebtorsList extends StatelessWidget {
             dense: true,
             title: Text(
               r.debtorName,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppDesignTextStyles.semiboldInter14(),
             ),
             subtitle: Text(
               formatDebtPaymentRowStamp(r.createdAt),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             trailing: Text(
               r.remainingCop.toCOP,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppDesignTextStyles.boldInter14(),
             ),
           ),
       ],

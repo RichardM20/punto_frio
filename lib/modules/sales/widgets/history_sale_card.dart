@@ -18,7 +18,7 @@ class HistorySaleCard extends GetView<HistoryController> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Material(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         elevation: 1,
         shadowColor: Colors.black26,
         borderRadius: BorderRadius.circular(14),
@@ -44,18 +44,16 @@ class HistorySaleCard extends GetView<HistoryController> {
                               sale.description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                              style: AppDesignTextStyles.semiboldInter14(
+                                AppDesignColors.onSurface,
                               ),
                             )
                           : _DescriptionBody(lines: lines),
                     ),
                     Text(
                       sale.totalFinal.toCOP,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                      style: AppDesignTextStyles.boldInter14(
+                        AppDesignColors.onSurface,
                       ),
                     ),
                   ],
@@ -65,14 +63,13 @@ class HistorySaleCard extends GetView<HistoryController> {
                     Icon(
                       Icons.access_time,
                       size: 14,
-                      color: Colors.grey.shade600,
+                      color: AppDesignColors.onSurfaceVariant,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       formatShortDateWithDayNameEs(sale.date),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade800,
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceStrong,
                       ),
                     ),
                   ],
@@ -80,15 +77,16 @@ class HistorySaleCard extends GetView<HistoryController> {
                 if (sale.discountAmount > 0) ...[
                   Text(
                     'Desc: -${sale.discountAmount.toCOP}',
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.error,
+                    ),
                   ),
                 ],
                 if (sale.hasAnomalousPaymentSplits) ...[
                   Text(
                     'Varios tramos de pago',
-                    style: TextStyle(
-                      color: Colors.orange.shade800,
-                      fontSize: 12,
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onWarning,
                     ),
                   ),
                 ],
@@ -135,18 +133,14 @@ class _QuantityNameRow extends StatelessWidget {
         children: [
           TextSpan(
             text: '${saleDescriptionQuantityLabel(line)} ',
-            style: const TextStyle(
-              color: AppDesignColors.primary,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
+            style: AppDesignTextStyles.boldInter14(
+              AppDesignColors.primary,
             ),
           ),
           TextSpan(
             text: line.name,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: compact ? FontWeight.w500 : FontWeight.w500,
-              color: AppDesignColors.onSurface,
+            style: AppDesignTextStyles.semiboldInter14(
+              AppDesignColors.onSurface,
             ),
           ),
         ],

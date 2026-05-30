@@ -10,7 +10,6 @@ class OwnerProfitWithdrawalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final stamp = record.createdAt != null
         ? formatShortDateTime(record.createdAt!)
         : '—';
@@ -28,34 +27,31 @@ class OwnerProfitWithdrawalCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Retiro · ${record.calendarMonthKey}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppDesignTextStyles.boldInter14(),
                   ),
                 ),
                 Text(
                   record.amountCop.toCOP,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppDesignColors.primary,
+                  style: AppDesignTextStyles.boldInter14(
+                    AppDesignColors.primary,
                   ),
                 ),
               ],
             ),
             Text(
               '${record.financialAccountName} · $stamp',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             Text(
               'Por ${record.performedByName}',
-              style: theme.textTheme.bodySmall,
+              style: AppDesignTextStyles.regularInter12(),
             ),
             if (record.note != null)
               Text(
                 record.note!,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: AppDesignTextStyles.regularInter12().copyWith(
                   fontStyle: FontStyle.italic,
                 ),
               ),

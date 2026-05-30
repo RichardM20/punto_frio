@@ -128,7 +128,6 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final screenH = MediaQuery.sizeOf(context).height;
     final maxH = _step == _SaleLineSheetStep.temperature
         ? screenH * 0.41
@@ -171,23 +170,20 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
                               _step == _SaleLineSheetStep.temperature
                                   ? 'Temperatura'
                                   : 'Presentación',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: AppDesignColors.onSurface,
+                              style: AppDesignTextStyles.extraBoldInter18(
+                                AppDesignColors.onSurface,
                               ),
                             ),
                             LabeledRichText(
                               label: 'Selecciona para ',
                               value: name.capitalizeFirst ?? name,
-                              labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppDesignColors.onSurface.withValues(
+                              labelStyle: AppDesignTextStyles.regularInter14(
+                                AppDesignColors.onSurface.withValues(
                                   alpha: 0.55,
                                 ),
-                                fontWeight: FontWeight.w500,
                               ),
-                              valueStyle: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppDesignColors.onSurface,
-                                fontWeight: FontWeight.w800,
+                              valueStyle: AppDesignTextStyles.extraBoldInter14(
+                                AppDesignColors.onSurface,
                               ),
                             ),
                           ],
@@ -248,9 +244,8 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
             onPressed: Get.back,
             child: Text(
               'Cancelar',
-              style: TextStyle(
-                color: AppDesignColors.onSurface.withValues(alpha: 0.55),
-                fontWeight: FontWeight.w600,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurface.withValues(alpha: 0.55),
               ),
             ),
           ),
@@ -274,11 +269,10 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
               size: 20,
               color: AppDesignColors.primary,
             ),
-            label: const Text(
+            label: Text(
               'Cambiar temperatura',
-              style: TextStyle(
-                color: AppDesignColors.primary,
-                fontWeight: FontWeight.w600,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.primary,
               ),
             ),
           ),

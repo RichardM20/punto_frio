@@ -50,20 +50,16 @@ class IconTitleSwitchRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppDesignColors.onSurface,
+                  style: AppDesignTextStyles.semiboldInter16(
+                    AppDesignColors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                    height: 1.3,
-                  ),
+                  style: AppDesignTextStyles.regularInter13(
+                    AppDesignColors.onSurfaceVariant,
+                  ).copyWith(height: 1.3),
                 ),
               ],
             ),
@@ -77,9 +73,9 @@ class IconTitleSwitchRow extends StatelessWidget {
               if (states.contains(WidgetState.selected)) {
                 return AppDesignColors.primary;
               }
-              return Colors.grey.shade300;
+              return AppDesignColors.divider;
             }),
-            thumbColor: WidgetStateProperty.all(Colors.white),
+            thumbColor: WidgetStateProperty.all(AppDesignColors.onPrimary),
             trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
           ),
         ],

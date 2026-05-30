@@ -47,7 +47,7 @@ class AddPresentationDynamicPricingSection
       decoration: BoxDecoration(
         color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppDesignColors.divider),
       ),
       child: Column(
         spacing: 12,
@@ -63,12 +63,9 @@ class AddPresentationDynamicPricingSection
               ),
               Text(
                 'PRECIO DINÁMICO',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  color: Colors.grey.shade700,
-                ),
+                style: AppDesignTextStyles.semiboldInter11(
+                  AppDesignColors.onSurfaceMuted,
+                ).copyWith(letterSpacing: 0.6),
               ),
             ],
           ),

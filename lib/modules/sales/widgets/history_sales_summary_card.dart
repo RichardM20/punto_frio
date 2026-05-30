@@ -24,21 +24,16 @@ class HistorySalesSummaryCard extends GetView<HistoryController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'VENTAS DEL PERIODO',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.6,
-              ),
+              style: AppDesignTextStyles.semiboldInter12(
+                AppDesignColors.onPrimary,
+              ).copyWith(letterSpacing: 0.6),
             ),
             Text(
               busy ? '—' : controller.periodTotal.toCOP,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
+              style: AppDesignTextStyles.extraBoldManrope32(
+                AppDesignColors.onPrimary,
               ),
             ),
             SizedBox(height: 8),
@@ -46,17 +41,19 @@ class HistorySalesSummaryCard extends GetView<HistoryController> {
               mainAxisAlignment: MainAxisAlignment.start,
               spacing: 6,
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_outlined,
                   size: 14,
-                  color: Colors.white70,
+                  color: AppDesignColors.onPrimary.withValues(alpha: 0.7),
                 ),
                 Flexible(
                   child: Text(
                     busy
                         ? 'Balance consolidado: —'
                         : 'Balance consolidado: ${controller.periodBalanceLabel}',
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onPrimary,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),

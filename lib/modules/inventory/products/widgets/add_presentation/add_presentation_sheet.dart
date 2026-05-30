@@ -318,11 +318,11 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                 bottom: Radius.circular(16),
               ),
               child: ColoredBox(
-                color: Colors.white,
+                color: AppDesignColors.surface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SheetDragHandle(color: Colors.grey.shade400),
+                    SheetDragHandle(color: AppDesignColors.outlineVariant),
                     AddPresentationSheetHeader(
                       onClose: () => Get.back(),
                       title: _isEditing
@@ -332,7 +332,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                           ? 'Actualice factor, márgenes y precios de venta'
                           : 'Configure una nueva unidad para las ventas del producto',
                     ),
-                    Divider(color: Colors.grey.shade200, height: 1),
+                    Divider(color: AppDesignColors.divider, height: 1),
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -494,7 +494,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                         ],
                       ),
                     ),
-                    Divider(color: Colors.grey.shade200, height: 1),
+                    Divider(color: AppDesignColors.divider, height: 1),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                       child: Column(

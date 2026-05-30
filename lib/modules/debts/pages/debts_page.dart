@@ -28,13 +28,12 @@ class DebtsPage extends GetView<DebtsController> {
                 builder: (context) {
                   return Obx(() {
                     final total = controller.visibleOpenRemainingTotalCop;
-                    final theme = Theme.of(context);
                     return Material(
-                      color: theme.colorScheme.surfaceContainerLowest,
+                      color: AppDesignColors.surfaceContainerLow,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.grey.shade300),
+                        side: const BorderSide(color: AppDesignColors.divider),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -45,7 +44,7 @@ class DebtsPage extends GetView<DebtsController> {
                           children: [
                             Icon(
                               Icons.account_balance_wallet_outlined,
-                              color: theme.colorScheme.primary,
+                              color: AppDesignColors.primary,
                               size: 28,
                             ),
                             const SizedBox(width: 12),
@@ -55,18 +54,15 @@ class DebtsPage extends GetView<DebtsController> {
                                 children: [
                                   Text(
                                     'Saldo total pendiente',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.grey.shade700,
+                                    style: AppDesignTextStyles.regularInter13(
+                                      AppDesignColors.onSurfaceMuted,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     total.toCOP,
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      color: theme.colorScheme.primary,
+                                    style: AppDesignTextStyles.boldInter20(
+                                      AppDesignColors.primary,
                                     ),
                                   ),
                                 ],
@@ -82,7 +78,9 @@ class DebtsPage extends GetView<DebtsController> {
             const SizedBox(height: 20),
             Text(
               'Deudores con saldo',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+              style: AppDesignTextStyles.regularInter16(
+                AppDesignColors.onSurface,
+              ),
             ),
             const SizedBox(height: 12),
             Expanded(

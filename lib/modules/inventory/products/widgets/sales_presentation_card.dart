@@ -69,9 +69,9 @@ class SalesPresentationCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppDesignColors.divider),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -120,7 +120,7 @@ class SalesPresentationCard extends StatelessWidget {
                           onPressed: onDelete,
                           icon: const Icon(
                             Icons.delete_outline,
-                            color: Colors.red,
+                            color: AppDesignColors.error,
                             size: 22,
                           ),
                           padding: EdgeInsets.zero,
@@ -135,8 +135,8 @@ class SalesPresentationCard extends StatelessWidget {
                     ),
                     ReadOnlyValueBox(
                       value: nombre,
-                      backgroundColor: Colors.white,
-                      borderColor: Colors.grey.shade300,
+                      backgroundColor: AppDesignColors.surface,
+                      borderColor: AppDesignColors.outlineVariant,
                       textAlign: TextAlign.start,
                     ),
                     if (barcode != null && barcode!.trim().isNotEmpty)
@@ -157,7 +157,7 @@ class SalesPresentationCard extends StatelessWidget {
                             suffix: conversionSuffix,
                             backgroundColor:
                                 AppDesignColors.surfaceContainerLow,
-                            borderColor: Colors.grey.shade300,
+                            borderColor: AppDesignColors.outlineVariant,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -169,7 +169,7 @@ class SalesPresentationCard extends StatelessWidget {
                                 : '—',
                             backgroundColor:
                                 AppDesignColors.surfaceContainerLow,
-                            borderColor: Colors.grey.shade300,
+                            borderColor: AppDesignColors.outlineVariant,
                             textAlign: TextAlign.start,
                           ),
                         ),
@@ -189,7 +189,7 @@ class SalesPresentationCard extends StatelessWidget {
                                 value: precioUnicoCop.toCOP,
                                 backgroundColor:
                                     AppDesignColors.surfaceContainerLow,
-                                borderColor: Colors.grey.shade300,
+                                borderColor: AppDesignColors.outlineVariant,
                                 textAlign: TextAlign.start,
                               ),
                             ),

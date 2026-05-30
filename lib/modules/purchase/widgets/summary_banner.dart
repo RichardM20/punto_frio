@@ -26,17 +26,17 @@ class SummaryBanner extends GetView<PurchaseHistoryController> {
             ),
             child: Column(
               children: [
-                const Text(
+                Text(
                   'TOTAL COMPRAS (PERIODO)',
-                  style: TextStyle(color: Colors.white70),
+                  style: AppDesignTextStyles.semiboldInter12(
+                    AppDesignColors.onPrimary.withValues(alpha: 0.7),
+                  ),
                 ),
                 Obx(
                   () => Text(
                     controller.dailyTotal.toCOP,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
+                    style: AppDesignTextStyles.extraBoldManrope28(
+                      AppDesignColors.onPrimary,
                     ),
                   ),
                 ),

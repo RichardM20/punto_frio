@@ -7,11 +7,8 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return Material(
-      color: cs.surfaceContainerLowest,
+      color: AppDesignColors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
@@ -27,7 +24,7 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: cs.surfaceContainer,
+                  color: AppDesignColors.surfaceContainerLow,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -40,16 +37,16 @@ class CreateDebtEmptyLinesPlaceholder extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Aún no hay productos',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: AppDesignTextStyles.semiboldInter16(
+                  AppDesignColors.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 'Agrega los productos o servicios que el cliente llevará a crédito.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppDesignColors.onSurfaceVariant,
+                style: AppDesignTextStyles.regularInter14(
+                  AppDesignColors.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

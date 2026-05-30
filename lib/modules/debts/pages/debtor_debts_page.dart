@@ -58,7 +58,6 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
   @override
   Widget build(BuildContext context) {
     final debtsController = Get.find<DebtsController>();
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -99,17 +98,17 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                       duration: const Duration(milliseconds: 450),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.grey.shade300,
+                          color: AppDesignColors.divider,
                           width: 1,
                         ),
                         color: isSelected
                             ? AppDesignColors.primary
-                            : Colors.grey.shade200,
+                            : AppDesignColors.borderSubtle,
                         borderRadius: BorderRadius.circular(100),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: Colors.black26,
+                                  color: AppDesignColors.borderChip,
                                   blurRadius: 10,
                                   offset: Offset(0, 4),
                                 ),
@@ -118,8 +117,10 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                       ),
                       child: Text(
                         def.label,
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black,
+                        style: AppDesignTextStyles.semiboldInter14(
+                          isSelected
+                              ? AppDesignColors.onPrimary
+                              : AppDesignColors.onSurface,
                         ),
                       ),
                     ),
@@ -140,11 +141,11 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   .where((d) => d.status == DebtStatus.open)
                   .fold<int>(0, (s, d) => s + d.remainingAmountCop);
               return Material(
-                color: theme.colorScheme.surfaceContainerLowest,
+                color: AppDesignColors.surfaceContainerLow,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: const BorderSide(color: AppDesignColors.divider),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -155,7 +156,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                     children: [
                       Icon(
                         Icons.person_outline,
-                        color: theme.colorScheme.primary,
+                        color: AppDesignColors.primary,
                         size: 26,
                       ),
                       const SizedBox(width: 12),
@@ -165,18 +166,15 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                           children: [
                             Text(
                               'Saldo pendiente de este deudor',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey.shade700,
+                              style: AppDesignTextStyles.regularInter13(
+                                AppDesignColors.onSurfaceMuted,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               pending.toCOP,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.primary,
+                              style: AppDesignTextStyles.boldInter18(
+                                AppDesignColors.primary,
                               ),
                             ),
                           ],
@@ -193,7 +191,9 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
             child: Obx(
               () => Text(
                 _sectionTitle(_filterRx.value),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
+                style: AppDesignTextStyles.regularInter16(
+                  AppDesignColors.onSurface,
+                ),
               ),
             ),
           ),

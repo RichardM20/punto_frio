@@ -57,11 +57,7 @@ class OperationalExpensesPage
                         child: ListTile(
                           title: Text(
                             e.category.label,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.black,
-                            ),
+                            style: AppDesignTextStyles.semiboldInter16(),
                           ),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,19 +74,14 @@ class OperationalExpensesPage
                               ),
                               Text(
                                 formatShortDateWithDayNameEs(e.expenseDate),
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
+                                style: AppDesignTextStyles.regularInter14(),
                               ),
                             ],
                           ),
                           trailing: Text(
                             e.amountCop.toCOP,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: Colors.red,
-                              fontSize: 16,
+                            style: AppDesignTextStyles.boldInter16(
+                              AppDesignColors.error,
                             ),
                           ),
                         ),

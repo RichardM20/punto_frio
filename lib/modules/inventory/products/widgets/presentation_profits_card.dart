@@ -35,11 +35,7 @@ class PresentationProfitsCard extends GetView<ProductConfigureController> {
           Text(
             'Margen bruto = precio de venta − costo de la presentación. '
             'Solo referencia; no modifica precios ni stock.',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade600,
-              height: 1.35,
-            ),
+            style: AppDesignTextStyles.regularInter12().copyWith(height: 1.35),
           ),
           for (final p in items)
             _PresentationProfitCard(
@@ -57,13 +53,13 @@ class PresentationProfitsCard extends GetView<ProductConfigureController> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: AppDesignColors.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.grey.shade600, height: 1.35),
+        style: AppDesignTextStyles.regularInter12().copyWith(height: 1.35),
       ),
     );
   }
@@ -100,9 +96,9 @@ class _PresentationProfitCard extends StatelessWidget {
       shadowColor: Colors.black.withValues(alpha: 0.06),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(color: AppDesignColors.divider),
       ),
-      color: Colors.white,
+      color: AppDesignColors.surface,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -111,25 +107,21 @@ class _PresentationProfitCard extends StatelessWidget {
           children: [
             Text(
               presentation.name,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppDesignColors.primary,
-              ),
+              style: AppDesignTextStyles.semiboldInter15(AppDesignColors.primary),
             ),
             Text(
               'Costo presentación: ${cost > 0 ? cost.toCOPCost : '—'}',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: AppDesignTextStyles.regularInter12(),
             ),
             if (channels.isEmpty)
               Text(
                 'Sin precios de venta definidos en esta presentación.',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                style: AppDesignTextStyles.regularInter12(AppDesignColors.hint),
               )
             else ...[
               const _ProfitTableHeader(),
               for (var i = 0; i < channels.length; i++) ...[
-                if (i > 0) Divider(color: Colors.grey.shade200, height: 1),
+                if (i > 0) Divider(color: AppDesignColors.divider, height: 1),
                 _ChannelProfitRow(channel: channels[i]),
               ],
             ],
@@ -144,48 +136,34 @@ class _PresentationProfitCard extends StatelessWidget {
 class _ProfitTableHeader extends StatelessWidget {
   const _ProfitTableHeader();
 
+  static final TextStyle _columnStyle = AppDesignTextStyles
+      .semiboldInter11(AppDesignColors.primary)
+      .copyWith(letterSpacing: 0.4);
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             flex: 2,
-            child: Text(
-              'Canal',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: AppDesignColors.primary,
-              ),
-            ),
+            child: Text('Canal', style: _columnStyle),
           ),
-          const Expanded(
+          Expanded(
             flex: 2,
             child: Text(
               'Precio de venta',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: AppDesignColors.primary,
-              ),
+              style: _columnStyle,
             ),
           ),
-          const Expanded(
+          Expanded(
             flex: 2,
             child: Text(
               'Ganancia bruta',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: AppDesignColors.primary,
-              ),
+              style: _columnStyle,
             ),
           ),
           Expanded(
@@ -193,15 +171,10 @@ class _ProfitTableHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Text(
+                Text(
                   'Margen %',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: AppDesignColors.primary,
-                  ),
+                  style: _columnStyle,
                 ),
               ],
             ),
@@ -234,7 +207,7 @@ class _ChannelProfitRow extends StatelessWidget {
             flex: 2,
             child: Text(
               channel.channelLabel,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: AppDesignTextStyles.semiboldInter13(AppDesignColors.onSurface),
             ),
           ),
           Expanded(
@@ -242,7 +215,9 @@ class _ChannelProfitRow extends StatelessWidget {
             child: Text(
               channel.salePriceCop.toCOP,
               textAlign: TextAlign.end,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+              style: AppDesignTextStyles.regularInter13(
+                AppDesignColors.onSurfaceStrong,
+              ),
             ),
           ),
           Expanded(
@@ -250,11 +225,7 @@ class _ChannelProfitRow extends StatelessWidget {
             child: Text(
               channel.marginCop.toCOP,
               textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: marginColor,
-              ),
+              style: AppDesignTextStyles.boldInter13(marginColor),
             ),
           ),
           Expanded(
@@ -267,10 +238,7 @@ class _ChannelProfitRow extends StatelessWidget {
                 message: _marginRowTooltip(channel),
                 child: Text(
                   channel.marginPercentLabel,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: marginColor,
+                  style: AppDesignTextStyles.semiboldInter13(marginColor).copyWith(
                     decoration: TextDecoration.underline,
                     decorationStyle: TextDecorationStyle.dotted,
                     decorationColor: marginColor.withValues(alpha: 0.5),

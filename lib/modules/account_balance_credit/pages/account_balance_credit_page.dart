@@ -31,22 +31,24 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Card(
-              color: Colors.teal.shade50,
+              color: AppDesignColors.successSurface,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, color: Colors.teal.shade800),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppDesignColors.onSuccess,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Registra dinero que ingresa al negocio (retiros, '
                         'aportes, correcciones). Aumenta el saldo de la cuenta '
                         'y el total «Total en cuentas».',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.teal.shade900,
+                        style: AppDesignTextStyles.regularInter13(
+                          AppDesignColors.onSuccessStrong,
                         ),
                       ),
                     ),
@@ -60,7 +62,9 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
               if (list.isEmpty) {
                 return Text(
                   'No hay cuentas activas. Crea una en Inventario.',
-                  style: TextStyle(color: Colors.orange.shade800),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onWarning,
+                  ),
                 );
               }
               return CustomDropdownHideUnderline<FinancialAccountModel>(

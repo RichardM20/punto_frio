@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/products/product.dart';
 
 /// Lista reactiva de [ProductConfigureController.presentations] con [SalesPresentationCard].
@@ -19,14 +20,14 @@ class ListPresentationCard extends GetView<ProductConfigureController> {
           return Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: AppDesignColors.outlineVariant),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
               child: Text(
                 'No hay presentaciones. Toca «AÑADIR» para crear una.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade500),
+                style: AppDesignTextStyles.regularInter12(AppDesignColors.hint),
               ),
             ),
           );

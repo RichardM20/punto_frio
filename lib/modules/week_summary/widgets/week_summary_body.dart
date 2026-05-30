@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_kpi_card.dart';
 import 'package:punto_frio_donde_angel/modules/week_summary/widgets/week_summary_me_deben_section.dart';
@@ -38,7 +39,6 @@ class WeekSummaryBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final s = snapshot;
     if (s == null) {
       return Semantics(
@@ -50,7 +50,7 @@ class WeekSummaryBody extends StatelessWidget {
           child: Text(
             'Sin datos. Tira para actualizar o revisa la conexión.',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
+            style: AppDesignTextStyles.regularInter14(),
           ),
         ),
       );

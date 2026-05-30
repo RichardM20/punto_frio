@@ -10,9 +10,6 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -31,7 +28,7 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                 if (debtors.isEmpty) {
                   return DecoratedBox(
                     decoration: BoxDecoration(
-                      color: cs.surfaceContainerLowest,
+                      color: AppDesignColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppDesignColors.outlineVariant),
                     ),
@@ -42,8 +39,8 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                       ),
                       child: Text(
                         'No hay deudores. Pulsa + para crear el primero.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppDesignColors.onSurfaceVariant,
+                        style: AppDesignTextStyles.regularInter14(
+                          AppDesignColors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -90,15 +87,18 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     backgroundColor: AppDesignColors.primary,
-                    foregroundColor: cs.onSecondaryContainer,
+                    foregroundColor: AppDesignColors.onPrimary,
                     elevation: 1,
-                    shadowColor: Colors.black.withValues(alpha: 0.08),
+                    shadowColor: AppDesignColors.onSurface.withValues(alpha: 0.08),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   onPressed: showCreateDebtNewDebtorDialog,
-                  child: Icon(Icons.person_add_outlined, color: Colors.white),
+                  child: Icon(
+                    Icons.person_add_outlined,
+                    color: AppDesignColors.onPrimary,
+                  ),
                 ),
               ),
             ),
@@ -121,8 +121,8 @@ class CreateDebtDebtorBlock extends GetView<CreateDebtController> {
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
               d.phone,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
           );

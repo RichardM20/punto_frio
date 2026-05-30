@@ -27,7 +27,9 @@ class PurchaseProductList extends GetView<InventoryController> {
               return Center(
                 child: Text(
                   'No hay productos en inventario',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurfaceVariant,
+                  ),
                 ),
               );
             }
@@ -36,7 +38,9 @@ class PurchaseProductList extends GetView<InventoryController> {
               return Center(
                 child: Text(
                   'No hay productos que coincidan con la búsqueda',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurfaceVariant,
+                  ),
                 ),
               );
             }

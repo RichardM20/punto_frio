@@ -80,7 +80,6 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final maxH = MediaQuery.sizeOf(context).height * 0.55;
     final filtered = _filtered;
 
@@ -107,8 +106,8 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
                         Expanded(
                           child: Text(
                             'Elegir producto',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                            style: AppDesignTextStyles.extraBoldInter18(
+                              AppDesignColors.onSurface,
                             ),
                           ),
                         ),
@@ -134,7 +133,9 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
                         ? Center(
                             child: Text(
                               'Sin coincidencias',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: AppDesignTextStyles.regularInter14(
+                                AppDesignColors.onSurfaceVariant,
+                              ),
                             ),
                           )
                         : ListView.builder(
@@ -145,15 +146,14 @@ class _PickDebtProductSheetState extends State<_PickDebtProductSheet> {
                               return ListTile(
                                 title: Text(
                                   p.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
+                                  style: AppDesignTextStyles.semiboldInter14(
+                                    AppDesignColors.onSurface,
                                   ),
                                 ),
                                 subtitle: Text(
                                   debtProductStockLabel(p),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey.shade600,
+                                  style: AppDesignTextStyles.regularInter12(
+                                    AppDesignColors.onSurfaceVariant,
                                   ),
                                 ),
                                 shape: RoundedRectangleBorder(

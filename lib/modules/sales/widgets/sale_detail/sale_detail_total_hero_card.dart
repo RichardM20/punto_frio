@@ -10,11 +10,9 @@ class SaleDetailTotalHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -37,18 +35,15 @@ class SaleDetailTotalHeroCard extends StatelessWidget {
               children: [
                 Text(
                   'TOTAL COBRADO',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.2,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter12(
+                    AppDesignColors.onPrimary.withValues(alpha: 0.85),
+                  ).copyWith(letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   sale.totalFinal.toCOP,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                  style: AppDesignTextStyles.extraBoldManrope28(
+                    AppDesignColors.onPrimary,
                   ),
                 ),
               ],
@@ -63,9 +58,8 @@ class SaleDetailTotalHeroCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
                 'Descuento aplicado: -${sale.discountAmount.toCOP}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.red.shade700,
-                  fontWeight: FontWeight.w600,
+                style: AppDesignTextStyles.semiboldInter12(
+                  AppDesignColors.error,
                 ),
               ),
             ),
@@ -84,8 +78,11 @@ class _PaymentStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasAnomaly = sale.hasAnomalousPaymentSplits;
     final label = hasAnomaly ? 'REVISAR TRAMOS' : 'PAGO COMPLETADO';
-    final bgColor = hasAnomaly ? Colors.orange.shade100 : Colors.green.shade50;
-    final fgColor = hasAnomaly ? Colors.orange.shade800 : Colors.green.shade700;
+    final bgColor = hasAnomaly
+        ? AppDesignColors.warningSurface
+        : AppDesignColors.successSurface;
+    final fgColor =
+        hasAnomaly ? AppDesignColors.onWarning : AppDesignColors.onSuccess;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -97,12 +94,8 @@ class _PaymentStatusChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Text(
           label,
-          style: TextStyle(
-            color: fgColor,
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-            letterSpacing: 0.5,
-          ),
+          style: AppDesignTextStyles.boldInter12(fgColor)
+              .copyWith(letterSpacing: 0.5),
         ),
       ),
     );

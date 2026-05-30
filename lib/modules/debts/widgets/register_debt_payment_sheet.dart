@@ -95,7 +95,6 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
-    final theme = Theme.of(context);
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
@@ -116,9 +115,8 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   'Pendiente: ${debt.remainingAmountCop.toCOP}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppDesignColors.primary,
+                  style: AppDesignTextStyles.semiboldInter14(
+                    AppDesignColors.primary,
                   ),
                 ),
               );

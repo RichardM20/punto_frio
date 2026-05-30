@@ -33,22 +33,24 @@ class RegisterOperationalExpenseSheet
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Card(
-                color: Colors.blueGrey.shade50,
+                color: AppDesignColors.primaryExtraLight,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, color: Colors.blueGrey.shade800),
+                      Icon(
+                        Icons.info_outline,
+                        color: AppDesignColors.primary,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Los gastos operativos no compran mercancía: no '
                           'modifican inventario ni costos. El monto se descuenta '
                           'del saldo de la cuenta elegida.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.blueGrey.shade900,
+                          style: AppDesignTextStyles.regularInter13(
+                            AppDesignColors.primaryDark,
                           ),
                         ),
                       ),
@@ -70,7 +72,9 @@ class RegisterOperationalExpenseSheet
                 if (list.isEmpty) {
                   return Text(
                     'No hay cuentas activas. Crea una en Inventario.',
-                    style: TextStyle(color: Colors.orange.shade800),
+                    style: AppDesignTextStyles.regularInter14(
+                      AppDesignColors.onWarning,
+                    ),
                   );
                 }
                 return CustomDropdownHideUnderline<FinancialAccountModel>(

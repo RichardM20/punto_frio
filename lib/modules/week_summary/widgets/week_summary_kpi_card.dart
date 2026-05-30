@@ -35,20 +35,17 @@ class WeekSummaryKpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     final (Color bg, Color onBg, Color borderColor, List<BoxShadow> shadows) =
         switch (variant) {
       WeekSummaryKpiVariant.highlight => (
-          cs.primaryContainer,
-          cs.onPrimaryContainer,
+          AppDesignColors.primaryLight,
+          AppDesignColors.primaryDark,
           AppDesignColors.primary.withValues(alpha: 0.12),
           [
             BoxShadow(
               offset: const Offset(0, 4),
               blurRadius: 12,
-              color: Colors.black.withValues(alpha: 0.08),
+              color: AppDesignColors.onSurface.withValues(alpha: 0.08),
             ),
           ],
         ),
@@ -60,7 +57,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
             BoxShadow(
               offset: const Offset(0, 2),
               blurRadius: 8,
-              color: Colors.black.withValues(alpha: 0.04),
+              color: AppDesignColors.onSurface.withValues(alpha: 0.04),
             ),
           ],
         ),
@@ -72,7 +69,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
             BoxShadow(
               offset: const Offset(0, 4),
               blurRadius: 12,
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppDesignColors.onSurface.withValues(alpha: 0.05),
             ),
           ],
         ),
@@ -112,10 +109,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: labelColor,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter14(labelColor),
                   ),
                 ),
                 if (showHeaderPercent && headerPercentText != null)
@@ -123,10 +117,7 @@ class WeekSummaryKpiCard extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 8),
                     child: Text(
                       headerPercentText!,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: pctColor,
-                      ),
+                      style: AppDesignTextStyles.boldInter14(pctColor),
                     ),
                   ),
                 if (trailingIcon != null)
@@ -143,18 +134,17 @@ class WeekSummaryKpiCard extends StatelessWidget {
             ),
             Text(
               amountCop.toCOP,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: amountColor,
-              ),
+              style: AppDesignTextStyles.extraBoldManrope26(amountColor),
             ),
             if (subtitle != null)
               Text(
                 subtitle!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: variant == WeekSummaryKpiVariant.highlight
+                style: AppDesignTextStyles.regularInter12(
+                  variant == WeekSummaryKpiVariant.highlight
                       ? onBg.withValues(alpha: 0.85)
                       : AppDesignColors.onSurfaceVariant,
+                ).copyWith(
+                  height: 1.3,
                   fontStyle: subtitle!.contains('Según')
                       ? FontStyle.italic
                       : FontStyle.normal,

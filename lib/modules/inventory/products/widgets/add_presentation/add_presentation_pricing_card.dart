@@ -37,9 +37,9 @@ class AddPresentationPricingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppDesignColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,12 +49,9 @@ class AddPresentationPricingCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: Colors.grey.shade700,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter11(
+                    AppDesignColors.onSurfaceMuted,
+                  ).copyWith(letterSpacing: 0.5),
                 ),
               ),
               Container(
@@ -77,26 +74,18 @@ class AddPresentationPricingCard extends StatelessWidget {
             validator: (_) => null,
           ),
           const SizedBox(height: 10),
-          Divider(color: Colors.grey.shade200, height: 1),
+          Divider(color: AppDesignColors.divider, height: 1),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'MARGEN EST.',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade500,
-                ),
+                style: AppDesignTextStyles.semiboldInter11(AppDesignColors.hint),
               ),
               Text(
                 estimatedMarginLabel,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppDesignColors.primary,
-                ),
+                style: AppDesignTextStyles.boldInter13(AppDesignColors.primary),
               ),
             ],
           ),

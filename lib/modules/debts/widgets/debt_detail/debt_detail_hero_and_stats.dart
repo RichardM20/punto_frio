@@ -10,7 +10,6 @@ class DebtDetailHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final onHero = AppDesignColors.onPrimary;
 
     return ClipRRect(
@@ -28,7 +27,7 @@ class DebtDetailHeroCard extends StatelessWidget {
                   height: 160,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: onHero.withValues(alpha: 0.08),
                   ),
                 ),
               ),
@@ -41,26 +40,20 @@ class DebtDetailHeroCard extends StatelessWidget {
                 children: [
                   Text(
                     'PENDIENTE',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: onHero.withValues(alpha: 0.82),
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter11(
+                      onHero.withValues(alpha: 0.82),
+                    ).copyWith(letterSpacing: 1.1),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     debt.remainingAmountCop.toCOP,
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      color: onHero,
-                      fontWeight: FontWeight.w800,
-                      height: 1.05,
-                      fontSize: 36,
-                    ),
+                    style: AppDesignTextStyles.extraBoldManrope32(onHero)
+                        .copyWith(height: 1.05),
                   ),
                   const SizedBox(height: 16),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: onHero.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Padding(
@@ -80,10 +73,7 @@ class DebtDetailHeroCard extends StatelessWidget {
                           Flexible(
                             child: Text(
                               debt.debtorName,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: onHero,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppDesignTextStyles.semiboldInter14(onHero),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -117,9 +107,6 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     // En un scroll vertical el eje cruzado del [Row] es vertical y queda sin
     // tope: [CrossAxisAlignment.stretch] exige altura finita y rompe el layout.
     return Row(
@@ -140,8 +127,8 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
         Expanded(
           child: _BentoStatCard(
             icon: Icons.payments_outlined,
-            iconBackground: cs.errorContainer,
-            iconColor: cs.onErrorContainer,
+            iconBackground: AppDesignColors.errorSurface,
+            iconColor: AppDesignColors.error,
             badgeLabel: '$paymentCount ${paymentCount == 1 ? 'pago' : 'pagos'}',
             badgeColor: AppDesignColors.error,
             caption: 'Total abonos',
@@ -174,16 +161,13 @@ class _BentoStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: AppDesignColors.onSurface.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -210,26 +194,22 @@ class _BentoStatCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   badgeLabel,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: badgeColor,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter14(badgeColor),
                 ),
               ],
             ),
             const SizedBox(height: 14),
             Text(
               caption,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               amount,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignColors.onSurface,
+              style: AppDesignTextStyles.semiboldInter18(
+                AppDesignColors.onSurface,
               ),
             ),
           ],

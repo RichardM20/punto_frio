@@ -13,10 +13,9 @@ class PeriodStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.primaryColor,
+        color: AppDesignColors.primary,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Padding(
@@ -31,12 +30,9 @@ class PeriodStatTile extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.92),
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
-                height: 1.1,
-              ),
+              style: AppDesignTextStyles.boldManrope18(
+                AppDesignColors.onPrimary.withValues(alpha: 0.92),
+              ).copyWith(height: 1.1),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -44,10 +40,8 @@ class PeriodStatTile extends StatelessWidget {
                 amountCop.toCOP,
                 maxLines: 1,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
+                style: AppDesignTextStyles.extraBoldInter16(
+                  AppDesignColors.onPrimary,
                 ),
               ),
             ),

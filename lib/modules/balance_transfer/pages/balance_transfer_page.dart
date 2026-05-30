@@ -43,9 +43,8 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                       child: Text(
                         'Solo reubicas dinero entre tus cuentas. El total '
                         '«Total en cuentas» del inventario no cambia.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppDesignColors.primaryDark,
+                        style: AppDesignTextStyles.regularInter13(
+                          AppDesignColors.primaryDark,
                         ),
                       ),
                     ),
@@ -59,7 +58,9 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
               if (list.isEmpty) {
                 return Text(
                   'No hay cuentas activas. Crea al menos dos en Inventario.',
-                  style: TextStyle(color: Colors.orange.shade800),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onWarning,
+                  ),
                 );
               }
               return CustomDropdownHideUnderline<FinancialAccountModel>(
@@ -89,10 +90,8 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   'Saldo disponible: ${from.currentBalance.toCOP}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade800,
+                  style: AppDesignTextStyles.semiboldInter13(
+                    AppDesignColors.onSurfaceStrong,
                   ),
                 ),
               );
@@ -105,7 +104,9 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Agrega otra cuenta para poder transferir.',
-                    style: TextStyle(color: Colors.orange.shade800),
+                    style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onWarning,
+                  ),
                   ),
                 );
               }

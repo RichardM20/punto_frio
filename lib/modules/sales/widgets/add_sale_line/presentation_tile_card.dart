@@ -38,6 +38,7 @@ class PresentationTileCard extends StatelessWidget {
     final fill = selected
         ? AppDesignColors.primary.withValues(alpha: 0.08)
         : AppDesignColors.surface;
+    final mutedOnSurface = AppDesignColors.onSurface.withValues(alpha: 0.55);
 
     if (_square) {
       return Material(
@@ -78,10 +79,8 @@ class PresentationTileCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: AppDesignColors.onSurface,
+                        style: AppDesignTextStyles.extraBoldInter16(
+                          AppDesignColors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -90,10 +89,8 @@ class PresentationTileCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignColors.onSurface.withValues(alpha: 0.55),
+                        style: AppDesignTextStyles.semiboldInter13(
+                          mutedOnSurface,
                         ),
                       ),
                     ],
@@ -140,19 +137,15 @@ class PresentationTileCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppDesignColors.onSurface,
+                          style: AppDesignTextStyles.extraBoldInter16(
+                            AppDesignColors.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           priceLine,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignColors.onSurface.withValues(alpha: 0.55),
+                          style: AppDesignTextStyles.semiboldInter13(
+                            mutedOnSurface,
                           ),
                         ),
                       ],

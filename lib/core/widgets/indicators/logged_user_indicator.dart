@@ -44,21 +44,24 @@ class _RailBody extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.person_pin_circle_outlined, color: Colors.white70),
+          Icon(
+            Icons.person_pin_circle_outlined,
+            color: AppDesignColors.onPrimary.withValues(alpha: 0.7),
+          ),
           const SizedBox(height: 4),
           Text(
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
+            style: AppDesignTextStyles.regularInter11(
+              AppDesignColors.onPrimary,
             ),
           ),
-          const AppVersionLabel(
-            style: TextStyle(fontSize: 11, color: Colors.white),
+          AppVersionLabel(
+            style: AppDesignTextStyles.regularInter11(
+              AppDesignColors.onPrimary,
+            ),
           ),
         ],
       ),
@@ -79,22 +82,26 @@ class _MobileBarBody extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
         child: Row(
           children: [
-            const Icon(Icons.person_outline, color: Colors.white70, size: 20),
+            Icon(
+              Icons.person_outline,
+              color: AppDesignColors.onPrimary.withValues(alpha: 0.7),
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                style: AppDesignTextStyles.regularInter14(
+                  AppDesignColors.onPrimary,
                 ),
               ),
             ),
-            const AppVersionLabel(
-              style: TextStyle(fontSize: 10, color: Colors.white),
+            AppVersionLabel(
+              style: AppDesignTextStyles.regularInter10(
+                AppDesignColors.onPrimary,
+              ),
             ),
           ],
         ),

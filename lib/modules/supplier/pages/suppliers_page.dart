@@ -28,23 +28,20 @@ class SuppliersPage extends GetView<SuppliersController> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppDesignColors.surface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Proveedores registrados',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: AppDesignTextStyles.semiboldInter14(),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${controller.suppliers.length}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppDesignTextStyles.extraBoldInter26(),
                     ),
                   ],
                 ),

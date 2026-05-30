@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// Título de sección dentro del cuerpo scrolleable (p. ej. «Pago», «Productos»).
 class HistoryDetailSectionTitle extends StatelessWidget {
@@ -12,11 +14,9 @@ class HistoryDetailSectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4, bottom: 10),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: Colors.grey.shade800,
-          letterSpacing: 0.15,
-        ),
+        style: AppDesignTextStyles.boldInter14(
+          AppDesignColors.onSurfaceStrong,
+        ).copyWith(letterSpacing: 0.15),
       ),
     );
   }
@@ -52,7 +52,7 @@ class DocumentLineDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = amountColor ?? theme.colorScheme.primary;
+    final accent = amountColor ?? AppDesignColors.primary;
     final segments = _segmentsFromMetaLine(metaLine);
 
     return Card(
@@ -60,7 +60,7 @@ class DocumentLineDetailCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: const BorderSide(color: AppDesignColors.divider),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -114,24 +114,21 @@ class _DetailMetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.45),
+          color: AppDesignColors.divider.withValues(alpha: 0.45),
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            height: 1.25,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppDesignTextStyles.regularInter11(
+            AppDesignColors.onSurfaceVariant,
+          ).copyWith(height: 1.25),
         ),
       ),
     );

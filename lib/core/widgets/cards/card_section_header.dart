@@ -32,10 +32,8 @@ class CardSectionHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppDesignColors.primary,
+                style: AppDesignTextStyles.semiboldInter16(
+                  AppDesignColors.primary,
                 ),
               ),
             ),
@@ -44,7 +42,7 @@ class CardSectionHeader extends StatelessWidget {
         ),
         if (showDivider) ...[
           const SizedBox(height: 14),
-          Divider(color: Colors.grey.shade200, height: 1),
+          Divider(color: AppDesignColors.divider, height: 1),
         ],
       ],
     );

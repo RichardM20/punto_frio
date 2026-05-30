@@ -10,24 +10,22 @@ class SaleDetailPaymentSplitsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'MÉTODO(S) DE PAGO',
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: Colors.grey.shade700,
-            letterSpacing: 0.8,
-          ),
+          style: AppDesignTextStyles.boldInter12(
+            AppDesignColors.onSurfaceMuted,
+          ).copyWith(letterSpacing: 0.8),
         ),
         const SizedBox(height: 12),
         if (splits.isEmpty)
           Text(
             'Sin datos de pago en el documento.',
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            style: AppDesignTextStyles.regularInter13(
+              AppDesignColors.onSurfaceVariant,
+            ),
           )
         else
           ...splits.map((s) => _PaymentSplitRow(split: s)),
@@ -43,15 +41,13 @@ class _PaymentSplitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppDesignColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppDesignColors.borderSubtle),
           boxShadow: [
             BoxShadow(
               offset: const Offset(0, 1),
@@ -85,16 +81,15 @@ class _PaymentSplitRow extends StatelessWidget {
                   children: [
                     Text(
                       split.paymentMethodLabel,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade600,
+                      style: AppDesignTextStyles.semiboldInter12(
+                        AppDesignColors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       split.financialAccountName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: AppDesignTextStyles.boldInter14(
+                        AppDesignColors.onSurface,
                       ),
                     ),
                   ],
@@ -102,9 +97,8 @@ class _PaymentSplitRow extends StatelessWidget {
               ),
               Text(
                 split.amountCop.toCOP,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppDesignColors.primary,
+                style: AppDesignTextStyles.extraBoldInter14(
+                  AppDesignColors.primary,
                 ),
               ),
             ],

@@ -108,9 +108,6 @@ class _PaymentsGroupedPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     if (payments.isEmpty) {
       return const DebtDetailSectionEmpty(
         message: 'Aún no hay abonos registrados.',
@@ -120,12 +117,12 @@ class _PaymentsGroupedPanel extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppDesignColors.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppDesignColors.onSurface.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),

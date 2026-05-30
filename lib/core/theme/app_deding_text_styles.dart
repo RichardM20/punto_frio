@@ -26,93 +26,229 @@ abstract final class AppDesignTextStyles {
     );
   }
 
-  // —— Inter ——
+  static TextStyle _bodyStyle(
+    FontWeight fontWeight,
+    double size, [
+    Color? color,
+  ]) {
+    return _defaultStyle(
+      fontWeight,
+      size,
+      color ?? AppDesignColors.onSurfaceVariant,
+      fontFamilyInter,
+    );
+  }
 
-  /// Family: Inter
-  /// Weight: Semibold (FontWeight.w600)
-  /// Size: 12
-  /// Color: primary (override opcional)
+  static TextStyle _displayStyle(
+    FontWeight fontWeight,
+    double size, [
+    Color? color,
+  ]) {
+    return _defaultStyle(
+      fontWeight,
+      size,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyManrope,
+    );
+  }
+
+  // —— Inter — Regular (w400) ——
+
+  static TextStyle regularInter9([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 9, color);
+
+  static TextStyle regularInter10([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 10, color);
+
+  static TextStyle regularInter11([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 11, color);
+
+  static TextStyle regularInter12([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 12, color);
+
+  static TextStyle regularInter13([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 13, color);
+
+  static TextStyle regularInter14([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 14, color);
+
+  static TextStyle regularInter15([Color? color]) => regularInter14(color);
+
+  static TextStyle regularInter16([Color? color]) =>
+      _bodyStyle(FontWeight.w400, 16, color);
+
+  // —— Inter — Semibold (w600) ——
+
+  static TextStyle semiboldInter11([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      11,
+      color ?? AppDesignColors.onSurfaceVariant,
+      fontFamilyInter,
+    );
+  }
+
   static TextStyle semiboldInter12([Color? color]) {
     return _defaultStyle(FontWeight.w600, 12, color, fontFamilyInter);
   }
 
-  /// Family: Inter
-  /// Weight: Bold (FontWeight.w700)
-  /// Size: 14 · height: 1.2
-  /// Color: onSurface (override opcional)
-  static TextStyle boldInter14([Color? color]) {
-    return _defaultStyle(
-      FontWeight.w700,
-      14,
-      color ?? AppDesignColors.onSurface,
-    ).copyWith(height: 1.2);
-  }
-
-  /// Family: Inter
-  /// Weight: Bold (FontWeight.w700)
-  /// Size: 16 · height: 1.2
-  /// Color: onSurface (override opcional)
-  static TextStyle boldInter16([Color? color]) {
-    return _defaultStyle(
-      FontWeight.w700,
-      16,
-      color ?? AppDesignColors.onSurface,
-    ).copyWith(height: 1.2);
-  }
-
-  /// Family: Inter
-  /// Weight: Regular (FontWeight.w400)
-  /// Size: 12
-  /// Color: onSurfaceVariant (override opcional)
-  static TextStyle regularInter12([Color? color]) {
-    return _defaultStyle(
-      FontWeight.w400,
-      12,
-      color ?? AppDesignColors.onSurfaceVariant,
-    );
-  }
-
-  /// Family: Inter
-  /// Weight: ExtraBold (FontWeight.w800)
-  /// Size: 14
-  /// Color: primary (override opcional)
-  static TextStyle extraBoldInter14([Color? color]) {
-    return _defaultStyle(FontWeight.w800, 14, color);
-  }
-
-  /// Family: Inter
-  /// Weight: Semibold (FontWeight.w600)
-  /// Size: 20
-  /// Color: onSurface (override opcional)
-  static TextStyle semiboldInter20([Color? color]) {
+  static TextStyle semiboldInter13([Color? color]) {
     return _defaultStyle(
       FontWeight.w600,
-      20,
-      color ?? AppDesignColors.onSurface,
+      13,
+      color ?? AppDesignColors.onSurfaceVariant,
+      fontFamilyInter,
     );
   }
 
-  /// Family: Inter
-  /// Weight: Semibold (FontWeight.w600)
-  /// Size: 16
-  /// Color: onSurfaceVariant (override opcional)
+  static TextStyle semiboldInter14([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      14,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle semiboldInter15([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      15,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
   static TextStyle semiboldInter16([Color? color]) {
     return _defaultStyle(
       FontWeight.w600,
       16,
       color ?? AppDesignColors.onSurfaceVariant,
+      fontFamilyInter,
     );
   }
 
-  /// Family: Inter
-  /// Weight: Regular (FontWeight.w400)
-  /// Size: 14
-  /// Color: onSurfaceVariant (override opcional)
-  static TextStyle regularInter15([Color? color]) {
+  static TextStyle semiboldInter18([Color? color]) {
     return _defaultStyle(
-      FontWeight.w400,
-      14,
-      color ?? AppDesignColors.onSurfaceVariant,
+      FontWeight.w600,
+      18,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
     );
   }
+
+  static TextStyle semiboldInter20([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w600,
+      20,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  // —— Inter — Bold (w700) ——
+
+  static TextStyle boldInter12([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      12,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle boldInter13([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      13,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle boldInter14([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      14,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    ).copyWith(height: 1.2);
+  }
+
+  static TextStyle boldInter16([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      16,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    ).copyWith(height: 1.2);
+  }
+
+  static TextStyle boldInter18([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      18,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle boldInter20([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w700,
+      20,
+      color ?? AppDesignColors.onPrimary,
+      fontFamilyInter,
+    );
+  }
+
+  // —— Inter — ExtraBold (w800) ——
+
+  static TextStyle extraBoldInter14([Color? color]) {
+    return _defaultStyle(FontWeight.w800, 14, color, fontFamilyInter);
+  }
+
+  static TextStyle extraBoldInter16([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w800,
+      16,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle extraBoldInter18([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w800,
+      18,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  static TextStyle extraBoldInter26([Color? color]) {
+    return _defaultStyle(
+      FontWeight.w800,
+      26,
+      color ?? AppDesignColors.onSurface,
+      fontFamilyInter,
+    );
+  }
+
+  // —— Manrope — Display / KPI ——
+
+  static TextStyle boldManrope18([Color? color]) =>
+      _displayStyle(FontWeight.w700, 18, color);
+
+  static TextStyle extraBoldManrope26([Color? color]) =>
+      _displayStyle(FontWeight.w800, 26, color);
+
+  static TextStyle extraBoldManrope28([Color? color]) =>
+      _displayStyle(FontWeight.w800, 28, color);
+
+  static TextStyle extraBoldManrope32([Color? color]) =>
+      _displayStyle(FontWeight.w800, 32, color);
+
+  /// Título de AppBar sobre fondo [AppDesignColors.primary].
+  static TextStyle appBarTitle([Color? color]) => boldInter20(color);
 }

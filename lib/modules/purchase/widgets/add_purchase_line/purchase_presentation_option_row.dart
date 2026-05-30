@@ -43,18 +43,15 @@ class PurchasePresentationOptionRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                        color: AppDesignColors.onSurface,
+                      style: AppDesignTextStyles.semiboldInter15(
+                        AppDesignColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       factorHint,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceVariant,
                       ),
                     ),
                   ],

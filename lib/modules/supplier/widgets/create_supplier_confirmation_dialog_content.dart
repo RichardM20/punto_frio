@@ -18,8 +18,6 @@ class CreateSupplierConfirmationDialogContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,41 +25,38 @@ class CreateSupplierConfirmationDialogContent extends StatelessWidget {
         children: [
           Text(
             name.isEmpty ? 'Sin nombre' : name,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppDesignColors.primary,
-            ),
+            style: AppDesignTextStyles.boldInter14(AppDesignColors.primary),
           ),
           if (phone.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Teléfono: $phone', style: theme.textTheme.bodyMedium),
+            Text(
+              'Teléfono: $phone',
+              style: AppDesignTextStyles.regularInter14(),
+            ),
           ],
           const Divider(height: 24),
           Text(
             'Saldo inicial a deber',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppDesignTextStyles.boldInter14(),
           ),
           const SizedBox(height: 6),
           Text(
             initialBalanceCop <= 0
                 ? 'Sin saldo inicial (solo ficha de proveedor).'
                 : initialBalanceCop.toCOP,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppDesignTextStyles.semiboldInter16(),
           ),
           if (initialBalanceCop > 0) ...[
             const SizedBox(height: 12),
             Text(
               'Nota del saldo inicial',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppDesignTextStyles.boldInter14(),
             ),
             const SizedBox(height: 6),
-            Text(initialNote, style: theme.textTheme.bodyMedium),
+            Text(
+              initialNote,
+              style: AppDesignTextStyles.regularInter14(),
+            ),
           ],
         ],
       ),

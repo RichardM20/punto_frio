@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_autocomplete_options.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
@@ -197,10 +198,7 @@ class _ProductAutocompleteFieldState extends State<ProductAutocompleteField> {
                               p.name.isNotEmpty
                                   ? p.name.characters.first.toUpperCase()
                                   : '?',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
+                              style: AppDesignTextStyles.boldInter14(),
                             ),
                           ),
                           title: Text(

@@ -15,7 +15,6 @@ class SupplierDetailHeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     const onHero = AppDesignColors.onPrimary;
 
     return Column(
@@ -37,7 +36,7 @@ class SupplierDetailHeroSection extends StatelessWidget {
                       height: 160,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: AppDesignColors.onPrimary.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
@@ -50,12 +49,8 @@ class SupplierDetailHeroSection extends StatelessWidget {
                     children: [
                       Text(
                         supplier.name,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: onHero,
-                          fontWeight: FontWeight.w800,
-                          height: 1.05,
-                          fontSize: 28,
-                        ),
+                        style: AppDesignTextStyles.extraBoldManrope28(onHero)
+                            .copyWith(height: 1.05),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -98,12 +93,10 @@ class ChipDetailContact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Container(
       constraints: BoxConstraints(maxWidth: 190),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
+        color: AppDesignColors.onPrimary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
@@ -116,10 +109,7 @@ class ChipDetailContact extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: onHero,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppDesignTextStyles.semiboldInter14(onHero),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

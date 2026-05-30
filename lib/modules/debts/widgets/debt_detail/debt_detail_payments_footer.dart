@@ -16,13 +16,13 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.45)),
+        side: BorderSide(
+          color: AppDesignColors.divider.withValues(alpha: 0.45),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -31,9 +31,8 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
           children: [
             Text(
               'Resumen de abonos',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignColors.onSurfaceVariant,
+              style: AppDesignTextStyles.semiboldInter14(
+                AppDesignColors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
@@ -42,13 +41,14 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
               children: [
                 Text(
                   '$paymentCount ${paymentCount == 1 ? 'abono' : 'abonos'}',
-                  style: theme.textTheme.bodyMedium,
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurface,
+                  ),
                 ),
                 Text(
                   totalAbonadoCop.toCOP,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Colors.green.shade800,
+                  style: AppDesignTextStyles.extraBoldInter16(
+                    AppDesignColors.onSuccessStrong,
                   ),
                 ),
               ],
@@ -59,15 +59,16 @@ class DebtDetailPaymentsFooter extends StatelessWidget {
               children: [
                 Text(
                   'Saldo pendiente',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: AppDesignTextStyles.semiboldInter14(
+                    AppDesignColors.onSurface,
                   ),
                 ),
                 Text(
                   pendienteCop.toCOP,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: pendienteCop > 0 ? AppDesignColors.error : AppDesignColors.primary,
+                  style: AppDesignTextStyles.extraBoldInter16(
+                    pendienteCop > 0
+                        ? AppDesignColors.error
+                        : AppDesignColors.primary,
                   ),
                 ),
               ],

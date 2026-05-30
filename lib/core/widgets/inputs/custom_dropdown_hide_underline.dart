@@ -44,10 +44,10 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
       focusColor: AppDesignColors.primaryExtraLight,
       splashColor: AppDesignColors.primaryLight.withValues(alpha: 0.35),
       textTheme: Theme.of(context).textTheme.copyWith(
-        titleMedium: AppDesignTextStyles.regularInter15(
+        titleMedium: AppDesignTextStyles.regularInter14(
           AppDesignColors.onSurface,
         ),
-        bodyMedium: AppDesignTextStyles.regularInter15(
+        bodyMedium: AppDesignTextStyles.regularInter14(
           AppDesignColors.onSurface,
         ),
       ),
@@ -115,7 +115,7 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
                   borderRadius: BorderRadius.circular(borderRadius),
                   dropdownColor: AppDesignColors.surface,
                   icon: Icon(Icons.expand_more, color: AppDesignColors.outline),
-                  style: AppDesignTextStyles.regularInter15(
+                  style: AppDesignTextStyles.regularInter14(
                     AppDesignColors.onSurface,
                   ),
                   value: initialValue,

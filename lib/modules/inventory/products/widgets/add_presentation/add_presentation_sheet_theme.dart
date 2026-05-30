@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Estilo de etiqueta de campo en el bottom sheet «Agregar Presentación».
 /// Etiqueta de sección en mayúsculas dentro del bottom sheet de presentación.
@@ -13,12 +14,7 @@ class AddPresentationSheetLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.6,
-          color: Colors.grey.shade600,
-        ),
+        style: AppDesignTextStyles.semiboldInter11().copyWith(letterSpacing: 0.6),
       ),
     );
   }

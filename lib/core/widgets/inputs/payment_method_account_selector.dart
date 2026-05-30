@@ -83,7 +83,9 @@ class PaymentMethodAccountSelector extends StatelessWidget {
               child: Text(
                 'No hay cuentas de ${paymentMethod.value.displayName}. '
                 'Crea una en Inventario (panel Cuentas).',
-                style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
+                style: AppDesignTextStyles.regularInter13(
+                  AppDesignColors.onWarning,
+                ),
               ),
             );
           }

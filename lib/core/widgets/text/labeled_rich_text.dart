@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// Texto enriquecido reusable para pares "Etiqueta: valor".
 ///
@@ -26,13 +28,10 @@ class LabeledRichText extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle =
         this.labelStyle ??
-        const TextStyle(
-          fontSize: 14,
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-        );
+        AppDesignTextStyles.semiboldInter14(AppDesignColors.onSurface);
     final valueStyle =
-        this.valueStyle ?? const TextStyle(fontSize: 14, color: Colors.black);
+        this.valueStyle ??
+        AppDesignTextStyles.regularInter14(AppDesignColors.onSurface);
     return RichText(
       maxLines: maxLines,
       overflow: overflow,

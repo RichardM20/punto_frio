@@ -31,17 +31,13 @@ class TransferCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '$fromLabel -> $toLabel',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
+                    style: AppDesignTextStyles.boldInter14(),
                   ),
                 ),
                 Text(
                   transfer.amountCop.toCOP,
-                  style: TextStyle(
-                    color: Colors.green.shade700,
-                    fontWeight: FontWeight.w700,
+                  style: AppDesignTextStyles.boldInter14(
+                    AppDesignColors.onSuccess,
                   ),
                 ),
               ],
@@ -49,18 +45,22 @@ class TransferCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Registrado por: ${transfer.performedByName}',
-              style: const TextStyle(fontSize: 13),
+              style: AppDesignTextStyles.regularInter13(),
             ),
             const SizedBox(height: 4),
             Text(
               createdLabel,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceMuted,
+              ),
             ),
             if (transfer.note != null) ...[
               const SizedBox(height: 8),
               Text(
                 'Nota: ${transfer.note}',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceStrong,
+                ),
               ),
             ],
           ],

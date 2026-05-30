@@ -16,8 +16,6 @@ class SupplierDetailSectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
       child: Row(
@@ -27,9 +25,8 @@ class SupplierDetailSectionHeading extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppDesignColors.onSurface,
+              style: AppDesignTextStyles.semiboldInter16(
+                AppDesignColors.onSurface,
               ),
             ),
           ),

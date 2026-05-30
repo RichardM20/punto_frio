@@ -29,7 +29,6 @@ class WeekSummaryOwnerProfitDispositionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final sectionEnabled = monthFilterActive;
     final buttonsEnabled = canRecord && !dispositionSubmitting;
 
@@ -75,8 +74,8 @@ class WeekSummaryOwnerProfitDispositionCard extends StatelessWidget {
                   Text(
                     statusMessage(),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppDesignColors.onSurfaceVariant,
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceVariant,
                     ),
                   ),
                   if (dispositionLoading)

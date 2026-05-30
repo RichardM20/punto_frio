@@ -13,24 +13,16 @@ class CreateDebtSectionTitle extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// Estilo “etiqueta de sección” en mayúsculas (alineado a diseño tipo POS).
+  /// Estilo «etiqueta de sección» en mayúsculas (alineado a diseño tipo POS).
   final bool uppercaseTitle;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final titleText = uppercaseTitle ? title.toUpperCase() : title;
     final titleStyle = uppercaseTitle
-        ? theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            fontSize: 12,
-            height: 16 / 12,
-            color: AppDesignColors.onSurface,
-          )
-        : theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          );
+        ? AppDesignTextStyles.semiboldInter12(AppDesignColors.onSurface)
+            .copyWith(letterSpacing: 0.8, height: 16 / 12)
+        : AppDesignTextStyles.semiboldInter16(AppDesignColors.onSurface);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,12 +31,9 @@ class CreateDebtSectionTitle extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppDesignColors.onSurfaceVariant,
-            fontSize: 14,
-            height: 20 / 14,
-            fontWeight: FontWeight.w400,
-          ),
+          style: AppDesignTextStyles.regularInter14(
+            AppDesignColors.onSurfaceVariant,
+          ).copyWith(height: 20 / 14),
         ),
       ],
     );

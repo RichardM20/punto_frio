@@ -46,7 +46,10 @@ class _OwnerProfitDispositionHistoryPageState
                 selectedIndex: _tabIndex,
                 onChanged: (i) => setState(() => _tabIndex = i),
               ),
-              Container(height: 1, color: Colors.white.withValues(alpha: 0.28)),
+              Container(
+                height: 1,
+                color: AppDesignColors.onPrimary.withValues(alpha: 0.28),
+              ),
             ],
           ),
         ),
@@ -103,7 +106,7 @@ class _OwnerDispositionManualTabBar extends StatelessWidget {
             child: Container(
               width: 1,
               height: 26,
-              color: Colors.white.withValues(alpha: 0.28),
+              color: AppDesignColors.onPrimary.withValues(alpha: 0.28),
             ),
           ),
           Expanded(
@@ -135,7 +138,6 @@ class _ManualTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -145,13 +147,15 @@ class _ManualTabButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          splashColor: Colors.white24,
-          highlightColor: Colors.white10,
+          splashColor: AppDesignColors.onPrimary.withValues(alpha: 0.24),
+          highlightColor: AppDesignColors.onPrimary.withValues(alpha: 0.10),
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: selected ? Colors.white : Colors.transparent,
+                  color: selected
+                      ? AppDesignColors.onPrimary
+                      : Colors.transparent,
                   width: 3,
                 ),
               ),
@@ -164,13 +168,11 @@ class _ManualTabButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    letterSpacing: 0.2,
-                    color: selected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.75),
-                  ),
+                  style: AppDesignTextStyles.semiboldInter14(
+                    selected
+                        ? AppDesignColors.onPrimary
+                        : AppDesignColors.onPrimary.withValues(alpha: 0.75),
+                  ).copyWith(letterSpacing: 0.2),
                 ),
               ),
             ),
@@ -194,7 +196,6 @@ class _EmptyHistoryPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -210,18 +211,15 @@ class _EmptyHistoryPlaceholder extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter16(),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppDesignColors.onSurfaceVariant,
-                    height: 1.45,
-                  ),
+                  style: AppDesignTextStyles.regularInter14(
+                    AppDesignColors.onSurfaceVariant,
+                  ).copyWith(height: 1.45),
                 ),
               ],
             ),

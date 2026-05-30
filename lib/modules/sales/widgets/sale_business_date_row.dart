@@ -57,9 +57,9 @@ class SaleBusinessDateRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       formatDateLabel(date),
-                      style: AppDesignTextStyles.boldInter14(
+                      style: AppDesignTextStyles.boldInter16(
                         AppDesignColors.onSurface,
-                      ).copyWith(fontSize: 16, height: 1.25),
+                      ).copyWith(height: 1.25),
                     ),
                   ],
                 ),

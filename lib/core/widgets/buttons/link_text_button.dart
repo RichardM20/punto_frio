@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// Acción de texto plano (enlace), p. ej. «Ver más» o «Ver todo».
 ///
@@ -15,7 +17,7 @@ class LinkTextButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Por defecto [ColorScheme.primary] del tema.
+  /// Por defecto [AppDesignColors.primary].
   final Color? color;
 
   /// Padding compacto para alinear con chips en filtros.
@@ -23,19 +25,14 @@ class LinkTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = color ?? theme.colorScheme.primary;
+    final accent = color ?? AppDesignColors.primary;
 
     final textStyle = dense
-        ? TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: accent,
+        ? AppDesignTextStyles.semiboldInter13(accent).copyWith(
             decoration: TextDecoration.underline,
             decorationColor: accent,
           )
-        : theme.textTheme.labelLarge?.copyWith(
-            color: accent,
+        : AppDesignTextStyles.semiboldInter14(accent).copyWith(
             fontWeight: FontWeight.w700,
           );
 

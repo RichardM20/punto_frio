@@ -21,11 +21,11 @@ class SupplierListItemCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Card(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xffF1F5F9)),
+          side: const BorderSide(color: AppDesignColors.borderSubtle),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -37,7 +37,7 @@ class SupplierListItemCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: Colors.grey.shade200,
+                    backgroundColor: AppDesignColors.surfaceContainerLow,
                     child: Text(_initials(supplier.name)),
                   ),
                   const SizedBox(width: 16),
@@ -50,10 +50,7 @@ class SupplierListItemCard extends StatelessWidget {
                           supplier.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 16,
-                          ),
+                          style: AppDesignTextStyles.regularInter16(),
                         ),
                       ),
                       if (contact.isNotEmpty)
@@ -61,9 +58,8 @@ class SupplierListItemCard extends StatelessWidget {
                           contact,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade700,
+                          style: AppDesignTextStyles.regularInter13(
+                            AppDesignColors.onSurfaceMuted,
                           ),
                         ),
                     ],
@@ -76,10 +72,8 @@ class SupplierListItemCard extends StatelessWidget {
                 children: [
                   Text(
                     formatShortDateWithDayNameEs(supplier.createdAt),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceMuted,
                     ),
                   ),
                 ],

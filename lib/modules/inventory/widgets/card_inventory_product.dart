@@ -74,16 +74,13 @@ class CardInventoryProduct extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 child: Text(
                   'REABASTECER',
-                  style: TextStyle(
-                    color: AppDesignColors.onError,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.2,
-                  ),
+                  style: AppDesignTextStyles.regularInter9(
+                    AppDesignColors.onError,
+                  ).copyWith(letterSpacing: 0.2),
                 ),
               ),
             ),

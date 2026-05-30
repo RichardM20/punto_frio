@@ -33,7 +33,6 @@ class DetailSumaryCart extends GetView<PurchaseController> {
   @override
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
-    final theme = Theme.of(context);
     final accent = AppDesignColors.primary;
 
     return RoundedDraggableSheetShell(
@@ -58,13 +57,11 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Card(
                           elevation: 0,
-                          color: Colors.grey.shade100,
+                          color: AppDesignColors.surfaceContainerLow,
                           child: ListTile(
                             title: Text(
                               controller.purchaseItems[index].product.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: AppDesignTextStyles.boldInter14(),
                             ),
                             subtitle: Text(
                               purchaseCartLineIngressLabel(
@@ -74,7 +71,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                             trailing: IconButton(
                               icon: const Icon(
                                 Icons.delete_outline,
-                                color: Colors.red,
+                                color: AppDesignColors.error,
                               ),
                               onPressed: () {
                                 controller.removeItem(index);
@@ -99,7 +96,9 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 if (controller.purchasePaymentSplits.isEmpty) {
                   return Text(
                     'Agrega uno o dos métodos de pago con el botón de abajo.',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                    style: AppDesignTextStyles.regularInter13(
+                      AppDesignColors.onSurfaceVariant,
+                    ),
                   );
                 }
                 return PaymentSplitCard(
@@ -156,7 +155,9 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Text(
                   'La suma debe ser ${controller.totalPurchaseCost.toCOP}.',
-                  style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
+                  style: AppDesignTextStyles.regularInter13(
+                    AppDesignColors.onWarning,
+                  ),
                 ),
               );
             }),
@@ -193,16 +194,11 @@ class DetailSumaryCart extends GetView<PurchaseController> {
               children: [
                 Text(
                   'TOTAL COMPRA:',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter14(),
                 ),
                 Text(
                   controller.totalPurchaseCost.toCOP,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: accent,
-                  ),
+                  style: AppDesignTextStyles.extraBoldInter18(accent),
                 ),
               ],
             ),
@@ -215,7 +211,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
               label: 'CARGAR AL INVENTARIO',
               icon: Icons.inventory_2_outlined,
               onPressed: busy || !ok ? null : controller.confirmPurchase,
-              color: Colors.green.shade700,
+              color: AppDesignColors.onSuccess,
               isLoading: busy,
             );
           }),

@@ -10,7 +10,6 @@ class DebtLineListTileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final meta =
         '${debtLineModelSubtitle(line)} · Cant. ${line.quantity} · ${line.unitPriceCop.toCOP}';
 
@@ -18,7 +17,7 @@ class DebtLineListTileCard extends StatelessWidget {
       productName: line.productNameSnapshot,
       metaLine: meta,
       amountCopFormatted: line.lineTotalCop.toCOP,
-      amountColor: theme.colorScheme.primary,
+      amountColor: AppDesignColors.primary,
     );
   }
 }

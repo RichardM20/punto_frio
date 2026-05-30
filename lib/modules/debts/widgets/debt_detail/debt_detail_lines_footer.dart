@@ -14,22 +14,18 @@ class DebtDetailLinesFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           '$lineCount ${lineCount == 1 ? 'línea' : 'líneas'}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          style: AppDesignTextStyles.regularInter12(
+            AppDesignColors.onSurfaceVariant,
           ),
         ),
         Text(
           'Total líneas: ${totalCop.toCOP}',
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.primary,
-          ),
+          style: AppDesignTextStyles.semiboldInter14(AppDesignColors.primary),
         ),
       ],
     );

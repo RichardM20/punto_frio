@@ -71,17 +71,17 @@ class _BuildCartItemState extends State<BuildCartItem> {
               children: [
                 Text(
                   item.product.name,
-                  style: AppDesignTextStyles.boldInter14(
+                  style: AppDesignTextStyles.boldInter16(
                     AppDesignColors.onSurface,
-                  ).copyWith(fontSize: 16, height: 1.25),
+                  ).copyWith(height: 1.25),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   cartLineSubtitle(item),
-                  style: AppDesignTextStyles.regularInter12(
+                  style: AppDesignTextStyles.regularInter13(
                     AppDesignColors.onSurfaceVariant,
-                  ).copyWith(fontSize: 13, fontWeight: FontWeight.w500),
+                  ),
                 ),
                 if (unitHint.isNotEmpty)
                   Text(
@@ -113,9 +113,9 @@ class _BuildCartItemState extends State<BuildCartItem> {
               ),
               Text(
                 item.subtotal.toCOP,
-                style: AppDesignTextStyles.boldInter14(
+                style: AppDesignTextStyles.boldInter16(
                   AppDesignColors.onSurface,
-                ).copyWith(fontSize: 16),
+                ),
               ),
             ],
           ),
@@ -203,7 +203,11 @@ class _SolidCircleIconButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, color: Colors.white, size: size * 0.5),
+          child: Icon(
+            icon,
+            color: AppDesignColors.onPrimary,
+            size: size * 0.5,
+          ),
         ),
       ),
     );

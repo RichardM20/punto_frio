@@ -50,10 +50,8 @@ class InventoryQuickActionTile extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey.shade800,
+              style: AppDesignTextStyles.regularInter16(
+                AppDesignColors.onSurfaceStrong,
               ),
             ),
           ],

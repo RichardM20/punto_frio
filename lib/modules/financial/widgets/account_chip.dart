@@ -51,10 +51,7 @@ class AccountChip extends StatelessWidget {
                           account.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
+                          style: AppDesignTextStyles.boldInter14(),
                         ),
                       ),
                     ],
@@ -64,22 +61,17 @@ class AccountChip extends StatelessWidget {
                     account.currentBalance.toCOP,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.1,
-                      color: Colors.green.shade800,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppDesignTextStyles.boldInter14(
+                      AppDesignColors.onSuccess,
+                    ).copyWith(height: 1.1),
                   ),
                   Text(
                     account.accountType.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 1.1,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: AppDesignTextStyles.regularInter11(
+                      AppDesignColors.onSurfaceVariant,
+                    ).copyWith(height: 1.1),
                   ),
                 ],
               ),
@@ -88,7 +80,7 @@ class AccountChip extends StatelessWidget {
                   icon: Icon(
                     Icons.delete_outline,
                     size: 22,
-                    color: Colors.red.shade700,
+                    color: AppDesignColors.error,
                   ),
                   tooltip: 'Eliminar cuenta',
                   padding: EdgeInsets.zero,

@@ -41,14 +41,12 @@ class PrimaryTotalFooter extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          Icon(leadingIcon, color: Colors.white, size: 28),
+          Icon(leadingIcon, color: AppDesignColors.onPrimary, size: 28),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+              style: AppDesignTextStyles.semiboldInter16(
+                AppDesignColors.onPrimary,
               ),
             ),
           ),
@@ -58,33 +56,24 @@ class PrimaryTotalFooter extends StatelessWidget {
             children: [
               Text(
                 '$total',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                ),
+                style: AppDesignTextStyles.extraBoldManrope28(
+                  AppDesignColors.onPrimary,
+                ).copyWith(height: 1),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     unitLabel,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
+                    style: AppDesignTextStyles.boldInter12(
+                      AppDesignColors.onPrimary.withValues(alpha: 0.92),
+                    ).copyWith(letterSpacing: 0.8),
                   ),
                   Text(
                     unitSuffix,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
-                    ),
+                    style: AppDesignTextStyles.semiboldInter11(
+                      AppDesignColors.onPrimary.withValues(alpha: 0.75),
+                    ).copyWith(letterSpacing: 0.6),
                   ),
                 ],
               ),

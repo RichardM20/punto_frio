@@ -20,20 +20,18 @@ class DebtDetailProductLineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final title = '${line.productNameSnapshot} (X${line.quantity})';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
+        color: AppDesignColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppDesignColors.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: AppDesignColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -44,7 +42,7 @@ class DebtDetailProductLineTile extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: ColoredBox(
-              color: cs.surfaceContainerHigh,
+              color: AppDesignColors.primaryExtraLight,
               child: SizedBox(
                 width: 48,
                 height: 48,
@@ -62,18 +60,16 @@ class DebtDetailProductLineTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                  ),
+                  style: AppDesignTextStyles.semiboldInter14(
+                    AppDesignColors.onSurface,
+                  ).copyWith(height: 1.2),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppDesignColors.onSurfaceVariant,
-                    height: 1.25,
-                  ),
+                  style: AppDesignTextStyles.regularInter12(
+                    AppDesignColors.onSurfaceVariant,
+                  ).copyWith(height: 1.25),
                 ),
               ],
             ),
@@ -81,9 +77,8 @@ class DebtDetailProductLineTile extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             line.lineTotalCop.toCOP,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppDesignColors.onSurface,
+            style: AppDesignTextStyles.semiboldInter14(
+              AppDesignColors.onSurface,
             ),
           ),
         ],

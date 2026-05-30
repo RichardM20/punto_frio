@@ -106,12 +106,26 @@ Si un widget es **específico de un módulo**, vive en `lib/modules/<módulo>/wi
 
 | Archivo | Clase | Rol |
 |---------|-------|-----|
-| `app_design_colors.dart` | `AppDesignColors` | Fuente única de colores: marca (primary, primaryDark, primaryLight, secondary), semánticos (error, warning, success + surfaces), neutrales (onSurface, onSurfaceVariant, borderSubtle, divider), y variación de producto (cold/ambient icon, surface, border). **Prohibido** usar `Colors.indigo`, `Colors.blue`, `Color(0xFF...)` de marca o `theme.colorScheme` para obtener colores; si falta un token, agregarlo aquí. |
-| `app_deding_text_styles.dart` | `AppDesignTextStyles` | Estilos de texto reutilizables con familias Inter/Manrope. Cada método estático acepta un `Color?` override opcional. **No** crear `TextStyle(...)` locales con combinación color+peso+tamaño que ya exista aquí. |
-| `app_theme.dart` | `AppTheme` | `ThemeData` centralizado (`AppTheme.light`) construido exclusivamente con `AppDesignColors`. Se consume en `main.dart` como `theme: AppTheme.light`. **No** editar `ThemeData` inline en `main.dart`. |
+| `app_design_colors.dart` | `AppDesignColors` | Fuente única de colores: marca (primary, secondary), semánticos (error, warning, success + surfaces/snackbars), neutrales (`onSurface`, `onSurfaceStrong`, `onSurfaceMuted`, `onSurfaceVariant`, `hint`, `borderSubtle`, `divider`, `borderChip`), variación frío/clima, y snackbars. **Prohibido** `Colors.grey.*`, `Colors.white`, `Colors.indigo`, `Colors.blue`, `Color(0xFF...)` de marca o `theme.colorScheme` para colores; si falta un token, agregarlo aquí. |
+| `app_deding_text_styles.dart` | `AppDesignTextStyles` | Estilos Inter (regular/semibold/bold/extraBold 9–26) y Manrope display (18–32). Cada método acepta `Color?` override. **No** `TextStyle(...)` locales ni `.copyWith(fontSize: …)` si existe el token del tamaño. |
+| `app_theme.dart` | `AppTheme` | `ThemeData` centralizado (`AppTheme.light`) construido exclusivamente con `AppDesignColors` y `AppDesignTextStyles`. Se consume en `main.dart` como `theme: AppTheme.light`. **No** editar `ThemeData` inline en `main.dart`. |
 
-- **Chips de acción rápida:** `chipTheme.shape` usa `quickActionChipShape` de `lib/core/utils/app/theme_utils.dart` (borde `Colors.black12`, radio 8). Para nuevos chips, confiar en el tema o reutilizar `quickActionChipShape`.
-- **Colores estructurales** (`Colors.grey.*`, `Colors.white`, `Colors.black.*`, `Colors.transparent`) son aceptables para contextos locales de UI (sombras, bordes sutiles) donde no representen un token de marca.
+**Mapeo gris Material → token**
+
+| Material | Token |
+|----------|-------|
+| `Colors.grey.shade500` | `AppDesignColors.hint` |
+| `Colors.grey.shade600` | `AppDesignColors.onSurfaceVariant` |
+| `Colors.grey.shade700` | `AppDesignColors.onSurfaceMuted` |
+| `Colors.grey.shade800` | `AppDesignColors.onSurfaceStrong` |
+| `Colors.white` (superficie) | `AppDesignColors.surface` |
+| `Colors.white` (sobre primary/error) | `AppDesignColors.onPrimary` / `onError` |
+| `Colors.black12` (borde chip) | `AppDesignColors.borderChip` |
+
+**Auditoría local:** `./tool/audit_theme.sh` (falla si hay `TextStyle(`, `Colors.grey|white|…` o `Color(0x` fuera de `lib/core/theme/`).
+
+- **Chips de acción rápida:** `chipTheme.shape` usa `quickActionChipShape` de `lib/core/utils/app/theme_utils.dart` (borde `AppDesignColors.borderChip`, radio 8).
+- **Excepción permitida:** `Colors.transparent` en sheets/modales; `Colors.black.withValues(alpha: …)` solo para sombras/elevación local.
 
 ---
 

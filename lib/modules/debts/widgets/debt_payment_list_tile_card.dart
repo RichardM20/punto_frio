@@ -20,7 +20,7 @@ class DebtPaymentListTileCard extends StatelessWidget {
       productName: payment.financialAccountName,
       metaLine: meta,
       amountCopFormatted: payment.amountCop.toCOP,
-      amountColor: Colors.green.shade700,
+      amountColor: AppDesignColors.onSuccess,
     );
   }
 }

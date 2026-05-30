@@ -18,7 +18,6 @@ class ConfigurablePurchasePresentationBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final picks = purchasePresentationPicks(product);
     final suffix = conversionSuffixForBaseUnit(product.baseUnitType);
 
@@ -29,8 +28,8 @@ class ConfigurablePurchasePresentationBody extends StatelessWidget {
           'Este producto no tiene presentaciones de compra. '
           'Configúralo en Inventario.',
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppDesignColors.onSurface.withValues(alpha: 0.7),
+          style: AppDesignTextStyles.regularInter14(
+            AppDesignColors.onSurfaceMuted,
           ),
         ),
       );

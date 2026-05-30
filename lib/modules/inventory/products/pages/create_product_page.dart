@@ -67,9 +67,7 @@ class CreateProductPage extends GetView<ProductConfigureController> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
+                      textStyle: AppDesignTextStyles.boldInter13().copyWith(
                         letterSpacing: 0.4,
                       ),
                     ),

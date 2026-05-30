@@ -53,7 +53,7 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(widget.borderRadius),
       ),
-      color: Colors.white,
+      color: AppDesignColors.surface,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,10 +84,8 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                             Expanded(
                               child: Text(
                                 widget.title,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppDesignColors.primary,
+                                style: AppDesignTextStyles.semiboldInter16(
+                                  AppDesignColors.primary,
                                 ),
                               ),
                             ),
@@ -111,7 +109,7 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                         curve: Curves.easeInOut,
                         child: Icon(
                           Icons.expand_more,
-                          color: Colors.grey.shade600,
+                          color: AppDesignColors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -124,7 +122,7 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
             firstChild: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Divider(color: Colors.grey.shade200, height: 1),
+                Divider(color: AppDesignColors.divider, height: 1),
                 Padding(padding: widget.bodyPadding, child: widget.child),
 
                 Padding(

@@ -14,14 +14,14 @@ class DebtDetailSectionEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.5)),
+        side: BorderSide(
+          color: AppDesignColors.divider.withValues(alpha: 0.5),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
@@ -32,10 +32,9 @@ class DebtDetailSectionEmpty extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppDesignColors.onSurfaceVariant,
-                  height: 1.35,
-                ),
+                style: AppDesignTextStyles.regularInter14(
+                  AppDesignColors.onSurfaceVariant,
+                ).copyWith(height: 1.35),
               ),
             ),
           ],

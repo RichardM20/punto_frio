@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 /// Etiqueta de sección en mayúsculas (PERIODO, CATEGORÍAS).
 class HistorySalesFilterSectionLabel extends StatelessWidget {
@@ -10,12 +12,9 @@ class HistorySalesFilterSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.6,
-        color: Colors.grey.shade600,
-      ),
+      style: AppDesignTextStyles.semiboldInter12(
+        AppDesignColors.onSurfaceVariant,
+      ).copyWith(letterSpacing: 0.6),
     );
   }
 }

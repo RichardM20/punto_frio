@@ -24,11 +24,11 @@ class DebtorDebtGroupCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Card(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xffF1F5F9)),
+          side: const BorderSide(color: AppDesignColors.borderSubtle),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -40,7 +40,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 24,
-                      backgroundColor: Colors.grey.shade200,
+                      backgroundColor: AppDesignColors.borderSubtle,
                       child: Text(initials),
                     ),
                     const SizedBox(width: 16),
@@ -50,9 +50,8 @@ class DebtorDebtGroupCard extends StatelessWidget {
                         children: [
                           Text(
                             group.debtorName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 16,
+                            style: AppDesignTextStyles.regularInter16(
+                              AppDesignColors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -60,7 +59,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: open
                                   ? AppDesignColors.primaryLight
-                                  : Colors.green.shade100,
+                                  : AppDesignColors.successSurface,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Padding(
@@ -71,10 +70,10 @@ class DebtorDebtGroupCard extends StatelessWidget {
                               child: Text(
                                 (open ? 'Con saldo' : 'Sin saldo activo')
                                     .toUpperCase(),
-                                style: TextStyle(
-                                  color: open ? AppDesignColors.primary : AppDesignColors.success,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 10,
+                                style: AppDesignTextStyles.semiboldInter11(
+                                  open
+                                      ? AppDesignColors.primary
+                                      : AppDesignColors.success,
                                 ),
                               ),
                             ),
@@ -83,9 +82,8 @@ class DebtorDebtGroupCard extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${group.closedDebtCount} fiado${group.closedDebtCount == 1 ? '' : 's'} cerrado${group.closedDebtCount == 1 ? '' : 's'}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey.shade600,
+                              style: AppDesignTextStyles.regularInter11(
+                                AppDesignColors.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -101,10 +99,8 @@ class DebtorDebtGroupCard extends StatelessWidget {
                 children: [
                   Text(
                     group.trailingAmountCop.toCOP,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      color: AppDesignColors.primary,
+                    style: AppDesignTextStyles.semiboldInter16(
+                      AppDesignColors.primary,
                     ),
                   ),
                   if (group.openDebtCount > 1 &&
@@ -113,18 +109,15 @@ class DebtorDebtGroupCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         '${group.openDebtCount} fiados con saldo',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade600,
+                        style: AppDesignTextStyles.regularInter11(
+                          AppDesignColors.onSurfaceVariant,
                         ),
                       ),
                     ),
                   Text(
                     formatShortDateWithDayNameEs(group.trailingDate),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceMuted,
                     ),
                   ),
                 ],

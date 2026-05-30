@@ -15,11 +15,11 @@ class DebtListItemCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Card(
-        color: Colors.white,
+        color: AppDesignColors.surface,
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Color(0xffF1F5F9)),
+          side: const BorderSide(color: AppDesignColors.borderSubtle),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -32,7 +32,7 @@ class DebtListItemCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: Colors.grey.shade200,
+                    backgroundColor: AppDesignColors.borderSubtle,
                     child: Text(debt.debtorName.substring(0, 2).toUpperCase()),
                   ),
                   Column(
@@ -40,16 +40,15 @@ class DebtListItemCard extends StatelessWidget {
                     children: [
                       Text(
                         debt.debtorName,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 16,
+                        style: AppDesignTextStyles.regularInter16(
+                          AppDesignColors.onSurface,
                         ),
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(
                           color: open
                               ? AppDesignColors.primaryLight
-                              : Colors.green.shade100,
+                              : AppDesignColors.successSurface,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Padding(
@@ -59,10 +58,10 @@ class DebtListItemCard extends StatelessWidget {
                           ),
                           child: Text(
                             (open ? 'Abierta' : 'Pagada').toUpperCase(),
-                            style: TextStyle(
-                              color: open ? AppDesignColors.primary : AppDesignColors.success,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                            style: AppDesignTextStyles.semiboldInter11(
+                              open
+                                  ? AppDesignColors.primary
+                                  : AppDesignColors.success,
                             ),
                           ),
                         ),
@@ -77,18 +76,14 @@ class DebtListItemCard extends StatelessWidget {
                 children: [
                   Text(
                     debt.remainingAmountCop.toCOP,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 16,
-                      color: AppDesignColors.primary,
+                    style: AppDesignTextStyles.regularInter16(
+                      AppDesignColors.primary,
                     ),
                   ),
                   Text(
                     formatShortDateWithDayNameEs(debt.createdAt),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
+                    style: AppDesignTextStyles.regularInter12(
+                      AppDesignColors.onSurfaceMuted,
                     ),
                   ),
                 ],

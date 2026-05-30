@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
 
 class CustomSnackbar {
   /// Muestra un mensaje de éxito con fondo verde
@@ -9,9 +11,9 @@ class CustomSnackbar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color.fromRGBO(76, 175, 80, 0.8),
-      colorText: Colors.white,
-      icon: const Icon(Icons.check_circle, color: Colors.white),
+      backgroundColor: AppDesignColors.successSnackbar,
+      colorText: AppDesignColors.onPrimary,
+      icon: const Icon(Icons.check_circle, color: AppDesignColors.onPrimary),
       margin: const EdgeInsets.all(15),
       borderRadius: 10,
       duration: const Duration(seconds: 3),
@@ -25,16 +27,19 @@ class CustomSnackbar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color.fromRGBO(255, 82, 82, .9),
-      colorText: Colors.white,
-      icon: const Icon(Icons.error, color: Colors.white),
+      backgroundColor: AppDesignColors.errorSnackbar,
+      colorText: AppDesignColors.onPrimary,
+      icon: const Icon(Icons.error, color: AppDesignColors.onPrimary),
       margin: const EdgeInsets.all(15),
       borderRadius: 10,
       duration: const Duration(seconds: 4),
       snackStyle: SnackStyle.FLOATING,
       mainButton: TextButton(
         onPressed: () => Get.back(),
-        child: const Text('CERRAR', style: TextStyle(color: Colors.white)),
+        child: Text(
+          'CERRAR',
+          style: AppDesignTextStyles.semiboldInter12(AppDesignColors.onPrimary),
+        ),
       ),
     );
   }
@@ -60,9 +65,9 @@ class CustomSnackbar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.blueGrey,
-      colorText: Colors.white,
-      icon: const Icon(Icons.info, color: Colors.white),
+      backgroundColor: AppDesignColors.infoSnackbar,
+      colorText: AppDesignColors.onPrimary,
+      icon: const Icon(Icons.info, color: AppDesignColors.onPrimary),
       margin: const EdgeInsets.all(15),
     );
   }
