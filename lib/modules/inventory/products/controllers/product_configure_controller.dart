@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
-import 'package:punto_frio_donde_angel/modules/inventory/products/widgets/add_presentation/presentation_template_catalog.dart';
 
 /// Estado reactivo (GetX) del formulario **Configurar producto** (Fase 1).
 ///

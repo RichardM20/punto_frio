@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 

@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/data/models/debt/update_debtor_params.dart';
 
 /// Persistencia de deudores y deudas (fiados) en Firestore.
 class DebtFirestoreService {

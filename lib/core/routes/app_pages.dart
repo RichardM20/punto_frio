@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/middleware/auth_middleware.dart';
-import 'package:punto_frio_donde_angel/core/middleware/role_middleware.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 abstract class Routes {

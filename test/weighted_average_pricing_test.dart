@@ -1,3 +1,5 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
@@ -25,16 +27,25 @@ void main() {
       sellAmbient: true,
       salePresentations: [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
-          priceColdCop: 2857, priceAmbientCop: 2500,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
+          priceColdCop: 2857,
+          priceAmbientCop: 2500,
         ),
         SalePresentationModel(
-          id: 'six', name: 'Sixpack', conversionFactor: 6,
-          priceColdCop: 16000, priceAmbientCop: 14000,
+          id: 'six',
+          name: 'Sixpack',
+          conversionFactor: 6,
+          priceColdCop: 16000,
+          priceAmbientCop: 14000,
         ),
         SalePresentationModel(
-          id: 'box', name: 'Caja', conversionFactor: 24,
-          priceColdCop: 60000, priceAmbientCop: 55000,
+          id: 'box',
+          name: 'Caja',
+          conversionFactor: 24,
+          priceColdCop: 60000,
+          priceAmbientCop: 55000,
         ),
       ],
       targetMarginPercentAmbient: 30,
@@ -43,10 +54,7 @@ void main() {
     );
   }
 
-  ProductModel _combo({
-    int stockUnits = 0,
-    int costPerBoxCOP = 9500,
-  }) {
+  ProductModel _combo({int stockUnits = 0, int costPerBoxCOP = 9500}) {
     return ProductModel(
       id: 'combo',
       name: 'Combo 1 de alitas',
@@ -59,7 +67,9 @@ void main() {
       pricingMode: 'single',
       salePresentations: [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
           priceSingleCop: 12000,
         ),
       ],
@@ -87,11 +97,15 @@ void main() {
       sellAmbient: false,
       salePresentations: [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
           priceColdCop: 3500,
         ),
         SalePresentationModel(
-          id: 'six', name: 'Sixpack', conversionFactor: 6,
+          id: 'six',
+          name: 'Sixpack',
+          conversionFactor: 6,
           priceColdCop: 18000,
         ),
       ],
@@ -119,11 +133,15 @@ void main() {
       sellAmbient: true,
       salePresentations: [
         SalePresentationModel(
-          id: 'unit', name: 'Botella', conversionFactor: 1,
+          id: 'unit',
+          name: 'Botella',
+          conversionFactor: 1,
           priceAmbientCop: 2000,
         ),
         SalePresentationModel(
-          id: 'box', name: 'Paca', conversionFactor: 24,
+          id: 'box',
+          name: 'Paca',
+          conversionFactor: 24,
           priceAmbientCop: 40000,
         ),
       ],
@@ -133,10 +151,7 @@ void main() {
     );
   }
 
-  ProductModel _aceite({
-    int stockUnits = 50000,
-    int costPerBoxCOP = 30000,
-  }) {
+  ProductModel _aceite({int stockUnits = 50000, int costPerBoxCOP = 30000}) {
     return ProductModel(
       id: 'aceite',
       name: 'Aceite',
@@ -148,11 +163,15 @@ void main() {
       pricingMode: 'single',
       salePresentations: [
         SalePresentationModel(
-          id: 'ml', name: 'Mililitros', conversionFactor: 1,
+          id: 'ml',
+          name: 'Mililitros',
+          conversionFactor: 1,
           priceSingleCop: 100,
         ),
         SalePresentationModel(
-          id: 'litro', name: 'Litro', conversionFactor: 1000,
+          id: 'litro',
+          name: 'Litro',
+          conversionFactor: 1000,
           priceSingleCop: 33000,
         ),
       ],
@@ -162,10 +181,7 @@ void main() {
     );
   }
 
-  ProductModel _cafe({
-    int stockUnits = 5000,
-    int costPerBoxCOP = 25000,
-  }) {
+  ProductModel _cafe({int stockUnits = 5000, int costPerBoxCOP = 25000}) {
     return ProductModel(
       id: 'cafe',
       name: 'Café molido',
@@ -177,15 +193,21 @@ void main() {
       pricingMode: 'single',
       salePresentations: [
         SalePresentationModel(
-          id: 'g10', name: '10 gramos', conversionFactor: 10,
+          id: 'g10',
+          name: '10 gramos',
+          conversionFactor: 10,
           priceSingleCop: 500,
         ),
         SalePresentationModel(
-          id: 'g250', name: '250 gramos', conversionFactor: 250,
+          id: 'g250',
+          name: '250 gramos',
+          conversionFactor: 250,
           priceSingleCop: 10000,
         ),
         SalePresentationModel(
-          id: 'kg', name: 'Kilo', conversionFactor: 1000,
+          id: 'kg',
+          name: 'Kilo',
+          conversionFactor: 1000,
           priceSingleCop: 35000,
         ),
       ],
@@ -384,34 +406,53 @@ void main() {
 
       for (final r in result) {
         final prev = p.salePresentations.firstWhere((s) => s.id == r.id);
-        expect(r.priceColdCop, greaterThan(prev.priceColdCop),
-          reason: '${r.name} cold should increase');
-        expect(r.priceAmbientCop, greaterThan(prev.priceAmbientCop),
-          reason: '${r.name} ambient should increase');
+        expect(
+          r.priceColdCop,
+          greaterThan(prev.priceColdCop),
+          reason: '${r.name} cold should increase',
+        );
+        expect(
+          r.priceAmbientCop,
+          greaterThan(prev.priceAmbientCop),
+          reason: '${r.name} ambient should increase',
+        );
       }
     });
 
-    test('cost down → prices recalculated (may round up due to COP rounding)', () {
-      // roundSuggestedPriceCOPUp rounds to next 1000 for values >= 1000,
-      // so a raw price of 2203 becomes 3000. Prices won't necessarily be
-      // lower than originals in COP terms, but the raw margin is preserved.
-      final p = _cerveza(stockUnits: 0, costPerBoxCOP: 48000);
-      final result = buildSuggestedSalePresentations(p, 37000);
+    test(
+      'cost down → prices recalculated (may round up due to COP rounding)',
+      () {
+        // roundSuggestedPriceCOPUp rounds to next 1000 for values >= 1000,
+        // so a raw price of 2203 becomes 3000. Prices won't necessarily be
+        // lower than originals in COP terms, but the raw margin is preserved.
+        final p = _cerveza(stockUnits: 0, costPerBoxCOP: 48000);
+        final result = buildSuggestedSalePresentations(p, 37000);
 
-      expect(result, hasLength(3));
-      for (final r in result) {
-        expect(r.priceColdCop, greaterThan(0),
-          reason: '${r.name} cold must not be zero');
-        expect(r.priceAmbientCop, greaterThan(0),
-          reason: '${r.name} ambient must not be zero');
-      }
+        expect(result, hasLength(3));
+        for (final r in result) {
+          expect(
+            r.priceColdCop,
+            greaterThan(0),
+            reason: '${r.name} cold must not be zero',
+          );
+          expect(
+            r.priceAmbientCop,
+            greaterThan(0),
+            reason: '${r.name} ambient must not be zero',
+          );
+        }
 
-      // Caja (high conversionFactor=24) should clearly decrease
-      final boxPrev = p.salePresentations.firstWhere((s) => s.id == 'box');
-      final boxNew = result.firstWhere((s) => s.id == 'box');
-      expect(boxNew.priceColdCop, lessThan(boxPrev.priceColdCop),
-        reason: 'Caja cold should decrease (high enough to avoid rounding trap)');
-    });
+        // Caja (high conversionFactor=24) should clearly decrease
+        final boxPrev = p.salePresentations.firstWhere((s) => s.id == 'box');
+        final boxNew = result.firstWhere((s) => s.id == 'box');
+        expect(
+          boxNew.priceColdCop,
+          lessThan(boxPrev.priceColdCop),
+          reason:
+              'Caja cold should decrease (high enough to avoid rounding trap)',
+        );
+      },
+    );
 
     test('full pipeline populates presentations and legacy prices', () {
       final p = _cerveza(stockUnits: 0, costPerBoxCOP: 37000);
@@ -464,8 +505,11 @@ void main() {
 
       expect(o, isNotNull);
       expect(o!.newCostPerBoxCOP, greaterThan(9500));
-      expect(o.newCostPerBoxCOP, lessThan(9600),
-        reason: '1 unit out of 101 should barely move the average');
+      expect(
+        o.newCostPerBoxCOP,
+        lessThan(9600),
+        reason: '1 unit out of 101 should barely move the average',
+      );
     });
 
     test('high stock + small delta below threshold → costOnly', () {
@@ -479,8 +523,11 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newPricesMap, isNull,
-        reason: 'delta < 500 → no price recalculation');
+      expect(
+        o!.newPricesMap,
+        isNull,
+        reason: 'delta < 500 → no price recalculation',
+      );
       expect(o.newSalePresentations, isNull);
     });
 
@@ -495,23 +542,35 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, greaterThan(10000),
-        reason: '10 units at 12000 out of 20 total should push cost up');
-      expect(o.newSalePresentations, isNotNull,
-        reason: 'delta >= 500 → prices recalculated');
+      expect(
+        o!.newCostPerBoxCOP,
+        greaterThan(10000),
+        reason: '10 units at 12000 out of 20 total should push cost up',
+      );
+      expect(
+        o.newSalePresentations,
+        isNotNull,
+        reason: 'delta >= 500 → prices recalculated',
+      );
 
       final unitPresentation = o.newSalePresentations!.first;
       expect(unitPresentation.priceSingleCop, greaterThan(0));
     });
 
-    test('buildSuggestedSalePresentations single mode updates priceSingleCop', () {
-      final p = _combo(stockUnits: 0, costPerBoxCOP: 9500);
-      final result = buildSuggestedSalePresentations(p, 12000);
+    test(
+      'buildSuggestedSalePresentations single mode updates priceSingleCop',
+      () {
+        final p = _combo(stockUnits: 0, costPerBoxCOP: 9500);
+        final result = buildSuggestedSalePresentations(p, 12000);
 
-      expect(result, hasLength(1));
-      expect(result.first.priceSingleCop, greaterThan(12000),
-        reason: 'new price should cover new cost + margin');
-    });
+        expect(result, hasLength(1));
+        expect(
+          result.first.priceSingleCop,
+          greaterThan(12000),
+          reason: 'new price should cover new cost + margin',
+        );
+      },
+    );
   });
 
   // =====================================================================
@@ -525,10 +584,16 @@ void main() {
       expect(result, hasLength(2));
       for (final r in result) {
         final prev = p.salePresentations.firstWhere((s) => s.id == r.id);
-        expect(r.priceColdCop, greaterThan(prev.priceColdCop),
-          reason: '${r.name} cold should increase');
-        expect(r.priceAmbientCop, equals(prev.priceAmbientCop),
-          reason: '${r.name} ambient should stay zero (coldOnly mode)');
+        expect(
+          r.priceColdCop,
+          greaterThan(prev.priceColdCop),
+          reason: '${r.name} cold should increase',
+        );
+        expect(
+          r.priceAmbientCop,
+          equals(prev.priceAmbientCop),
+          reason: '${r.name} ambient should stay zero (coldOnly mode)',
+        );
       }
     });
 
@@ -561,10 +626,16 @@ void main() {
       expect(result, hasLength(2));
       for (final r in result) {
         final prev = p.salePresentations.firstWhere((s) => s.id == r.id);
-        expect(r.priceAmbientCop, greaterThan(prev.priceAmbientCop),
-          reason: '${r.name} ambient should increase');
-        expect(r.priceColdCop, equals(prev.priceColdCop),
-          reason: '${r.name} cold should stay zero (ambientOnly mode)');
+        expect(
+          r.priceAmbientCop,
+          greaterThan(prev.priceAmbientCop),
+          reason: '${r.name} ambient should increase',
+        );
+        expect(
+          r.priceColdCop,
+          equals(prev.priceColdCop),
+          reason: '${r.name} cold should stay zero (ambientOnly mode)',
+        );
       }
     });
 
@@ -579,8 +650,12 @@ void main() {
       // Paca (conversionFactor=24, high value) should clearly decrease
       final pacaPrev = p.salePresentations.firstWhere((s) => s.id == 'box');
       final pacaNew = result.firstWhere((s) => s.id == 'box');
-      expect(pacaNew.priceAmbientCop, lessThan(pacaPrev.priceAmbientCop),
-        reason: 'Paca ambient should decrease (high value, less rounding effect)');
+      expect(
+        pacaNew.priceAmbientCop,
+        lessThan(pacaPrev.priceAmbientCop),
+        reason:
+            'Paca ambient should decrease (high value, less rounding effect)',
+      );
     });
   });
 
@@ -598,12 +673,21 @@ void main() {
       final result = buildSuggestedSalePresentations(p, 35000);
 
       expect(result, hasLength(2));
-      expect(result[0].priceSingleCop, greaterThan(0),
-        reason: 'Mililitros price must not be zero');
-      expect(result[0].priceSingleCop, greaterThan(100),
-        reason: 'Mililitros price should increase from 100');
-      expect(result[1].priceSingleCop, greaterThan(33000),
-        reason: 'Litro price should increase from 33000');
+      expect(
+        result[0].priceSingleCop,
+        greaterThan(0),
+        reason: 'Mililitros price must not be zero',
+      );
+      expect(
+        result[0].priceSingleCop,
+        greaterThan(100),
+        reason: 'Mililitros price should increase from 100',
+      );
+      expect(
+        result[1].priceSingleCop,
+        greaterThan(33000),
+        reason: 'Litro price should increase from 33000',
+      );
     });
 
     test('cost down → high-value presentation decreases, all non-zero', () {
@@ -612,13 +696,22 @@ void main() {
       final p = _aceite(stockUnits: 50000, costPerBoxCOP: 32000);
       final result = buildSuggestedSalePresentations(p, 28000);
 
-      expect(result[0].priceSingleCop, greaterThan(0),
-        reason: 'Mililitros price must not be zero');
-      expect(result[1].priceSingleCop, greaterThan(0),
-        reason: 'Litro price must not be zero');
+      expect(
+        result[0].priceSingleCop,
+        greaterThan(0),
+        reason: 'Mililitros price must not be zero',
+      );
+      expect(
+        result[1].priceSingleCop,
+        greaterThan(0),
+        reason: 'Litro price must not be zero',
+      );
       // Litro (high value, conversionFactor=1000) should clearly decrease
-      expect(result[1].priceSingleCop, lessThan(p.salePresentations[1].priceSingleCop),
-        reason: 'Litro price should decrease (high value)');
+      expect(
+        result[1].priceSingleCop,
+        lessThan(p.salePresentations[1].priceSingleCop),
+        reason: 'Litro price should decrease (high value)',
+      );
     });
 
     test('weighted average pipeline with mililitros product', () {
@@ -632,13 +725,22 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, greaterThan(30000),
-        reason: 'Cost should go UP when purchase is more expensive');
+      expect(
+        o!.newCostPerBoxCOP,
+        greaterThan(30000),
+        reason: 'Cost should go UP when purchase is more expensive',
+      );
       expect(o.newSalePresentations, isNotNull);
-      expect(o.newSalePresentations![0].priceSingleCop, greaterThan(0),
-        reason: 'Mililitros price must not be zero');
-      expect(o.newSalePresentations![1].priceSingleCop, greaterThan(0),
-        reason: 'Litro price must not be zero');
+      expect(
+        o.newSalePresentations![0].priceSingleCop,
+        greaterThan(0),
+        reason: 'Mililitros price must not be zero',
+      );
+      expect(
+        o.newSalePresentations![1].priceSingleCop,
+        greaterThan(0),
+        reason: 'Litro price must not be zero',
+      );
     });
 
     test('high stock + small purchase → cost barely moves above threshold', () {
@@ -656,8 +758,11 @@ void main() {
 
       expect(o, isNotNull);
       final delta = (o!.newCostPerBoxCOP - 30000).abs();
-      expect(delta, lessThan(1000),
-        reason: '1L into 50L should move cost very little');
+      expect(
+        delta,
+        lessThan(1000),
+        reason: '1L into 50L should move cost very little',
+      );
     });
   });
 
@@ -677,10 +782,16 @@ void main() {
       expect(result, hasLength(3));
       for (var i = 0; i < result.length; i++) {
         final prev = p.salePresentations[i];
-        expect(result[i].priceSingleCop, greaterThan(prev.priceSingleCop),
-          reason: '${prev.name} price should increase');
-        expect(result[i].priceSingleCop, greaterThan(0),
-          reason: '${prev.name} price must not be zero');
+        expect(
+          result[i].priceSingleCop,
+          greaterThan(prev.priceSingleCop),
+          reason: '${prev.name} price should increase',
+        );
+        expect(
+          result[i].priceSingleCop,
+          greaterThan(0),
+          reason: '${prev.name} price must not be zero',
+        );
       }
     });
 
@@ -690,8 +801,11 @@ void main() {
 
       for (var i = 0; i < result.length; i++) {
         final prev = p.salePresentations[i];
-        expect(result[i].priceSingleCop, lessThan(prev.priceSingleCop),
-          reason: '${prev.name} price should decrease');
+        expect(
+          result[i].priceSingleCop,
+          lessThan(prev.priceSingleCop),
+          reason: '${prev.name} price should decrease',
+        );
         expect(result[i].priceSingleCop, greaterThan(0));
       }
     });
@@ -710,8 +824,11 @@ void main() {
       expect(o!.newCostPerBoxCOP, greaterThan(25000));
       expect(o.newSalePresentations, isNotNull);
       for (final s in o.newSalePresentations!) {
-        expect(s.priceSingleCop, greaterThan(0),
-          reason: '${s.name} price must not be zero');
+        expect(
+          s.priceSingleCop,
+          greaterThan(0),
+          reason: '${s.name} price must not be zero',
+        );
       }
     });
   });
@@ -723,45 +840,64 @@ void main() {
     test('dual — manual cold stays, non-manual ambient changes', () {
       final presentations = [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
-          priceColdCop: 3000, priceAmbientCop: 2500,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
+          priceColdCop: 3000,
+          priceAmbientCop: 2500,
           priceIsManualCold: true,
         ),
       ];
       final p = ProductModel(
-        id: '1', name: 'ManualDual',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'ManualDual',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 37000,
         costPerBaseUnitCop: 37000 / 24,
-        pricingMode: 'dual', sellCold: true, sellAmbient: true,
+        pricingMode: 'dual',
+        sellCold: true,
+        sellAmbient: true,
         salePresentations: presentations,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 48000);
-      expect(result.single.priceColdCop, 3000,
-        reason: 'Manual cold price should not change');
-      expect(result.single.priceAmbientCop, isNot(equals(2500)),
-        reason: 'Non-manual ambient price should change');
+      expect(
+        result.single.priceColdCop,
+        3000,
+        reason: 'Manual cold price should not change',
+      );
+      expect(
+        result.single.priceAmbientCop,
+        isNot(equals(2500)),
+        reason: 'Non-manual ambient price should change',
+      );
     });
 
     test('single — manual single stays', () {
       final presentations = [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
           priceSingleCop: 5000,
           priceIsManualSingle: true,
         ),
       ];
       final p = ProductModel(
-        id: '1', name: 'ManualSingle',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'ManualSingle',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 9500,
         costPerBaseUnitCop: 9500,
         unitsPerBox: 1,
         pricingMode: 'single',
         salePresentations: presentations,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 12000);
@@ -771,19 +907,25 @@ void main() {
     test('coldOnly — manual cold stays', () {
       final presentations = [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
           priceColdCop: 4000,
           priceIsManualCold: true,
         ),
       ];
       final p = ProductModel(
-        id: '1', name: 'ManualCold',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'ManualCold',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 40000,
         costPerBaseUnitCop: 40000 / 24,
-        pricingMode: 'cold_only', sellCold: true,
+        pricingMode: 'cold_only',
+        sellCold: true,
         salePresentations: presentations,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 50000);
@@ -793,19 +935,25 @@ void main() {
     test('ambientOnly — manual ambient stays', () {
       final presentations = [
         SalePresentationModel(
-          id: 'unit', name: 'Botella', conversionFactor: 1,
+          id: 'unit',
+          name: 'Botella',
+          conversionFactor: 1,
           priceAmbientCop: 3000,
           priceIsManualAmbient: true,
         ),
       ];
       final p = ProductModel(
-        id: '1', name: 'ManualAmbient',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'ManualAmbient',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 30000,
         costPerBaseUnitCop: 30000 / 24,
-        pricingMode: 'ambient_only', sellAmbient: true,
+        pricingMode: 'ambient_only',
+        sellAmbient: true,
         salePresentations: presentations,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 40000);
@@ -946,8 +1094,10 @@ void main() {
         productById: {'cerveza': p},
         minCostDeltaForRetailPrices: 0,
       );
-      expect(rows.single.retailEffect,
-        PurchaseWeightedPreviewRetailEffect.noCostChange);
+      expect(
+        rows.single.retailEffect,
+        PurchaseWeightedPreviewRetailEffect.noCostChange,
+      );
       expect(rows.single.baseUnitType, 'unidad');
     });
   });
@@ -963,34 +1113,55 @@ void main() {
       final costPerUnit = 37000 / 24;
 
       final unitCold = p.salePresentations[0];
-      final originalColdMargin = ((unitCold.priceColdCop - costPerUnit) / unitCold.priceColdCop * 100).round();
+      final originalColdMargin =
+          ((unitCold.priceColdCop - costPerUnit) / unitCold.priceColdCop * 100)
+              .round();
 
       final result = buildSuggestedSalePresentations(p, 48000);
       final newCostPerUnit = 48000 / 24;
       final newUnitCold = result[0];
-      final newColdMargin = ((newUnitCold.priceColdCop - newCostPerUnit) / newUnitCold.priceColdCop * 100).round();
+      final newColdMargin =
+          ((newUnitCold.priceColdCop - newCostPerUnit) /
+                  newUnitCold.priceColdCop *
+                  100)
+              .round();
 
-      expect((newColdMargin - originalColdMargin).abs(), lessThanOrEqualTo(5),
-        reason: 'Margin should be approximately preserved (±5% tolerance for COP rounding)');
+      expect(
+        (newColdMargin - originalColdMargin).abs(),
+        lessThanOrEqualTo(5),
+        reason:
+            'Margin should be approximately preserved (±5% tolerance for COP rounding)',
+      );
     });
 
-    test('cerveza — caja margin is tightly preserved (high values, less rounding effect)', () {
-      final p = _cerveza(stockUnits: 0, costPerBoxCOP: 37000);
-      final costPerUnit = 37000 / 24;
+    test(
+      'cerveza — caja margin is tightly preserved (high values, less rounding effect)',
+      () {
+        final p = _cerveza(stockUnits: 0, costPerBoxCOP: 37000);
+        final costPerUnit = 37000 / 24;
 
-      final boxCold = p.salePresentations[2]; // Caja
-      final costBox = costPerUnit * 24;
-      final originalMargin = ((boxCold.priceColdCop - costBox) / boxCold.priceColdCop * 100).round();
+        final boxCold = p.salePresentations[2]; // Caja
+        final costBox = costPerUnit * 24;
+        final originalMargin =
+            ((boxCold.priceColdCop - costBox) / boxCold.priceColdCop * 100)
+                .round();
 
-      final result = buildSuggestedSalePresentations(p, 48000);
-      final newCostPerUnit = 48000 / 24;
-      final newCostBox = newCostPerUnit * 24;
-      final newBox = result[2];
-      final newMargin = ((newBox.priceColdCop - newCostBox) / newBox.priceColdCop * 100).round();
+        final result = buildSuggestedSalePresentations(p, 48000);
+        final newCostPerUnit = 48000 / 24;
+        final newCostBox = newCostPerUnit * 24;
+        final newBox = result[2];
+        final newMargin =
+            ((newBox.priceColdCop - newCostBox) / newBox.priceColdCop * 100)
+                .round();
 
-      expect((newMargin - originalMargin).abs(), lessThanOrEqualTo(2),
-        reason: 'Caja margin should be tightly preserved (high values minimize rounding)');
-    });
+        expect(
+          (newMargin - originalMargin).abs(),
+          lessThanOrEqualTo(2),
+          reason:
+              'Caja margin should be tightly preserved (high values minimize rounding)',
+        );
+      },
+    );
 
     test('aceite single — margins are approximately preserved', () {
       final p = _aceite(stockUnits: 50000, costPerBoxCOP: 30000);
@@ -998,16 +1169,26 @@ void main() {
 
       final litro = p.salePresentations[1];
       final costLitro = costPerMl * 1000;
-      final originalMargin = ((litro.priceSingleCop - costLitro) / litro.priceSingleCop * 100).round();
+      final originalMargin =
+          ((litro.priceSingleCop - costLitro) / litro.priceSingleCop * 100)
+              .round();
 
       final result = buildSuggestedSalePresentations(p, 35000);
       final newCostPerMl = 35000 / 1000;
       final newCostLitro = newCostPerMl * 1000;
       final newLitro = result[1];
-      final newMargin = ((newLitro.priceSingleCop - newCostLitro) / newLitro.priceSingleCop * 100).round();
+      final newMargin =
+          ((newLitro.priceSingleCop - newCostLitro) /
+                  newLitro.priceSingleCop *
+                  100)
+              .round();
 
-      expect((newMargin - originalMargin).abs(), lessThanOrEqualTo(5),
-        reason: 'Margin should be approximately preserved (±5% tolerance for COP rounding)');
+      expect(
+        (newMargin - originalMargin).abs(),
+        lessThanOrEqualTo(5),
+        reason:
+            'Margin should be approximately preserved (±5% tolerance for COP rounding)',
+      );
     });
   });
 
@@ -1017,43 +1198,57 @@ void main() {
   group('Edge cases', () {
     test('empty presentations returns empty list', () {
       final p = ProductModel(
-        id: '1', name: 'Empty',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'Empty',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 37000,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 48000);
       expect(result, isEmpty);
     });
 
-    test('ProductModel.suggestedPriceFromCostAndMarginPercent margin >= 100 returns 0', () {
-      expect(
-        ProductModel.suggestedPriceFromCostAndMarginPercent(1000, 100),
-        0,
-      );
-    });
+    test(
+      'ProductModel.suggestedPriceFromCostAndMarginPercent margin >= 100 returns 0',
+      () {
+        expect(
+          ProductModel.suggestedPriceFromCostAndMarginPercent(1000, 100),
+          0,
+        );
+      },
+    );
 
     test('zero costPerBaseUnitCop returns unchanged presentations', () {
       final presentations = [
         SalePresentationModel(
-          id: 'unit', name: 'Unidad', conversionFactor: 1,
+          id: 'unit',
+          name: 'Unidad',
+          conversionFactor: 1,
           priceSingleCop: 5000,
         ),
       ];
       final p = ProductModel(
-        id: '1', name: 'NoCost',
-        stockUnits: 0, minimumThreshold: 0,
+        id: '1',
+        name: 'NoCost',
+        stockUnits: 0,
+        minimumThreshold: 0,
         costPerBoxCOP: 0,
         costPerBaseUnitCop: 0,
         pricingMode: 'single',
         salePresentations: presentations,
-        targetMarginPercentAmbient: 30, targetMarginPercentCold: 30,
+        targetMarginPercentAmbient: 30,
+        targetMarginPercentCold: 30,
         prices: const {},
       );
       final result = buildSuggestedSalePresentations(p, 12000);
-      expect(result.single.priceSingleCop, 5000,
-        reason: 'Cannot compute margin from zero cost → keep original price');
+      expect(
+        result.single.priceSingleCop,
+        5000,
+        reason: 'Cannot compute margin from zero cost → keep original price',
+      );
     });
   });
 }

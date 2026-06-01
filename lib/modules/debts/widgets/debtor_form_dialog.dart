@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/data/models/debt/update_debtor_params.dart';
-import 'package:punto_frio_donde_angel/modules/debts/controllers/create_debt_controller.dart';
+import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 /// Alta de deudor desde el flujo de nuevo fiado.
 Future<void> showCreateDebtNewDebtorDialog() async {

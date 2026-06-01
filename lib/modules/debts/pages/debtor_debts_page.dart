@@ -112,15 +112,6 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
               : 'Fiados del deudor';
           return Text(name);
         }),
-        actions: [
-          IconButton(
-            onPressed: _debtorId.isEmpty
-                ? null
-                : () => showEditDebtorDialog(debtorId: _debtorId),
-            tooltip: 'Editar deudor',
-            icon: const Icon(Icons.edit_outlined),
-          ),
-        ],
       ),
       body: ResponsivePageWidth(
         child: Column(
@@ -249,16 +240,15 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: 168,
-                    child: PrimaryButton(
-                      isLoading: _exportingPdf,
-                      label: kIsWeb ? 'Descargar PDF' : 'Exportar PDF',
-                      icon: kIsWeb
-                          ? Icons.download_outlined
-                          : Icons.picture_as_pdf_outlined,
-                      onPressed: _exportingPdf ? null : _exportPdf,
-                    ),
+                  PrimaryButton(
+                    width: 140,
+                    height: 40,
+                    isLoading: _exportingPdf,
+                    label: kIsWeb ? 'Descargar PDF' : 'Exportar PDF',
+                    icon: kIsWeb
+                        ? Icons.download_outlined
+                        : Icons.picture_as_pdf_outlined,
+                    onPressed: _exportingPdf ? null : _exportPdf,
                   ),
                 ],
               ),

@@ -8,7 +8,8 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Color? color;
   final bool isLoading;
-
+  final double? width;
+  final double? height;
   const PrimaryButton({
     super.key,
     required this.label,
@@ -16,6 +17,8 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.isLoading = false,
+    this.width,
+    this.height,
   });
 
   @override
@@ -23,11 +26,11 @@ class PrimaryButton extends StatelessWidget {
     final bg = color ?? AppDesignColors.primary;
     final enabled = onPressed != null && !isLoading;
     return SizedBox(
-      width: double.infinity,
-      height: 55,
+      width: width ?? double.infinity,
+      height: height ?? 55,
       child: ElevatedButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon, size: 22),
+        icon: Icon(icon, size: (height ?? 55) / 2.5),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(

@@ -1,3 +1,5 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
@@ -8,23 +10,29 @@ void main() {
 
   final _dualPresentations = [
     SalePresentationModel(
-      id: 'unit', name: 'Unidad', conversionFactor: 1,
-      priceColdCop: 2857, priceAmbientCop: 2500,
+      id: 'unit',
+      name: 'Unidad',
+      conversionFactor: 1,
+      priceColdCop: 2857,
+      priceAmbientCop: 2500,
     ),
     SalePresentationModel(
-      id: 'six', name: 'Sixpack', conversionFactor: 6,
-      priceColdCop: 16000, priceAmbientCop: 14000,
+      id: 'six',
+      name: 'Sixpack',
+      conversionFactor: 6,
+      priceColdCop: 16000,
+      priceAmbientCop: 14000,
     ),
     SalePresentationModel(
-      id: 'box', name: 'Caja', conversionFactor: 24,
-      priceColdCop: 60000, priceAmbientCop: 55000,
+      id: 'box',
+      name: 'Caja',
+      conversionFactor: 24,
+      priceColdCop: 60000,
+      priceAmbientCop: 55000,
     ),
   ];
 
-  ProductModel _cerveza({
-    int stockUnits = 0,
-    int costPerBoxCOP = 0,
-  }) =>
+  ProductModel _cerveza({int stockUnits = 0, int costPerBoxCOP = 0}) =>
       ProductModel(
         id: 'a',
         name: 'Cerveza X',
@@ -41,10 +49,7 @@ void main() {
         prices: const {},
       );
 
-  ProductModel _aceite({
-    int stockUnits = 1000,
-    int costPerBoxCOP = 30000,
-  }) =>
+  ProductModel _aceite({int stockUnits = 1000, int costPerBoxCOP = 30000}) =>
       ProductModel(
         id: 'aceite',
         name: 'Aceite',
@@ -56,11 +61,15 @@ void main() {
         pricingMode: 'single',
         salePresentations: [
           SalePresentationModel(
-            id: 'ml', name: 'Mililitros', conversionFactor: 1,
+            id: 'ml',
+            name: 'Mililitros',
+            conversionFactor: 1,
             priceSingleCop: 100,
           ),
           SalePresentationModel(
-            id: 'litro', name: 'Litro', conversionFactor: 1000,
+            id: 'litro',
+            name: 'Litro',
+            conversionFactor: 1000,
             priceSingleCop: 33000,
           ),
         ],
@@ -69,10 +78,7 @@ void main() {
         prices: const {},
       );
 
-  ProductModel _cafe({
-    int stockUnits = 5000,
-    int costPerBoxCOP = 25000,
-  }) =>
+  ProductModel _cafe({int stockUnits = 5000, int costPerBoxCOP = 25000}) =>
       ProductModel(
         id: 'cafe',
         name: 'Café',
@@ -84,7 +90,9 @@ void main() {
         pricingMode: 'single',
         salePresentations: [
           SalePresentationModel(
-            id: 'kg', name: 'Kilo', conversionFactor: 1000,
+            id: 'kg',
+            name: 'Kilo',
+            conversionFactor: 1000,
             priceSingleCop: 35000,
           ),
         ],
@@ -93,10 +101,7 @@ void main() {
         prices: const {},
       );
 
-  ProductModel _combo({
-    int stockUnits = 0,
-    int costPerBoxCOP = 9500,
-  }) =>
+  ProductModel _combo({int stockUnits = 0, int costPerBoxCOP = 9500}) =>
       ProductModel(
         id: 'combo',
         name: 'Combo Alitas',
@@ -108,7 +113,9 @@ void main() {
         pricingMode: 'single',
         salePresentations: [
           SalePresentationModel(
-            id: 'unit', name: 'Unidad', conversionFactor: 1,
+            id: 'unit',
+            name: 'Unidad',
+            conversionFactor: 1,
             priceSingleCop: 12000,
           ),
         ],
@@ -123,15 +130,15 @@ void main() {
   test('buildWeightedPurchasePreview aggregates and matches effects', () {
     final p = _cerveza();
     final rows = buildWeightedPurchasePreview(
-      aggregated: {
-        'a': (totalUnits: 24, totalLineCostCop: 48000),
-      },
+      aggregated: {'a': (totalUnits: 24, totalLineCostCop: 48000)},
       productById: {'a': p},
       minCostDeltaForRetailPrices: 0,
     );
     expect(rows, hasLength(1));
-    expect(rows.single.retailEffect,
-        PurchaseWeightedPreviewRetailEffect.pricesRecalculated);
+    expect(
+      rows.single.retailEffect,
+      PurchaseWeightedPreviewRetailEffect.pricesRecalculated,
+    );
     expect(rows.single.newCostPerBoxCOP, 48000);
     expect(rows.single.newPricesByKey, isNotNull);
   });
@@ -139,24 +146,22 @@ void main() {
   test('buildWeightedPurchasePreview respects per-product retail off', () {
     final p = _cerveza();
     final rows = buildWeightedPurchasePreview(
-      aggregated: {
-        'a': (totalUnits: 24, totalLineCostCop: 48000),
-      },
+      aggregated: {'a': (totalUnits: 24, totalLineCostCop: 48000)},
       productById: {'a': p},
       applyRetailPricesByProductId: const {'a': false},
       minCostDeltaForRetailPrices: 0,
     );
-    expect(rows.single.retailEffect,
-        PurchaseWeightedPreviewRetailEffect.costOnly);
+    expect(
+      rows.single.retailEffect,
+      PurchaseWeightedPreviewRetailEffect.costOnly,
+    );
     expect(rows.single.newPricesByKey, isNull);
   });
 
   test('populates previousPresentations and newPresentations', () {
     final p = _cerveza();
     final rows = buildWeightedPurchasePreview(
-      aggregated: {
-        'a': (totalUnits: 24, totalLineCostCop: 48000),
-      },
+      aggregated: {'a': (totalUnits: 24, totalLineCostCop: 48000)},
       productById: {'a': p},
       minCostDeltaForRetailPrices: 0,
     );
@@ -170,9 +175,7 @@ void main() {
   test('newPresentations is null when no cost change', () {
     final p = _cerveza(costPerBoxCOP: 48000);
     final rows = buildWeightedPurchasePreview(
-      aggregated: {
-        'a': (totalUnits: 24, totalLineCostCop: 48000),
-      },
+      aggregated: {'a': (totalUnits: 24, totalLineCostCop: 48000)},
       productById: {'a': p},
       minCostDeltaForRetailPrices: 0,
     );
@@ -185,9 +188,7 @@ void main() {
   test('newPresentations is null when retail is off', () {
     final p = _cerveza();
     final rows = buildWeightedPurchasePreview(
-      aggregated: {
-        'a': (totalUnits: 24, totalLineCostCop: 48000),
-      },
+      aggregated: {'a': (totalUnits: 24, totalLineCostCop: 48000)},
       productById: {'a': p},
       applyRetailPricesByProductId: const {'a': false},
       minCostDeltaForRetailPrices: 0,
@@ -256,22 +257,27 @@ void main() {
         productById: {'a': p},
         minCostDeltaForRetailPrices: 0,
       );
-      expect(rows.single.retailEffect,
-        PurchaseWeightedPreviewRetailEffect.noCostChange);
+      expect(
+        rows.single.retailEffect,
+        PurchaseWeightedPreviewRetailEffect.noCostChange,
+      );
       expect(rows.single.baseUnitType, 'unidad');
     });
 
-    test('mililitros product always shows cost change due to factor normalization', () {
-      // normalizeStoredUnitsPerBox(1000) → 999 causes tiny cost drift
-      final p = _aceite(costPerBoxCOP: 30000);
-      final rows = buildWeightedPurchasePreview(
-        aggregated: {'aceite': (totalUnits: 1000, totalLineCostCop: 30000)},
-        productById: {'aceite': p},
-        minCostDeltaForRetailPrices: 0,
-      );
-      expect(rows.single.baseUnitType, 'mililitros');
-      expect(rows.single.costReferenceLabel, 'POR LITRO');
-    });
+    test(
+      'mililitros product always shows cost change due to factor normalization',
+      () {
+        // normalizeStoredUnitsPerBox(1000) → 999 causes tiny cost drift
+        final p = _aceite(costPerBoxCOP: 30000);
+        final rows = buildWeightedPurchasePreview(
+          aggregated: {'aceite': (totalUnits: 1000, totalLineCostCop: 30000)},
+          productById: {'aceite': p},
+          minCostDeltaForRetailPrices: 0,
+        );
+        expect(rows.single.baseUnitType, 'mililitros');
+        expect(rows.single.costReferenceLabel, 'POR LITRO');
+      },
+    );
   });
 
   // =====================================================================
@@ -289,11 +295,7 @@ void main() {
           'aceite': (totalUnits: 1000, totalLineCostCop: 40000),
           'combo': (totalUnits: 5, totalLineCostCop: 60000),
         },
-        productById: {
-          'a': cerveza,
-          'aceite': aceite,
-          'combo': combo,
-        },
+        productById: {'a': cerveza, 'aceite': aceite, 'combo': combo},
         minCostDeltaForRetailPrices: 0,
       );
 
@@ -306,31 +308,35 @@ void main() {
       expect(rows[2].baseUnitType, 'unidad');
     });
 
-    test('mixed products — cerveza gets pricesRecalculated, aceite gets cost change', () {
-      final cerveza = _cerveza(costPerBoxCOP: 37000);
-      final aceite = _aceite(costPerBoxCOP: 30000);
+    test(
+      'mixed products — cerveza gets pricesRecalculated, aceite gets cost change',
+      () {
+        final cerveza = _cerveza(costPerBoxCOP: 37000);
+        final aceite = _aceite(costPerBoxCOP: 30000);
 
-      final rows = buildWeightedPurchasePreview(
-        aggregated: {
-          'a': (totalUnits: 24, totalLineCostCop: 48000),
-          'aceite': (totalUnits: 1000, totalLineCostCop: 40000),
-        },
-        productById: {
-          'a': cerveza,
-          'aceite': aceite,
-        },
-        minCostDeltaForRetailPrices: 0,
-      );
+        final rows = buildWeightedPurchasePreview(
+          aggregated: {
+            'a': (totalUnits: 24, totalLineCostCop: 48000),
+            'aceite': (totalUnits: 1000, totalLineCostCop: 40000),
+          },
+          productById: {'a': cerveza, 'aceite': aceite},
+          minCostDeltaForRetailPrices: 0,
+        );
 
-      final cervezaRow = rows.firstWhere((r) => r.productId == 'a');
-      final aceiteRow = rows.firstWhere((r) => r.productId == 'aceite');
+        final cervezaRow = rows.firstWhere((r) => r.productId == 'a');
+        final aceiteRow = rows.firstWhere((r) => r.productId == 'aceite');
 
-      expect(cervezaRow.retailEffect,
-        PurchaseWeightedPreviewRetailEffect.pricesRecalculated);
-      expect(aceiteRow.retailEffect,
-        isNot(PurchaseWeightedPreviewRetailEffect.noCostChange),
-        reason: 'Aceite with higher purchase cost should show a cost change');
-    });
+        expect(
+          cervezaRow.retailEffect,
+          PurchaseWeightedPreviewRetailEffect.pricesRecalculated,
+        );
+        expect(
+          aceiteRow.retailEffect,
+          isNot(PurchaseWeightedPreviewRetailEffect.noCostChange),
+          reason: 'Aceite with higher purchase cost should show a cost change',
+        );
+      },
+    );
   });
 
   // =====================================================================

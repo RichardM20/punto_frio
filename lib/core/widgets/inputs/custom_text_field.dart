@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/utils/formatters/input_formatters.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -76,15 +75,21 @@ class CustomTextField extends StatelessWidget {
               suffixText: suffixText,
               labelText: label,
               hintText: hintText,
-              hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
+              hintStyle: AppDesignTextStyles.regularInter14(
+                AppDesignColors.hint,
+              ),
               prefixIcon: icon != null ? Icon(icon) : null,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.outlineVariant,
+                ),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.outlineVariant,
+                ),
               ),
               filled: true,
               fillColor: AppDesignColors.surface,
@@ -142,7 +147,9 @@ class CustomMultilineTextField extends StatelessWidget {
           decoration: InputDecoration(
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
+              borderSide: const BorderSide(
+                color: AppDesignColors.outlineVariant,
+              ),
             ),
             hintText: hintText,
             hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
@@ -212,10 +219,14 @@ class PriceInputField extends StatelessWidget {
             decoration: InputDecoration(
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppDesignColors.outlineVariant),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.outlineVariant,
+                ),
               ),
               hintText: hintText,
-              hintStyle: AppDesignTextStyles.regularInter14(AppDesignColors.hint),
+              hintStyle: AppDesignTextStyles.regularInter14(
+                AppDesignColors.hint,
+              ),
               prefixText: showCurrencyPrefix ? '\$ ' : null,
               prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
               border: OutlineInputBorder(
@@ -281,8 +292,9 @@ class CompactNumericField extends StatelessWidget {
         textAlign: textAlign,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: AppDesignTextStyles.extraBoldInter16(AppDesignColors.primary)
-            .copyWith(height: 1.2),
+        style: AppDesignTextStyles.extraBoldInter16(
+          AppDesignColors.primary,
+        ).copyWith(height: 1.2),
         decoration: InputDecoration(
           filled: !borderless,
           fillColor: AppDesignColors.surface,

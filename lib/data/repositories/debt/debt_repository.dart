@@ -1,6 +1,5 @@
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/data/models/debt/update_debtor_params.dart';
 
 /// Casos de uso de deudores y deudas para la UI.
 class DebtRepository {
