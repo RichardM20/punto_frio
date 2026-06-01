@@ -16,6 +16,8 @@ export 'debt/debt_payment_model.dart';
 export 'debt/debt_status.dart';
 export 'debt/debtor_debt_group.dart';
 export 'debt/debtor_model.dart';
+export 'debt/debtor_statement_data.dart';
+export 'debt/update_debtor_params.dart';
 export 'financial/financial_account_model.dart';
 export 'general/firestore_datetime_field.dart';
 export 'operational_expenses/operational_expense_category.dart';

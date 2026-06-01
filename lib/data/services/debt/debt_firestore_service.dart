@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/data/models/debt/update_debtor_params.dart';
 
 /// Persistencia de deudores y deudas (fiados) en Firestore.
 class DebtFirestoreService {
@@ -64,6 +65,106 @@ class DebtFirestoreService {
             return <String, dynamic>{...data, 'id': doc.id};
           }).toList(),
         );
+  }
+
+  /// Lee un deudor por id; null si no existe o [userId] no coincide.
+  Future<Map<String, dynamic>?> getDebtorMap({
+    required String userId,
+    required String debtorId,
+  }) async {
+    try {
+      final snap = await _firebaseService.firestore
+          .collection(collectionNameDebtors)
+          .doc(debtorId)
+          .get();
+      if (!snap.exists) return null;
+      final data = snap.data()!;
+      if ((data['user_id'] as String?) != userId) return null;
+      return <String, dynamic>{...data, 'id': snap.id};
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Actualiza nombre y teléfono del deudor y sincroniza [debtor_name] en sus fiados.
+  ///
+  /// Si el nombre cambia, actualiza todas las cabeceras `debts` con el mismo
+  /// [debtor_id] del tenant (abiertos y pagados) para que listados y detalle coincidan.
+  Future<void> updateDebtor({
+    required String userId,
+    required UpdateDebtorParams params,
+  }) async {
+    try {
+      final trimmedName = params.name.trim();
+      if (trimmedName.isEmpty) {
+        throw const ValidationFailure('El nombre del deudor es obligatorio.');
+      }
+      final trimmedPhone = params.phone.trim();
+      final debtorRef = _firebaseService.firestore
+          .collection(collectionNameDebtors)
+          .doc(params.debtorId);
+      final debtorSnap = await debtorRef.get();
+      if (!debtorSnap.exists) {
+        throw const ValidationFailure('No se encontró el deudor.');
+      }
+      final debtorData = debtorSnap.data()!;
+      if ((debtorData['user_id'] as String?) != userId) {
+        throw const ValidationFailure('No se encontró el deudor.');
+      }
+      final previousName = (debtorData['name'] as String?)?.trim() ?? '';
+      final nameChanged = previousName != trimmedName;
+
+      final batch = _firebaseService.firestore.batch();
+      batch.update(debtorRef, {
+        'name': trimmedName,
+        'phone': trimmedPhone,
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+
+      if (nameChanged) {
+        final debtsSnap = await _firebaseService.firestore
+            .collection(collectionNameDebts)
+            .where('user_id', isEqualTo: userId)
+            .where('debtor_id', isEqualTo: params.debtorId)
+            .get();
+        for (final doc in debtsSnap.docs) {
+          batch.update(doc.reference, {'debtor_name': trimmedName});
+        }
+      }
+
+      await batch.commit();
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Fiados abiertos de un deudor (lectura puntual para export PDF).
+  Future<List<Map<String, dynamic>>> getOpenDebtMapsForDebtor({
+    required String userId,
+    required String debtorId,
+  }) async {
+    try {
+      final snap = await _firebaseService.firestore
+          .collection(collectionNameDebts)
+          .where('user_id', isEqualTo: userId)
+          .where('debtor_id', isEqualTo: debtorId)
+          .where('status', isEqualTo: DebtStatus.open.value)
+          .get();
+      final list = snap.docs
+          .map((doc) => <String, dynamic>{...doc.data(), 'id': doc.id})
+          .toList();
+      list.sort((a, b) {
+        final ta = dateTimeFromFirestoreField(a['created_at']);
+        final tb = dateTimeFromFirestoreField(b['created_at']);
+        if (ta == null && tb == null) return 0;
+        if (ta == null) return 1;
+        if (tb == null) return -1;
+        return tb.compareTo(ta);
+      });
+      return list;
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
   }
 
   /// Crea deuda con líneas, descuenta [stockUnits] en la misma transacción.
