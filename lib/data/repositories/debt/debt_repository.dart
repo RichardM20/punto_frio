@@ -1,5 +1,6 @@
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/data/models/debt/update_debtor_params.dart';
 
 /// Casos de uso de deudores y deudas para la UI.
 class DebtRepository {
@@ -41,6 +42,14 @@ class DebtRepository {
       userId: _userSessionStorage.businessUserId,
       name: name,
       phone: phone,
+    );
+  }
+
+  /// Actualiza datos del deudor y sincroniza el nombre en sus fiados.
+  Future<void> updateDebtor(UpdateDebtorParams params) {
+    return _service.updateDebtor(
+      userId: _userSessionStorage.businessUserId,
+      params: params,
     );
   }
 
@@ -90,5 +99,42 @@ class DebtRepository {
   Future<List<DebtPaymentModel>> getDebtPayments(String debtId) async {
     final raw = await _service.getDebtPayments(debtId);
     return raw.map(DebtPaymentModel.fromMap).toList();
+  }
+
+  /// Deudor del tenant actual o null.
+  Future<DebtorModel?> getDebtorById(String debtorId) async {
+    final raw = await _service.getDebtorMap(
+      userId: _userSessionStorage.businessUserId,
+      debtorId: debtorId,
+    );
+    if (raw == null) return null;
+    return DebtorModel.fromMap(raw, raw['id'] as String? ?? debtorId);
+  }
+
+  /// Estado de cuenta PDF: fiados abiertos del [debtorId] con líneas y abonos.
+  Future<DebtorStatementData> buildOpenDebtorStatement(String debtorId) async {
+    final userId = _userSessionStorage.businessUserId;
+    final debtor = await getDebtorById(debtorId);
+    final debtMaps = await _service.getOpenDebtMapsForDebtor(
+      userId: userId,
+      debtorId: debtorId,
+    );
+    final sections = <DebtStatementSection>[];
+    for (final map in debtMaps) {
+      final debtId = map['id'] as String? ?? '';
+      if (debtId.isEmpty) continue;
+      final debt = DebtModel.fromMap(map, debtId);
+      final lines = await getDebtLines(debtId);
+      final payments = await getDebtPayments(debtId);
+      sections.add(
+        DebtStatementSection(debt: debt, lines: lines, payments: payments),
+      );
+    }
+    return DebtorStatementData(
+      debtor: debtor,
+      sections: sections,
+      generatedAt: DateTime.now(),
+      businessDisplayName: _userSessionStorage.userName.trim(),
+    );
   }
 }

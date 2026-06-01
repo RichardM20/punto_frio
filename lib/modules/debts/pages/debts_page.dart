@@ -106,6 +106,9 @@ class DebtsPage extends GetView<DebtsController> {
                         Routes.debtorDebtsPath(group.debtorId),
                         parameters: {'debtorId': group.debtorId},
                       ),
+                      onEdit: () => showEditDebtorDialog(
+                        debtorId: group.debtorId,
+                      ),
                     );
                   },
                 );

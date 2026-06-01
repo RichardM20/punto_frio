@@ -8,10 +8,12 @@ class DebtorDebtGroupCard extends StatelessWidget {
     super.key,
     required this.group,
     required this.onTap,
+    this.onEdit,
   });
 
   final DebtorDebtGroup group;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -21,21 +23,22 @@ class DebtorDebtGroupCard extends StatelessWidget {
         : (group.debtorName.length >= 2
               ? group.debtorName.substring(0, 2).toUpperCase()
               : group.debtorName.toUpperCase());
-    return GestureDetector(
-      onTap: onTap,
-      child: Card(
-        color: AppDesignColors.surface,
-        elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppDesignColors.borderSubtle),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
+    return Card(
+      color: AppDesignColors.surface,
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppDesignColors.borderSubtle),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: onTap,
+                behavior: HitTestBehavior.opaque,
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -93,37 +96,52 @@ class DebtorDebtGroupCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    group.trailingAmountCop.toCOP,
-                    style: AppDesignTextStyles.semiboldInter16(
-                      AppDesignColors.primary,
-                    ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onEdit != null)
+                  PopupMenuButton<String>(
+                    color: AppDesignColors.surface,
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.more_vert),
+                    tooltip: 'Opciones',
+                    onSelected: (value) {
+                      if (value == 'edit') onEdit!();
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem<String>(
+                        value: 'edit',
+                        child: Text('Editar deudor'),
+                      ),
+                    ],
                   ),
-                  if (group.openDebtCount > 1 &&
-                      group.totalOpenRemainingCop > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        '${group.openDebtCount} fiados con saldo',
-                        style: AppDesignTextStyles.regularInter11(
-                          AppDesignColors.onSurfaceVariant,
-                        ),
+                Text(
+                  group.trailingAmountCop.toCOP,
+                  style: AppDesignTextStyles.semiboldInter16(
+                    AppDesignColors.primary,
+                  ),
+                ),
+                if (group.openDebtCount > 1 && group.totalOpenRemainingCop > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '${group.openDebtCount} fiados con saldo',
+                      style: AppDesignTextStyles.regularInter11(
+                        AppDesignColors.onSurfaceVariant,
                       ),
                     ),
-                  Text(
-                    formatShortDateWithDayNameEs(group.trailingDate),
-                    style: AppDesignTextStyles.regularInter12(
-                      AppDesignColors.onSurfaceMuted,
-                    ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                Text(
+                  formatShortDateWithDayNameEs(group.trailingDate),
+                  style: AppDesignTextStyles.regularInter12(
+                    AppDesignColors.onSurfaceMuted,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

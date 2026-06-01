@@ -497,9 +497,23 @@ Importante sobre usuarios y negocio compartido:
        abiertos de ese deudor.
      - Toca un fiado concreto de la lista para abrir su detalle (totales, líneas,
        abonos).
+     - Icono de lápiz en la barra superior: editar nombre y teléfono del deudor
+       (los cambios se reflejan también en los fiados ya registrados de ese cliente).
+     - Botón «Exportar PDF» / «Descargar PDF» (según dispositivo): genera un
+       estado de cuenta solo de los fiados que aún tienen saldo (productos,
+       precios, abonos con fechas y resumen de montos). En el celular puedes
+       enviarlo por WhatsApp u otra app; en el navegador se descarga el archivo.
+
+9.3.1  Editar un deudor
+     - Desde el listado principal de deudores: menú de tres puntos en la fila
+       → «Editar deudor».
+     - Desde la pantalla de fiados de un deudor: icono de editar arriba.
+     - Mismo formulario que al crear deudor: nombre (obligatorio) y teléfono
+       opcional.
 
 9.4  Crear un fiado
-     - Indica un deudor ya registrado o créalo (nombre y, si quieres, teléfono).
+     - Indica un deudor ya registrado o créalo con el mismo formulario de nombre
+       y teléfono (ver 9.3.1 para editarlo después).
      - Agrega líneas de producto: en el campo de producto puedes escribir para
        buscar; la app sugiere coincidencias por nombre. Elige presentación y
        temperatura, cantidad y precio pactado por línea. El total del fiado es la
