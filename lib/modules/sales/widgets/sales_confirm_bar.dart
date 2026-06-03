@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
+import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_cash_change_block.dart';
 import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_total_due_row.dart';
 
 /// Pie fijo: total a cobrar y acciones de confirmar venta.
@@ -27,6 +28,8 @@ class SalesConfirmBar extends GetView<SalesController> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SalesCashChangeBlock(),
+          const SizedBox(height: 8),
           const SalesTotalDueRow(),
           const SizedBox(height: 12),
           Obx(() {

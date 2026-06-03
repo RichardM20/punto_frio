@@ -69,8 +69,6 @@ class _SalesProductSearchDropfieldState
   }
 
   void _selectOption(SaleProductLookupOption option) {
-    widget.textEditingController.clear();
-    widget.onQueryChanged?.call('');
     _focusNode.unfocus();
     widget.onOptionSelected(option);
   }
@@ -136,7 +134,8 @@ class _SalesProductSearchDropfieldState
     return RawAutocomplete<SaleProductLookupOption>(
       textEditingController: widget.textEditingController,
       focusNode: _focusNode,
-      displayStringForOption: (option) => option.displayLabel,
+      // No volcar el nombre al campo: el buscador se reinicia al elegir producto.
+      displayStringForOption: (_) => '',
       optionsBuilder: _optionsBuilder,
       onSelected: _selectOption,
       fieldViewBuilder:

@@ -12,6 +12,7 @@ export 'inputs/payment_method_account_selector.dart';
 export 'sheets/rounded_draggable_sheet_shell.dart';
 export 'cards/document_line_detail_card.dart';
 export 'dialogs/custom_alert_dialog.dart';
+export 'dialogs/release_notes_dialog.dart';
 export 'text/labeled_rich_text.dart';
 export 'fields/read_only_field_label.dart';
 export 'fields/read_only_value_box.dart';

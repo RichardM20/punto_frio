@@ -475,3 +475,11 @@ void _ensureFinancialDependenciesForBalanceTransfer() {
     );
   }
 }
+
+/// Dependencias para [ReleaseNotesHistoryPage].
+class ReleaseNotesHistoryBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut(ReleaseNotesHistoryController.new);
+  }
+}

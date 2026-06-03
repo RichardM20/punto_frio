@@ -44,6 +44,7 @@ void openAddSaleLineSheet(
   ProductModel product, {
   String? preselectedPresentationId,
 }) {
+  SalesController.to.resetProductSearch();
   if (tryQuickAddSaleLineToCart(
     product,
     preselectedPresentationId: preselectedPresentationId,

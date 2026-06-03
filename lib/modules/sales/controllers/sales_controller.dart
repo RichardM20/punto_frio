@@ -3,7 +3,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
+import 'package:punto_frio_donde_angel/modules/sales/utils/sales_cash_change.dart';
 import 'package:punto_frio_donde_angel/modules/sales/widgets/add_sale_line_sheet.dart';
 
 /// Controlador del flujo de ventas y gestión del carrito actual.
@@ -32,6 +34,12 @@ class SalesController extends GetxController {
 
   /// Campo de texto del descuento; se sincroniza con [discountAmount] en [updateDiscount].
   final TextEditingController discountController = TextEditingController();
+
+  /// Monto que el cliente entregó (COP); solo UI para calcular vuelto informativo.
+  final RxInt amountPaidCop = 0.obs;
+
+  /// Campo «Pagó con»; no se persiste en [confirmSale].
+  final TextEditingController amountPaidController = TextEditingController();
 
   /// Texto de búsqueda activo para filtrar productos por nombre en ventas.
   final RxString productSearchQuery = ''.obs;
@@ -244,9 +252,28 @@ class SalesController extends GetxController {
   /// Monto final a cobrar: [subtotalBeforeDiscount] menos [effectiveDiscount].
   int get total => subtotalBeforeDiscount - effectiveDiscount;
 
+  /// Vuelto o faltante según [amountPaidCop] y [total]; no afecta persistencia.
+  SalesCashChangeHint get cashChangeHint => salesCashChangeHint(
+    amountPaidCop: amountPaidCop.value,
+    totalDueCop: total,
+  );
+
+  /// Parsea «Pagó con» y actualiza [amountPaidCop] (solo informativo).
+  void updateAmountPaid(String rawValue) {
+    amountPaidCop.value = extractNumbersOnly(rawValue) ?? 0;
+  }
+
   /// Actualiza el texto de búsqueda para ubicar productos en la grilla de ventas.
   void updateProductSearchQuery(String query) {
     productSearchQuery.value = query.trim().toLowerCase();
+  }
+
+  /// Vacía el buscador de productos en ventas (campo compartido + query reactivo).
+  void resetProductSearch() {
+    productSearchQuery.value = '';
+    if (Get.isRegistered<InventoryController>()) {
+      InventoryController.to.productSearchController.clear();
+    }
   }
 
   /// Filtra y ordena alfabéticamente (A-Z) los [source] para la UI de ventas.
@@ -277,6 +304,7 @@ class SalesController extends GetxController {
 
   /// Abre línea de venta desde opción del buscador (nombre o barcode de presentación).
   void openSaleLineForLookupOption(SaleProductLookupOption option) {
+    resetProductSearch();
     final presentationId = option.presentationId?.trim();
     if (presentationId != null && presentationId.isNotEmpty) {
       if (tryQuickAddSaleLineToCart(
@@ -328,12 +356,14 @@ class SalesController extends GetxController {
     _syncDiscountInput();
   }
 
-  /// Vacía el carrito, tramos de pago, descuento y el campo de texto del descuento.
+  /// Vacía el carrito, tramos de pago, descuento, «Pagó con» y campos de texto.
   void clearSaleDraft() {
     cart.clear();
     salePaymentSplits.clear();
     discountAmount.value = 0;
     discountController.clear();
+    amountPaidCop.value = 0;
+    amountPaidController.clear();
     saleBusinessDate.value = _dateOnlyLocal(DateTime.now());
   }
 
@@ -429,10 +459,11 @@ class SalesController extends GetxController {
     }
   }
 
-  /// Libera [discountController] al destruir el controlador.
+  /// Libera controladores de texto al destruir el controlador.
   @override
   void onClose() {
     discountController.dispose();
+    amountPaidController.dispose();
     super.onClose();
   }
 }

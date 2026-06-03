@@ -1,7 +1,7 @@
 ================================================================================
   GUÍA DE USO — Inventary Beer App (inventario, ventas, compras y fiados)
   Documento orientado al usuario final del negocio (no técnico).
-  Última actualización: 26 de mayo de 2026.
+  Última actualización: junio de 2026.
 ================================================================================
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
@@ -55,6 +55,19 @@ Importante sobre usuarios y negocio compartido:
        • No puede eliminar cuentas financieras.
        • No puede ejecutar la migración de productos legacy a configurable.
        • No puede crear/editar productos, ni entrar a módulos financieros de dueño.
+
+2.7  Novedades de la app (actualizaciones)
+     - Al entrar después de una **actualización**, puede aparecer un aviso con
+       las mejoras de esa versión. Pulsa **Entendido** para continuar.
+     - Para ver novedades guardadas en este dispositivo, toca el texto de la
+       **versión** (por ejemplo «v2.3.0 (26)»):
+       • En **celular:** en la franja morada **encima** del menú inferior
+         (junto a tu nombre).
+       • En **computador:** abajo del menú lateral izquierdo, bajo tu nombre.
+     - Se abre la pantalla **«Novedades de la app»** con un listado por versión;
+       toca cada fila para expandir y leer el detalle.
+     - Solo se guardan las versiones que confirmaste con «Entendido» desde que
+       usas esta función; versiones muy antiguas pueden no aparecer.
 
 
 --------------------------------------------------------------------------------
@@ -257,7 +270,9 @@ Importante sobre usuarios y negocio compartido:
        nombre del producto: se abre una **lista desplegable** con coincidencias.
      - Toca una fila de la lista o el botón **+** azul a la derecha para agregar
        ese producto. Si no hay resultados, verás el mensaje «Sin coincidencias».
-     - Para limpiar lo escrito, usa la **X** del campo de búsqueda.
+     - Tras elegir un producto (lista, **+** o escáner), el **campo de búsqueda
+       se vacía solo** para que puedas buscar el siguiente sin usar la X.
+     - Para limpiar lo escrito sin agregar nada, usa la **X** del campo de búsqueda.
      - En **celular o tablet**, a la derecha del buscador hay un botón de
        **escáner** (código de barras). Al leer un código registrado en una
        **presentación**, se abre la venta con esa presentación preseleccionada

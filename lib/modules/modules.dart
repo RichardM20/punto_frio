@@ -14,3 +14,4 @@ export 'operational_expenses/operational_expenses.dart';
 export 'supplier/supplier.dart';
 export 'week_summary/week_summary.dart';
 export 'roles/roles.dart';
+export 'release_notes/release_notes.dart';

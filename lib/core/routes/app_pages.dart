@@ -53,6 +53,9 @@ abstract class Routes {
   static const OWNER_PROFIT_DISPOSITION_HISTORY =
       '/owner_profit_disposition_history';
 
+  /// Historial local de novedades de versión.
+  static const RELEASE_NOTES_HISTORY = '/release_notes_history';
+
   /// Alta de cuenta ayudante (solo dueño).
   static const CREATE_ASSISTANT = '/create_assistant';
 
@@ -197,6 +200,12 @@ abstract class AppPages {
       page: () => const OwnerProfitDispositionHistoryPage(),
       binding: OwnerProfitDispositionHistoryBinding(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.RELEASE_NOTES_HISTORY,
+      page: () => const ReleaseNotesHistoryPage(),
+      binding: ReleaseNotesHistoryBinding(),
+      middlewares: [AuthMiddleware()],
     ),
   ];
 }

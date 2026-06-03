@@ -158,7 +158,7 @@ Los servicios de dominio (`SalesFirestoreService`, `PurchaseFirestoreService`, `
 
 ## Módulo `sales/` — pantalla inline y alta de línea (`AddSaleLineSheet`)
 
-- **Pantalla:** `SalesPage` — **`SalesProductLookupField`** con **`SalesProductSearchDropfield`** (`RawAutocomplete`, panel flotante; solo ventas) + escáner móvil (`BarcodeScannerSheet`, **`findPresentationByBarcode`**); carrito **`SalesCartSection`**, checkout **`SalesCheckoutSection`**, pie **`SalesConfirmBar`**. **`ListProducts`** queda como widget legacy, fuera del flujo principal.
+- **Pantalla:** `SalesPage` — **`SalesProductLookupField`** con **`SalesProductSearchDropfield`** (`RawAutocomplete`, panel flotante; solo ventas; **`displayStringForOption` vacío** y **`SalesController.resetProductSearch()`** al elegir producto) + escáner móvil (`BarcodeScannerSheet`, **`findPresentationByBarcode`**); carrito **`SalesCartSection`**, checkout **`SalesCheckoutSection`**, pie **`SalesConfirmBar`**. **`ListProducts`** queda como widget legacy, fuera del flujo principal.
 - **Animaciones:** `SalesCartItemEntrance` (entrada escalonada por índice), `AnimatedSwitcher` estado vacío ↔ carrito, `SalesConfirmBarEntrance`; util `sales_cart_line_key.dart`.
 - **Sheet:** **`openAddSaleLineSheet`** / **`AddSaleLineSheet`** en `lib/modules/sales/widgets/add_sale_line_sheet.dart` (`Get.bottomSheet`, dos pasos): temperatura → presentación → **`SalesController.addToCart`**.
 - **Historial:** filtros tipo cuenta y ayudante en **`CustomFiltersSheet`**; `sales_history_report_filters.dart`; tests `sales_history_report_filters_test.dart`, `presentation_barcode_lookup_test.dart`.
@@ -292,6 +292,7 @@ Cuando se considera **terminado** un módulo o una funcionalidad vertical (MVP l
 3. **Firestore:** si hay colecciones o reglas nuevas o cambiadas, actualizar el documento de reglas correspondiente en `docs/` (p. ej. `docs/firestore_rules_*.md`) y dejar reflejados índices compuestos necesarios.
 4. **Roadmaps / diseño:** si la feature tenía guía en `docs/` (p. ej. `ROADMAP_*.md`), al cerrar el MVP actualizar **`PROJECT_CONTEXT.md`** (y conservar o sustituir el roadmap según acuerdo del equipo). Roadmaps ya cumplidos pueden retirarse de `docs/` si el estado quedó reflejado en contexto y arquitectura.
 5. **Revisión de capas:** rutas, bindings, barrel del módulo y ausencia de Firebase en controllers (releer checklist *Nuevo módulo* arriba).
+6. **Novedades de versión (usuario):** si la feature es visible para el negocio, añadir bullet en [`lib/core/release_notes/app_release_notes.dart`](../lib/core/release_notes/app_release_notes.dart) para la versión en curso; ver [`RELEASE_NOTES.md`](RELEASE_NOTES.md) y [`MODULE_RELEASE_NOTES.md`](MODULE_RELEASE_NOTES.md). Si la versión+build ya se publicó, subir build (o patch al release) para que el modal vuelva a mostrarse una vez.
 
 ### Módulo `week_summary` («Semana a semana», MVP hasta Semana 5)
 
@@ -313,6 +314,7 @@ Cierre MVP incluye **KPIs por periodo**, **disposición mensual** (Recaudar / Re
 
 Cuando el código estable viva en la rama acordada (p. ej. **`developer`**) y se quiera **subir build** a usuarios:
 
+0. **Completar notas de novedades** para la versión que se generará: entrada en [`lib/core/release_notes/app_release_notes.dart`](../lib/core/release_notes/app_release_notes.dart) con la clave **`X.Y.Z+build` post-incremento** (checklist en [`RELEASE_NOTES.md`](RELEASE_NOTES.md)).
 1. Desde la raíz del repo ejecutar: **`bash scripts/release_apk_and_web.sh`**.
 2. El script **incrementa** la línea **`version:`** en [`pubspec.yaml`](../pubspec.yaml): sube el **patch** semántico (`major.minor.patch`) y el **build number** tras `+` (p. ej. `1.0.2+3` → `1.0.3+4`).
 3. A continuación ejecuta `flutter pub get`, build **release** con **prod** y **`--dart-define=APP_FLAVOR=prod`** (ver [`scripts/release_apk_and_web.sh`](../scripts/release_apk_and_web.sh)) y **`firebase deploy --only hosting`**.

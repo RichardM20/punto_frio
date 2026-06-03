@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -31,6 +32,34 @@ class LoggedUserIndicator extends StatelessWidget {
 
 enum _LoggedUserLayout { rail, mobileBar }
 
+void _openReleaseNotesHistory() {
+  Get.toNamed<void>(Routes.RELEASE_NOTES_HISTORY);
+}
+
+class _TappableAppVersionLabel extends StatelessWidget {
+  const _TappableAppVersionLabel({required this.style});
+
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Ver novedades de la app',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _openReleaseNotesHistory,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: AppVersionLabel(style: style),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _RailBody extends StatelessWidget {
   const _RailBody({required this.label});
 
@@ -57,7 +86,7 @@ class _RailBody extends StatelessWidget {
               AppDesignColors.onPrimary,
             ),
           ),
-          AppVersionLabel(
+          _TappableAppVersionLabel(
             style: AppDesignTextStyles.regularInter11(
               AppDesignColors.onPrimary,
             ),
@@ -97,7 +126,7 @@ class _MobileBarBody extends StatelessWidget {
                 ),
               ),
             ),
-            AppVersionLabel(
+            _TappableAppVersionLabel(
               style: AppDesignTextStyles.regularInter10(
                 AppDesignColors.onPrimary,
               ),

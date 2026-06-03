@@ -12,6 +12,7 @@ export 'widgets/sales_product_lookup_field.dart';
 export 'widgets/sales_section_label.dart';
 export 'widgets/sales_dashed_add_button.dart';
 export 'widgets/sales_total_due_row.dart';
+export 'widgets/sales_cash_change_block.dart';
 export 'widgets/add_sale_line_sheet.dart';
 export 'widgets/list_products.dart';
 export 'widgets/build_cart_item.dart';

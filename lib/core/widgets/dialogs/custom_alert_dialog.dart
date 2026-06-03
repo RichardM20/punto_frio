@@ -12,6 +12,7 @@ class CustomAlertDialog extends StatelessWidget {
     this.onCancel,
     this.saveButtonLabel,
     this.cancelButtonLabel,
+    this.showCancelButton = true,
   });
   final String? title;
   final Widget? content;
@@ -20,6 +21,8 @@ class CustomAlertDialog extends StatelessWidget {
   final String? saveButtonLabel;
   final String? cancelButtonLabel;
   final bool isLoading;
+  /// Si es `false`, solo se muestra la acción principal (p. ej. «Entendido»).
+  final bool showCancelButton;
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -36,14 +39,15 @@ class CustomAlertDialog extends StatelessWidget {
         child: content,
       ),
       actions: [
-        SizedBox(
-          width: 140,
-          child: OutlinedPrimaryButton(
-            label: cancelButtonLabel ?? 'CANCELAR',
-            icon: Icons.close,
-            onPressed: isLoading ? null : (onCancel ?? () => Get.back()),
+        if (showCancelButton)
+          SizedBox(
+            width: 140,
+            child: OutlinedPrimaryButton(
+              label: cancelButtonLabel ?? 'CANCELAR',
+              icon: Icons.close,
+              onPressed: isLoading ? null : (onCancel ?? () => Get.back()),
+            ),
           ),
-        ),
         SizedBox(
           width: 140,
           child: PrimaryButton(

@@ -5,6 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Mantiene en memoria el flag [installApp] y permite leer/escribir su valor.
 class PreferencesStorage {
   static const String installApp = 'install_app';
+
+  /// Última clave `X.Y.Z+build` para la que el usuario confirmó novedades.
+  static const String lastSeenReleaseNotesVersion =
+      'last_seen_release_notes_version';
+
   static final PreferencesStorage instance = PreferencesStorage._internal();
 
   factory PreferencesStorage() => instance;
@@ -16,6 +21,11 @@ class PreferencesStorage {
   }
 
   SharedPreferences? _sharedPreferences;
+
+  /// Solo tests: fuerza nueva lectura de [SharedPreferences] tras mock.
+  void resetSharedPreferencesCacheForTest() {
+    _sharedPreferences = null;
+  }
 
   bool _installApp = true;
 
@@ -42,5 +52,32 @@ class PreferencesStorage {
     await init();
     _installApp = true;
     await _sharedPreferences!.remove(installApp);
+  }
+
+  /// Lee la clave de versión cuyas novedades ya vio el usuario, o `null`.
+  Future<String?> getLastSeenReleaseNotesVersion() async {
+    await init();
+    return _sharedPreferences!.getString(lastSeenReleaseNotesVersion);
+  }
+
+  /// Persiste la clave de versión cuyas novedades el usuario ya confirmó.
+  Future<void> setLastSeenReleaseNotesVersion(String versionKey) async {
+    await init();
+    await _sharedPreferences!.setString(
+      lastSeenReleaseNotesVersion,
+      versionKey.trim(),
+    );
+  }
+
+  /// Lee un valor string genérico de prefs (p. ej. historial JSON).
+  Future<String?> readString(String key) async {
+    await init();
+    return _sharedPreferences!.getString(key);
+  }
+
+  /// Escribe un valor string genérico en prefs.
+  Future<void> writeString(String key, String value) async {
+    await init();
+    await _sharedPreferences!.setString(key, value);
   }
 }

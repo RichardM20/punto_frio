@@ -15,7 +15,8 @@ class ExpandableSectionCard extends StatefulWidget {
     this.initiallyExpanded = false,
     this.borderRadius = 12,
     this.elevation = 2,
-    this.bodyPadding = const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    this.bodyPadding = const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    this.showFooterButton = true,
   });
 
   final IconData icon;
@@ -29,6 +30,9 @@ class ExpandableSectionCard extends StatefulWidget {
   final double borderRadius;
   final double elevation;
   final EdgeInsetsGeometry bodyPadding;
+
+  /// Si es `false`, no muestra el botón «Guardar» al expandir (solo lectura).
+  final bool showFooterButton;
 
   @override
   State<ExpandableSectionCard> createState() => _ExpandableSectionCardState();
@@ -125,18 +129,19 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                 Divider(color: AppDesignColors.divider, height: 1),
                 Padding(padding: widget.bodyPadding, child: widget.child),
 
-                Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: 12,
-                    left: 16,
-                    right: 16,
+                if (widget.showFooterButton)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: 12,
+                      left: 16,
+                      right: 16,
+                    ),
+                    child: PrimaryButton(
+                      label: 'Guardar',
+                      icon: Icons.save_outlined,
+                      onPressed: _toggle,
+                    ),
                   ),
-                  child: PrimaryButton(
-                    label: 'Guardar',
-                    icon: Icons.save_outlined,
-                    onPressed: _toggle,
-                  ),
-                ),
               ],
             ),
             secondChild: const SizedBox(width: double.infinity),

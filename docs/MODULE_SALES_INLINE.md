@@ -1,13 +1,13 @@
 # Módulo ventas — pantalla inline, búsqueda y barcode
 
-**Última actualización:** mayo 2026.
+**Última actualización:** junio 2026.
 
 Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, búsqueda con dropfield, código de barras y animaciones de carrito.
 
 ## Flujo de usuario
 
 1. En **Registrar venta**, el usuario escribe en el buscador o escanea (móvil).
-2. Al elegir un producto (tap en fila o botón **+**), se abre **`AddSaleLineSheet`** (temperatura → presentación → cantidad).
+2. Al elegir un producto (tap en fila o botón **+**), el buscador **se vacía** y se abre **`AddSaleLineSheet`** (temperatura → presentación → cantidad), o se agrega al carrito si aplica quick-add.
 3. Las líneas aparecen en **`SalesCartSection`**; pagos, descuento y fecha en **`SalesCheckoutSection`** (scroll).
 4. Pie fijo: **`SalesConfirmBar`** con total a cobrar, **Vaciar** y **Confirmar venta**.
 
@@ -26,9 +26,37 @@ Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, 
 
 - Patrón visual alineado con **`CustomDropdownHideUnderline`** (deudores): altura 50, radio 12, borde primario al foco.
 - Panel desplegable: `Material` elevado, divisores, nombre en negrita, botón circular **+** primario.
-- Filtro: **`productsForAutocompleteOptions`** (`foldSpanishSearch`, prioridad por prefijo).
-- Solo muestra sugerencias si hay texto; al seleccionar limpia el campo y cierra el overlay.
+- Filtro: **`productsForAutocompleteOptions`** (`foldSpanishSearch`, prioridad por prefijo) vía **`saleProductLookupOptions`** (nombre + código de barras de presentación).
+- Solo muestra sugerencias si hay texto; al seleccionar se **reinicia el buscador** y se cierra el overlay (ver *Reinicio del buscador*).
 - Web: sin botón escáner; móvil: botón 50×50 junto al campo.
+- Mensaje «Sin coincidencias» cuando hay texto y cero opciones (`SalesProductLookupField` + `productSearchQuery`).
+
+### Reinicio del buscador al elegir producto
+
+**Problema resuelto (jun 2026):** tras elegir un producto en el dropfield, el campo podía quedar con el nombre del ítem (comportamiento de `RawAutocomplete.displayStringForOption`) y el usuario no podía buscar el siguiente producto sin limpiar manualmente.
+
+**Comportamiento vigente:**
+
+1. Al tocar una fila o el botón **+** del panel, o al escanear un código, el buscador queda **vacío** de inmediato.
+2. El overlay de sugerencias se cierra y el foco sale del campo (`SalesProductSearchDropfield._selectOption`).
+
+**Implementación:**
+
+| Pieza | Rol |
+|-------|-----|
+| **`SalesController.resetProductSearch()`** | Pone `productSearchQuery` en `''` y hace `clear()` en `InventoryController.productSearchController` (campo compartido con Productos/Compras; solo si el controller está registrado en GetX). |
+| **`openSaleLineForLookupOption`** | Llama a `resetProductSearch()` al inicio (dropfield y escáner → **`openSaleLineForBarcodeMatch`**). |
+| **`openAddSaleLineSheet`** | Llama a `resetProductSearch()` al inicio (hoja de línea y widget legacy **`ListProducts`** si se usa fuera de **`SalesPage`**). |
+| **`SalesProductSearchDropfield`** | `displayStringForOption: (_) => ''` para que Flutter **no** vuelque el `displayLabel` al seleccionar; el reset canónico queda en el controller. |
+
+**Estado duplicado (intencional):**
+
+- **Texto visible:** `InventoryController.productSearchController`.
+- **Query reactivo (ventas):** `SalesController.productSearchQuery` — usado para «Sin coincidencias» y filtro legacy `filterProductsForSale`.
+
+Ambos se limpian juntos en `resetProductSearch()`. La **X** del campo sigue usando `_clearField` en el dropfield (misma limpieza vía `onQueryChanged('')` + `clear()` del controller compartido).
+
+**No reinicia el buscador:** botón **Vaciar** del carrito (`clearSaleDraft`) — solo carrito, pagos, descuento y fecha; el texto de búsqueda no se toca al vaciar la venta en curso.
 
 ## Código de barras
 
