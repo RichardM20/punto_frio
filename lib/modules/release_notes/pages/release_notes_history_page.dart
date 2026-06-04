@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/release_notes/controllers/release_notes_history_controller.dart';
-import 'package:punto_frio_donde_angel/modules/release_notes/widgets/release_notes_history_item.dart';
+import 'package:punto_frio_donde_angel/modules/release_notes/release_notes.dart';
 
-/// Historial local de novedades por versión (expandibles).
+/// Historial de novedades por versión desde [AppReleaseNotes] (expandibles).
 class ReleaseNotesHistoryPage extends GetView<ReleaseNotesHistoryController> {
   const ReleaseNotesHistoryPage({super.key});
 
@@ -24,9 +23,9 @@ class ReleaseNotesHistoryPage extends GetView<ReleaseNotesHistoryController> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Aún no hay novedades guardadas en este dispositivo.\n\n'
-                  'Aparecerán aquí cuando confirmes las novedades de cada '
-                  'actualización con «Entendido».',
+                  'Aún no hay novedades registradas en la app.\n\n'
+                  'Cuando publiques una versión, añade su entrada en el '
+                  'catálogo de novedades del proyecto.',
                   textAlign: TextAlign.center,
                   style: AppDesignTextStyles.regularInter14(
                     AppDesignColors.onSurfaceVariant,
@@ -37,17 +36,20 @@ class ReleaseNotesHistoryPage extends GetView<ReleaseNotesHistoryController> {
           }
 
           final currentKey = controller.currentVersionKey.value;
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final note = items[index];
-              return ReleaseNotesHistoryItem(
-                note: note,
-                initiallyExpanded: note.versionKey == currentKey,
-              );
-            },
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 60),
+            children: [
+              ReleaseNotesHistoryHeader(versionCount: items.length),
+              const SizedBox(height: 12),
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                ReleaseNotesHistoryItem(
+                  note: items[i],
+                  isCurrentVersion: items[i].versionKey == currentKey,
+                  initiallyExpanded: items[i].versionKey == currentKey,
+                ),
+              ],
+            ],
           );
         }),
       ),

@@ -34,7 +34,7 @@ class HomeController extends GetxController {
     });
   }
 
-  /// Muestra novedades de versión una sola vez por clave `X.Y.Z+build`.
+  /// Muestra novedades de la versión actual una sola vez por clave `X.Y.Z+build`.
   Future<void> _maybeShowReleaseNotes() async {
     if (!await _releaseNotesService.shouldShowReleaseNotes()) return;
     final note = await _releaseNotesService.releaseNotesForCurrentVersion();

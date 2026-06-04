@@ -19,6 +19,7 @@ class HelpCategoryFilterChips extends GetView<HelpController> {
 
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
         child: Row(
           spacing: 8,
           children: [

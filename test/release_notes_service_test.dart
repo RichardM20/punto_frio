@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/release_notes/app_release_notes.dart';
+import 'package:punto_frio_donde_angel/core/release_notes/release_notes_version_sort.dart';
 import 'package:punto_frio_donde_angel/core/services/preferences_storage.dart';
-import 'package:punto_frio_donde_angel/core/services/release_notes_local_storage.dart';
 import 'package:punto_frio_donde_angel/core/services/release_notes_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,9 +16,6 @@ void main() {
   ReleaseNotesService serviceWithVersion(String key) {
     return ReleaseNotesService(
       preferences: PreferencesStorage.instance,
-      localStorage: ReleaseNotesLocalStorage(
-        preferences: PreferencesStorage.instance,
-      ),
       versionKeyProvider: () async => key,
     );
   }
@@ -52,11 +49,19 @@ void main() {
     expect(stored, versionKey);
   });
 
-  test('markReleaseNotesSeen saves note to local history', () async {
-    final service = serviceWithVersion(versionKey);
-    await service.markReleaseNotesSeen();
-    final history = await service.localHistory();
-    expect(history.length, 1);
-    expect(history.single.versionKey, versionKey);
+  test('catalogSortedDesc includes all catalog entries newest first', () {
+    final notes = AppReleaseNotes.catalogSortedDesc;
+    expect(notes.length, greaterThanOrEqualTo(5));
+    expect(notes.first.versionKey, '2.4.0+27');
+    expect(notes.last.versionKey, '2.0.0+20');
+    for (var i = 0; i < notes.length - 1; i++) {
+      expect(
+        compareReleaseVersionKeysDesc(
+          notes[i].versionKey,
+          notes[i + 1].versionKey,
+        ),
+        lessThanOrEqualTo(0),
+      );
+    }
   });
 }

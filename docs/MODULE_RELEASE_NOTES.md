@@ -2,12 +2,12 @@
 
 **Última actualización:** junio 2026.
 
-Documentación del **modal de novedades** al entrar al home y de la **pantalla de historial local**. Mantenimiento operativo: [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+Modal al entrar al home (una vez por `X.Y.Z+build` vía prefs) y historial desde el **catálogo embebido** [`app_release_notes.dart`](../lib/core/release_notes/app_release_notes.dart). Sin historial JSON local.
 
 ## Objetivo
 
-1. Mostrar **una vez por versión+build** un resumen de cambios al usuario (modal «Entendido»).
-2. Guardar en el dispositivo cada nota confirmada y permitir **consultar el historial** sin depender del servidor.
+1. Resumen de cambios al abrir el home (modal «Entendido»), **una sola vez por versión+build** (móvil y web).
+2. Consultar **todas las versiones documentadas** en el proyecto desde la pantalla historial.
 
 ## Flujo
 
@@ -16,63 +16,51 @@ sequenceDiagram
   participant Home as HomeController
   participant Svc as ReleaseNotesService
   participant Cat as AppReleaseNotes
-  participant Prefs as SharedPreferences
   participant Hist as ReleaseNotesHistoryPage
 
   Home->>Svc: shouldShowReleaseNotes
   Svc->>Cat: forVersionKey
+  participant Prefs as SharedPreferences
   alt hay catálogo y no vista
-    Home->>Home: ReleaseNotesDialog CustomAlertDialog
+    Home->>Home: ReleaseNotesDialog
     Home->>Svc: markReleaseNotesSeen
-    Svc->>Prefs: last_seen + JSON historial
+    Svc->>Prefs: last_seen_release_notes_version
   end
-  Note over Hist: Usuario toca vX.Y.Z en LoggedUserIndicator
-  Hist->>Svc: localHistory
-  Svc->>Prefs: release_notes_local_history
+  Note over Hist: Toca versión en LoggedUserIndicator
+  Hist->>Cat: catalogSortedDesc
 ```
-
-## UI
-
-| Pieza | Ubicación |
-|-------|-----------|
-| Modal | Post-login, `HomeController.onReady` (post-frame). `CustomAlertDialog` vía `ReleaseNotesDialog`. |
-| Historial | `Routes.RELEASE_NOTES_HISTORY` — AppBar «Novedades de la app». |
-| Entrada historial | Tocar **versión** en `LoggedUserIndicator` (barra móvil / rail). Tooltip: «Ver novedades de la app». |
-| Ítem historial | `ExpandableSectionCard` (`showFooterButton: false`), título = `versionKey`. |
 
 ## Capas
 
 | Capa | Archivo |
 |------|---------|
-| Catálogo embebido | `lib/core/release_notes/app_release_notes.dart` |
-| DTO local | `lib/core/release_notes/stored_release_note.dart` |
-| Orden semver | `lib/core/release_notes/release_notes_version_sort.dart` |
-| JSON prefs | `lib/core/services/release_notes_local_storage.dart` |
-| Orquestación | `lib/core/services/release_notes_service.dart` |
-| Modal | `lib/core/widgets/dialogs/release_notes_dialog.dart` |
-| Pantalla | `lib/modules/release_notes/` |
-| Home | `lib/modules/home/controllers/home_controller.dart` |
+| Catálogo | `lib/core/release_notes/app_release_notes.dart` |
+| Orden | `lib/core/release_notes/release_notes_version_sort.dart` |
+| Servicio modal | `lib/core/services/release_notes_service.dart` |
+| Prefs modal | `lib/core/services/preferences_storage.dart` → `last_seen_release_notes_version` |
+| Historial UI | `lib/modules/release_notes/` |
 
-## Reglas críticas
+## Pantalla historial (`ReleaseNotesHistoryPage`)
 
-- **`versionKey` en catálogo = `pubspec.yaml` exacto** (p. ej. `2.3.0+26`). Si falta la entrada, **no hay modal** (log debug en `ReleaseNotesService`).
-- Historial local: solo notas **confirmadas** con «Entendido»; no incluye versiones anteriores a la feature.
-- Login/registro: versión visible pero **no tocable**.
+- **Datos:** `ReleaseNotesHistoryController.loadHistory()` asigna `AppReleaseNotes.catalogSortedDesc` (todas las entradas del catálogo, **más reciente primero**; el orden en `_catalog` no importa).
+- **Cabecera:** `ReleaseNotesHistoryHeader` — cuenta de versiones documentadas y texto «Ordenadas de la más reciente a la anterior».
+- **Tarjetas:** `ReleaseNotesHistoryItem` + `ExpandableSectionCard` — título = `note.title`; en el cuerpo, «Versión X.Y.Z+build»; la instalada lleva **`ReleaseNotesCurrentVersionBadge`** («Versión actual») en `trailing` y se expande al abrir la pantalla.
+- **Acceso:** tocar la versión en `LoggedUserIndicator` → `Routes.RELEASE_NOTES_HISTORY`.
+
+## Catálogo actual (junio 2026)
+
+Entradas en `app_release_notes.dart`: `2.4.0+27`, `2.3.0+26`, `2.2.1+25`, `2.1.1+23`, `2.0.0+20`. Solo la clave que coincide con `pubspec.yaml` dispara el modal.
+
+## Eliminado (junio 2026)
+
+- `release_notes_local_storage.dart`, `stored_release_note.dart` y prefs `release_notes_local_history` — el historial **no** se acumula en el dispositivo; solo el ack del modal en `last_seen_release_notes_version`.
 
 ## Tests
 
 - `test/release_notes_service_test.dart`
-- `test/release_notes_local_storage_test.dart`
-
-## Cambios relacionados en v2.3.0 (misma release)
-
-Documentados en otros módulos:
-
-- **Ventas — reset buscador:** [`MODULE_SALES_INLINE.md`](MODULE_SALES_INLINE.md).
-- **Ventas — «Pagó con» / vuelto informativo:** `sales_cash_change.dart`, pie `SalesConfirmBar`.
+- `test/release_notes_history_controller_test.dart`
 
 ## Referencias
 
-- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) — checklists release y feature.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — cierre de módulo y publicación APK/web.
-- [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md) — shell home.
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
+- [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md)

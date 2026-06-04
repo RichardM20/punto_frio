@@ -1,27 +1,25 @@
 import 'package:punto_frio_donde_angel/core/release_notes/app_release_notes.dart';
-import 'package:punto_frio_donde_angel/core/release_notes/stored_release_note.dart';
 import 'package:punto_frio_donde_angel/core/services/logger_service.dart';
 import 'package:punto_frio_donde_angel/core/services/preferences_storage.dart';
-import 'package:punto_frio_donde_angel/core/services/release_notes_local_storage.dart';
 import 'package:punto_frio_donde_angel/core/utils/app/app_version_utils.dart';
 
-/// Decide si mostrar novedades de versión, persiste confirmación e historial local.
+/// Novedades: catálogo embebido, modal una vez por `X.Y.Z+build` (SharedPreferences).
 class ReleaseNotesService {
   ReleaseNotesService({
     PreferencesStorage? preferences,
-    ReleaseNotesLocalStorage? localStorage,
     Future<String> Function()? versionKeyProvider,
   })  : _preferences = preferences ?? PreferencesStorage.instance,
-        _localStorage = localStorage ?? ReleaseNotesLocalStorage(),
         _versionKeyProvider = versionKeyProvider ?? AppVersionUtils.getVersionKey;
 
   final PreferencesStorage _preferences;
-  final ReleaseNotesLocalStorage _localStorage;
   final Future<String> Function() _versionKeyProvider;
 
   static final ReleaseNotesService instance = ReleaseNotesService();
 
-  /// `true` si hay notas para la versión instalada y el usuario aún no las confirmó.
+  /// Evita reconsultar prefs si ya se confirmó en esta ejecución.
+  String? _acknowledgedVersionKeyInSession;
+
+  /// `true` si hay catálogo para la versión instalada y el usuario no la confirmó aún.
   Future<bool> shouldShowReleaseNotes() async {
     final versionKey = await _versionKeyProvider();
     final note = AppReleaseNotes.forVersionKey(versionKey);
@@ -32,6 +30,8 @@ class ReleaseNotesService {
       );
       return false;
     }
+    if (_acknowledgedVersionKeyInSession == versionKey) return false;
+
     final seen = await _preferences.getLastSeenReleaseNotesVersion();
     return seen != versionKey;
   }
@@ -42,16 +42,10 @@ class ReleaseNotesService {
     return AppReleaseNotes.forVersionKey(versionKey);
   }
 
-  /// Historial local guardado en el dispositivo (más reciente primero).
-  Future<List<StoredReleaseNote>> localHistory() => _localStorage.loadAll();
-
-  /// Marca las novedades de la versión actual como vistas (tras «Entendido»).
+  /// Marca las novedades de la versión actual como vistas (persiste en dispositivo).
   Future<void> markReleaseNotesSeen() async {
     final versionKey = await _versionKeyProvider();
+    _acknowledgedVersionKeyInSession = versionKey;
     await _preferences.setLastSeenReleaseNotesVersion(versionKey);
-    final note = AppReleaseNotes.forVersionKey(versionKey);
-    if (note != null) {
-      await _localStorage.saveFromAppNote(note);
-    }
   }
 }

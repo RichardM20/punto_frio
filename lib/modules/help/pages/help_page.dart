@@ -68,7 +68,7 @@ class HelpPage extends GetView<HelpController> {
                 final expandFirst = controller.hasSearchQuery.value;
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 60),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {

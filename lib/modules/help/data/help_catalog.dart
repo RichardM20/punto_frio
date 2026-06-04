@@ -76,9 +76,9 @@ const List<HelpArticle> kHelpArticles = [
     category: HelpCategory.navigation,
     keywords: ['versión', 'actualización', 'novedades', 'changelog'],
     bodyParagraphs: [
-      'Tras una actualización puede mostrarse un aviso con mejoras; pulsa Entendido para continuar.',
+      'Tras instalar una versión nueva puede mostrarse un aviso con mejoras; pulsa Entendido. Solo aparece una vez por esa versión (móvil y web).',
       'Toca el texto de la versión junto a tu nombre (barra morada en móvil o pie del menú lateral en web).',
-      'Se abre el historial local de novedades que confirmaste en este dispositivo.',
+      'Se abre el historial con todas las versiones documentadas en la app.',
     ],
   ),
 

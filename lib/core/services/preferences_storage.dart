@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PreferencesStorage {
   static const String installApp = 'install_app';
 
-  /// Última clave `X.Y.Z+build` para la que el usuario confirmó novedades.
+  /// Última clave `X.Y.Z+build` cuyas novedades el usuario confirmó con «Entendido».
   static const String lastSeenReleaseNotesVersion =
       'last_seen_release_notes_version';
 
@@ -54,13 +54,13 @@ class PreferencesStorage {
     await _sharedPreferences!.remove(installApp);
   }
 
-  /// Lee la clave de versión cuyas novedades ya vio el usuario, o `null`.
+  /// Clave de versión cuyas novedades ya vio el usuario, o `null`.
   Future<String?> getLastSeenReleaseNotesVersion() async {
     await init();
     return _sharedPreferences!.getString(lastSeenReleaseNotesVersion);
   }
 
-  /// Persiste la clave de versión cuyas novedades el usuario ya confirmó.
+  /// Persiste la clave tras confirmar el modal de novedades (móvil y web).
   Future<void> setLastSeenReleaseNotesVersion(String versionKey) async {
     await init();
     await _sharedPreferences!.setString(
@@ -69,7 +69,7 @@ class PreferencesStorage {
     );
   }
 
-  /// Lee un valor string genérico de prefs (p. ej. historial JSON).
+  /// Lee un valor string genérico de prefs.
   Future<String?> readString(String key) async {
     await init();
     return _sharedPreferences!.getString(key);

@@ -69,16 +69,21 @@ Importante sobre usuarios y negocio compartido:
 
 2.8  Novedades de la app (actualizaciones)
      - Al entrar después de una **actualización**, puede aparecer un aviso con
-       las mejoras de esa versión. Pulsa **Entendido** para continuar.
-     - Para ver novedades guardadas en este dispositivo, toca el texto de la
-       **versión** (por ejemplo «v2.3.0 (26)»):
+       las mejoras de esa versión (solo **una vez** por cada versión instalada).
+       Pulsa **Entendido** para continuar; no volverá a salir hasta que instales
+       una versión nueva de la app.
+     - Para ver el historial de novedades, toca el texto de la **versión**
+       (por ejemplo «v2.4.0 (27)»):
        • En **celular:** en la franja morada **encima** del menú inferior
          (junto a tu nombre).
        • En **computador:** abajo del menú lateral izquierdo, bajo tu nombre.
-     - Se abre la pantalla **«Novedades de la app»** con un listado por versión;
-       toca cada fila para expandir y leer el detalle.
-     - Solo se guardan las versiones que confirmaste con «Entendido» desde que
-       usas esta función; versiones muy antiguas pueden no aparecer.
+     - Se abre **«Novedades de la app»** con todas las versiones documentadas
+       en la app, de la **más reciente a la anterior**; toca cada fila para
+       expandir y leer el detalle.
+     - La versión que tienes instalada muestra la etiqueta **Versión actual**
+       y suele aparecer ya desplegada al entrar.
+     - El listado no depende de lo que guardaste en el teléfono: viene del
+       catálogo de la aplicación (las versiones muy antiguas pueden no estar).
 
 
 --------------------------------------------------------------------------------

@@ -1,16 +1,16 @@
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/core/release_notes/stored_release_note.dart';
+import 'package:punto_frio_donde_angel/core/release_notes/app_release_notes.dart';
 
-/// Estado del historial local de novedades de versión.
+/// Historial de novedades desde el catálogo embebido [AppReleaseNotes].
 class ReleaseNotesHistoryController extends GetxController {
-  ReleaseNotesHistoryController({ReleaseNotesService? releaseNotesService})
-      : _releaseNotesService = releaseNotesService ?? ReleaseNotesService.instance;
+  ReleaseNotesHistoryController({Future<String> Function()? versionKeyProvider})
+      : _versionKeyProvider = versionKeyProvider ?? AppVersionUtils.getVersionKey;
 
-  final ReleaseNotesService _releaseNotesService;
+  final Future<String> Function() _versionKeyProvider;
 
   final RxBool isLoading = true.obs;
-  final RxList<StoredReleaseNote> notes = <StoredReleaseNote>[].obs;
+  final RxList<AppReleaseNote> notes = <AppReleaseNote>[].obs;
   final RxnString currentVersionKey = RxnString();
 
   @override
@@ -22,8 +22,8 @@ class ReleaseNotesHistoryController extends GetxController {
   Future<void> loadHistory() async {
     isLoading.value = true;
     try {
-      currentVersionKey.value = await AppVersionUtils.getVersionKey();
-      notes.assignAll(await _releaseNotesService.localHistory());
+      currentVersionKey.value = await _versionKeyProvider();
+      notes.assignAll(AppReleaseNotes.catalogSortedDesc);
     } finally {
       isLoading.value = false;
     }
