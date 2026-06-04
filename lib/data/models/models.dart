@@ -25,6 +25,7 @@ export 'operational_expenses/operational_expense_model.dart';
 export 'general/payment_split.dart';
 export 'general/presentation_enum.dart';
 export 'inventory/product_model.dart';
+export 'inventory/product_sale_prices_catalog_data.dart';
 export 'inventory/sale_presentation_model.dart';
 export 'inventory/sale_presentation_firestore.dart';
 export 'inventory/product_stock_preview.dart';

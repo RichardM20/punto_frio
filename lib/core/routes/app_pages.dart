@@ -56,6 +56,9 @@ abstract class Routes {
   /// Historial local de novedades de versión.
   static const RELEASE_NOTES_HISTORY = '/release_notes_history';
 
+  /// Ayuda in-app (FAQ por función).
+  static const HELP = '/help';
+
   /// Alta de cuenta ayudante (solo dueño).
   static const CREATE_ASSISTANT = '/create_assistant';
 
@@ -205,6 +208,12 @@ abstract class AppPages {
       name: Routes.RELEASE_NOTES_HISTORY,
       page: () => const ReleaseNotesHistoryPage(),
       binding: ReleaseNotesHistoryBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.HELP,
+      page: () => const HelpPage(),
+      binding: HelpBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

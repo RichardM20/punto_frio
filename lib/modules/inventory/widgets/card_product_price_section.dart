@@ -2,33 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
-/// DTO para una fila de la tabla de precios (configurable o legacy).
-class PresentationPriceRow {
-  const PresentationPriceRow({
-    required this.name,
-    this.priceSingle = 0,
-    this.priceAmbient = 0,
-    this.priceCold = 0,
-  });
-
-  final String name;
-  final int priceSingle;
-  final int priceAmbient;
-  final int priceCold;
-}
-
-/// Construye las filas de precios a partir de las presentaciones del producto.
-List<PresentationPriceRow> buildPresentationPriceRows(ProductModel product) {
-  return product.salePresentations.map((p) {
-    return PresentationPriceRow(
-      name: p.name,
-      priceSingle: p.priceSingleCop,
-      priceAmbient: p.priceAmbientCop,
-      priceCold: p.priceColdCop,
-    );
-  }).toList();
-}
-
 /// Sección de precios con contenedor, acento primario y tabla adaptada al modo.
 class CardProductPriceSection extends StatelessWidget {
   const CardProductPriceSection({

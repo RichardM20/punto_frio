@@ -1,14 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Resumen del valor total del inventario (costo × stock) en la pantalla de productos.
 class ProductsInventoryValueBanner extends StatelessWidget {
-  const ProductsInventoryValueBanner({super.key, required this.totalCop});
+  const ProductsInventoryValueBanner({
+    super.key,
+    required this.totalCop,
+    required this.exportingPdf,
+    required this.onExportCatalog,
+  });
 
   final int totalCop;
-
+  final bool exportingPdf;
+  final VoidCallback? onExportCatalog;
   @override
   Widget build(BuildContext context) {
+    final exportLabel = !kIsWeb ? 'Compartir catálogo' : 'Descargar catálogo';
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppDesignColors.primaryExtraLight,
@@ -44,6 +52,17 @@ class ProductsInventoryValueBanner extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+
+            OutlinedPrimaryButton(
+              height: 40,
+              width: 140,
+              label: exportLabel,
+              icon: kIsWeb
+                  ? Icons.download_outlined
+                  : Icons.picture_as_pdf_outlined,
+              isLoading: exportingPdf,
+              onPressed: onExportCatalog,
             ),
           ],
         ),

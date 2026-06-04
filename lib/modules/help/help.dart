@@ -1,0 +1,10 @@
+export 'controllers/help_controller.dart';
+export 'data/help_article.dart';
+export 'data/help_catalog.dart';
+export 'pages/help_page.dart';
+export 'widgets/help_article_card.dart';
+export 'widgets/help_article_body.dart';
+export 'widgets/help_empty_search_state.dart';
+export 'widgets/help_category_filter_chips.dart';
+export 'widgets/help_article_illustration.dart';
+export 'widgets/help_image_preview_dialog.dart';

@@ -180,49 +180,10 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                 final pending = all
                     .where((d) => d.status == DebtStatus.open)
                     .fold<int>(0, (s, d) => s + d.remainingAmountCop);
-                return Material(
-                  color: AppDesignColors.surfaceContainerLow,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppDesignColors.divider),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.person_outline,
-                          color: AppDesignColors.primary,
-                          size: 26,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Saldo pendiente de este deudor',
-                                style: AppDesignTextStyles.regularInter13(
-                                  AppDesignColors.onSurfaceMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                pending.toCOP,
-                                style: AppDesignTextStyles.boldInter18(
-                                  AppDesignColors.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                return DebtorPendingBalanceExportCard(
+                  pendingAmountCop: pending,
+                  exportingPdf: _exportingPdf,
+                  onExportPdf: _exportPdf,
                 );
               }),
             ),
@@ -239,16 +200,6 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                         ),
                       ),
                     ),
-                  ),
-                  PrimaryButton(
-                    width: 140,
-                    height: 40,
-                    isLoading: _exportingPdf,
-                    label: kIsWeb ? 'Descargar PDF' : 'Exportar PDF',
-                    icon: kIsWeb
-                        ? Icons.download_outlined
-                        : Icons.picture_as_pdf_outlined,
-                    onPressed: _exportingPdf ? null : _exportPdf,
                   ),
                 ],
               ),

@@ -15,6 +15,7 @@ export 'debt_list_item_card.dart';
 export 'debt_payment_list_tile_card.dart';
 export 'register_debt_payment_sheet.dart';
 export 'debtor_form_dialog.dart';
+export 'debtor_pending_balance_export_card.dart';
 export 'create_debtor_dialog.dart';
 export 'edit_debtor_dialog.dart';
 export 'create_debt_confirmation_dialog_content.dart';

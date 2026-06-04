@@ -483,3 +483,11 @@ class ReleaseNotesHistoryBinding extends Bindings {
     Get.lazyPut(ReleaseNotesHistoryController.new);
   }
 }
+
+/// Dependencias para [HelpPage].
+class HelpBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut(HelpController.new);
+  }
+}

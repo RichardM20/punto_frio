@@ -61,7 +61,8 @@ class OutlinedPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Color? color;
   final bool isLoading;
-
+  final double? width;
+  final double? height;
   const OutlinedPrimaryButton({
     super.key,
     required this.label,
@@ -69,17 +70,19 @@ class OutlinedPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.isLoading = false,
+    this.width,
+    this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     final accent = color ?? AppDesignColors.primary;
     return SizedBox(
-      width: double.infinity,
-      height: 55,
+      width: width ?? double.infinity,
+      height: height ?? 55,
       child: OutlinedButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon, size: 20),
+        icon: Icon(icon, size: (height ?? 55) / 2.5),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(

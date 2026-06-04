@@ -56,7 +56,18 @@ Importante sobre usuarios y negocio compartido:
        • No puede ejecutar la migración de productos legacy a configurable.
        • No puede crear/editar productos, ni entrar a módulos financieros de dueño.
 
-2.7  Novedades de la app (actualizaciones)
+2.7  Ayuda dentro de la app
+     - En la pantalla **Inventario**, icono **?** (ayuda) arriba a la izquierda.
+     - Abre **Ayuda** con buscador: escribe el nombre de una función (ej.
+       «Deudores», «Ventas», «Cuentas») y expande el artículo que explica para
+       qué sirve y qué puedes hacer ahí.
+     - Chips por módulo (Inventario, Ventas, Fiados, etc.) para acotar la lista.
+     - Algunos artículos incluyen imagen: tócala o «Ampliar» para verla en grande
+       y acercar con el dedo o la rueda del ratón.
+     - El contenido se adapta a tu rol (dueño o ayudante): solo ves temas que
+       aplican a tus permisos.
+
+2.8  Novedades de la app (actualizaciones)
      - Al entrar después de una **actualización**, puede aparecer un aviso con
        las mejoras de esa versión. Pulsa **Entendido** para continuar.
      - Para ver novedades guardadas en este dispositivo, toca el texto de la

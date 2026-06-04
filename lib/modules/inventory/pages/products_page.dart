@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/modules/inventory/actions/export_product_sale_prices_pdf.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/actions/run_legacy_product_migration.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 /// Listado de productos del inventario con filtro por nombre.
-class ProductsPage extends GetView<InventoryController> {
+class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
+
+  @override
+  State<ProductsPage> createState() => _ProductsPageState();
+}
+
+class _ProductsPageState extends State<ProductsPage> {
+  bool _exportingPdf = false;
+
+  InventoryController get controller => Get.find<InventoryController>();
+
+  Future<void> _onExportPdf() async {
+    if (_exportingPdf) return;
+    setState(() => _exportingPdf = true);
+    try {
+      await exportProductSalePricesPdf();
+    } catch (e, stack) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
+    } finally {
+      if (mounted) setState(() => _exportingPdf = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +68,8 @@ class ProductsPage extends GetView<InventoryController> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: ProductsInventoryValueBanner(
                 totalCop: controller.totalInventoryValueCop,
+                exportingPdf: _exportingPdf,
+                onExportCatalog: _exportingPdf ? null : _onExportPdf,
               ),
             );
           }),

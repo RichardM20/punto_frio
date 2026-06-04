@@ -25,6 +25,16 @@ class AppReleaseNotes {
 
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.4.0+27',
+      title: 'Novedades en v2.4.0',
+      items: [
+        'Ayuda integrada: en Inventario toca el icono ? para buscar cómo usar Deudores, Ventas, Cuentas y el resto de funciones; filtros por módulo e imágenes que puedes ampliar.',
+        'En Productos puedes compartir o descargar un PDF con el catálogo de precios de venta (sin costos ni stock).',
+        'En la pantalla de fiados de un cliente, exporta el PDF del saldo pendiente desde la tarjeta superior (móvil: compartir; web: descargar).',
+        'Mejoras en botones y entrega de PDFs en web y móvil.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.3.0+26',
       title: 'Novedades en v2.3.0',
       items: [

@@ -48,6 +48,7 @@
 | Compra | ✅ | `openAddPurchaseLineSheet` (tarjetas); legacy cerveza mismas tarjetas |
 | Fiado | ✅ | Solo productos configurables; `soleSalePresentationPick` → cantidad/precio |
 | Inventario / tarjeta grid | 🟡 | Mismo `CardInventoryProduct`; sin badge “configurable” |
+| Export PDF precios de venta (Productos) | ✅ | AppBar `ProductsPage`; `product_sale_prices_pdf_builder.dart`; tests `product_sale_prices_pdf_test.dart` |
 
 **Evolutivo Fase 1+ (planificado abajo):** historial compra UI configurable, vista previa compra por `sale_presentations`, filtro categoría en historial ventas, test E2E venta, badge en grid.
 
