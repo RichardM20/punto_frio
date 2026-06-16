@@ -127,7 +127,7 @@ Tabla de capas, flujo `Controller → Repository → Service → Firestore`, con
 - Venta con `discount_amount`, `subtotal_before_discount`, `total` / `total_final`, `payment_mode`, campos legacy del primer tramo y subcolección **`payment_splits`** (tramos completos en docs nuevos). Campo **`user_name`** = operador (dueño o ayudante).
 - Operaciones críticas de stock atómicas vía transacciones en venta/compra.
 
-**Colección `financial_accounts` (snake_case en Firestore):** `name`, `account_type` (`cash`|`bank`), `current_balance` (int COP), `is_active`, `created_at`, `updated_at`.
+**Colección `financial_accounts` (snake_case en Firestore):** `name`, `account_type` (`cash`|`bank`), `current_balance` (int COP), `is_active`, `is_caja_mayor` (bool; máx. una cuenta activa de efectivo), `created_at`, `updated_at`.
 
 **Colección `balance_transfers`:** registro por movimiento entre cuentas activas — `user_id`, `from_account_id`, `to_account_id`, `amount_cop`, `performed_by_name`, `created_at`, `note` (opcional), `from_account_name` / `to_account_name` (snapshot); misma transacción que los `increment` de saldo en cuentas. Reglas sugeridas: [`docs/firestore_rules_balance_transfers.md`](docs/firestore_rules_balance_transfers.md).
 

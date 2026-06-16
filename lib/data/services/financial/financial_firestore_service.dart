@@ -71,25 +71,141 @@ class FinancialFirestoreService {
   /// Persiste: `user_id`, `name`, `account_type`, `current_balance`, `is_active: true`,
   /// `created_at` y `updated_at` con [FieldValue.serverTimestamp].
   ///
+  /// Solo [AccountType.cash] puede marcarse como caja mayor.
+  static void _assertCajaMayorAllowed({
+    required AccountType accountType,
+    required bool isCajaMayor,
+  }) {
+    if (isCajaMayor && accountType != AccountType.cash) {
+      throw const ValidationFailure(
+        'Solo una cuenta de efectivo puede ser caja mayor.',
+      );
+    }
+  }
+
+  /// Quita `is_caja_mayor` en otras cuentas activas del mismo [userId].
+  Future<void> _clearOtherCajaMayorInTransaction({
+    required Transaction transaction,
+    required String userId,
+    String? exceptAccountId,
+  }) async {
+    final preSnap = await _firebaseService.firestore
+        .collection(collectionNameFinancialAccounts)
+        .where('user_id', isEqualTo: userId)
+        .where('is_active', isEqualTo: true)
+        .where('is_caja_mayor', isEqualTo: true)
+        .get();
+    for (final doc in preSnap.docs) {
+      if (doc.id == exceptAccountId) continue;
+      final fresh = await transaction.get(doc.reference);
+      final data = fresh.data();
+      if (data != null && data['is_caja_mayor'] == true) {
+        transaction.update(doc.reference, {
+          'is_caja_mayor': false,
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      }
+    }
+  }
+
   /// Lanza [AppFailure] mapeado ante error de red o permisos.
   Future<void> createAccount({
     required String userId,
     required String name,
     required AccountType accountType,
     int initialBalance = 0,
+    bool isCajaMayor = false,
   }) async {
+    _assertCajaMayorAllowed(
+      accountType: accountType,
+      isCajaMayor: isCajaMayor,
+    );
     try {
-      final ref = _firebaseService.firestore
-          .collection(collectionNameFinancialAccounts)
-          .doc();
+      final coll = _firebaseService.firestore.collection(
+        collectionNameFinancialAccounts,
+      );
+      if (isCajaMayor) {
+        await _firebaseService.runTransaction((transaction) async {
+          await _clearOtherCajaMayorInTransaction(
+            transaction: transaction,
+            userId: userId,
+          );
+          final ref = coll.doc();
+          transaction.set(ref, {
+            'user_id': userId,
+            'name': name,
+            'account_type': accountType.value,
+            'current_balance': initialBalance,
+            'is_active': true,
+            'is_caja_mayor': true,
+            'created_at': FieldValue.serverTimestamp(),
+            'updated_at': FieldValue.serverTimestamp(),
+          });
+        });
+        return;
+      }
+      final ref = coll.doc();
       await ref.set({
         'user_id': userId,
         'name': name,
         'account_type': accountType.value,
         'current_balance': initialBalance,
         'is_active': true,
+        'is_caja_mayor': false,
         'created_at': FieldValue.serverTimestamp(),
         'updated_at': FieldValue.serverTimestamp(),
+      });
+    } catch (e, stack) {
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Actualiza nombre y flag caja mayor de una cuenta activa.
+  ///
+  /// Si [isCajaMayor] es true, desmarca otras cuentas activas del mismo usuario.
+  Future<void> updateAccount({
+    required String userId,
+    required String accountId,
+    required String name,
+    required bool isCajaMayor,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      throw const ValidationFailure('Indica un nombre para la cuenta.');
+    }
+    try {
+      await _firebaseService.runTransaction((transaction) async {
+        final ref = _firebaseService.firestore
+            .collection(collectionNameFinancialAccounts)
+            .doc(accountId);
+        final snap = await transaction.get(ref);
+        if (!snap.exists) {
+          throw const ValidationFailure('La cuenta no existe.');
+        }
+        final data = snap.data()!;
+        _assertAccountOwnedByUser(data, userId);
+        if (data['is_active'] != true) {
+          throw const ValidationFailure('La cuenta ya no está activa.');
+        }
+        final accountType = AccountType.fromValue(
+          data['account_type'] as String? ?? 'cash',
+        );
+        _assertCajaMayorAllowed(
+          accountType: accountType,
+          isCajaMayor: isCajaMayor,
+        );
+        if (isCajaMayor) {
+          await _clearOtherCajaMayorInTransaction(
+            transaction: transaction,
+            userId: userId,
+            exceptAccountId: accountId,
+          );
+        }
+        transaction.update(ref, {
+          'name': trimmedName,
+          'is_caja_mayor': isCajaMayor,
+          'updated_at': FieldValue.serverTimestamp(),
+        });
       });
     } catch (e, stack) {
       throw FailureMapper.fromAny(e, stackTrace: stack);

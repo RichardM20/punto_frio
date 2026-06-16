@@ -40,12 +40,28 @@ class FinancialRepository {
     required String name,
     required AccountType accountType,
     int initialBalance = 0,
+    bool isCajaMayor = false,
   }) {
     return _service.createAccount(
       userId: _userSessionStorage.businessUserId,
       name: name,
       accountType: accountType,
       initialBalance: initialBalance,
+      isCajaMayor: isCajaMayor,
+    );
+  }
+
+  /// Actualiza metadatos de una cuenta activa (nombre y caja mayor).
+  Future<void> updateAccount({
+    required String accountId,
+    required String name,
+    required bool isCajaMayor,
+  }) {
+    return _service.updateAccount(
+      userId: _userSessionStorage.businessUserId,
+      accountId: accountId,
+      name: name,
+      isCajaMayor: isCajaMayor,
     );
   }
 

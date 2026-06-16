@@ -59,6 +59,9 @@ abstract class Routes {
   /// Ayuda in-app (FAQ por función).
   static const HELP = '/help';
 
+  /// Cierre de caja (turnos y arqueo).
+  static const CASH_SHIFT = '/cash_shift';
+
   /// Alta de cuenta ayudante (solo dueño).
   static const CREATE_ASSISTANT = '/create_assistant';
 
@@ -124,6 +127,11 @@ abstract class AppPages {
       name: Routes.ACCOUNT_BALANCE_CREDIT_HISTORY,
       page: () => const AccountBalanceCreditHistoryPage(),
       binding: AccountBalanceCreditHistoryBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.CASH_SHIFT,
+      page: () => const CashShiftPlaceholderPage(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(

@@ -20,6 +20,17 @@ class FinancialAccountsController extends GetxController {
   int get totalBalanceAcrossAccounts =>
       accounts.fold<int>(0, (sum, a) => sum + a.currentBalance);
 
+  /// Cuenta activa marcada como caja mayor, si existe.
+  FinancialAccountModel? get mainCashAccount {
+    for (final a in accounts) {
+      if (a.isCajaMayor) return a;
+    }
+    return null;
+  }
+
+  /// Hay al menos una cuenta activa designada como caja mayor.
+  bool get hasMainCashAccount => mainCashAccount != null;
+
   StreamSubscription<List<FinancialAccountModel>>? _subscription;
 
   /// Suscribe [watchActiveAccounts] para mantener [accounts] en vivo.
@@ -48,10 +59,19 @@ class FinancialAccountsController extends GetxController {
     required String name,
     required AccountType accountType,
     int initialBalance = 0,
+    bool isCajaMayor = false,
   }) async {
     if (!AuthorizationService.instance.capabilities.canManageFinancialAccounts) {
       CustomSnackbar.showFailure(
         const PermissionFailure('Solo el dueño puede gestionar cuentas.'),
+      );
+      return;
+    }
+    if (isCajaMayor && hasMainCashAccount) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure(
+          'Ya hay una caja mayor activa. Edítala para desactivarla antes.',
+        ),
       );
       return;
     }
@@ -64,6 +84,7 @@ class FinancialAccountsController extends GetxController {
         name: name.trim(),
         accountType: accountType,
         initialBalance: initialBalance,
+        isCajaMayor: isCajaMayor,
       );
       LoggerService.success(
         'FinancialAccountsController',
@@ -71,6 +92,39 @@ class FinancialAccountsController extends GetxController {
       );
       Get.back();
       CustomSnackbar.showSuccess(title: 'Listo', message: 'Cuenta registrada');
+    } catch (e) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+    }
+  }
+
+  /// Actualiza nombre y designación de caja mayor.
+  Future<void> updateAccount({
+    required FinancialAccountModel account,
+    required String name,
+    required bool isCajaMayor,
+  }) async {
+    if (!AuthorizationService.instance.capabilities.canManageFinancialAccounts) {
+      CustomSnackbar.showFailure(
+        const PermissionFailure('Solo el dueño puede gestionar cuentas.'),
+      );
+      return;
+    }
+    try {
+      LoggerService.info(
+        'FinancialAccountsController',
+        'Actualizando cuenta ${account.id}',
+      );
+      await _repository.updateAccount(
+        accountId: account.id,
+        name: name.trim(),
+        isCajaMayor: isCajaMayor,
+      );
+      LoggerService.success(
+        'FinancialAccountsController',
+        'Cuenta actualizada: $name',
+      );
+      Get.back();
+      CustomSnackbar.showSuccess(title: 'Listo', message: 'Cuenta actualizada');
     } catch (e) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }

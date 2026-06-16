@@ -20,7 +20,10 @@ class InventoryPage extends GetView<InventoryController> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout_outlined, color: AppDesignColors.error),
+            icon: const Icon(
+              Icons.logout_outlined,
+              color: AppDesignColors.error,
+            ),
             onPressed: () async {
               await AuthController.to.logout();
               Get.offAllNamed(Routes.LOGIN);
@@ -44,10 +47,16 @@ class InventoryPage extends GetView<InventoryController> {
             ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(bottom: 12, left: 12, right: 12),
               child: SingleChildScrollView(
                 child: InventoryQuickActionsSection(
                   actions: [
+                    if (caps.canManageFinancialAccounts)
+                      InventoryQuickActionItem(
+                        label: 'Cierre de caja',
+                        icon: Icons.point_of_sale_outlined,
+                        onTap: () => Get.toNamed(Routes.CASH_SHIFT),
+                      ),
                     InventoryQuickActionItem(
                       label: 'Deudores',
                       icon: Icons.receipt_long,

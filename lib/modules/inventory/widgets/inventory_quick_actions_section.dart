@@ -31,7 +31,7 @@ class InventoryQuickActionsSection extends StatelessWidget {
         return Wrap(
           spacing: 10,
           runSpacing: 10,
-          alignment: WrapAlignment.start,
+          alignment: WrapAlignment.center,
           children: actions
               .map(
                 (item) => SizedBox(

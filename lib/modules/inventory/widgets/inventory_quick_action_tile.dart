@@ -24,6 +24,7 @@ class InventoryQuickActionTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
+        padding: const EdgeInsets.all(8),
         constraints: BoxConstraints(
           minWidth: minTileSize,
           minHeight: minTileSize,
@@ -45,13 +46,19 @@ class InventoryQuickActionTile extends StatelessWidget {
           spacing: 4,
           children: [
             Icon(icon, size: 48, color: AppDesignColors.primary),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppDesignTextStyles.regularInter16(
-                AppDesignColors.onSurfaceStrong,
+            SizedBox(
+              width: 110,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppDesignTextStyles.regularInter16(
+                    AppDesignColors.onSurfaceStrong,
+                  ),
+                ),
               ),
             ),
           ],

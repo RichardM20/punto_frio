@@ -21,11 +21,13 @@ class CustomAlertDialog extends StatelessWidget {
   final String? saveButtonLabel;
   final String? cancelButtonLabel;
   final bool isLoading;
+
   /// Si es `false`, solo se muestra la acción principal (p. ej. «Entendido»).
   final bool showCancelButton;
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       backgroundColor: AppDesignColors.surface,
       insetPadding: EdgeInsets.symmetric(
         horizontal: LayoutService.dialogMaxWidth(context),

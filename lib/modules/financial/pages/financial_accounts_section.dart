@@ -116,7 +116,7 @@ class FinancialAccountsSection extends StatelessWidget {
                   }
 
                   return SizedBox(
-                    height: 160,
+                    height: 172,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -127,6 +127,9 @@ class FinancialAccountsSection extends StatelessWidget {
                               return AccountChip(
                                 account: fin.accounts[index],
                                 nameMaxWidth: rawW >= 900 ? 220 : 180,
+                                onEdit: caps.canManageFinancialAccounts
+                                    ? () => _openEditDialog(fin.accounts[index])
+                                    : null,
                                 onDelete: caps.canManageFinancialAccounts
                                     ? () =>
                                           _openDeleteDialog(fin.accounts[index])
@@ -178,7 +181,11 @@ class FinancialAccountsSection extends StatelessWidget {
   }
 
   void _openCreateDialog() {
-    Get.dialog<void>(CreateAccountDialogContent());
+    Get.dialog<void>(const CreateAccountDialogContent());
+  }
+
+  void _openEditDialog(FinancialAccountModel account) {
+    Get.dialog<void>(EditAccountDialogContent(account: account));
   }
 
   void _openDeleteDialog(FinancialAccountModel account) {

@@ -10,6 +10,9 @@ class FinancialAccountModel {
   final AccountType accountType;
   final int currentBalance;
   final bool isActive;
+
+  /// Cuenta de efectivo designada como caja mayor del negocio (máx. una activa).
+  final bool isCajaMayor;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -19,6 +22,7 @@ class FinancialAccountModel {
     required this.accountType,
     required this.currentBalance,
     required this.isActive,
+    this.isCajaMayor = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -35,6 +39,7 @@ class FinancialAccountModel {
       accountType: AccountType.fromValue(data['account_type'] as String? ?? 'cash'),
       currentBalance: (data['current_balance'] as num?)?.toInt() ?? 0,
       isActive: data['is_active'] as bool? ?? true,
+      isCajaMayor: data['is_caja_mayor'] as bool? ?? false,
       createdAt: dateTimeFromFirestoreField(data['created_at']),
       updatedAt: dateTimeFromFirestoreField(data['updated_at']),
     );
@@ -53,7 +58,7 @@ class FinancialAccountModel {
 
   @override
   String toString() {
-    return 'FinancialAccountModel(id: $id, name: $name, accountType: $accountType, currentBalance: $currentBalance, isActive: $isActive, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'FinancialAccountModel(id: $id, name: $name, accountType: $accountType, currentBalance: $currentBalance, isActive: $isActive, isCajaMayor: $isCajaMayor, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   /// Igualdad por **solo** [id]: el saldo y las fechas cambian con el stream de

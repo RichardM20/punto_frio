@@ -103,6 +103,8 @@ match /financial_accounts/{accountId} {
 }
 ```
 
+Campos relevantes en `financial_accounts`: `is_caja_mayor` (bool; máximo una cuenta activa de efectivo por negocio — validado en app).
+
 ## Ventas, compras, fiados — operación del ayudante
 
 Con `ownsResource` / `ownsRequest` basados en `businessUserId()`:

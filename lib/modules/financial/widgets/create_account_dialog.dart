@@ -18,6 +18,7 @@ class _CreateAccountDialogContentState
 
   late final TextEditingController nameCtrl;
   var type = AccountType.cash;
+  var isCajaMayor = false;
   late final TextEditingController balanceCtrl;
 
   @override
@@ -45,13 +46,18 @@ class _CreateAccountDialogContentState
       name: name,
       accountType: type,
       initialBalance: bal,
+      isCajaMayor: isCajaMayor,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final hasMain = controller.hasMainCashAccount;
+    final showCajaMayor = type == AccountType.cash;
+    final canSetCajaMayor = showCajaMayor && !hasMain;
+
     return CustomAlertDialog(
-      title: 'Nueva',
+      title: 'Nueva cuenta',
       onSave: _createAccount,
       content: Column(
         spacing: 12,
@@ -59,25 +65,70 @@ class _CreateAccountDialogContentState
         children: [
           CustomTextField(
             controller: nameCtrl,
-            label: 'Nombre',
+            labelText: 'Nombre',
             hintText: 'Ej: Caja principal',
           ),
           CustomDropdownHideUnderline(
             initialValue: type,
-            label: 'Tipo',
+            labelText: 'Tipo',
             items: AccountType.values
                 .map(
                   (t) => DropdownMenuItem(value: t, child: Text(t.displayName)),
                 )
                 .toList(),
-            onChanged: (v) => setState(() => type = v ?? AccountType.cash),
+            onChanged: (v) => setState(() {
+              type = v ?? AccountType.cash;
+              if (type != AccountType.cash) isCajaMayor = false;
+            }),
           ),
           PriceInputField(
             controller: balanceCtrl,
             labelText: 'Saldo inicial (COP)',
             validator: (_) => null,
           ),
+          if (showCajaMayor) ...[
+            IconTitleSwitchRow(
+              leadingIcon: Icons.storefront_outlined,
+              iconColor: AppDesignColors.primary,
+              iconCircleColor: AppDesignColors.primaryExtraLight,
+              title: 'Usar como caja mayor',
+              subtitle: 'Cuenta principal para el cierre de caja diario',
+              value: isCajaMayor && canSetCajaMayor,
+              onChanged: canSetCajaMayor
+                  ? (v) => setState(() => isCajaMayor = v)
+                  : null,
+            ),
+            if (hasMain) _cajaMayorInfoCard(),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _cajaMayorInfoCard() {
+    final main = controller.mainCashAccount;
+    return Card(
+      color: AppDesignColors.primaryExtraLight,
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, color: AppDesignColors.primary, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                main == null
+                    ? 'Ya existe una caja mayor activa.'
+                    : '«${main.name}» es la caja mayor. Edítala para cambiar la designación.',
+                style: AppDesignTextStyles.regularInter13(
+                  AppDesignColors.primaryDark,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
