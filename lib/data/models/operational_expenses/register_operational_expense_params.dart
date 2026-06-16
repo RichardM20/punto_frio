@@ -9,6 +9,7 @@ class RegisterOperationalExpenseParams {
     required this.financialAccountId,
     required this.expenseDate,
     this.otherCategoryNote = '',
+    this.shiftId,
   });
 
   final String description;
@@ -19,4 +20,7 @@ class RegisterOperationalExpenseParams {
 
   /// Opcional si [category] es [OperationalExpenseCategory.other] (BR-G13).
   final String otherCategoryNote;
+
+  /// Turno de caja abierto al registrar el gasto.
+  final String? shiftId;
 }

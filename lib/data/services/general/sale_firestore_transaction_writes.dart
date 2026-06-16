@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:punto_frio_donde_angel/core/utils/financial/firestore_shift_id_field.dart';
 import 'package:punto_frio_donde_angel/core/utils/sales/sale_description_display.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -35,6 +36,7 @@ class SaleFirestoreTransactionWrites {
           : FieldValue.serverTimestamp(),
       'items_count': items.length,
       'description': items.map(saleHistoryDescriptionSegment).join(', '),
+      ...firestoreShiftIdFields(params.shiftId),
     });
 
     for (var i = 0; i < params.paymentSplits.length; i++) {

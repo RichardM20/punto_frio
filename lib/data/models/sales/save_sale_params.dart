@@ -25,6 +25,7 @@ class SaveSaleParams {
     required this.userName,
     required this.paymentSplits,
     this.saleRecordedAt,
+    this.shiftId,
   });
 
   final List<CartItemModel> items;
@@ -39,4 +40,7 @@ class SaveSaleParams {
 
   /// Fecha de la venta en histórico; si es null se usa hora del servidor al persistir.
   final DateTime? saleRecordedAt;
+
+  /// Turno de caja abierto al registrar la venta (`cash_shifts` id).
+  final String? shiftId;
 }

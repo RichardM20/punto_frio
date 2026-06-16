@@ -131,7 +131,8 @@ abstract class AppPages {
     ),
     GetPage(
       name: Routes.CASH_SHIFT,
-      page: () => const CashShiftPlaceholderPage(),
+      page: () => const CashShiftPage(),
+      binding: CashShiftBinding(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(

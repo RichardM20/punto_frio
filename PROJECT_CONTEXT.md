@@ -133,6 +133,8 @@ Tabla de capas, flujo `Controller → Repository → Service → Firestore`, con
 
 **Colección `account_balance_credits`:** ingreso de saldo a una cuenta sin debitar otra — `user_id`, `account_id`, `account_name`, `account_type`, `amount_cop`, `performed_by_name`, `note` (obligatoria), `created_at`; misma transacción que el `increment` en la cuenta. Reglas sugeridas: [`docs/firestore_rules_account_balance_credits.md`](docs/firestore_rules_account_balance_credits.md).
 
+**Colección `cash_shifts` (fase 2–3):** turnos de caja del día — ver campos arriba. **UI:** `CashShiftPage` (`CustomScaffold`) con estados sin caja mayor / caja cerrada / turno abierto; sheets/modales apertura y wizard cierre 3 pasos; éxito post-cierre. **`shift_id`** en ventas, compras, transferencias, ingresos, gastos, abonos fiado, pagos proveedor y retiros dueño. **Expected closing:** `CashShiftLedgerService` agrega movimientos con `shift_id`. **Bloqueo:** `confirmSale` / `confirmPurchase` exigen `hasValidOpenShift`. Capas: `CashShiftFirestoreService` + `CashShiftLedgerService` → `CashShiftRepository` → `CashShiftController`. Ruta `Routes.CASH_SHIFT`. Tests: `test/cash_shift_fake_firestore_test.dart`.
+
 Documentos `sales` y `purchases`: subcolección **`payment_splits`** (mapas por tramo + `sort_order`); en el padre, `payment_mode` (`single`|`split`) y campos legacy del **primer** tramo. Arrays `payment_splits` en el padre = solo datos antiguos.
 
 **Compras:** documento raíz con `total_cost`, detalle en subcolección reutilizando la misma convención que detalle de ventas (`collectionNameSalesDetail`); cada línea incluye `units_added` (incremento de stock).
@@ -163,6 +165,7 @@ lib/
 │   ├── auth/
 │   ├── home/                   # HomePage, HomeController, NavigationRail / BottomNav, destinos
 │   ├── financial/              # FinancialAccountsController, FinancialAccountsSection, diálogos cuenta, AccountChip
+│   ├── cash_shift/             # CashShiftPage, wizard cierre, shift_id en operaciones
 │   ├── balance_transfer/         # pages (transfer + history), controllers, widgets/transfer_card.dart; bindings en core/bindings.dart
 │   ├── inventory/              # inventoty_page (panel cuentas + quick actions Deudores/Proveedores/Gastos/Semana a semana + scroll; sin grid productos en esta pantalla)
 │   ├── operational_expenses/   # proveedores + gastos: suppliers_*, operational_expenses_page, register_operational_expense_sheet (bottom sheet); widgets (list item, resumen, filtros periodo, movimientos, sheet registro movimiento)

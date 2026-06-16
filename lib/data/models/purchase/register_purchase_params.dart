@@ -22,6 +22,7 @@ class RegisterPurchaseParams {
     this.applyWeightedRetailPricesByProductId = const {},
     this.weightedMinCostPerBoxDeltaCopForRetailPrices =
         kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
+    this.shiftId,
   });
 
   final List<CartItemModel> items;
@@ -34,6 +35,9 @@ class RegisterPurchaseParams {
 
   /// Mínimo |Δ costo por caja| en COP para recalcular `prices` (además del flag por producto).
   final int weightedMinCostPerBoxDeltaCopForRetailPrices;
+
+  /// Turno de caja abierto al registrar la compra.
+  final String? shiftId;
 
   /// Si se recalculan precios de venta para [productId] en esta compra.
   bool applyWeightedRetailPricesFor(String productId) =>

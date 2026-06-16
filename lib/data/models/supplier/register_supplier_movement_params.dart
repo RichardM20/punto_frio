@@ -10,6 +10,7 @@ class RegisterSupplierMovementParams {
     required this.movementType,
     this.financialAccountId = '',
     DateTime? movementDate,
+    this.shiftId,
   }) : movementDate = movementDate ?? DateTime.now();
 
   final String supplierId;
@@ -20,4 +21,7 @@ class RegisterSupplierMovementParams {
   /// Cuenta debitada en pago; vacío en alta de deuda (no hay movimiento de caja).
   final String financialAccountId;
   final DateTime movementDate;
+
+  /// Turno de caja abierto al registrar un pago a proveedor.
+  final String? shiftId;
 }

@@ -143,6 +143,7 @@ class OperationalExpenseFirestoreService {
           'financial_account_name': financialAccountName,
           'movement_date': Timestamp.fromDate(params.movementDate),
           'created_at': FieldValue.serverTimestamp(),
+          ...firestoreShiftIdFields(params.shiftId),
         });
 
         transaction.update(supplierRef, {
@@ -267,6 +268,7 @@ class OperationalExpenseFirestoreService {
           'financial_account_name': account.name,
           'created_at': FieldValue.serverTimestamp(),
           'status': 'active',
+          ...firestoreShiftIdFields(params.shiftId),
         });
         FinancialAccountTransactionHelpers.decrementAccountBalance(
           transaction,

@@ -19,9 +19,9 @@ todos:
     status: pending
   - id: block-sales
     content: "Bloqueo ventas + turno vencido: obligar cierre del día anterior antes de vender/abrir nuevo turno"
-    status: pending
+    status: completed
   - id: reporte-z
-    content: "Reporte Z PDF + preview (Stitch 12); sheet/modal éxito post-cierre (Stitch 11)"
+    content: Reporte Z PDF + preview (Stitch 12); sheet/modal éxito post-cierre (Stitch 11)
     status: pending
   - id: notifications
     content: "Recordatorio: push nativo + banner web en InventoryPage (Stitch 14, 07)"
@@ -245,6 +245,29 @@ Referencia visual: [`MOBILE/02_dialog_nueva_cuenta.png`](docs/stitch_cash_shift/
 - `FinancialAccountsController`: `mainCashAccount` getter, `hasMainCashAccount`, `updateAccount(...)`.
 - `FinancialRepository` → delegar `updateAccount`.
 - Tests con `fake_cloud_firestore`: unicidad caja mayor, toggle al editar, rechazo en cuenta `bank`.
+
+---
+
+## Estado de implementación (actualizado)
+
+| Fase | Estado | Notas |
+|------|--------|-------|
+| 1 Caja mayor + editar cuenta | ✅ | `is_caja_mayor`, diálogos, badge |
+| 2 `cash_shifts` data layer | ✅ | modelos, servicio, repo, controller, bindings |
+| 3 UI estados 04–07 + apertura 06 | ✅ | `CashShiftPage`, bodies mobile/web, sheets/modales wired |
+| 4 Wizard cierre 08–10 + éxito 11 | ✅ mobile | wizard mobile wired; modales web pasos 1–3 pendientes wiring dinámico (estructura lista) |
+| 5 `shift_id` + expected + bloqueo | ✅ | ledger, ventas/compras bloqueadas, `shift_id` en movimientos |
+| 6 Reporte Z PDF + preview 12 | ⏳ | UI mock en `report_z_preview_*` |
+| 7 Notificaciones + banner web 14 | ⏳ | |
+| 8 Docs/tests finales | parcial | `PROJECT_CONTEXT`, reglas `cash_shifts`, tests fake Firestore |
+
+### Archivos UI conectados
+
+- **Página:** `lib/modules/cash_shift/pages/cash_shift_page.dart`
+- **Bodies:** `cash_shift_body_mobile.dart`, `cash_shift_body_web.dart`
+- **Flujos:** `widgets/cash_shift_flow.dart`, `cash_shift_session.dart`
+- **Wizard:** `controllers/close_cash_shift_wizard_controller.dart`
+- **Ledger:** `data/services/financial/cash_shift_ledger_service.dart`
 
 ---
 

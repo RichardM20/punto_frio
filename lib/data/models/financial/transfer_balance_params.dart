@@ -19,6 +19,7 @@ class TransferBalanceParams {
     required this.userId,
     required this.performedByName,
     this.note,
+    this.shiftId,
   });
 
   final String fromAccountId;
@@ -29,4 +30,7 @@ class TransferBalanceParams {
 
   /// Contexto opcional persistido en el documento de la transferencia.
   final String? note;
+
+  /// Turno de caja abierto al registrar la transferencia.
+  final String? shiftId;
 }

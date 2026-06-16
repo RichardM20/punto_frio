@@ -414,6 +414,7 @@ class FinancialFirestoreService {
         if (noteToStore != null) {
           transferPayload['note'] = noteToStore;
         }
+        transferPayload.addAll(firestoreShiftIdFields(params.shiftId));
         transaction.set(transferRef, transferPayload);
       });
     } on ValidationFailure {
@@ -531,6 +532,7 @@ class FinancialFirestoreService {
           'performed_by_name': performedBy,
           'note': noteTrimmed,
           'created_at': FieldValue.serverTimestamp(),
+          ...firestoreShiftIdFields(params.shiftId),
         });
       });
     } on ValidationFailure {
@@ -677,6 +679,7 @@ class FinancialFirestoreService {
         if (noteTrimmed != null && noteTrimmed.isNotEmpty) {
           payload['note'] = noteTrimmed;
         }
+        payload.addAll(firestoreShiftIdFields(params.shiftId));
         transaction.set(withdrawRef, payload);
       });
     } on ValidationFailure {

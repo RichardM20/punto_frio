@@ -123,6 +123,7 @@ class PurchaseFirestoreService {
           'description': items
               .map((e) => '${e.quantity}x ${e.product.name}')
               .join(', '),
+          ...firestoreShiftIdFields(params.shiftId),
         });
 
         for (var i = 0; i < params.paymentSplits.length; i++) {

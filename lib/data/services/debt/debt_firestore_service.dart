@@ -493,6 +493,7 @@ class DebtFirestoreService {
           // Mismo valor que `payment_method` (cash|bank); nombre legacy en esquema.
           'financial_account_type': paymentSplit.paymentMethod,
           'created_at': FieldValue.serverTimestamp(),
+          ...firestoreShiftIdFields(params.shiftId),
         });
 
         FinancialAccountTransactionHelpers.incrementAccountBalance(

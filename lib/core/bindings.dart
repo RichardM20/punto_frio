@@ -49,6 +49,14 @@ class MainBindings extends Bindings {
       fenix: true,
     );
     Get.lazyPut(
+      () => CashShiftLedgerService(firebaseService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => CashShiftFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
       () => DebtFirestoreService(
         firebaseService: Get.find(),
         stockMovementService: Get.find(),
@@ -84,6 +92,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<BalanceTransferHistoryController>();
     _deleteIfPreparedOrRegistered<AccountBalanceCreditController>();
     _deleteIfPreparedOrRegistered<AccountBalanceCreditHistoryController>();
+    _deleteIfPreparedOrRegistered<CashShiftController>();
     _deleteIfPreparedOrRegistered<HomeController>();
 
     _deleteIfPreparedOrRegistered<ProductRepository>();
@@ -92,6 +101,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<FinancialRepository>();
     _deleteIfPreparedOrRegistered<DebtRepository>();
     _deleteIfPreparedOrRegistered<OperationalExpenseRepository>();
+    _deleteIfPreparedOrRegistered<CashShiftRepository>();
     _deleteIfPreparedOrRegistered<DebtsController>();
     _deleteIfPreparedOrRegistered<CreateDebtController>();
     _deleteIfPreparedOrRegistered<DebtDetailController>();
@@ -157,10 +167,25 @@ class InventoryBinding extends Bindings {
       ),
       fenix: true,
     );
+    Get.lazyPut(
+      () => CashShiftRepository(
+        service: Get.find(),
+        ledgerService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
     Get.lazyPut(() => HomeController(), fenix: true);
 
     Get.put(
       FinancialAccountsController(repository: Get.find()),
+      permanent: true,
+    );
+    Get.put(
+      CashShiftController(
+        repository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
       permanent: true,
     );
 
@@ -459,6 +484,12 @@ void _ensureProductCatalogDependencies() {
 }
 
 void _ensureFinancialDependenciesForBalanceTransfer() {
+  if (!Get.isRegistered<FinancialFirestoreService>()) {
+    Get.lazyPut(
+      () => FinancialFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+  }
   if (!Get.isRegistered<FinancialRepository>()) {
     Get.lazyPut(
       () => FinancialRepository(
@@ -471,6 +502,52 @@ void _ensureFinancialDependenciesForBalanceTransfer() {
   if (!Get.isRegistered<FinancialAccountsController>()) {
     Get.put(
       FinancialAccountsController(repository: Get.find()),
+      permanent: true,
+    );
+  }
+}
+
+/// Dependencias para [CashShiftPlaceholderPage] (deep-link sin pasar por home).
+class CashShiftBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureCashShiftDependencies();
+  }
+}
+
+void _ensureCashShiftDependencies() {
+  if (!Get.isRegistered<FirebaseService>()) {
+    Get.lazyPut(() => FirebaseService(), fenix: true);
+  }
+  if (!Get.isRegistered<CashShiftLedgerService>()) {
+    Get.lazyPut(
+      () => CashShiftLedgerService(firebaseService: Get.find()),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<CashShiftFirestoreService>()) {
+    Get.lazyPut(
+      () => CashShiftFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<CashShiftRepository>()) {
+    Get.lazyPut(
+      () => CashShiftRepository(
+        service: Get.find(),
+        ledgerService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+  _ensureFinancialDependenciesForBalanceTransfer();
+  if (!Get.isRegistered<CashShiftController>()) {
+    Get.put(
+      CashShiftController(
+        repository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
       permanent: true,
     );
   }

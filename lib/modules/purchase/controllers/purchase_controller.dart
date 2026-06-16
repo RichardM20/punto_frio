@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 
 import '../../inventory/controllers/inventory_controller.dart';
 
@@ -162,6 +163,11 @@ class PurchaseController extends GetxController {
   /// Tras el éxito, el snackbar resume precios recalculados y/o solo costo por caja
   /// (`RegisterPurchaseResult`).
   Future<void> confirmPurchase() async {
+    if (!requireValidCashShiftForSaleLikeOperation(
+      actionLabel: 'registrar compras',
+    )) {
+      return;
+    }
     if (purchaseItems.isEmpty) {
       LoggerService.warning(
         'PurchaseController',
@@ -213,6 +219,7 @@ class PurchaseController extends GetxController {
         purchaseItems.toList(),
         paymentSplits: purchasePaymentSplits.toList(),
         applyWeightedRetailPricesByProductId: retailFlags,
+        shiftId: activeCashShiftIdOrNull(),
       );
       LoggerService.success(
         'PurchaseController',

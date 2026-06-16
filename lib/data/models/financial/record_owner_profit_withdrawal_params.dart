@@ -8,6 +8,7 @@ class RecordOwnerProfitWithdrawalParams {
     required this.performedByName,
     required this.suggestedAmountCop,
     this.note,
+    this.shiftId,
   });
 
   final String userId;
@@ -19,4 +20,7 @@ class RecordOwnerProfitWithdrawalParams {
   /// Ganancia dueño sugerida del mes (auditoría).
   final int suggestedAmountCop;
   final String? note;
+
+  /// Turno de caja abierto al registrar el retiro.
+  final String? shiftId;
 }

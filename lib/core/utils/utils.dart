@@ -1,5 +1,8 @@
 export 'pickers/calendar_day_filter_picker.dart';
 export 'app/assets_utils.dart';
+export 'financial/firestore_shift_id_field.dart';
+export 'financial/cash_shift_expected_closing.dart';
+export 'financial/cash_shift_overdue.dart';
 export 'formatters/date_format_utils.dart';
 export 'app/app_version_utils.dart';
 export 'pdf/debtor_statement_file_name.dart';

@@ -18,6 +18,7 @@ class CreditAccountBalanceParams {
     required this.userId,
     required this.performedByName,
     required this.note,
+    this.shiftId,
   });
 
   final String accountId;
@@ -25,4 +26,7 @@ class CreditAccountBalanceParams {
   final String userId;
   final String performedByName;
   final String note;
+
+  /// Turno de caja abierto al registrar el ingreso.
+  final String? shiftId;
 }

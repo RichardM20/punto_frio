@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sales_cash_change.dart';
@@ -399,6 +400,7 @@ class SalesController extends GetxController {
   /// Exige [salePaymentSplits] no vacío y como máximo 2 tramos (mixto = efectivo+banco).
   /// La deducción en Firestore está en [SalesRepository.saveSale].
   Future<void> confirmSale() async {
+    if (!requireValidCashShiftForSaleLikeOperation()) return;
     if (cart.isEmpty) {
       LoggerService.warning(
         'SalesController',
@@ -442,6 +444,7 @@ class SalesController extends GetxController {
         total: totalSales,
         paymentSplits: salePaymentSplits.toList(),
         saleRecordedAt: _saleRecordedAtForPersistence,
+        shiftId: activeCashShiftIdOrNull(),
       );
 
       LoggerService.success(

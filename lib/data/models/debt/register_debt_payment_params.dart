@@ -7,9 +7,13 @@ class RegisterDebtPaymentParams {
     required this.debtId,
     required this.amountCop,
     required this.split,
+    this.shiftId,
   });
 
   final String debtId;
   final int amountCop;
   final PaymentSplit split;
+
+  /// Turno de caja abierto al registrar el abono.
+  final String? shiftId;
 }

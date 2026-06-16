@@ -26,11 +26,13 @@ class PurchaseRepository {
     List<CartItemModel> items, {
     required List<PaymentSplit> paymentSplits,
     Map<String, bool> applyWeightedRetailPricesByProductId = const {},
+    String? shiftId,
   }) async {
     final params = RegisterPurchaseParams(
       items: items,
       paymentSplits: paymentSplits,
       applyWeightedRetailPricesByProductId: applyWeightedRetailPricesByProductId,
+      shiftId: shiftId,
     );
     return _purchaseService.registerPurchase(
       params,

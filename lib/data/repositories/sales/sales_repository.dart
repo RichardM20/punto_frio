@@ -75,6 +75,7 @@ class SalesRepository {
     required int total,
     required List<PaymentSplit> paymentSplits,
     DateTime? saleRecordedAt,
+    String? shiftId,
   }) async {
     try {
       await _salesService.saveSale(
@@ -87,6 +88,7 @@ class SalesRepository {
           userName: _userSessionStorage.userName,
           paymentSplits: paymentSplits,
           saleRecordedAt: saleRecordedAt,
+          shiftId: shiftId,
         ),
       );
     } catch (e) {

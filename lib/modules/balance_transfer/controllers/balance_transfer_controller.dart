@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 import '../../financial/controllers/financial_accounts_controller.dart';
@@ -117,6 +118,7 @@ class BalanceTransferController extends GetxController {
         amountCop: amountCop,
         performedByName: performedBy,
         note: note,
+        shiftId: activeCashShiftIdOrNull(),
       );
       LoggerService.success(
         'BalanceTransferController',

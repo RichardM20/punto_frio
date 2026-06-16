@@ -102,6 +102,7 @@ class FinancialRepository {
     required int amountCop,
     required String performedByName,
     String? note,
+    String? shiftId,
   }) {
     return _service.transferBalance(
       TransferBalanceParams(
@@ -111,6 +112,7 @@ class FinancialRepository {
         userId: _userSessionStorage.businessUserId,
         performedByName: performedByName,
         note: note,
+        shiftId: shiftId,
       ),
     );
   }
@@ -136,6 +138,7 @@ class FinancialRepository {
     required int amountCop,
     required String performedByName,
     required String note,
+    String? shiftId,
   }) {
     return _service.creditAccountBalance(
       CreditAccountBalanceParams(
@@ -144,6 +147,7 @@ class FinancialRepository {
         userId: _userSessionStorage.businessUserId,
         performedByName: performedByName,
         note: note,
+        shiftId: shiftId,
       ),
     );
   }
@@ -177,6 +181,7 @@ class FinancialRepository {
     required String performedByName,
     required int suggestedAmountCop,
     String? note,
+    String? shiftId,
   }) {
     return _service.recordOwnerProfitWithdrawal(
       RecordOwnerProfitWithdrawalParams(
@@ -187,6 +192,7 @@ class FinancialRepository {
         performedByName: performedByName,
         suggestedAmountCop: suggestedAmountCop,
         note: note,
+        shiftId: shiftId,
       ),
     );
   }

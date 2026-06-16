@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
@@ -104,6 +105,7 @@ class _RegisterSupplierMovementSheetState
         note: note,
         movementType: widget.movementType,
         financialAccountId: financialAccountId,
+        shiftId: activeCashShiftIdOrNull(),
       ),
     );
 

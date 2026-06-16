@@ -37,6 +37,7 @@ abstract final class AppDesignColors {
 
   /// Texto principal sobre superficies claras.
   static const Color onSurface = Color(0xFF191C1E);
+  static Color onSurface04 = Color(0xFF191C1E).withValues(alpha: 0.04);
 
   /// Texto secundario con más contraste que [onSurfaceVariant] (≈ grey.shade800).
   static const Color onSurfaceStrong = Color(0xFF424242);

@@ -89,6 +89,9 @@ String get collectionNameOwnerProfitWithdrawals =>
 String get collectionNameOwnerProfitReinvestDecisions =>
     _collectionName('owner_profit_reinvest_decisions');
 
+/// Turnos de caja (apertura, arqueo y cierre del día).
+String get collectionNameCashShifts => _collectionName('cash_shifts');
+
 /// Perfiles de usuario (`role`, nombre, email) para RBAC.
 String get collectionNameUsers => _collectionName('users');
 

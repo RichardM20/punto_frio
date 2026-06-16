@@ -246,6 +246,9 @@ abstract final class AppDesignTextStyles {
   static TextStyle extraBoldManrope28([Color? color]) =>
       _displayStyle(FontWeight.w800, 28, color);
 
+  static TextStyle extraBoldManrope22([Color? color]) =>
+      _displayStyle(FontWeight.w800, 22, color);
+
   static TextStyle extraBoldManrope32([Color? color]) =>
       _displayStyle(FontWeight.w800, 32, color);
 

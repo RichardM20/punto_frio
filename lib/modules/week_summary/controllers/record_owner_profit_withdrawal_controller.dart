@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
@@ -76,6 +77,7 @@ class RecordOwnerProfitWithdrawalController extends GetxController {
         note: noteController.text.trim().isEmpty
             ? null
             : noteController.text.trim(),
+        shiftId: activeCashShiftIdOrNull(),
       );
       Get.back();
       CustomSnackbar.showSuccess(

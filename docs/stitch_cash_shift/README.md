@@ -13,6 +13,8 @@ Guía para guardar los diseños de **Google Stitch** en el repo y pedir revisió
 
 Cada carpeta incluye un **`DESIGN.md`** con tokens sincronizados a `lib/core/theme/app_design_colors.dart` y `lib/core/theme/app_deding_text_styles.dart`, checklist de pantallas y nombres de archivo PNG.
 
+**Generar o refinar diseños con DeepSeek:** [`DEEPSEEK_DESIGN_BRIEF.md`](DEEPSEEK_DESIGN_BRIEF.md) — prompts por pantalla + rutas a cada PNG de referencia en `MOBILE/` y `WEB/`.
+
 **Navegación en pantallas 04–07:** `CashShiftPage` es ruta independiente (`Get.toNamed`) — **sin** bottom navbar (móvil) **ni** NavigationRail (web). Los PNG Stitch que muestran esos controles son referencia de marca; no implementarlos en cierre de caja. Ver [`CustomScaffold`](../../lib/core/widgets/content/custom_scaffold.dart).
 
 ## Pantallas sin mockup Stitch (implementar en código)

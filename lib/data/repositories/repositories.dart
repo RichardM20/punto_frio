@@ -4,6 +4,7 @@ export 'auth/user_profile_repository.dart';
 export 'inventory/producto_repository.dart';
 export 'sales/sales_repository.dart';
 export 'purchase/purchase_repository.dart';
+export 'financial/cash_shift_repository.dart';
 export 'financial/financial_repository.dart';
 export 'debt/debt_repository.dart';
 export 'operational_expenses/operational_expense_repository.dart';
