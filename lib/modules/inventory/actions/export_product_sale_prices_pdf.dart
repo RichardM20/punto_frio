@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
 
 /// Arma el catálogo de precios de venta desde el inventario en memoria.
+///
+/// Solo incluye productos con [ProductModel.stockUnits] mayor a 1 y precios
+/// de venta configurados.
 ProductSalePricesCatalogData buildProductSalePricesCatalogData({
   required List<ProductModel> products,
   required String businessDisplayName,
@@ -16,6 +19,7 @@ ProductSalePricesCatalogData buildProductSalePricesCatalogData({
     );
 
   for (final product in sorted) {
+    if (product.stockUnits <= 1) continue;
     if (!productHasSellableRetailPrices(product)) continue;
     sections.add(
       ProductSalePricesSection(
@@ -33,7 +37,7 @@ ProductSalePricesCatalogData buildProductSalePricesCatalogData({
   );
 }
 
-/// Genera y entrega el PDF de precios de venta (todos los productos del stream).
+/// Genera y entrega el PDF de precios de venta (productos con stock > 1).
 Future<void> exportProductSalePricesPdf() async {
   final controller = InventoryController.to;
   if (controller.products.isEmpty) {
@@ -54,7 +58,9 @@ Future<void> exportProductSalePricesPdf() async {
 
   if (data.sections.isEmpty) {
     CustomSnackbar.showFailure(
-      const ValidationFailure('No hay precios de venta configurados.'),
+      const ValidationFailure(
+        'No hay productos con stock mayor a 1 y precios de venta configurados.',
+      ),
     );
     return;
   }

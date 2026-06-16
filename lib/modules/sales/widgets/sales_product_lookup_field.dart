@@ -37,9 +37,11 @@ class SalesProductLookupField extends GetView<SalesController> {
               Expanded(
                 child: Obx(
                   () => SalesProductSearchDropfield(
+                    key: ValueKey(controller.saleSearchFieldEpoch.value),
                     textEditingController: _inventory.productSearchController,
                     products: _inventory.products.toList(),
                     onQueryChanged: controller.updateProductSearchQuery,
+                    onSearchReset: controller.resetProductSearch,
                     onOptionSelected: controller.openSaleLineForLookupOption,
                   ),
                 ),

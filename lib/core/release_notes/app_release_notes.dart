@@ -28,11 +28,22 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.4.1+28',
+      title: 'Novedades en v2.4.1',
+      items: [
+        'El buscador de ventas se vacía de forma más fiable al agregar un producto, para registrar el siguiente sin limpiar a mano.',
+        'Escáner de código de barras con recuadro guía en la cámara (al configurar una presentación y al vender en móvil).',
+        'Al escanear un código: si el producto tiene una sola presentación vendible se agrega al carrito; si tiene varias, se abre la venta con esa presentación ya elegida.',
+        'El PDF de catálogo de precios (pestaña Productos) incluye solo productos con stock mayor a 1.',
+        'Al editar precios en una presentación, el margen estimado se actualiza al escribir; la calculadora de stock redistribuye si el total ya no coincide con el desglose guardado.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.4.0+27',
       title: 'Novedades en v2.4.0',
       items: [
         'Ayuda integrada: en Inventario toca el icono ? para buscar cómo usar Deudores, Ventas, Cuentas y el resto de funciones; filtros por módulo e imágenes que puedes ampliar.',
-        'En Productos puedes compartir o descargar un PDF con el catálogo de precios de venta (sin costos ni stock).',
+        'En Productos puedes compartir o descargar un PDF con el catálogo de precios de venta de productos con stock mayor a 1 (sin costos ni stock).',
         'En la pantalla de fiados de un cliente, exporta el PDF del saldo pendiente desde la tarjeta superior (móvil: compartir; web: descargar).',
         'Mejoras en botones y entrega de PDFs en web y móvil.',
       ],

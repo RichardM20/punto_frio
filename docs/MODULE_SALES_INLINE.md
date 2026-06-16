@@ -44,7 +44,7 @@ Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, 
 
 | Pieza | Rol |
 |-------|-----|
-| **`SalesController.resetProductSearch()`** | Pone `productSearchQuery` en `''` y hace `clear()` en `InventoryController.productSearchController` (campo compartido con Productos/Compras; solo si el controller está registrado en GetX). |
+| **`SalesController.resetProductSearch()`** | Pone `productSearchQuery` en `''`, `clear()` en `productSearchController` e incrementa `saleSearchFieldEpoch` (post-frame) para recrear el dropfield y limpiar `_selection` interno de `RawAutocomplete`. |
 | **`openSaleLineForLookupOption`** | Llama a `resetProductSearch()` al inicio (dropfield y escáner → **`openSaleLineForBarcodeMatch`**). |
 | **`openAddSaleLineSheet`** | Llama a `resetProductSearch()` al inicio (hoja de línea y widget legacy **`ListProducts`** si se usa fuera de **`SalesPage`**). |
 | **`SalesProductSearchDropfield`** | `displayStringForOption: (_) => ''` para que Flutter **no** vuelque el `displayLabel` al seleccionar; el reset canónico queda en el controller. |
@@ -58,10 +58,13 @@ Ambos se limpian juntos en `resetProductSearch()`. La **X** del campo sigue usan
 
 **No reinicia el buscador:** botón **Vaciar** del carrito (`clearSaleDraft`) — solo carrito, pagos, descuento y fecha; el texto de búsqueda no se toca al vaciar la venta en curso.
 
-## Código de barras
+## Código de barras y presentaciones
 
 - Campo opcional `barcode` en cada **`SalePresentationModel`** / `sale_presentations[]`; alta en **`AddPresentationSheet`** con **`BarcodeScannerSheet`** (`mobile_scanner`, solo `!kIsWeb`).
+- **Escáner (v2.4.1):** overlay **`BarcodeScannerViewfinderOverlay`** — scrim semitransparente, recuadro con esquinas y texto «Centra el código de barras dentro del recuadro». Cierra la hoja antes de invocar `onCodeDetected` (sin flag `_handled` que bloqueara lecturas).
 - Ventas: **`findPresentationByBarcode`** → **`SalesController.openSaleLineForBarcodeMatch`** (producto + presentación preseleccionada).
+- **Alta rápida al carrito** (`resolveQuickSaleLineAdd` / `resolveQuickSaleLineAddForPresentation`) solo si hay **una** presentación vendible; con varias, se abre **`AddSaleLineSheet`** (presentación del escáner preseleccionada).
+- **`AddSaleLineSheet` con presentación preseleccionada (escáner / barcode):** si el producto es dual, al elegir temperatura y la presentación escaneada tiene precio para esa temperatura, confirma la línea sin mostrar el paso de presentación (`_onTemperatureSelected` → `_confirmConfigurable`).
 - Búsqueda texto: **`saleProductLookupOptions`** (nombre + coincidencia exacta por código de presentación).
 
 ## Animaciones
@@ -85,7 +88,8 @@ Clave estable por línea: **`salesCartLineKey`** (`productId|presentation|temper
 - `test/presentation_barcode_lookup_test.dart`
 - `test/sale_product_lookup_options_test.dart`
 - `test/sales_history_report_filters_test.dart`
-- Suite completa: `flutter test` (198+ tests al cierre de esta iteración).
+- `test/configurable_sale_line_utils_test.dart` — `resolveQuickSaleLineAddForPresentation`, `hasMultipleVendableSalePresentations`
+- Suite completa: `flutter test`.
 
 ## Referencias
 

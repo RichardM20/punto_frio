@@ -88,6 +88,9 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
   Temperature? _temperature;
   String? _selectedPresentationId;
 
+  bool get _hasPreselectedPresentation =>
+      _selectedPresentationId != null && _selectedPresentationId!.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
@@ -125,6 +128,22 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
       unitPriceCop: pick.priceCop,
     );
     Get.back<void>();
+  }
+
+  void _onTemperatureSelected(Temperature temperature) {
+    setState(() => _temperature = temperature);
+    if (_hasPreselectedPresentation) {
+      final pick = salePresentationPickById(
+        product: widget.product,
+        temperature: temperature,
+        presentationId: _selectedPresentationId!,
+      );
+      if (pick != null) {
+        0.1.delay(() => _confirmConfigurable(pick));
+        return;
+      }
+    }
+    0.1.delay(() => _advanceToPresentation());
   }
 
   @override
@@ -218,10 +237,7 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
     if (_step == _SaleLineSheetStep.temperature) {
       return TemperatureBody(
         temperature: _temperature,
-        onTemperatureSelected: (temperature) {
-          setState(() => _temperature = temperature);
-          0.1.delay(() => _advanceToPresentation());
-        },
+        onTemperatureSelected: _onTemperatureSelected,
       );
     }
 

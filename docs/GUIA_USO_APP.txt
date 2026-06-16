@@ -73,7 +73,7 @@ Importante sobre usuarios y negocio compartido:
        Pulsa **Entendido** para continuar; no volverá a salir hasta que instales
        una versión nueva de la app.
      - Para ver el historial de novedades, toca el texto de la **versión**
-       (por ejemplo «v2.4.0 (27)»):
+       (por ejemplo «v2.4.1 (28)»):
        • En **celular:** en la franja morada **encima** del menú inferior
          (junto a tu nombre).
        • En **computador:** abajo del menú lateral izquierdo, bajo tu nombre.
@@ -212,6 +212,11 @@ Importante sobre usuarios y negocio compartido:
      - Desde la pestaña **Productos**, toca el botón flotante **Añadir
        producto** para crear uno nuevo, o toca la tarjeta de un producto
        existente para editarlo. Se abre la pantalla de configuración.
+     - En la misma pestaña **Productos**, el banner superior muestra el valor
+       total del inventario y un botón **Compartir catálogo** (celular) o
+       **Descargar catálogo** (web). Genera un PDF con los precios de venta
+       de los productos que tienen **stock mayor a 1** y precios configurados
+       (frío/caliente si aplica). No incluye costos ni cantidades en stock.
      - La acción de migrar productos legacy a configurable es solo para dueño.
        Si inicias como ayudante, esa opción no está disponible.
 
@@ -237,7 +242,8 @@ Importante sobre usuarios y negocio compartido:
          solo precio frío, solo precio al clima, o ambos (frío y al clima).
        • **Código de barras** (opcional): cada presentación puede tener su
          propio código. En celular/tablet puedes escanearlo al crear o editar
-         la presentación. Debe ser único en todo el inventario del negocio.
+         la presentación (la cámara muestra un recuadro guía para centrar el
+         código). Debe ser único en todo el inventario del negocio.
      - Puedes tener **varias presentaciones** por producto. Cada una aparece
        como un chip en la tarjeta del inventario.
      - Para editar una presentación existente, toca su tarjeta.
@@ -252,6 +258,8 @@ Importante sobre usuarios y negocio compartido:
      - Puedes usar las **sugerencias de precio** basadas en el costo por caja
        y el porcentaje de margen que indiques. La app calcula el precio
        sugerido automáticamente.
+     - Al editar el precio de venta en la hoja de presentación, el **margen
+       estimado** se actualiza en tiempo real debajo del campo.
 
 3.5.4  Cálculo de stock
      - Puedes ajustar el stock total del producto ingresando las cantidades
@@ -259,6 +267,10 @@ Importante sobre usuarios y negocio compartido:
        sueltas tienes). La app suma todo y muestra el total en unidades base.
      - También puedes escribir directamente el total en unidades si lo
        prefieres.
+     - Si el stock total cambió por ventas o compras y ya no coincide con el
+       desglose guardado por presentación, la calculadora **redistribuye** las
+       cantidades de mayor a menor factor (caja → sixpack → unidad) para que
+       la suma vuelva a cuadrar con el total actual.
 
 3.5.5  Atributos de variación
      - Configura el **umbral mínimo** de stock para que la app muestre la
@@ -291,8 +303,9 @@ Importante sobre usuarios y negocio compartido:
      - Para limpiar lo escrito sin agregar nada, usa la **X** del campo de búsqueda.
      - En **celular o tablet**, a la derecha del buscador hay un botón de
        **escáner** (código de barras). Al leer un código registrado en una
-       **presentación**, se abre la venta con esa presentación preseleccionada
-       (o se agrega al carrito si no hace falta elegir temperatura).
+       **presentación**, si el producto tiene una sola presentación vendible
+       se agrega al carrito; si tiene varias, se abre la hoja con esa
+       presentación preseleccionada (o paso de temperatura si aplica).
        En **web** no hay escáner; puedes escribir el código en el buscador si
        lo conoces.
      - Al elegir un producto se abre una **hoja deslizable** (no una grilla de
@@ -301,6 +314,9 @@ Importante sobre usuarios y negocio compartido:
 4.2.1  Productos con dos temperaturas (fría / al clima)
      - Primero elige la temperatura (fría o al clima) y pulsa Continuar, o
        Cancelar para cerrar sin cambios.
+     - Si llegaste por **escáner** y la presentación del código ya está
+       definida, al elegir la temperatura la app puede agregar la línea al
+       carrito sin pedirte otra vez la presentación (si ese precio existe).
      - Después elige la presentación viendo el precio por cada una. Puedes
        volver con «Cambiar temperatura», cerrar con la X o confirmar.
 
@@ -640,6 +656,19 @@ Importante sobre usuarios y negocio compartido:
      - Todos los colores, estilos de texto y el tema visual de la app se
        centralizaron para una apariencia más consistente y profesional en
        todas las pantallas.
+
+10.8  Mejoras v2.4.1 (junio 2026)
+     - El buscador de ventas se vacía de forma más fiable al agregar un
+       producto (listo para buscar el siguiente de inmediato).
+     - Escáner de código de barras con recuadro guía en cámara (configurar
+       presentación y vender en móvil).
+     - Al escanear, si el producto tiene varias presentaciones se abre la hoja
+       con la del código ya elegida; con una sola se agrega al carrito.
+     - PDF de catálogo de precios (pestaña Productos): solo productos con
+       stock mayor a 1.
+     - Al editar precios en una presentación, el margen estimado se actualiza
+       al escribir; la calculadora de stock redistribuye si el total ya no
+       coincide con el desglose guardado.
 
 
 --------------------------------------------------------------------------------

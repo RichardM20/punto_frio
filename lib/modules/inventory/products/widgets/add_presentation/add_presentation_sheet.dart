@@ -165,19 +165,38 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
         priceSingleCop: extractNumbersOnly(_priceSingleCtrl.text) ?? 0,
       );
 
-  /// Escribe en controllers solo los canales activos ([controller.showPrecio*]).
-  void _writePricingToFields(PresentationSheetPricingValues v) {
+  /// Sincroniza [PresentationSheetPricingValues] hacia los inputs visibles.
+  ///
+  /// [updateMargins] / [updatePrices] acotan el flujo activo:
+  /// margen → precio (ambos) o precio → margen (solo márgenes).
+  void _writePricingToFields(
+    PresentationSheetPricingValues v, {
+    bool updateMargins = true,
+    bool updatePrices = true,
+  }) {
     if (controller.showPrecioFrio) {
-      _marginColdCtrl.text = '${v.marginColdPercent}';
-      _priceColdCtrl.text = salePriceTextForInput(v.priceColdCop);
+      if (updateMargins) {
+        _marginColdCtrl.text = '${v.marginColdPercent}';
+      }
+      if (updatePrices) {
+        _priceColdCtrl.text = salePriceTextForInput(v.priceColdCop);
+      }
     }
     if (controller.showPrecioClima) {
-      _marginAmbientCtrl.text = '${v.marginAmbientPercent}';
-      _priceAmbientCtrl.text = salePriceTextForInput(v.priceAmbientCop);
+      if (updateMargins) {
+        _marginAmbientCtrl.text = '${v.marginAmbientPercent}';
+      }
+      if (updatePrices) {
+        _priceAmbientCtrl.text = salePriceTextForInput(v.priceAmbientCop);
+      }
     }
     if (controller.showPrecioUnico) {
-      _marginSingleCtrl.text = '${v.marginSinglePercent}';
-      _priceSingleCtrl.text = salePriceTextForInput(v.priceSingleCop);
+      if (updateMargins) {
+        _marginSingleCtrl.text = '${v.marginSinglePercent}';
+      }
+      if (updatePrices) {
+        _priceSingleCtrl.text = salePriceTextForInput(v.priceSingleCop);
+      }
     }
   }
 
@@ -201,18 +220,33 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     _refreshSuggestedPricesFromMargins();
   }
 
-  /// Usuario editó precio COP o factor → margen derivado; marca canal como manual.
-  void _onPriceOrConversionChanged() {
+  /// Usuario editó precio COP → recalcula margen % sin tocar el input de precio.
+  ///
+  /// Sin [setState]: el margen estimado y el resumen escuchan los controllers.
+  void _onPriceChanged() {
+    if (controller.showPrecioFrio) _priceIsManualCold = true;
+    if (controller.showPrecioClima) _priceIsManualAmbient = true;
+    if (controller.showPrecioUnico) _priceIsManualSingle = true;
+    _writePricingToFields(
+      marginPercentsFromSalePrices(
+        mode: controller.pricingUiMode,
+        costPresentationCop: _costPerPresentationCop,
+        input: _readPricingFromFields(),
+      ),
+      updatePrices: false,
+    );
+  }
+
+  /// Factor de conversión cambió → recalcula márgenes % desde precios actuales.
+  void _onConversionFactorChanged() {
     setState(() {
-      if (controller.showPrecioFrio) _priceIsManualCold = true;
-      if (controller.showPrecioClima) _priceIsManualAmbient = true;
-      if (controller.showPrecioUnico) _priceIsManualSingle = true;
       _writePricingToFields(
         marginPercentsFromSalePrices(
           mode: controller.pricingUiMode,
           costPresentationCop: _costPerPresentationCop,
           input: _readPricingFromFields(),
         ),
+        updatePrices: false,
       );
     });
   }
@@ -229,12 +263,11 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     setState(() {});
   }
 
-  /// Etiqueta «MARGEN EST.» bajo cada precio dinámico ([estimatedMarginPercentLabel]).
-  String _marginEstLabel(TextEditingController priceCtrl) =>
-      estimatedMarginPercentLabel(
-        salePriceCop: extractNumbersOnly(priceCtrl.text) ?? 0,
-        costPresentationCop: _costPerPresentationCop,
-      );
+  Listenable _priceFieldsListenable() => Listenable.merge([
+        _priceColdCtrl,
+        _priceAmbientCtrl,
+        _priceSingleCtrl,
+      ]);
 
   /// Promedio de ganancia bruta COP entre canales con precio > 0 (barra resumen).
   String get _avgMarginCopLabel {
@@ -273,7 +306,9 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
     final draft = SalePresentationDraft(
       nombre: template.label,
       conversionFactor: _conversionFactor,
-      barcode: _barcodeCtrl.text.trim().isEmpty ? null : _barcodeCtrl.text.trim(),
+      barcode: _barcodeCtrl.text.trim().isEmpty
+          ? null
+          : _barcodeCtrl.text.trim(),
       precioFrioCop: controller.showPrecioFrio
           ? (extractNumbersOnly(_priceColdCtrl.text) ?? 0)
           : controller.showPrecioUnico
@@ -361,7 +396,7 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                             isNumber: true,
                             suffixText: _conversionSuffix,
                             validator: (_) => null,
-                            onChanged: (_) => _onPriceOrConversionChanged(),
+                            onChanged: (_) => _onConversionFactorChanged(),
                           ),
                           const SizedBox(height: 16),
                           const AddPresentationSheetLabel('CÓDIGO DE BARRAS'),
@@ -389,7 +424,8 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                                     icon: const Icon(Icons.qr_code_scanner),
                                     style: IconButton.styleFrom(
                                       backgroundColor: AppDesignColors.primary,
-                                      foregroundColor: AppDesignColors.onPrimary,
+                                      foregroundColor:
+                                          AppDesignColors.onPrimary,
                                     ),
                                   ),
                                 ),
@@ -475,20 +511,17 @@ class _AddPresentationSheetState extends State<AddPresentationSheet> {
                             priceColdController: _priceColdCtrl,
                             priceAmbientController: _priceAmbientCtrl,
                             priceSingleController: _priceSingleCtrl,
-                            marginEstColdLabel: _marginEstLabel(_priceColdCtrl),
-                            marginEstAmbientLabel: _marginEstLabel(
-                              _priceAmbientCtrl,
-                            ),
-                            marginEstSingleLabel: _marginEstLabel(
-                              _priceSingleCtrl,
-                            ),
-                            onPriceChanged: _onPriceOrConversionChanged,
+                            costPresentationCop: _costPerPresentationCop,
+                            onPriceChanged: _onPriceChanged,
                           ),
                           const SizedBox(height: 16),
-                          AddPresentationCostSummaryBar(
-                            costPerPresentationLabel: costLabel,
-                            avgMarginCopLabel: _avgMarginCopLabel,
-                            showTrendUp: _showTrendUp,
+                          ListenableBuilder(
+                            listenable: _priceFieldsListenable(),
+                            builder: (context, _) => AddPresentationCostSummaryBar(
+                              costPerPresentationLabel: costLabel,
+                              avgMarginCopLabel: _avgMarginCopLabel,
+                              showTrendUp: _showTrendUp,
+                            ),
                           ),
                           const SizedBox(height: 16),
                         ],

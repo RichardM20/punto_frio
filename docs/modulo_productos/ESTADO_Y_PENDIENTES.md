@@ -1,6 +1,6 @@
 # Módulo Configurar Producto — Estado y pendientes
 
-**Última actualización:** 22 de mayo de 2026 (backlog cierre Fase 1 + filtro categoría historial ventas)  
+**Última actualización:** 15 de junio de 2026 (v2.4.1 — ventas/barcode, PDF catálogo, sheet presentación)  
 **Propósito:** retomar el trabajo en otra sesión sin depender del historial del chat.
 
 **Documentos relacionados:**
@@ -48,7 +48,7 @@
 | Compra | ✅ | `openAddPurchaseLineSheet` (tarjetas); legacy cerveza mismas tarjetas |
 | Fiado | ✅ | Solo productos configurables; `soleSalePresentationPick` → cantidad/precio |
 | Inventario / tarjeta grid | 🟡 | Mismo `CardInventoryProduct`; sin badge “configurable” |
-| Export PDF precios de venta (Productos) | ✅ | AppBar `ProductsPage`; `product_sale_prices_pdf_builder.dart`; tests `product_sale_prices_pdf_test.dart` |
+| Export PDF precios de venta (Productos) | ✅ | AppBar `ProductsPage`; solo `stockUnits > 1`; `export_product_sale_prices_pdf.dart`; tests `product_sale_prices_pdf_test.dart` |
 
 **Evolutivo Fase 1+ (planificado abajo):** historial compra UI configurable, vista previa compra por `sale_presentations`, filtro categoría en historial ventas, test E2E venta, badge en grid.
 
@@ -284,6 +284,7 @@ test/
 | 2026-05-22 | Compra legacy UI = tarjetas (`purchase_presentation_option_row`); resumen compra botón pagos |
 | 2026-05-22 | Fiado configurable; 1 presentación → cantidad/precio sin pantalla intermedia |
 | 2026-05-22 | Plan: cierre P1 (historial compra, preview compra configurable, E2E venta, filtro categoría historial ventas) |
+| 2026-06-15 | v2.4.1: PDF catálogo solo `stockUnits > 1`; sheet presentación margen en vivo + `hydratePresentationStockFromTotal` redistribuye; escáner con viewfinder; ventas barcode multi-presentación + reinicio buscador (`saleSearchFieldEpoch`) |
 
 ---
 

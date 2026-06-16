@@ -98,4 +98,75 @@ void main() {
     expect(data.sections.length, 1);
     expect(data.sections.first.productName, 'Zebra');
   });
+
+  test('buildProductSalePricesCatalogData excludes products with stock <= 1', () {
+    final products = [
+      ProductModel(
+        id: 'a',
+        name: 'Con stock',
+        stockUnits: 2,
+        minimumThreshold: 0,
+        prices: const {},
+        salePresentations: [
+          SalePresentationModel(
+            id: 'u',
+            name: 'Unidad',
+            conversionFactor: 1,
+            priceColdCop: 1000,
+            priceAmbientCop: 1100,
+          ),
+        ],
+        pricingMode: 'dual',
+        sellCold: true,
+        sellAmbient: true,
+      ),
+      ProductModel(
+        id: 'b',
+        name: 'Sin stock',
+        stockUnits: 1,
+        minimumThreshold: 0,
+        prices: const {},
+        salePresentations: [
+          SalePresentationModel(
+            id: 'u',
+            name: 'Unidad',
+            conversionFactor: 1,
+            priceColdCop: 2000,
+            priceAmbientCop: 2100,
+          ),
+        ],
+        pricingMode: 'dual',
+        sellCold: true,
+        sellAmbient: true,
+      ),
+      ProductModel(
+        id: 'c',
+        name: 'Agotado',
+        stockUnits: 0,
+        minimumThreshold: 0,
+        prices: const {},
+        salePresentations: [
+          SalePresentationModel(
+            id: 'u',
+            name: 'Unidad',
+            conversionFactor: 1,
+            priceColdCop: 3000,
+            priceAmbientCop: 3100,
+          ),
+        ],
+        pricingMode: 'dual',
+        sellCold: true,
+        sellAmbient: true,
+      ),
+    ];
+
+    final data = buildProductSalePricesCatalogData(
+      products: products,
+      businessDisplayName: 'Test',
+      generatedAt: DateTime(2026, 1, 1),
+    );
+
+    expect(data.sections.length, 1);
+    expect(data.sections.first.productName, 'Con stock');
+  });
 }

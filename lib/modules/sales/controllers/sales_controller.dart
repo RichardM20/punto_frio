@@ -44,6 +44,10 @@ class SalesController extends GetxController {
   /// Texto de búsqueda activo para filtrar productos por nombre en ventas.
   final RxString productSearchQuery = ''.obs;
 
+  /// Incrementa al vaciar el buscador; fuerza recrear [SalesProductSearchDropfield]
+  /// y el estado interno de [RawAutocomplete] (`_selection` + texto anterior).
+  final RxInt saleSearchFieldEpoch = 0.obs;
+
   /// `true` mientras [confirmSale] ejecuta la escritura en el repositorio.
   final RxBool isProcessing = false.obs;
 
@@ -274,6 +278,10 @@ class SalesController extends GetxController {
     if (Get.isRegistered<InventoryController>()) {
       InventoryController.to.productSearchController.clear();
     }
+    // Post-frame: recrear el dropfield sin interrumpir el callback de RawAutocomplete.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      saleSearchFieldEpoch.value++;
+    });
   }
 
   /// Filtra y ordena alfabéticamente (A-Z) los [source] para la UI de ventas.

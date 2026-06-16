@@ -4,8 +4,6 @@ import 'package:punto_frio_donde_angel/modules/inventory/products/product.dart';
 import 'package:get/get.dart';
 
 /// Bloque **PRECIO DINÁMICO**: tarjetas de precio COP por canal según toggles del producto.
-///
-/// [onPriceChanged] debe sincronizar margen % (p. ej. [marginPercentsFromSalePrices] en el sheet).
 class AddPresentationDynamicPricingSection
     extends GetView<ProductConfigureController> {
   const AddPresentationDynamicPricingSection({
@@ -13,9 +11,7 @@ class AddPresentationDynamicPricingSection
     required this.priceColdController,
     required this.priceAmbientController,
     required this.priceSingleController,
-    required this.marginEstColdLabel,
-    required this.marginEstAmbientLabel,
-    required this.marginEstSingleLabel,
+    required this.costPresentationCop,
     this.onPriceChanged,
   });
 
@@ -28,14 +24,8 @@ class AddPresentationDynamicPricingSection
   /// Input precio único.
   final TextEditingController priceSingleController;
 
-  /// «MARGEN EST.» canal frío (texto ya formateado, p. ej. `23%`).
-  final String marginEstColdLabel;
-
-  /// «MARGEN EST.» canal clima.
-  final String marginEstAmbientLabel;
-
-  /// «MARGEN EST.» precio único.
-  final String marginEstSingleLabel;
+  /// Costo por presentación (costo base × factor) para margen estimado.
+  final int costPresentationCop;
 
   /// Al editar precio manual en [AddPresentationPricingCard].
   final VoidCallback? onPriceChanged;
@@ -76,7 +66,7 @@ class AddPresentationDynamicPricingSection
               trailingIconColor: AppDesignColors.variationAmbientIcon,
               trailingIconBg: AppDesignColors.variationAmbientSurface,
               priceController: priceAmbientController,
-              estimatedMarginLabel: marginEstAmbientLabel,
+              costPresentationCop: costPresentationCop,
               onPriceChanged: onPriceChanged,
             ),
           if (controller.showPrecioFrio) ...[
@@ -86,11 +76,10 @@ class AddPresentationDynamicPricingSection
               trailingIconColor: AppDesignColors.variationColdIcon,
               trailingIconBg: AppDesignColors.variationColdSurface,
               priceController: priceColdController,
-              estimatedMarginLabel: marginEstColdLabel,
+              costPresentationCop: costPresentationCop,
               onPriceChanged: onPriceChanged,
             ),
           ],
-
           if (controller.showPrecioUnico)
             AddPresentationPricingCard(
               title: 'PRECIO VENTA',
@@ -98,7 +87,7 @@ class AddPresentationDynamicPricingSection
               trailingIconColor: AppDesignColors.primary,
               trailingIconBg: AppDesignColors.variationColdSurface,
               priceController: priceSingleController,
-              estimatedMarginLabel: marginEstSingleLabel,
+              costPresentationCop: costPresentationCop,
               onPriceChanged: onPriceChanged,
             ),
         ],

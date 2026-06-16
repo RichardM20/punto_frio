@@ -288,7 +288,12 @@ class CompactNumericField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        onEditingComplete: onEditingComplete,
+        textInputAction: TextInputAction.done,
+        onEditingComplete: () {
+          onEditingComplete?.call();
+          FocusScope.of(context).unfocus();
+        },
+        onTapOutside: (event) => FocusScope.of(context).unfocus(),
         textAlign: textAlign,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],

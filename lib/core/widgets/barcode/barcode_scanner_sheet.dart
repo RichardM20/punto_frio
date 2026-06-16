@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/widgets/barcode/barcode_scanner_viewfinder_overlay.dart';
 
 /// Abre la hoja de escaneo de código de barras (solo plataformas con cámara).
 void openBarcodeScannerSheet({
@@ -33,8 +34,6 @@ class _BarcodeScannerSheetState extends State<BarcodeScannerSheet> {
     facing: CameraFacing.back,
   );
 
-  bool _handled = false;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -42,14 +41,12 @@ class _BarcodeScannerSheetState extends State<BarcodeScannerSheet> {
   }
 
   void _onDetect(BarcodeCapture capture) {
-    if (_handled) return;
     final barcodes = capture.barcodes;
     if (barcodes.isEmpty) return;
     final raw = barcodes.first.rawValue?.trim() ?? '';
     if (raw.isEmpty) return;
-    _handled = true;
-    widget.onCodeDetected(raw);
     Get.back<void>();
+    widget.onCodeDetected(raw);
   }
 
   @override
@@ -71,7 +68,7 @@ class _BarcodeScannerSheetState extends State<BarcodeScannerSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Text(
-              'Apunta la cámara al código de barras del producto.',
+              'Coloca el código de barras dentro del recuadro de la cámara.',
               style: AppDesignTextStyles.regularInter12(
                 AppDesignColors.onSurfaceVariant,
               ),
@@ -82,9 +79,12 @@ class _BarcodeScannerSheetState extends State<BarcodeScannerSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: MobileScanner(
-                  controller: _controller,
-                  onDetect: _onDetect,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    MobileScanner(controller: _controller, onDetect: _onDetect),
+                    const BarcodeScannerViewfinderOverlay(),
+                  ],
                 ),
               ),
             ),

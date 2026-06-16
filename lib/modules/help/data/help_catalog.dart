@@ -258,7 +258,7 @@ const List<HelpArticle> kHelpArticles = [
     keywords: ['pdf', 'catálogo', 'precios', 'compartir', 'whatsapp'],
     bodyParagraphs: [
       'En Productos usa Compartir catálogo o Descargar catálogo según el dispositivo.',
-      'Genera un PDF con todos los productos y precios de venta (frío/caliente si aplica).',
+      'Genera un PDF con productos que tienen stock mayor a 1 y precios de venta (frío/caliente si aplica).',
       'No incluye costos ni cantidades en stock.',
     ],
   ),

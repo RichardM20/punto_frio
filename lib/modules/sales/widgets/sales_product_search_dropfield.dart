@@ -11,6 +11,7 @@ class SalesProductSearchDropfield extends StatefulWidget {
     required this.products,
     required this.onOptionSelected,
     this.onQueryChanged,
+    this.onSearchReset,
     this.hintText = 'Buscar producto',
     this.optionsMaxHeight = 240,
     this.maxResults = 8,
@@ -20,6 +21,7 @@ class SalesProductSearchDropfield extends StatefulWidget {
   final List<ProductModel> products;
   final ValueChanged<SaleProductLookupOption> onOptionSelected;
   final ValueChanged<String>? onQueryChanged;
+  final VoidCallback? onSearchReset;
   final String hintText;
   final double optionsMaxHeight;
   final int maxResults;
@@ -63,6 +65,10 @@ class _SalesProductSearchDropfieldState
   }
 
   void _clearField() {
+    if (widget.onSearchReset != null) {
+      widget.onSearchReset!();
+      return;
+    }
     widget.textEditingController.clear();
     widget.onQueryChanged?.call('');
     setState(() {});

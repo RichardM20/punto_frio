@@ -10,7 +10,7 @@ class AddPresentationPricingCard extends StatelessWidget {
     required this.trailingIconColor,
     required this.trailingIconBg,
     required this.priceController,
-    required this.estimatedMarginLabel,
+    required this.costPresentationCop,
     this.onPriceChanged,
   });
 
@@ -26,10 +26,10 @@ class AddPresentationPricingCard extends StatelessWidget {
   /// Campo precio COP ([PriceInputField]).
   final TextEditingController priceController;
 
-  /// Texto bajo «MARGEN EST.» (calculado en el sheet padre).
-  final String estimatedMarginLabel;
+  /// Costo de la presentación para calcular «MARGEN EST.» en vivo.
+  final int costPresentationCop;
 
-  /// Dispara recálculo de margen % en el sheet al cambiar el precio.
+  /// Sincroniza margen % en el sheet mientras el usuario edita el precio.
   final VoidCallback? onPriceChanged;
 
   @override
@@ -68,26 +68,39 @@ class AddPresentationPricingCard extends StatelessWidget {
           const SizedBox(height: 8),
           PriceInputField(
             controller: priceController,
-            showCurrencyPrefix: true,
-            hintText: '0',
+            showCurrencyPrefix: false,
+            hintText: 'Monto en COP',
             onChanged: (_) => onPriceChanged?.call(),
             validator: (_) => null,
           ),
           const SizedBox(height: 10),
           Divider(color: AppDesignColors.divider, height: 1),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'MARGEN EST.',
-                style: AppDesignTextStyles.semiboldInter11(AppDesignColors.hint),
-              ),
-              Text(
-                estimatedMarginLabel,
-                style: AppDesignTextStyles.boldInter13(AppDesignColors.primary),
-              ),
-            ],
+          ListenableBuilder(
+            listenable: priceController,
+            builder: (context, _) {
+              final label = estimatedMarginPercentLabel(
+                salePriceCop: extractNumbersOnly(priceController.text) ?? 0,
+                costPresentationCop: costPresentationCop,
+              );
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'MARGEN EST.',
+                    style: AppDesignTextStyles.semiboldInter11(
+                      AppDesignColors.hint,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: AppDesignTextStyles.boldInter13(
+                      AppDesignColors.primary,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

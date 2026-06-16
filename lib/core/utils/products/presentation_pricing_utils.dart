@@ -178,13 +178,12 @@ int suggestedSalePriceCop({
   marginPercent,
 );
 
-/// Prellena cantidades de calculadora al editar si Firestore solo trae `stockUnits` total.
+/// Prellena cantidades de calculadora al editar a partir de [totalStockUnits].
 ///
 /// Regla visual: **total base = Σ (cantidad × factor)** y cada fila muestra su cantidad.
-/// Si alguna presentación ya tiene [SalePresentationModel.stockQuantity] > 0 (p. ej.
-/// leída de `stock_quantity` en Firestore), no modifica.
-/// Si no hay desglose guardado, reparte el total de mayor a menor factor (caja → sixpack
-/// → unidad) y el resto va a la presentación de menor factor.
+/// Si las cantidades guardadas en presentaciones suman exactamente [totalStockUnits],
+/// se conservan (desglose persistido). Si no coinciden —p. ej. el stock cambió por
+/// ventas/compras y solo se actualizó `stockUnits`— se reparte de mayor a menor factor.
 List<SalePresentationModel> hydratePresentationStockFromTotal({
   required List<SalePresentationModel> presentations,
   required int totalStockUnits,
@@ -193,7 +192,10 @@ List<SalePresentationModel> hydratePresentationStockFromTotal({
     return List<SalePresentationModel>.from(presentations);
   }
   if (presentations.any((p) => p.stockQuantity > 0)) {
-    return List<SalePresentationModel>.from(presentations);
+    final fromStored = totalStockUnitsFromPresentations(presentations);
+    if (fromStored == totalStockUnits) {
+      return List<SalePresentationModel>.from(presentations);
+    }
   }
 
   final quantities = distributedPresentationQuantities(

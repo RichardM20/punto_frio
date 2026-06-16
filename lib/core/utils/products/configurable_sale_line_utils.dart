@@ -97,6 +97,15 @@ SalePresentationPick? soleSalePresentationPick({
   return picks.first;
 }
 
+/// `true` si hay más de una presentación con precio vendible para [temperature].
+bool hasMultipleVendableSalePresentations({
+  required ProductModel product,
+  required Temperature temperature,
+}) {
+  return salePresentationPicks(product: product, temperature: temperature).length >
+      1;
+}
+
 /// Presentación concreta para [temperature], o `null` si no tiene precio vendible.
 SalePresentationPick? salePresentationPickById({
   required ProductModel product,
@@ -150,7 +159,10 @@ class QuickSaleLineAdd {
   final int unitPriceCop;
 }
 
-/// Resuelve alta rápida para una presentación concreta (sin paso dual de temperatura).
+/// Resuelve alta rápida para una presentación concreta (p. ej. escáner / barcode).
+///
+/// No exige una sola presentación vendible: [presentationId] identifica la fila.
+/// En modo dual retorna `null` (el sheet debe pedir temperatura).
 QuickSaleLineAdd? resolveQuickSaleLineAddForPresentation({
   required ProductModel product,
   required String presentationId,

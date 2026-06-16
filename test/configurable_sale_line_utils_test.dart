@@ -191,4 +191,44 @@ void main() {
       expect(add, isNull);
     });
   });
+
+  group('resolveQuickSaleLineAddForPresentation', () {
+    test('con varias presentaciones usa la indicada por presentationId', () {
+      final p = _configurableProduct(pricingMode: 'single');
+      final add = resolveQuickSaleLineAddForPresentation(
+        product: p,
+        presentationId: 'pres_u',
+        selectedOnSalesGrid: Temperature.cold,
+      );
+      expect(add, isNotNull);
+      expect(add!.salePresentationId, 'pres_u');
+      expect(add.presentationDisplayName, 'Unidad');
+    });
+
+    test('agrega si hay una sola presentación vendible', () {
+      final p = ProductModel(
+        id: 'x',
+        name: 'Solo',
+        stockUnits: 1,
+        minimumThreshold: 0,
+        pricingMode: 'single',
+        salePresentations: [
+          SalePresentationModel(
+            id: 'only',
+            name: 'Bolsa',
+            conversionFactor: 1,
+            priceSingleCop: 4000,
+          ),
+        ],
+        prices: const {},
+      );
+      final add = resolveQuickSaleLineAddForPresentation(
+        product: p,
+        presentationId: 'only',
+        selectedOnSalesGrid: Temperature.cold,
+      );
+      expect(add, isNotNull);
+      expect(add!.salePresentationId, 'only');
+    });
+  });
 }

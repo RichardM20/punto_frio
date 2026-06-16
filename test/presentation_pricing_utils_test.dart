@@ -48,7 +48,7 @@ void main() {
       expect(byName['Unidad'], 2);
     });
 
-    test('no sobrescribe si ya hay cantidades guardadas', () {
+    test('conserva cantidades guardadas si suman el total base', () {
       final items = [
         SalePresentationModel(
           id: 'a',
@@ -59,9 +59,39 @@ void main() {
       ];
       final out = hydratePresentationStockFromTotal(
         presentations: items,
-        totalStockUnits: 998,
+        totalStockUnits: 5,
       );
       expect(out.single.stockQuantity, 5);
+    });
+
+    test('redistribuye si cantidades guardadas no coinciden con stockUnits', () {
+      final items = [
+        SalePresentationModel(
+          id: 'u',
+          name: 'Unidad',
+          conversionFactor: 1,
+        ),
+        SalePresentationModel(
+          id: 's',
+          name: 'Sixpack',
+          conversionFactor: 6,
+        ),
+        SalePresentationModel(
+          id: 'c',
+          name: 'Caja',
+          conversionFactor: 24,
+          stockQuantity: 4,
+        ),
+      ];
+      final out = hydratePresentationStockFromTotal(
+        presentations: items,
+        totalStockUnits: 336,
+      );
+      expect(totalStockUnitsFromPresentations(out), 336);
+      final byName = {for (final p in out) p.name: p.stockQuantity};
+      expect(byName['Caja'], 14);
+      expect(byName['Sixpack'], 0);
+      expect(byName['Unidad'], 0);
     });
   });
 
