@@ -5,6 +5,14 @@ String formatHourAmPm(DateTime date) {
   return DateFormat('hh:mm a').format(date);
 }
 
+/// Hora del recordatorio de cierre (ej. `10:00 p. m.`).
+String formatReminderClockTimeEs({required int hour, required int minute}) {
+  final stamp = DateFormat('hh:mm a', 'es')
+      .format(DateTime(2000, 1, 1, hour, minute))
+      .toLowerCase();
+  return stamp.replaceAll(' am', ' a. m.').replaceAll(' pm', ' p. m.');
+}
+
 /// Fecha y hora corta para tarjetas de historial (ej. `13/04/2026 · 08:35 AM`).
 String formatShortDateTime(DateTime date) {
   return DateFormat('dd/MM/yyyy · hh:mm a').format(date);
@@ -84,4 +92,16 @@ String formatDayMonthAbbrYearEs(DateTime date, {bool titleCase = false}) {
 /// Día + mes abreviado (ej. `22 may`).
 String formatDayMonthAbbrEs(DateTime date, {bool titleCase = false}) {
   return '${date.day} ${monthAbbrEs(date.month, titleCase: titleCase)}';
+}
+
+/// Día + mes abreviado + hora en español (ej. `16 jun, 8:00 a. m.`).
+String formatDayMonthTimeAmPmEs(DateTime date) {
+  final stamp = DateFormat('d MMM, hh:mm a', 'es').format(date).toLowerCase();
+  return stamp.replaceAll(' am', ' a. m.').replaceAll(' pm', ' p. m.');
+}
+
+/// Igual que [formatDayMonthTimeAmPmEs] pero admite valor nulo.
+String formatDayMonthTimeAmPmEsOrDash(DateTime? date) {
+  if (date == null) return '-';
+  return formatDayMonthTimeAmPmEs(date);
 }

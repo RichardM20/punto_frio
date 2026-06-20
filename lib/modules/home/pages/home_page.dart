@@ -25,7 +25,8 @@ class HomePage extends GetView<HomeController> {
   Widget build(BuildContext context) {
     final caps = AuthorizationService.instance.capabilities;
     final destinations = homeNavDestinationsFor(caps);
-
+    print('context.width: ${context.width}');
+    print('context.height: ${context.height}');
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -39,9 +40,8 @@ class HomePage extends GetView<HomeController> {
                       controller.currentIndex.value,
                       destinations,
                     ),
-                    onDestinationSelected: (navIndex) => controller.changeToScreen(
-                      destinations[navIndex].screenIndex,
-                    ),
+                    onDestinationSelected: (navIndex) => controller
+                        .changeToScreen(destinations[navIndex].screenIndex),
                   ),
                 ),
                 const VerticalDivider(thickness: 1, width: 1),

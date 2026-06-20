@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/roles/controllers/create_assistant_controller.dart';
+import 'package:punto_frio_donde_angel/modules/roles/widgets/assistant_operating_cash_dropdown.dart';
 
 /// Formulario para que el dueño cree una cuenta de ayudante.
 class CreateAssistantPage extends StatefulWidget {
@@ -16,6 +17,7 @@ class _CreateAssistantPageState extends State<CreateAssistantPage> {
   late final TextEditingController nameController;
   late final TextEditingController emailController;
   late final TextEditingController passwordController;
+  String? _defaultOperatingCashAccountId;
 
   @override
   void initState() {
@@ -39,6 +41,7 @@ class _CreateAssistantPageState extends State<CreateAssistantPage> {
       name: nameController.text,
       email: emailController.text,
       password: passwordController.text,
+      defaultOperatingCashAccountId: _defaultOperatingCashAccountId,
     );
     if (ok && mounted) Get.back<bool>(result: true);
   }
@@ -77,6 +80,19 @@ class _CreateAssistantPageState extends State<CreateAssistantPage> {
               label: 'Contraseña inicial',
               icon: Icons.lock_outline,
               obscureText: true,
+            ),
+            const SizedBox(height: 16),
+            AssistantOperatingCashDropdown(
+              value: _defaultOperatingCashAccountId,
+              onChanged: (value) =>
+                  setState(() => _defaultOperatingCashAccountId = value),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'El ayudante solo podrá cobrar en efectivo en esta caja cuando esté abierta en el turno del día.',
+              style: AppDesignTextStyles.regularInter12(
+                AppDesignColors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
             Obx(

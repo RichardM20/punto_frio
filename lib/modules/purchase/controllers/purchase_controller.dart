@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
+import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
 
 import '../../inventory/controllers/inventory_controller.dart';
 
@@ -208,6 +209,12 @@ class PurchaseController extends GetxController {
 
     try {
       isProcessing.value = true;
+      validatePaymentSplitsForCashShiftRouting(
+        splits: purchasePaymentSplits.toList(),
+        operation: CashShiftRoutingOperation.outboundPayment,
+        catalog: FinancialAccountsController.to.accounts,
+        routing: activeCashShiftRoutingContextOrNull(),
+      );
       final agg = Get.find<StockMovementService>()
           .aggregatePurchaseLineTotalsByProduct(purchaseItems.toList());
       final retailFlags = <String, bool>{};

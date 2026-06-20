@@ -1,7 +1,10 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
+import 'package:punto_frio_donde_angel/core/utils/financial/cash_shift_calendar_rules.dart';
 import 'package:punto_frio_donde_angel/core/utils/financial/cash_shift_overdue.dart';
 import 'package:punto_frio_donde_angel/data/models/financial/cash_shift_status.dart';
 import 'package:punto_frio_donde_angel/data/models/financial/close_cash_shift_params.dart';
@@ -21,15 +24,46 @@ void main() {
     final fake = FakeFirebaseFirestore();
     final firebaseService = FirebaseService(firestore: fake);
     final service = CashShiftFirestoreService(firebaseService: firebaseService);
-    await fake.collection(names.collectionNameFinancialAccounts).doc(mainAccountId).set({
-      'user_id': userId,
-      'name': 'Caja mayor',
-      'account_type': 'cash',
-      'current_balance': 100_000,
-      'is_active': true,
-      'is_caja_mayor': true,
-    });
+    await fake
+        .collection(names.collectionNameFinancialAccounts)
+        .doc(mainAccountId)
+        .set({
+          'user_id': userId,
+          'name': 'Caja mayor',
+          'account_type': 'cash',
+          'current_balance': 100_000,
+          'is_active': true,
+          'is_caja_mayor': true,
+        });
     return (service: service, firestore: fake);
+  }
+
+  Future<void> _seedMinorAccount(FakeFirebaseFirestore firestore) async {
+    await firestore
+        .collection(names.collectionNameFinancialAccounts)
+        .doc('acc_minor')
+        .set({
+          'user_id': userId,
+          'name': 'Caja POS',
+          'account_type': 'cash',
+          'current_balance': 0,
+          'is_active': true,
+          'is_caja_mayor': false,
+        });
+  }
+
+  Future<void> _seedBankAccount(FakeFirebaseFirestore firestore) async {
+    await firestore
+        .collection(names.collectionNameFinancialAccounts)
+        .doc('bank1')
+        .set({
+          'user_id': userId,
+          'name': 'Nequi',
+          'account_type': 'bank',
+          'current_balance': 150_000,
+          'is_active': true,
+          'is_caja_mayor': false,
+        });
   }
 
   group('CashShiftFirestoreService (fake Firestore)', () {
@@ -55,6 +89,171 @@ void main() {
       expect(data['main_account_id'], mainAccountId);
       expect(data['opening_balances'], {mainAccountId: 100_000});
     });
+
+    test('openShift operating transfiere fondo de mayor a menor', () async {
+      final ctx = await createContext();
+      await _seedMinorAccount(ctx.firestore);
+      await _seedBankAccount(ctx.firestore);
+
+      final shiftId = await ctx.service.openShift(
+        OpenCashShiftParams(
+          userId: userId,
+          openedBy: operatorId,
+          openedByName: 'Dueño',
+          mainAccountId: mainAccountId,
+          operatingOpenings: {'acc_minor': 30_000},
+          bankOperatingAccountId: 'bank1',
+          bankOpeningBalanceCop: 150_000,
+        ),
+      );
+
+      final shiftDoc = await ctx.firestore
+          .collection(names.collectionNameCashShifts)
+          .doc(shiftId)
+          .get();
+      final shiftData = shiftDoc.data()!;
+      expect(shiftData['operating_openings'], {'acc_minor': 30_000});
+      expect(shiftData['bank_operating_account_id'], 'bank1');
+      expect(shiftData['bank_opening_balance_cop'], 150_000);
+      expect(shiftData['opening_balances'], {
+        'acc_minor': 30_000,
+        'bank1': 150_000,
+      });
+
+      final mainDoc = await ctx.firestore
+          .collection(names.collectionNameFinancialAccounts)
+          .doc(mainAccountId)
+          .get();
+      expect(mainDoc.data()!['current_balance'], 70_000);
+
+      final minorDoc = await ctx.firestore
+          .collection(names.collectionNameFinancialAccounts)
+          .doc('acc_minor')
+          .get();
+      expect(minorDoc.data()!['current_balance'], 30_000);
+
+      final transfers = await ctx.firestore
+          .collection(names.collectionNameBalanceTransfers)
+          .get();
+      expect(transfers.docs.length, 1);
+      expect(transfers.docs.first.data()['shift_id'], shiftId);
+    });
+
+    test('openShift rechaza apertura el mismo día del último cierre', () async {
+      final ctx = await createContext();
+      final shiftId = await ctx.service.openShift(
+        OpenCashShiftParams(
+          userId: userId,
+          openedBy: operatorId,
+          openedByName: 'Dueño',
+          mainAccountId: mainAccountId,
+          openingBalances: {mainAccountId: 50_000},
+        ),
+      );
+
+      await ctx.service.closeShift(
+        CloseCashShiftParams(
+          userId: userId,
+          shiftId: shiftId,
+          closedBy: operatorId,
+          closedByName: 'Dueño',
+          countedClosing: {mainAccountId: 50_000},
+          expectedClosing: {mainAccountId: 50_000},
+        ),
+      );
+
+      expect(
+        () => ctx.service.openShift(
+          OpenCashShiftParams(
+            userId: userId,
+            openedBy: operatorId,
+            openedByName: 'Dueño',
+            mainAccountId: mainAccountId,
+            openingBalances: {mainAccountId: 50_000},
+          ),
+        ),
+        throwsA(isA<ValidationFailure>()),
+      );
+    });
+
+    test('openShift permite apertura al día siguiente del cierre', () async {
+      final ctx = await createContext();
+      final yesterdayDay = cashShiftCalendarDay(
+        DateTime.now(),
+      ).subtract(const Duration(days: 1));
+      final closedAt = DateTime(
+        yesterdayDay.year,
+        yesterdayDay.month,
+        yesterdayDay.day,
+        20,
+        0,
+      );
+      await ctx.firestore
+          .collection(names.collectionNameCashShifts)
+          .doc('shift_closed_yesterday')
+          .set({
+            'user_id': userId,
+            'status': CashShiftStatus.closed.value,
+            'closed_at': Timestamp.fromDate(closedAt),
+            'opened_at': Timestamp.fromDate(
+              closedAt.subtract(const Duration(hours: 10)),
+            ),
+            'main_account_id': mainAccountId,
+            'opening_balances': {mainAccountId: 50_000},
+          });
+
+      final shiftId = await ctx.service.openShift(
+        OpenCashShiftParams(
+          userId: userId,
+          openedBy: operatorId,
+          openedByName: 'Dueño',
+          mainAccountId: mainAccountId,
+          openingBalances: {mainAccountId: 40_000},
+        ),
+      );
+
+      expect(shiftId, isNotEmpty);
+    });
+
+    test(
+      'openShift permite apertura el día del cierre si fue turno vencido',
+      () async {
+        final ctx = await createContext();
+        final today = cashShiftCalendarDay(DateTime.now());
+        final openedDay = today.subtract(const Duration(days: 1));
+        final openedAt = DateTime(
+          openedDay.year,
+          openedDay.month,
+          openedDay.day,
+          8,
+          0,
+        );
+        final closedAt = DateTime(today.year, today.month, today.day, 9, 0);
+        await ctx.firestore
+            .collection(names.collectionNameCashShifts)
+            .doc('shift_overdue_closed_today')
+            .set({
+              'user_id': userId,
+              'status': CashShiftStatus.closed.value,
+              'closed_at': Timestamp.fromDate(closedAt),
+              'opened_at': Timestamp.fromDate(openedAt),
+              'main_account_id': mainAccountId,
+              'opening_balances': {mainAccountId: 50_000},
+            });
+
+        final shiftId = await ctx.service.openShift(
+          OpenCashShiftParams(
+            userId: userId,
+            openedBy: operatorId,
+            openedByName: 'Dueño',
+            mainAccountId: mainAccountId,
+            openingBalances: {mainAccountId: 40_000},
+          ),
+        );
+
+        expect(shiftId, isNotEmpty);
+      },
+    );
 
     test('openShift rechaza segundo turno abierto', () async {
       final ctx = await createContext();
@@ -143,6 +342,100 @@ void main() {
         ),
         throwsA(isA<ValidationFailure>()),
       );
+    });
+
+    test('closeShift operating consolida contado de menor a mayor', () async {
+      final ctx = await createContext();
+      await _seedMinorAccount(ctx.firestore);
+
+      final shiftId = await ctx.service.openShift(
+        OpenCashShiftParams(
+          userId: userId,
+          openedBy: operatorId,
+          openedByName: 'Dueño',
+          mainAccountId: mainAccountId,
+          operatingOpenings: {'acc_minor': 30_000},
+        ),
+      );
+
+      await ctx.service.closeShift(
+        CloseCashShiftParams(
+          userId: userId,
+          shiftId: shiftId,
+          closedBy: operatorId,
+          closedByName: 'Dueño',
+          countedClosing: {'acc_minor': 45_000},
+          expectedClosing: {'acc_minor': 30_000},
+          notes: 'Sobrante en caja POS',
+        ),
+      );
+
+      final mainDoc = await ctx.firestore
+          .collection(names.collectionNameFinancialAccounts)
+          .doc(mainAccountId)
+          .get();
+      expect(mainDoc.data()!['current_balance'], 115_000);
+
+      final minorDoc = await ctx.firestore
+          .collection(names.collectionNameFinancialAccounts)
+          .doc('acc_minor')
+          .get();
+      expect(minorDoc.data()!['current_balance'], 0);
+
+      final transfers = await ctx.firestore
+          .collection(names.collectionNameBalanceTransfers)
+          .where('shift_id', isEqualTo: shiftId)
+          .get();
+      expect(transfers.docs.length, 2);
+      final closeTransfer = transfers.docs
+          .map((d) => d.data())
+          .firstWhere((d) => d['note'] == 'Consolidación al cierre de turno');
+      expect(closeTransfer['amount_cop'], 45_000);
+      expect(closeTransfer['from_account_id'], 'acc_minor');
+      expect(closeTransfer['to_account_id'], mainAccountId);
+    });
+
+    test('closeShift operating persiste conciliación bancaria', () async {
+      final ctx = await createContext();
+      await _seedMinorAccount(ctx.firestore);
+      await _seedBankAccount(ctx.firestore);
+
+      final shiftId = await ctx.service.openShift(
+        OpenCashShiftParams(
+          userId: userId,
+          openedBy: operatorId,
+          openedByName: 'Dueño',
+          mainAccountId: mainAccountId,
+          operatingOpenings: {'acc_minor': 20_000},
+          bankOperatingAccountId: 'bank1',
+          bankOpeningBalanceCop: 150_000,
+        ),
+      );
+
+      await ctx.service.closeShift(
+        CloseCashShiftParams(
+          userId: userId,
+          shiftId: shiftId,
+          closedBy: operatorId,
+          closedByName: 'Dueño',
+          countedClosing: {'acc_minor': 20_000, 'bank1': 150_000},
+          expectedClosing: {'acc_minor': 20_000, 'bank1': 150_000},
+          bankExpectedClosingCop: 150_000,
+          bankClosingBalanceCop: 148_000,
+          bankVarianceCop: -2_000,
+          notes: 'Comisión bancaria no registrada',
+        ),
+      );
+
+      final shiftDoc = await ctx.firestore
+          .collection(names.collectionNameCashShifts)
+          .doc(shiftId)
+          .get();
+      final data = shiftDoc.data()!;
+      expect(data['bank_expected_closing_cop'], 150_000);
+      expect(data['bank_closing_balance_cop'], 148_000);
+      expect(data['bank_variance_cop'], -2_000);
+      expect(data['notes'], 'Comisión bancaria no registrada');
     });
   });
 

@@ -24,6 +24,7 @@ class CustomScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppDesignColors.background,
       appBar: kIsWeb
           ? null
           : AppBar(
@@ -41,9 +42,19 @@ class CustomScaffold extends StatelessWidget {
           kIsWeb ? 140 : 16,
           kIsWeb ? 42 : 16,
           kIsWeb ? 140 : 16,
-          kIsWeb ? 72 : 16,
+          kIsWeb ? 0 : 16,
         ),
-        child: kIsWeb ? bodyWeb : ResponsivePageWidth(child: bodyMobile),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return kIsWeb && constraints.maxWidth > 600
+                ? SizedBox(
+                    width: double.infinity,
+                    height: double.infinity,
+                    child: bodyWeb,
+                  )
+                : ResponsivePageWidth(child: bodyMobile);
+          },
+        ),
       ),
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,

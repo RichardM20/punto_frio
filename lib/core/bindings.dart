@@ -93,6 +93,7 @@ class InventoryBinding extends Bindings {
     _deleteIfPreparedOrRegistered<AccountBalanceCreditController>();
     _deleteIfPreparedOrRegistered<AccountBalanceCreditHistoryController>();
     _deleteIfPreparedOrRegistered<CashShiftController>();
+    _deleteIfPreparedOrRegistered<CashCloseReminderController>();
     _deleteIfPreparedOrRegistered<HomeController>();
 
     _deleteIfPreparedOrRegistered<ProductRepository>();
@@ -184,6 +185,13 @@ class InventoryBinding extends Bindings {
     Get.put(
       CashShiftController(
         repository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      permanent: true,
+    );
+    Get.put(
+      CashCloseReminderController(
+        userProfileRepository: Get.find(),
         userSessionStorage: UserSessionStorageService.instance,
       ),
       permanent: true,
@@ -416,7 +424,22 @@ class AccountBalanceCreditHistoryBinding extends Bindings {
 class CreateAssistantBinding extends Bindings {
   @override
   void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
     Get.lazyPut(() => CreateAssistantController(authRepository: Get.find()));
+  }
+}
+
+/// Dependencias para [AssistantsManagementPage].
+class AssistantsManagementBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureFinancialDependenciesForBalanceTransfer();
+    Get.lazyPut(
+      () => AssistantsManagementController(
+        userProfileRepository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+    );
   }
 }
 
@@ -507,7 +530,7 @@ void _ensureFinancialDependenciesForBalanceTransfer() {
   }
 }
 
-/// Dependencias para [CashShiftPlaceholderPage] (deep-link sin pasar por home).
+/// Dependencias para [CashShiftPage] (deep-link sin pasar por home).
 class CashShiftBinding extends Bindings {
   @override
   void dependencies() {
@@ -546,6 +569,15 @@ void _ensureCashShiftDependencies() {
     Get.put(
       CashShiftController(
         repository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      permanent: true,
+    );
+  }
+  if (!Get.isRegistered<CashCloseReminderController>()) {
+    Get.put(
+      CashCloseReminderController(
+        userProfileRepository: Get.find(),
         userSessionStorage: UserSessionStorageService.instance,
       ),
       permanent: true,

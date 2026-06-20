@@ -34,6 +34,7 @@ enum HelpCategory {
 enum HelpAudience {
   everyone,
   manageFinancialAccounts,
+  manageCashShift,
   accessSuppliers,
   accessOperationalExpenses,
   viewWeekSummary,
@@ -80,6 +81,7 @@ bool isHelpArticleVisible(HelpArticle article, RoleCapabilities caps) {
   return switch (article.audience) {
     HelpAudience.everyone => true,
     HelpAudience.manageFinancialAccounts => caps.canManageFinancialAccounts,
+    HelpAudience.manageCashShift => caps.canManageCashShift,
     HelpAudience.accessSuppliers => caps.canAccessSuppliers,
     HelpAudience.accessOperationalExpenses => caps.canAccessOperationalExpenses,
     HelpAudience.viewWeekSummary => caps.canViewWeekSummary,

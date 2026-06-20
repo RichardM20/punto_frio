@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 
 class AuthController extends GetxController {
   static AuthController get to => Get.find<AuthController>();
@@ -106,6 +107,8 @@ class AuthController extends GetxController {
 
   Future<void> logout() async {
     LoggerService.info('AuthController', 'Cerrando sesión del usuario');
+    await CashCloseReminderService.instance.cancelReminder();
+    resetCashShiftOverdueGate();
     await _authRepository.logout();
     _userSessionStorageService.clear();
     InventoryBinding.clearUserSessionDependencies();

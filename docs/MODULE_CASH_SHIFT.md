@@ -1,0 +1,164 @@
+# Módulo «Cierre de caja» (`cash_shift/`)
+
+Documentación de producto e implementación del turno diario de caja (apertura, operación, arqueo, conciliación bancaria y Reporte Z). Normas técnicas: [`ARCHITECTURE.md`](ARCHITECTURE.md). Contexto global: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Referencia visual Stitch: [`stitch_cash_shift/README.md`](stitch_cash_shift/README.md).
+
+**Guía para el usuario final:** [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt), sección **3.3.4**.
+
+---
+
+## Objetivo de producto
+
+Un turno de caja por negocio que:
+
+- controla **cuándo** se puede vender o comprar (`hasValidOpenShift`);
+- separa **caja mayor** (bóveda), **caja menor operativa** (cobros en efectivo del día) y **una cuenta banco** del turno;
+- cierra con **arqueo físico** de la menor y **conciliación** del banco;
+- deja **trazabilidad** (`shift_id` en movimientos) y **Reporte Z** (PDF).
+
+---
+
+## Entrada y rutas
+
+| Destino | Ruta (`Routes`) | Origen habitual |
+|--------|-----------------|-----------------|
+| Cierre de caja | `CASH_SHIFT` | **Inventario** → acceso rápido **Cierre de caja** |
+| Mismo | | Banner de recordatorio bajo panel de cuentas |
+| Mismo | | Diálogo «turno vencido» al entrar al home |
+| Mismo | | Notificación local (móvil) si hay turno abierto |
+
+Bindings: `CashShiftBinding` y dependencias en `MainBindings` / `_ensureCashShiftDependencies` (`lib/core/bindings.dart`).
+
+---
+
+## Modelo de cuentas en el turno
+
+| Rol | Firestore / UI | Uso |
+|-----|----------------|-----|
+| **Caja mayor** | `financial_accounts.is_caja_mayor` | Fondo de apertura sale de aquí; al cierre recibe el efectivo contado de la menor. No aparece en cobros de venta ni en el arqueo del wizard. |
+| **Caja menor** | `operating_openings` en `cash_shifts` | Una menor por turno (UI actual); ventas en **efectivo** y egresos en efectivo del turno van aquí. |
+| **Banco del turno** | `bank_operating_account_id` + saldos banco | Cobros/pagos digitales solo en esa cuenta; conciliación al cierre (no arqueo físico). |
+
+**Apertura:** transferencia atómica mayor → menor (`balance_transfers`, nota «Fondo de apertura de turno») + snapshot de saldo bancario.
+
+**Cierre:** transferencia menor → mayor del efectivo contado (`Consolidación al cierre de turno`); persistencia de arqueo y conciliación banco.
+
+**Turnos legacy** (sin `operating_openings`): flujo anterior con `opening_balances` por cuenta; conviene cerrar y abrir turno nuevo.
+
+---
+
+## Reglas de calendario (apertura)
+
+Implementadas en `lib/core/utils/financial/cash_shift_calendar_rules.dart` (UI + `CashShiftFirestoreService.openShift`):
+
+| Situación | ¿Puede abrir nuevo turno? |
+|-----------|---------------------------|
+| Sin cierres previos | Sí |
+| Último cierre **mismo día** que apertura y cierre (turno normal) | No — solo al **día siguiente** |
+| Último cierre **vencido** (abierto día anterior, cerrado hoy) | **Sí el mismo día** del cierre (para operar el día actual) |
+| Día posterior al último cierre | Sí |
+
+---
+
+## Enrutamiento de operaciones (`cash_shift_account_routing.dart`)
+
+Con turno abierto y modelo operating:
+
+- **Ventas efectivo:** solo cuentas en `operating_openings` (nunca caja mayor).
+- **Ventas banco:** solo `bank_operating_account_id`.
+- **Compras, gastos, pagos proveedor (efectivo):** caja menor del turno.
+- **Compras, gastos, etc. (banco):** cuenta banco del turno.
+
+Ayudantes: `default_operating_cash_account_id` en perfil; preselección si esa cuenta está en el turno.
+
+---
+
+## Estados de UI (`CashShiftPage`)
+
+| Estado | Mobile | Web |
+|--------|--------|-----|
+| Sin caja mayor | `CashShiftEmptyScreen` | Igual |
+| Caja cerrada | `CashShiftClosedMobile` — abrir, historial (10 últimos) | `CashShiftClosedWeb` |
+| Turno abierto | `CashShiftOpenMobile` — KPIs, cerrar, movimientos | `CashShiftOpenWeb` + panel historial cerrados |
+
+**Wizard de cierre (3–4 pasos):** resumen ledger → arqueo menores → conciliación banco (si aplica) → confirmación. Post-cierre: sheet/modal con Reporte Z y PDF.
+
+**Bloqueos:** `requireValidCashShiftForSaleLikeOperation` en ventas/compras; gate `showOverdueCashShiftDialogIfNeeded` en home.
+
+---
+
+## Firestore (`cash_shifts`)
+
+Campos principales: `user_id`, `status` (`open`|`closed`), `opened_at`, `closed_at`, `main_account_id`, `operating_openings`, `bank_operating_account_id`, `bank_opening_balance_cop`, `bank_*_closing_*`, `opening_balances`, `expected_closing`, `counted_closing`, `variances`, `notes`, operador apertura/cierre.
+
+**Reglas e índices:** [`firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md). **Desplegar** reglas e índices en consola Firebase por entorno (prod / `pruebas_*` en developer).
+
+---
+
+## Capas
+
+```
+CashShiftController → CashShiftRepository
+  → CashShiftFirestoreService (apertura/cierre transaccional)
+  → CashShiftLedgerService (movimientos con shift_id)
+  → CashShiftReportComposer (Reporte Z)
+```
+
+Sin Firebase directo en controllers. Sesión: `cash_shift_session.dart` (`activeCashShiftIdOrNull`, `requireValidCashShiftForSaleLikeOperation`).
+
+---
+
+## Tests automatizados
+
+| Archivo | Enfoque |
+|---------|---------|
+| `test/cash_shift_fake_firestore_test.dart` | Apertura, cierre, operating, calendario, banco |
+| `test/cash_shift_calendar_rules_test.dart` | Reglas día posterior / cierre vencido |
+| `test/cash_shift_account_routing_test.dart` | Cuentas permitidas por operación |
+| `test/cash_shift_operating_utils_test.dart` | Utilidades operating |
+| `test/cash_shift_arqueo_utils_test.dart` | Arqueo y counted closing |
+| `test/cash_shift_report_utils_test.dart` | Utilidades reporte |
+| `test/cash_shift_report_pdf_test.dart` | PDF Reporte Z |
+| `test/cash_close_reminder_test.dart` | Recordatorio de cierre |
+| `test/financial_account_caja_mayor_fake_firestore_test.dart` | Unicidad caja mayor |
+| `test/cash_shift_closed_mobile_widget_test.dart` | Humo UI caja cerrada |
+
+Ejecutar: `flutter test` (raíz del paquete).
+
+---
+
+## Archivos principales (`lib/modules/cash_shift/`)
+
+| Pieza | Archivos |
+|-------|----------|
+| Página | `pages/cash_shift_page.dart`, `cash_shift_body_mobile.dart`, `cash_shift_body_web.dart` |
+| Controladores | `cash_shift_controller.dart`, `close_cash_shift_wizard_controller.dart`, `cash_close_reminder_controller.dart` |
+| Flujos | `widgets/cash_shift_flow.dart`, `cash_shift_session.dart` |
+| Apertura | `open_shift_form.dart`, `sheet_open_sift_mobile.dart`, `modal_open_shift_web.dart` |
+| Cierre | `close_shift/*`, `modal_close_shift_wizard.dart` |
+| Reporte | `actions/export_cash_shift_report_pdf.dart`, `open_cash_shift_report_preview.dart` |
+| Barrel | `cash_shift.dart` |
+
+Utils core: `lib/core/utils/financial/cash_shift_*.dart`, `cash_close_reminder_utils.dart`.
+
+---
+
+## Limitaciones y evolutivos
+
+- Historial en UI: **últimos 10** cierres (stream trae hasta 50); sin pantalla de historial completo con filtros.
+- Mobile con turno abierto: sin panel de historial (sí en web).
+- Turnos abiertos antes del modelo mayor/menor: cerrar y abrir turno nuevo para routing coherente.
+- Anulación de ventas con reverso de `shift_id`: backlog global.
+- Reportes agregados por turno: [`ROADMAP_REPORTS_DASHBOARD.md`](ROADMAP_REPORTS_DASHBOARD.md).
+
+---
+
+## Cierre de módulo (checklist)
+
+| Criterio | Estado |
+|----------|--------|
+| Doc módulo | Este archivo + GUIA §3.3.4 + ayuda `cash_shift` |
+| Tests | Ver tabla arriba; `flutter test` en verde |
+| `PROJECT_CONTEXT.md` | Sección `cash_shifts` + implementado |
+| Firestore | Reglas + índices en doc; **desplegar en Firebase** |
+| Capas | Controller → Repository → Service; sin Firebase en controllers |
+| Release notes | `app_release_notes.dart` versión publicada |

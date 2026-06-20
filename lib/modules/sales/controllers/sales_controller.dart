@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
+import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/controllers/inventory_controller.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sales_cash_change.dart';
@@ -436,6 +437,12 @@ class SalesController extends GetxController {
     try {
       isProcessing.value = true;
       _capDiscountToSubtotal();
+
+      validatePaymentSplitsForActiveShiftRouting(
+        splits: salePaymentSplits.toList(),
+        operation: CashShiftRoutingOperation.inboundCollection,
+        catalog: FinancialAccountsController.to.accounts,
+      );
 
       await _repository.saveSale(
         cart.toList(),

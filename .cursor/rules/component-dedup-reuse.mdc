@@ -1,0 +1,81 @@
+---
+description: Detectar UI duplicada mobile/web y extraer componentes reutilizables
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/**/*.dart
+alwaysApply: false
+---
+
+# Deduplicación y extracción de componentes UI
+
+Antes de copiar/pegar un bloque visual o crear una variante mobile/web, **buscar duplicación** y extraer un widget con nombre claro.
+
+Complementa **`.cursor/rules/ui-custom-widgets-reuse.mdc`** (core/widgets) y **`.cursor/rules/module-utils-actions-formatters.mdc`** (lógica vs UI).
+
+## Cuándo extraer (señales de duplicación)
+
+Extraer componente si ocurre **cualquiera** de estos:
+
+1. **Mismo bloque** en `*_mobile.dart` y `*_web.dart` (misma estructura: `Container` + `Row` + textos + monto).
+2. **Mockup / datos hardcodeados** en una plataforma mientras la otra ya usa datos reales → unificar en un widget + datos del controller.
+3. **≥2 usos** del mismo patrón en el módulo (tarjeta de saldo, fila de historial, badge de variación, estado vacío).
+4. **≥30 líneas** de `build` repetidas con solo cambios de padding o `compact`.
+
+No extraer si el bloque es único, trivial (<15 líneas) o la divergencia mobile/web es de layout completo (tabla vs cards) — ahí sí van archivos separados, pero **subpiezas iguales** (p. ej. tarjeta Caja Mayor) sí se comparten.
+
+## Dónde colocar el componente
+
+| Alcance | Ubicación | Nombre |
+|---------|-----------|--------|
+| Solo un módulo (mobile + web del módulo) | `lib/modules/<módulo>/widgets/shared/` o `widgets/<subflujo>/` | `cash_shift_main_account_balance_card.dart` |
+| 2+ módulos o design system | `lib/core/widgets/` + export en `widgets.dart` | `PrimaryTotalFooter`, `PeriodStatTile` |
+| Solo presentación de texto/datos | `lib/core/utils/` (no widget) | `CloseShiftWizardDisplayUtils` |
+| Estado vacío transversal del módulo | `lib/modules/<módulo>/widgets/` | `cash_shift_closed_history_empty.dart` |
+
+**Mobile/web:** carpetas `widgets/mobile/` y `widgets/web/` para **pantallas y layouts** distintos; piezas **idénticas** van en `widgets/shared/` o `widgets/<subflujo>/` (ver **`.cursor/rules/module-widgets-subfolders.mdc`**).
+
+## Checklist obligatorio al tocar UI
+
+1. **Grep** en el módulo: textos literales, `BoxDecoration` similar, mismos `AppDesignTextStyles` + estructura.
+2. Comparar par `*_mobile.dart` / `*_web.dart` del mismo flujo.
+3. Si hay duplicado → crear widget con parámetros (`balanceCop`, `compact`, `onPressed`) en lugar de copiar el árbol.
+4. Reemplazar **todas** las copias; eliminar mockups y `onTap: () {}` sin implementar.
+5. **No** importar `mobile/` desde `web/` ni viceversa; ambos importan el componente compartido del padre `widgets/`.
+6. Cierre: `dart analyze` en archivos tocados; mencionar en el resumen qué widget se extrajo.
+
+## Convención de nombres
+
+- Widget: `PascalCase` descriptivo del **rol UI** (`CashShiftMainAccountBalanceCard`, no `BalanceWidget`).
+- Archivo: `snake_case` alineado al widget (`cash_shift_main_account_balance_card.dart`).
+- Parámetros: datos mínimos (`balanceCop`, `subtitle`); evitar pasar `BuildContext` o controllers enteros salvo necesidad real.
+
+## Ejemplos del repo
+
+```dart
+// ❌ Duplicado en mobile y web
+Container(
+  padding: const EdgeInsets.all(16),
+  decoration: BoxDecoration(..., border: Border.all(...)),
+  child: Row(children: [Text('Caja Mayor'), Text(balance.toCOP)]),
+);
+
+// ✅ Un solo widget compartido
+CashShiftMainAccountBalanceCard(balanceCop: mainAccountBalanceCop)
+```
+
+```dart
+// ❌ Historial mock en web, vacío real en mobile
+_buildWebHistoryTile(date: '15 jun, 2024', cajero: 'Juan Pérez', ...);
+
+// ✅ Misma fuente de datos + estado vacío compartido
+if (closedShifts.isEmpty)
+  const CashShiftClosedHistoryEmpty(compact: true)
+else
+  ...closedShifts.take(10).map(_buildHistoryTile);
+```
+
+## Anti‑patrones
+
+- Carpeta intermedia `widgets/close_shift/` con piezas mobile **y** web mezcladas → separar por plataforma y extraer lo común al padre.
+- Duplicar `ProgressBars`, meta grids o footers en 3 archivos → integrar en contenedor o un solo `*_shared.dart` en `widgets/` del módulo.
+- Extraer a `core/widgets` algo usado solo en un módulo (sobre‑abstracción).

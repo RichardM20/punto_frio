@@ -4,31 +4,31 @@ overview: Implementar el módulo completo de cierre de caja (turnos `cash_shifts
 todos:
   - id: caja-mayor-model
     content: Añadir is_caja_mayor al modelo, servicio create/update con unicidad transaccional y tests
-    status: pending
+    status: completed
   - id: account-edit-ui
     content: "UI cuentas según Stitch 01–03: badge Caja mayor, chip Cierre de caja, diálogos crear/editar"
-    status: pending
+    status: completed
   - id: cash-shift-data
     content: Crear colección cash_shifts, modelos, CashShiftFirestoreService y repository
-    status: pending
+    status: completed
   - id: cash-shift-ui
     content: "CashShiftPage + wizard cierre (Stitch 04–11): sheets móvil, modales web, ResponsivePageWidth"
-    status: pending
+    status: completed
   - id: shift-id-ops
     content: Adjuntar shift_id a ventas y demás movimientos; calcular expected_closing al cerrar
-    status: pending
+    status: completed
   - id: block-sales
     content: "Bloqueo ventas + turno vencido: obligar cierre del día anterior antes de vender/abrir nuevo turno"
     status: completed
   - id: reporte-z
     content: Reporte Z PDF + preview (Stitch 12); sheet/modal éxito post-cierre (Stitch 11)
-    status: pending
+    status: completed
   - id: notifications
     content: "Recordatorio: push nativo + banner web en InventoryPage (Stitch 14, 07)"
-    status: pending
+    status: completed
   - id: docs-tests
     content: Reglas Firestore, PROJECT_CONTEXT, GUIA_USO, help, release notes y flutter test
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -255,11 +255,11 @@ Referencia visual: [`MOBILE/02_dialog_nueva_cuenta.png`](docs/stitch_cash_shift/
 | 1 Caja mayor + editar cuenta | ✅ | `is_caja_mayor`, diálogos, badge |
 | 2 `cash_shifts` data layer | ✅ | modelos, servicio, repo, controller, bindings |
 | 3 UI estados 04–07 + apertura 06 | ✅ | `CashShiftPage`, bodies mobile/web, sheets/modales wired |
-| 4 Wizard cierre 08–10 + éxito 11 | ✅ mobile | wizard mobile wired; modales web pasos 1–3 pendientes wiring dinámico (estructura lista) |
+| 4 Wizard cierre 08–10 + éxito 11 | ✅ | wizard mobile y web wired a `CloseCashShiftWizardController` |
 | 5 `shift_id` + expected + bloqueo | ✅ | ledger, ventas/compras bloqueadas, `shift_id` en movimientos |
-| 6 Reporte Z PDF + preview 12 | ⏳ | UI mock en `report_z_preview_*` |
-| 7 Notificaciones + banner web 14 | ⏳ | |
-| 8 Docs/tests finales | parcial | `PROJECT_CONTEXT`, reglas `cash_shifts`, tests fake Firestore |
+| 6 Reporte Z PDF + preview 12 | ✅ | DTO, composer, PDF builder, preview wired, éxito 11 con export |
+| 7 Notificaciones + banner web 14 | ✅ | `CashCloseReminderService`, prefs Firestore, card 07, banner inventario |
+| 8 Docs/tests finales | ✅ | GUIA §3.3.4, help, release notes v2.5.0+29, reglas, tests |
 
 ### Archivos UI conectados
 

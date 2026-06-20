@@ -47,5 +47,7 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Se usa la cámara para escanear códigos de barras de productos.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>Te avisaremos cuando sea hora de cerrar la caja del día.</string>
 </dict>
 </plist>

@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/modules.dart' show SalesPage;
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 
 /// Controlador para manejar la navegación principal de la app
 class HomeController extends GetxController {
@@ -24,6 +25,14 @@ class HomeController extends GetxController {
   void onReady() {
     super.onReady();
     _scheduleReleaseNotesIfNeeded();
+    _scheduleCashShiftReminderNavigation();
+  }
+
+  void _scheduleCashShiftReminderNavigation() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      CashCloseReminderService.instance.consumePendingNavigation();
+      unawaited(showOverdueCashShiftDialogIfNeeded());
+    });
   }
 
   void _scheduleReleaseNotesIfNeeded() {

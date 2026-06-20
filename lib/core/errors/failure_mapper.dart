@@ -135,6 +135,15 @@ class FailureMapper {
   static AppFailure? _mapKnownTextToFailure(String rawText) {
     final text = rawText.toLowerCase();
 
+    // Índice compuesto Firestore (falta de índice en queries).
+    if (text.contains('requires an index') ||
+        text.contains('failed-precondition') && text.contains('index')) {
+      return const ValidationFailure(
+        'Falta configurar un índice en Firebase para esta consulta. '
+        'Abre la consola del navegador para ver el enlace de creación.',
+      );
+    }
+
     // ValidationFailure
     if (text.contains('validation') ||
         text.contains('invalid') ||

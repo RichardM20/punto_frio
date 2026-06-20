@@ -8,6 +8,9 @@ class CloseCashShiftParams {
     required this.countedClosing,
     required this.expectedClosing,
     this.notes,
+    this.bankExpectedClosingCop,
+    this.bankClosingBalanceCop,
+    this.bankVarianceCop,
   });
 
   final String userId;
@@ -23,4 +26,9 @@ class CloseCashShiftParams {
 
   /// Obligatoria si hay diferencia entre contado y esperado.
   final String? notes;
+
+  /// Conciliación bancaria al cierre (modelo caja mayor/menor).
+  final int? bankExpectedClosingCop;
+  final int? bankClosingBalanceCop;
+  final int? bankVarianceCop;
 }

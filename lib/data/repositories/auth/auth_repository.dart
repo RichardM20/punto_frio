@@ -59,6 +59,7 @@ class AuthRepository {
     required String name,
     required String email,
     required String password,
+    String? defaultOperatingCashAccountId,
   }) async {
     if (!AuthorizationService.instance.isOwner) {
       throw const PermissionFailure('Solo el dueño puede crear ayudantes.');
@@ -80,6 +81,7 @@ class AuthRepository {
       email: email.trim(),
       name: displayName,
       ownerUserId: _userSessionStorage.userId,
+      defaultOperatingCashAccountId: defaultOperatingCashAccountId,
     );
   }
 
@@ -138,6 +140,7 @@ class AuthRepository {
       userName: displayName,
       role: profile.role,
       ownerUserId: profile.ownerUserId ?? '',
+      defaultOperatingCashAccountId: profile.defaultOperatingCashAccountId,
     );
   }
 

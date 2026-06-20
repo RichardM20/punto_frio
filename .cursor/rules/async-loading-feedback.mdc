@@ -1,0 +1,97 @@
+---
+description: Feedback de carga obligatorio antes de abrir modal/sheet tras operación async
+globs:
+  - lib/modules/**/*.dart
+  - lib/**/*flow*.dart
+  - lib/**/*_sheet.dart
+  - lib/core/widgets/**/*.dart
+alwaysApply: false
+---
+
+# Feedback de carga en flujos async (UI)
+
+## Cuándo aplica (obligatorio)
+
+Si una acción del usuario **no abre de inmediato** un modal, bottom sheet o pantalla porque antes hay trabajo async perceptible (Firestore, red, agregación, PDF, etc.), **no dejar la UI en silencio**.
+
+Umbral orientativo: si puede tardar **> ~300 ms** o el usuario podría pulsar dos veces, mostrar feedback.
+
+Casos típicos:
+- Cargar datos y **después** abrir wizard/modal/sheet (`await` antes de `Get.dialog` / `openCashShiftSheet`).
+- Confirmar una acción que persiste y luego navega o abre otro diálogo.
+- Cualquier botón cuya `onPressed` sea `async` sin UI intermedia.
+
+## Qué implementar (doble capa)
+
+1. **`CustomLoadingDialog`** + contenido en `body` — visible al instante, `barrierDismissible: false`.
+2. **Estado en el controlador de disparo** — p. ej. `RxBool isLoading…` y botón con `isLoading: true` / `onPressed: null` para evitar doble tap.
+
+## Shell de diálogo (obligatorio en core)
+
+Usar **`CustomLoadingDialog`** (`lib/core/widgets/dialogs/custom_loading_dialog.dart`), exportado en `widgets.dart`.
+
+- Solo define el **marco** (fondo, bordes, padding).
+- El módulo pasa el **`body`** con el mensaje concreto.
+- Para el caso habitual (spinner + título + subtítulo), usar **`AsyncLoadingDialogContent`** en el mismo archivo.
+
+**No** crear `*_loading_dialog.dart` por módulo que duplique el `Dialog`; solo el `body` si hace falta algo muy específico.
+
+## Patrón GetX (referencia canónica)
+
+Ver [`lib/modules/cash_shift/widgets/cash_shift_flow.dart`](lib/modules/cash_shift/widgets/cash_shift_flow.dart) → `startCashShiftCloseFlow`.
+
+```dart
+Future<void> startSomeFlow() async {
+  if (controller.isLoading.value) return;
+
+  Get.dialog<void>(
+    CustomLoadingDialog(
+      body: AsyncLoadingDialogContent(
+        title: 'Preparando…',
+        subtitle: 'Descripción breve de qué se carga.',
+      ),
+    ),
+    barrierDismissible: false,
+  );
+  try {
+    final data = await controller.loadData();
+    if (data == null) return;
+    // abrir modal/sheet con data
+  } finally {
+    if (Get.isDialogOpen == true) Get.back<void>();
+  }
+}
+```
+
+Body personalizado (sin `AsyncLoadingDialogContent`):
+
+```dart
+Get.dialog<void>(
+  const CustomLoadingDialog(
+    body: MyModuleSpecificLoadingBody(),
+  ),
+  barrierDismissible: false,
+);
+```
+
+## Contenido del body
+
+- `AppDesignColors` / `AppDesignTextStyles` (sin colores sueltos).
+- Con `AsyncLoadingDialogContent`: spinner primary, título y subtítulo en español.
+- Título accionable: «Preparando…», «Guardando…», «Cargando…».
+- Subtítulo breve que diga **qué** se está cargando.
+
+## Qué no hacer
+
+- `await` largo y luego abrir UI sin indicador intermedio.
+- Solo deshabilitar el botón sin mensaje visible (insuficiente si el delay es notable).
+- `barrierDismissible: true` en carga bloqueante (el usuario puede cerrar sin saber si terminó).
+- Duplicar `Dialog(` + padding en cada módulo en lugar de `CustomLoadingDialog`.
+
+## Checklist al cerrar el cambio
+
+- [ ] `CustomLoadingDialog` + `body` (idealmente `AsyncLoadingDialogContent`).
+- [ ] Diálogo aparece **antes** del primer `await` pesado.
+- [ ] `finally` cierra el diálogo aunque falle o `return` temprano.
+- [ ] Botón disparador con `isLoading` o equivalente.
+- [ ] Mensajes en español, claros para el negocio.

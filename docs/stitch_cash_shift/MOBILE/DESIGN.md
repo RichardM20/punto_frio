@@ -329,7 +329,8 @@ Copia cada PNG en esta carpeta. Estado: `[ ]` pendiente · `[x]` exportado · `[
 | 10 | `10_sheet_cierre_paso3_confirmar.png` | Wizard paso 3/3 confirmación | Bottom sheet | [x] |
 | 11 | `11_sheet_turno_cerrado.png` | Éxito post-cierre + Compartir PDF | Bottom sheet / modal | [x] |
 | 12 | `12_reporte_z_preview.png` | Vista preview Reporte Z (scroll) | Página o sheet alto | [x] |
-| 13 | — | Bloqueo ventas sin turno | `CustomAlertDialog` / snackbar (sin Stitch) | [✓] código |
+| 13 | — | Bloqueo ventas sin turno | `CustomSnackbar` + redirect (sin Stitch) | [✓] código |
+| 14 | — | Recordatorio cierre | Banner en `InventoryPage` + notificación móvil | [✓] código |
 
 ---
 

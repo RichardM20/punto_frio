@@ -6,8 +6,8 @@
 
 La aplicación sirve para: llevar el inventario en unidades, vender por
 presentación (unidad, sixpack, caja u otras que configures) y temperatura,
-registrar compras con costo, controlar cuentas de efectivo y banco, y
-administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
+registrar compras con costo, controlar cuentas de efectivo y banco, **cerrar la caja
+del día** (turno, arqueo y Reporte Z), y administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
 
 Importante sobre usuarios y negocio compartido:
 - **Dueño** y **ayudante** pueden iniciar sesión con su propio correo y contraseña.
@@ -45,7 +45,7 @@ Importante sobre usuarios y negocio compartido:
 
 2.5  En Inventario también existe acceso rápido al módulo de Productos
      (listado completo con búsqueda por nombre), separado del listado visual
-     de tarjetas del inventario.
+     de tarjetas del inventario, y al **Cierre de caja** (dueño y ayudante).
 
 2.6  Roles y permisos (dueño / ayudante)
      - **Dueño:** acceso completo a configuración y administración.
@@ -54,7 +54,10 @@ Importante sobre usuarios y negocio compartido:
      - Restricciones clave del ayudante en esta versión:
        • No puede eliminar cuentas financieras.
        • No puede ejecutar la migración de productos legacy a configurable.
-       • No puede crear/editar productos, ni entrar a módulos financieros de dueño.
+       • No puede crear/editar productos, ni gestionar cuentas financieras avanzadas
+         (crear cuentas, transferencias, ingresos externos).
+       • Puede **abrir y cerrar caja** (turno del día) igual que el dueño; la
+         configuración del recordatorio diario sigue siendo solo del dueño.
 
 2.7  Ayuda dentro de la app
      - En la pantalla **Inventario**, icono **?** (ayuda) arriba a la izquierda.
@@ -152,6 +155,50 @@ Importante sobre usuarios y negocio compartido:
        el historial financiero quede cuadrado.
      - Usa el chip «Historial» (junto a Ingresar / Transferir) para consultar
        **transferencias**: fecha, cuentas origen/destino y monto.
+
+3.3.4  Cierre de caja del día (dueño y ayudante)
+     - Desde **Inventario**, tarjeta de acceso rápido **«Cierre de caja»** (junto
+       a Deudores, Proveedores, etc.), o desde el **banner de aviso** que puede
+       aparecer bajo el panel de cuentas cuando toca cerrar o hay un turno
+       pendiente del día anterior.
+     - **Caja mayor:** antes de operar debes marcar **una** cuenta de efectivo
+       como «Caja mayor» (crear o editar cuenta en el panel de cuentas).
+       Sin caja mayor la pantalla de cierre te guía a configurarla.
+     - **Abrir caja:** el operador con permiso (dueño o ayudante) abre **un**
+       turno a la vez. Indicas:
+         · **Caja menor operativa** del día y el **fondo** a transferir desde
+           la caja mayor (monto que tú defines; no es todo el saldo de la mayor).
+         · **Cuenta bancaria del turno** y el **saldo según tu app bancaria**
+           al iniciar el día (para conciliar al cierre).
+     - **Cuándo puedes abrir de nuevo:**
+         · Si cerraste el turno **el mismo día** que lo abriste, el siguiente
+           turno solo se puede abrir **al día siguiente**.
+         · Si debías cerrar ayer y **hoy** cierras ese turno vencido, **sí**
+           puedes abrir el turno de **hoy** en cuanto termines ese cierre.
+     - **Operar con turno abierto:** ventas y compras exigen turno del día
+       vigente. Si dejaste la caja abierta de ayer, la app te pedirá **cerrar
+       ese turno** antes de seguir vendiendo o comprando.
+     - **Durante el turno:** las ventas en **efectivo** van a la caja menor
+       abierta; las ventas y pagos **banco** usan la cuenta bancaria del turno.
+       Compras, gastos y pagos en efectivo del turno salen de la caja menor.
+     - **Cerrar caja:** asistente en varios pasos:
+       1) Resumen de movimientos del turno.
+       2) **Arqueo** de la caja menor: efectivo contado vs esperado; nota si
+          hay diferencia.
+       3) **Conciliación bancaria** (si hay banco en el turno): saldo según tu
+          app bancaria vs lo registrado en la app; nota si hay diferencia.
+       4) Confirmación y cierre definitivo (el efectivo contado de la menor
+          vuelve a la caja mayor).
+     - Tras cerrar verás el resumen y podrás **compartir o descargar el Reporte Z**
+       (PDF con ventas, gastos, arqueo y conciliación).
+     - **Historial:** en pantalla de caja cerrada (y en web con turno abierto)
+       puedes consultar los últimos cierres y abrir cada Reporte Z.
+     - **Recordatorio:** en turno abierto el **dueño** puede activar un aviso
+       diario con hora configurable. En el **celular** llega como notificación;
+       en **computador** verás un banner en Inventario a partir de esa hora si el
+       turno sigue abierto (dueño) o si hay un turno vencido (dueño y ayudante).
+     - El **ayudante** abre y cierra caja como el dueño; no puede cambiar el
+       recordatorio ni gestionar cuentas financieras avanzadas.
 
 3.4  Proveedores y gastos operativos (desde Inventario)
      - En la parte inferior de **Inventario**, fuera del bloque de cuentas,
@@ -357,6 +404,9 @@ Importante sobre usuarios y negocio compartido:
      - En la **parte inferior fija** de la pantalla verás el **total a cobrar**
        y los botones **Vaciar** (limpia el carrito y los pagos) y **Confirmar
        venta**.
+     - Debe existir un **turno de caja abierto del día**. Si no hay turno o
+       quedó abierto desde ayer, la app te llevará a **Cierre de caja** (si
+       puedes gestionar el turno) o te mostrará un aviso antes de registrar la venta.
      - Al confirmar, el stock baja y las cuentas elegidas se actualizan en la
        misma operación.
 

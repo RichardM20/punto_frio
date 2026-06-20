@@ -1,0 +1,64 @@
+---
+description: Dónde van helpers, formatters y acciones de módulo (no en widgets/)
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/utils/**/*.dart
+alwaysApply: false
+---
+
+# Utilidades, formatters y acciones de módulo
+
+Al añadir lógica de presentación, formateo o navegación en un módulo, **no** crear `*_helpers.dart` dentro de `lib/modules/<módulo>/widgets/`.
+
+## Dónde va cada pieza
+
+| Tipo | Ubicación | Ejemplo |
+|------|-----------|---------|
+| Fechas/horas reutilizables | `lib/core/utils/formatters/date_format_utils.dart` | `formatDayMonthTimeAmPmEs`, `formatDayMonthAbbrYearEs` |
+| Montos COP reutilizables | `lib/core/utils/formatters/currency_format_utils.dart` + `.toCOP` | `formatSignedMovementCop`, `formatCashShiftVarianceDifferenceCop` |
+| Presentación de dominio compartida | `lib/core/utils/<categoría>/` | `financial/cash_shift_report_display_utils.dart` |
+| Abrir sheet/modal/diálogo o exportar | `lib/modules/<módulo>/actions/` | `open_cash_shift_report_preview.dart`, `export_cash_shift_report_pdf.dart` |
+| Solo composición UI | `lib/modules/<módulo>/widgets/` | `report_z_preview_mobile.dart`, `report_z_preview_web.dart` |
+
+**Barrel:** exportar utilidades nuevas de `core` en `lib/core/utils/utils.dart`.
+
+## Checklist antes de escribir código nuevo
+
+1. **Buscar en `lib/core/utils/formatters/`** si ya existe el formato de fecha/hora/moneda (no duplicar `DateFormat` ni `NumberFormat` en módulos).
+2. **Buscar en `lib/core/utils/<dominio>/`** si hay util de display del mismo concepto.
+3. Si la UI es **distinta mobile vs web**, separar widgets (`*_mobile.dart` / `*_web.dart`); compartir solo datos vía `core` o widgets en `modules/<módulo>/widgets/` (ver **`.cursor/rules/component-dedup-reuse.mdc`**).
+4. Funciones `open*` / `export*` / orquestación GetX → **`actions/`**, no `widgets/`.
+
+## Anti‑patrones
+
+```dart
+// ❌ helpers mezclados con widgets
+lib/modules/cash_shift/widgets/cash_shift_report_preview_helpers.dart
+
+// ❌ formateo ad hoc en el widget
+DateFormat('d MMM, hh:mm a', 'es').format(date)...
+
+// ❌ un solo layout para mobile y web cuando Stitch define pantallas distintas
+CashShiftReportPreviewContent usado en ambas plataformas
+```
+
+## Patrón correcto (referencia Reporte Z)
+
+```dart
+// core — formatters
+formatDayMonthTimeAmPmEsOrDash(report.openedAt);
+formatSignedMovementCop(-report.operationalExpensesCop);
+
+// core — display del dominio
+CashShiftReportDisplayUtils.salesDisplayRows(report);
+CashShiftReportDisplayUtils.varianceBadge(varianceCop);
+
+// actions — navegación
+void openCashShiftReportPreview(CashShiftReportData report) { ... }
+
+// widgets — solo UI por plataforma
+ReporteZPreviewMobile(report: report);
+ReporteZPreviewWeb(report: report);
+```
+
+Norma transversal: **`docs/ARCHITECTURE.md`** (sección `lib/core/utils/` — organizar por categoría, no por módulo en widgets).

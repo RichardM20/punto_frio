@@ -4,7 +4,9 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 15 de junio de 2026.
+**Última revisión:** 17 de junio de 2026.
+
+**Módulo cierre de caja:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md) — turno diario, caja mayor/menor, conciliación banco, Reporte Z y reglas de calendario.
 
 **Roles (dueño / ayudante):** [`docs/ROLES_AND_PERMISSIONS.md`](docs/ROLES_AND_PERMISSIONS.md) — matriz, rutas protegidas y reglas Firestore sugeridas en [`docs/firestore_rules_roles.md`](docs/firestore_rules_roles.md).
 
@@ -133,7 +135,9 @@ Tabla de capas, flujo `Controller → Repository → Service → Firestore`, con
 
 **Colección `account_balance_credits`:** ingreso de saldo a una cuenta sin debitar otra — `user_id`, `account_id`, `account_name`, `account_type`, `amount_cop`, `performed_by_name`, `note` (obligatoria), `created_at`; misma transacción que el `increment` en la cuenta. Reglas sugeridas: [`docs/firestore_rules_account_balance_credits.md`](docs/firestore_rules_account_balance_credits.md).
 
-**Colección `cash_shifts` (fase 2–3):** turnos de caja del día — ver campos arriba. **UI:** `CashShiftPage` (`CustomScaffold`) con estados sin caja mayor / caja cerrada / turno abierto; sheets/modales apertura y wizard cierre 3 pasos; éxito post-cierre. **`shift_id`** en ventas, compras, transferencias, ingresos, gastos, abonos fiado, pagos proveedor y retiros dueño. **Expected closing:** `CashShiftLedgerService` agrega movimientos con `shift_id`. **Bloqueo:** `confirmSale` / `confirmPurchase` exigen `hasValidOpenShift`. Capas: `CashShiftFirestoreService` + `CashShiftLedgerService` → `CashShiftRepository` → `CashShiftController`. Ruta `Routes.CASH_SHIFT`. Tests: `test/cash_shift_fake_firestore_test.dart`.
+**Colección `cash_shifts` (MVP cerrado):** turnos de caja del día. **Modelo caja mayor/menor:** `operating_openings` (fondo en caja menor operativa), `bank_operating_account_id` + snapshots banco (`bank_opening_balance_cop`, conciliación al cierre); apertura transfiere fondo mayor→menor y cierre consolida contado menor→mayor vía `balance_transfers` con `shift_id`. **Reglas de calendario:** un turno nuevo solo al día siguiente del cierre normal; si el cierre fue **vencido** (turno de ayer cerrado hoy), se puede abrir el mismo día (`cash_shift_calendar_rules.dart`). Turnos legacy sin `operating_openings` siguen flujo anterior — conviene cerrar y abrir turno nuevo. **RBAC:** `canManageCashShift` (dueño y ayudante); recordatorio solo dueño. **Gate home:** `showOverdueCashShiftDialogIfNeeded()`. **UI:** `CashShiftPage`, wizard cierre, Reporte Z PDF. **`shift_id`** en ventas, compras, transferencias, ingresos, gastos, abonos, pagos proveedor y retiros dueño. **Enrutamiento:** efectivo ventas→menor del turno; egresos efectivo→menor; banco→cuenta del turno (`cash_shift_account_routing.dart`). **Bloqueo:** `requireValidCashShiftForSaleLikeOperation`. Capas: `CashShiftFirestoreService` + `CashShiftLedgerService` → `CashShiftRepository` → `CashShiftController`. Ruta `Routes.CASH_SHIFT`. **Doc módulo:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md). **Guía:** [`docs/GUIA_USO_APP.txt`](docs/GUIA_USO_APP.txt) §3.3.4; ayuda `cash_shift`. **Reglas:** [`docs/firestore_rules_cash_shifts.md`](docs/firestore_rules_cash_shifts.md). Tests: `test/cash_shift_*`, `test/cash_close_reminder_test.dart`, `test/financial_account_caja_mayor_fake_firestore_test.dart`.
+
+**Recordatorio de cierre (fase 4):** preferencias del dueño en `users/{uid}` — `cash_close_reminder_enabled` (default `true`), `cash_close_reminder_hour` (default `22`), `cash_close_reminder_minute` (default `0`). **Móvil:** `CashCloseReminderService` (`flutter_local_notifications`) programa aviso diario si hay turno `open`; tap → `Routes.CASH_SHIFT`. **Web / inventario:** `CashShiftReminderBanner` bajo `FinancialAccountsSection` cuando hora local ≥ configurada o turno vencido. Configuración en turno abierto (`CashShiftCloseReminderCard`). Controller: `CashCloseReminderController`. Tests: `test/cash_close_reminder_test.dart`.
 
 Documentos `sales` y `purchases`: subcolección **`payment_splits`** (mapas por tramo + `sort_order`); en el padre, `payment_mode` (`single`|`split`) y campos legacy del **primer** tramo. Arrays `payment_splits` en el padre = solo datos antiguos.
 
@@ -265,6 +269,14 @@ lib/
 - **Datos:** composición en **`WeekSummaryComposer`** + **`week_summary_math`**; persistencia disposiciones en **`FinancialFirestoreService`** / **`FinancialRepository`** (colecciones `owner_profit_*`). Sin Firebase en controllers.
 - **Tests:** `test/week_summary_math_and_composer_test.dart`, `test/owner_profit_disposition_fake_firestore_test.dart`.
 
+### Cierre de caja (`cash_shift/`)
+
+- **Doc de módulo:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md) — modelo mayor/menor/banco, wizard, Reporte Z, reglas de calendario, enrutamiento y checklist de cierre.
+- **Entrada:** **Inventario** → **Cierre de caja** (`Routes.CASH_SHIFT`); banner recordatorio; gate turno vencido en home.
+- **Capas:** **`CashShiftController`** → **`CashShiftRepository`** → **`CashShiftFirestoreService`** + **`CashShiftLedgerService`** + **`CashShiftReportComposer`**; sesión en **`cash_shift_session.dart`**.
+- **Tests:** `test/cash_shift_fake_firestore_test.dart`, `test/cash_shift_calendar_rules_test.dart`, `test/cash_shift_account_routing_test.dart`, `test/cash_shift_report_pdf_test.dart`, `test/cash_close_reminder_test.dart`, `test/cash_shift_closed_mobile_widget_test.dart` y utilidades asociadas.
+- **Firestore:** reglas e índices en [`docs/firestore_rules_cash_shifts.md`](docs/firestore_rules_cash_shifts.md) — **desplegar** en consola por entorno.
+
 ### Proveedores (pagos) y gastos operativos (`operational_expenses/`)
 
 - **Firestore proveedores:** colección **`suppliers`** — ficha `name`, `phone`, `email`, `user_id`, **`outstanding_debt_cop`** (total reconocido por pagar; ≥ 0), timestamps. Subcolección **`balance_movements`**: **`movement_type` `payment`** o **`new_debt`**; monto, **nota obligatoria**, `movement_date`; cuenta solo en **`payment`** (`financial_account_id` / `financial_account_name`; vacíos en **`new_debt`**). **`new_debt`** incrementa `outstanding_debt_cop` **sin** tocar cuentas. **`payment`** reduce `outstanding_debt_cop` hasta 0 y **descuenta** `financial_accounts.current_balance` en la misma transacción. Mismo prefijo **`pruebas_`** en flavor **developer**.
@@ -375,6 +387,7 @@ Marcar en este mismo documento al completar (`[x]` / `[ ]`).
 - [x] **Productos configurables — historial compra UI** (`PurchaseDetailModel` + detalle con `presentation_name` / `sale_presentation`).
 - [x] **Productos configurables — vista previa compra** costo/precios al confirmar por `sale_presentations` (no solo mapa `prices` legacy).
 - [x] **Historial ventas — filtro por categoría** (chips + «Ver más» sheet; `category_id` en detalle de venta).
+- [x] **Cierre de caja diario (POS Fase 2):** `cash_shifts`, caja mayor/menor, conciliación banco, wizard arqueo, reglas de calendario, Reporte Z, `shift_id`, bloqueo ventas/compras, recordatorio — [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md), GUIA §3.3.4, reglas `docs/firestore_rules_cash_shifts.md`.
 
 ### Prioridad media
 

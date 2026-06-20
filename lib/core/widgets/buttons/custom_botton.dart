@@ -23,21 +23,43 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final h = height ?? 55;
+    final iconSize = h / 2.5;
     final bg = color ?? AppDesignColors.primary;
     final enabled = onPressed != null && !isLoading;
+    final displayLabel = isLoading ? 'Cargando...' : label;
+    final multiline = displayLabel.contains('\n');
+
+    final labelWidget = multiline
+        ? Flexible(
+            child: Text(
+              displayLabel,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignTextStyles.boldInter13(
+                AppDesignColors.onPrimary,
+              ).copyWith(height: 1.15),
+            ),
+          )
+        : Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Text(
+                displayLabel,
+                style: AppDesignTextStyles.boldInter16(
+                  AppDesignColors.onPrimary,
+                ),
+              ),
+            ),
+          );
+
     return SizedBox(
       width: width ?? double.infinity,
-      height: height ?? 55,
-      child: ElevatedButton.icon(
+      height: h,
+      child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon, size: (height ?? 55) / 2.5),
-        label: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            isLoading ? 'Cargando...' : label,
-            style: AppDesignTextStyles.boldInter16(AppDesignColors.onPrimary),
-          ),
-        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: AppDesignColors.onPrimary,
@@ -46,8 +68,20 @@ class PrimaryButton extends StatelessWidget {
           elevation: enabled ? 2 : 0,
           shadowColor: Colors.black.withValues(alpha: 0.12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
+          padding: multiline
+              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+              : null,
+        ),
+        child: Row(
+          spacing: 8,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: iconSize),
+
+            labelWidget,
+          ],
         ),
       ),
     );
@@ -93,7 +127,9 @@ class OutlinedPrimaryButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: accent,
           side: BorderSide(color: accent, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );

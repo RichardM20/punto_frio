@@ -6,7 +6,7 @@ import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 class CustomDropdownHideUnderline<T> extends StatelessWidget {
   const CustomDropdownHideUnderline({
     super.key,
-    this.height = 50,
+    this.height = 48,
     this.label,
     this.items,
     this.onChanged,

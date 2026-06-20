@@ -38,7 +38,7 @@ const List<HelpArticle> kHelpArticles = [
     keywords: ['rol', 'permisos', 'ayudante', 'empleado', 'dueño'],
     bodyParagraphs: [
       'El dueño configura productos, cuentas, compras, proveedores y reportes.',
-      'El ayudante opera el mismo inventario y fiados del dueño, pero no crea productos ni gestiona cuentas financieras avanzadas.',
+      'El ayudante opera el mismo inventario y fiados del dueño, puede abrir y cerrar caja, pero no crea productos ni gestiona cuentas financieras avanzadas.',
       'Las ventas y abonos del ayudante quedan registrados a nombre de quien opera, en los datos del negocio del dueño.',
     ],
   ),
@@ -100,6 +100,34 @@ const List<HelpArticle> kHelpArticles = [
     illustrationAsset: HelpAssets.financialAccounts,
     illustrationCaption:
         'Panel de cuentas en Inventario: saldos, ingresar y transferir.',
+  ),
+  HelpArticle(
+    id: 'cash_shift',
+    title: 'Cierre de caja',
+    summary:
+        'Turno diario: abrir caja, operar ventas/compras y cerrar con arqueo y Reporte Z.',
+    category: HelpCategory.inventory,
+    audience: HelpAudience.manageCashShift,
+    keywords: [
+      'cierre',
+      'caja',
+      'turno',
+      'arqueo',
+      'reporte z',
+      'caja mayor',
+      'recordatorio',
+    ],
+    bodyParagraphs: [
+      'Marca una cuenta de efectivo como Caja mayor en el panel de cuentas antes de usar el módulo.',
+      'Desde Inventario → Cierre de caja abres la pantalla: sin turno puedes Abrir caja eligiendo la caja menor del día, el fondo a transferir desde la mayor y la cuenta bancaria del turno con su saldo inicial.',
+      'Solo puedes abrir un nuevo turno al día siguiente de un cierre normal; si cierras hoy un turno vencido de ayer, puedes abrir el turno de hoy enseguida.',
+      'Con turno abierto ves ventas, gastos y neto del día. Las ventas en efectivo van a la caja menor; cobros banco a la cuenta del turno.',
+      'Cerrar caja es un asistente: resumen, arqueo de la menor, conciliación bancaria (si aplica) y confirmación. Si hay diferencias, indica una nota.',
+      'Al terminar puedes ver o compartir el Reporte Z en PDF. Consulta los últimos cierres en el historial de la misma pantalla.',
+      'Dueño y ayudante pueden abrir y cerrar. El recordatorio diario lo configura el dueño.',
+      'Ventas y compras exigen turno válido del día; un turno de ayer sin cerrar debe cerrarse primero.',
+      'En móvil puedes recibir notificación a la hora configurada; en inventario aparece un banner cuando corresponde.',
+    ],
   ),
   HelpArticle(
     id: 'balance_credit',

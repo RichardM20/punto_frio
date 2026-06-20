@@ -26,8 +26,13 @@ class RecordOwnerProfitWithdrawalController extends GetxController {
 
   final RxBool isSubmitting = false.obs;
 
-  List<FinancialAccountModel> get accounts =>
-      FinancialAccountsController.to.accounts;
+  List<FinancialAccountModel> get accounts {
+    return filterAllAccountsForCashShiftRouting(
+      accounts: FinancialAccountsController.to.accounts,
+      operation: CashShiftRoutingOperation.outboundPayment,
+      routing: activeCashShiftRoutingContextOrNull(),
+    );
+  }
 
   @override
   void onInit() {
@@ -68,6 +73,11 @@ class RecordOwnerProfitWithdrawalController extends GetxController {
 
     isSubmitting.value = true;
     try {
+      validateAccountForCashShiftRouting(
+        account: selected,
+        operation: CashShiftRoutingOperation.outboundPayment,
+        routing: activeCashShiftRoutingContextOrNull(),
+      );
       await _repository.recordOwnerProfitWithdrawal(
         calendarMonthKey: calendarMonthKey,
         accountId: selected.id,

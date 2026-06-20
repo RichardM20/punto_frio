@@ -95,6 +95,16 @@ class _RegisterSupplierMovementSheetState
         );
         return;
       }
+      try {
+        validateAccountForCashShiftRouting(
+          account: selected,
+          operation: CashShiftRoutingOperation.outboundPayment,
+          routing: activeCashShiftRoutingContextOrNull(),
+        );
+      } catch (e) {
+        CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+        return;
+      }
       financialAccountId = selected.id;
     }
 
@@ -154,10 +164,17 @@ class _RegisterSupplierMovementSheetState
                 }),
               if (!_isDebt)
                 Obx(() {
-                  final list = FinancialAccountsController.to.accounts;
+                  final list = filterAllAccountsForCashShiftRouting(
+                    accounts: FinancialAccountsController.to.accounts,
+                    operation: CashShiftRoutingOperation.outboundPayment,
+                    routing: activeCashShiftRoutingContextOrNull(),
+                  );
                   if (list.isEmpty) {
                     return Text(
-                      'No hay cuentas activas. Crea una en Inventario.',
+                      activeCashShiftRoutingContextOrNull() != null
+                          ? 'No hay cuenta de pago permitida en este turno '
+                              '(efectivo: caja mayor; banco: cuenta del turno).'
+                          : 'No hay cuentas activas. Crea una en Inventario.',
                       style: AppDesignTextStyles.regularInter14(
                         AppDesignColors.onWarning,
                       ),

@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
+
 import '../../../modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Método de pago ([AccountType]) y cuenta financiera del mismo tipo.
@@ -23,6 +25,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
     required this.onSelectAccount,
     required this.accountDropdownLabel,
     this.showBalanceNextToAccountName = true,
+    this.routingOperation,
   });
 
   /// Tipo de pago reactivo (efectivo / banco, etc.).
@@ -39,6 +42,9 @@ class PaymentMethodAccountSelector extends StatelessWidget {
 
   /// Si es verdadero, cada ítem muestra `nombre · saldo.toCOP`.
   final bool showBalanceNextToAccountName;
+
+  /// Filtra cuentas según turno de caja (modelo mayor/menor); null = sin filtro extra.
+  final CashShiftRoutingOperation? routingOperation;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +74,15 @@ class PaymentMethodAccountSelector extends StatelessWidget {
         const SizedBox(height: 12),
         Obx(() {
           final fin = FinancialAccountsController.to;
-          final list = fin.accountsOfType(paymentMethod.value);
+          final routing = activeCashShiftRoutingContextOrNull();
+          final list = routingOperation == null
+              ? fin.accountsOfType(paymentMethod.value)
+              : filterAccountsForCashShiftRouting(
+                  accounts: fin.accounts,
+                  method: paymentMethod.value,
+                  operation: routingOperation!,
+                  routing: routing,
+                );
           final current = selectedAccount.value;
           final safeSelected = list.contains(current) ? current : null;
           if (current != null && safeSelected == null) {
@@ -81,8 +95,13 @@ class PaymentMethodAccountSelector extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'No hay cuentas de ${paymentMethod.value.displayName}. '
-                'Crea una en Inventario (panel Cuentas).',
+                routingOperation == null
+                    ? 'No hay cuentas de ${paymentMethod.value.displayName}. '
+                        'Crea una en Inventario (panel Cuentas).'
+                    : activeShiftAccountsRoutingHint(
+                        method: paymentMethod.value,
+                        operation: routingOperation!,
+                      ),
                 style: AppDesignTextStyles.regularInter13(
                   AppDesignColors.onWarning,
                 ),

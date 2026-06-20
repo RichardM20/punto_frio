@@ -1,29 +1,39 @@
-// lib/screens/cash_shift_closed_mobile.dart
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/actions/cash_shift_flow.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/shift_closed/cash_shift_closed_history_empty.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/shift_closed/cash_shift_closed_shift_history_tile.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/shared/cash_shift_main_account_balance_card.dart';
 
 class CashShiftClosedMobile extends StatelessWidget {
   const CashShiftClosedMobile({
     super.key,
     this.lastClosedLabel,
+    required this.mainAccountBalanceCop,
     required this.closedShifts,
     required this.onOpenPressed,
+    this.canOpenShift = true,
+    this.openBlockedMessage,
   });
 
   final String? lastClosedLabel;
+  final int mainAccountBalanceCop;
   final List<CashShiftModel> closedShifts;
   final VoidCallback onOpenPressed;
+  final bool canOpenShift;
+  final String? openBlockedMessage;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: 50),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          /// Caja cerrada
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppDesignColors.surface,
               borderRadius: BorderRadius.circular(12),
@@ -67,16 +77,55 @@ class CashShiftClosedMobile extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
+                if (openBlockedMessage != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppDesignColors.warningSurface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppDesignColors.warning.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.schedule,
+                          color: AppDesignColors.warning,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            openBlockedMessage!,
+                            style: AppDesignTextStyles.regularInter13(
+                              AppDesignColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 PrimaryButton(
                   label: 'Abrir caja',
                   icon: Icons.lock_open,
-                  onPressed: onOpenPressed,
+                  onPressed: canOpenShift ? onOpenPressed : null,
                   height: 48,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
+
+          /// Base disponible para nuevos turnos
+          CashShiftMainAccountBalanceCard(balanceCop: mainAccountBalanceCop),
+          const SizedBox(height: 16),
+
+          /// Historial de turnos
           Text(
             'Historial de turnos',
             style: AppDesignTextStyles.semiboldInter14(
@@ -85,72 +134,14 @@ class CashShiftClosedMobile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (closedShifts.isEmpty)
-            Text(
-              'Aún no hay cierres en el historial.',
-              style: AppDesignTextStyles.regularInter14(
-                AppDesignColors.onSurfaceVariant,
-              ),
-            )
+            const CashShiftClosedHistoryEmpty()
           else
-            ...closedShifts.take(10).map(_buildHistoryTile),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHistoryTile(CashShiftModel shift) {
-    final opened = shift.openedAt;
-    final closed = shift.closedAt;
-    final dateLabel = opened != null && closed != null
-        ? '${formatDayMonthAbbrYearEs(opened)} · ${formatHourAmPm(opened)} – ${formatHourAmPm(closed)}'
-        : shift.id;
-    final totalVariance = shift.variances.values.fold<int>(0, (s, v) => s + v);
-    final squared = totalVariance == 0;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppDesignColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppDesignColors.divider),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  dateLabel,
-                  style: AppDesignTextStyles.regularInter14(
-                    AppDesignColors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  squared ? r'$ 0' : 'Diferencia ${totalVariance.toCOP}',
-                  style: AppDesignTextStyles.semiboldInter14(
-                    squared ? AppDesignColors.onSuccess : AppDesignColors.error,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: squared
-                  ? AppDesignColors.successSurface
-                  : AppDesignColors.errorSurface,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              squared ? 'Cuadrado' : 'Con diferencia',
-              style: AppDesignTextStyles.semiboldInter11(
-                squared ? AppDesignColors.onSuccess : AppDesignColors.error,
+            ...closedShifts.take(10).map(
+              (shift) => CashShiftClosedShiftHistoryTile(
+                shift: shift,
+                onTap: () => openClosedShiftReportFlow(shift),
               ),
             ),
-          ),
         ],
       ),
     );

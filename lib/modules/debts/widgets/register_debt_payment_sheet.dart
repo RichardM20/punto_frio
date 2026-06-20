@@ -4,6 +4,7 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dar
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
+import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Abre la hoja para registrar un abono (misma envoltura que otros bottom sheets del proyecto).
 void openRegisterDebtPaymentSheet() {
@@ -79,18 +80,27 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
       );
       return;
     }
-    final split = PaymentSplit.fromAccount(account: acc, amountCop: amountCop);
-    final ok = await controller.registerPayment(
-      RegisterDebtPaymentParams(
-        debtId: controller.debtId,
-        amountCop: amountCop,
-        split: split,
-        shiftId: activeCashShiftIdOrNull(),
-      ),
-    );
-    if (ok) {
-      Get.back<void>();
-      CustomSnackbar.showSuccess(title: 'Listo', message: 'Abono registrado');
+    try {
+      final split = PaymentSplit.fromAccount(account: acc, amountCop: amountCop);
+      validatePaymentSplitsForActiveShiftRouting(
+        splits: [split],
+        operation: CashShiftRoutingOperation.inboundCollection,
+        catalog: FinancialAccountsController.to.accounts,
+      );
+      final ok = await controller.registerPayment(
+        RegisterDebtPaymentParams(
+          debtId: controller.debtId,
+          amountCop: amountCop,
+          split: split,
+          shiftId: activeCashShiftIdOrNull(),
+        ),
+      );
+      if (ok) {
+        Get.back<void>();
+        CustomSnackbar.showSuccess(title: 'Listo', message: 'Abono registrado');
+      }
+    } catch (e) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     }
   }
 
@@ -129,6 +139,7 @@ class _RegisterDebtPaymentSheetState extends State<RegisterDebtPaymentSheet> {
               selectedAccount: _selectedAccount,
               onSelectAccount: (a) => _selectedAccount.value = a,
               accountDropdownLabel: 'Cuenta de ingreso',
+              routingOperation: CashShiftRoutingOperation.inboundCollection,
             ),
 
             PriceInputField(

@@ -1,0 +1,90 @@
+---
+description: Carpetas por subflujo dentro de widgets/ de un módulo (referencia cash_shift)
+globs:
+  - lib/modules/**/widgets/**/*.dart
+  - lib/modules/**/widgets/**/*
+alwaysApply: false
+---
+
+# Organización de `widgets/` por subflujos del módulo
+
+Complementa **`.cursor/rules/ui-file-splitting.mdc`**, **`.cursor/rules/component-dedup-reuse.mdc`** y **`.cursor/rules/module-utils-actions-formatters.mdc`**.
+
+No dejar widgets sueltos en la raíz de `lib/modules/<módulo>/widgets/` salvo un barrel opcional. Agrupar por **subflujo funcional** del módulo y, cuando aplique, por **plataforma**.
+
+## Capas de carpetas
+
+| Carpeta | Contenido |
+|---------|-----------|
+| `widgets/shared/` | Piezas usadas en **2+ subflujos** o estados (vacío, helpers UI, tarjetas transversales, DTOs de presentación compartidos). |
+| `widgets/<subflujo>/` | Widgets de un solo flujo de producto (formularios, listas, tarjetas de ese flujo). |
+| `widgets/mobile/` | Layouts y sheets **solo mobile** (`*_mobile.dart`, `sheet_*.dart`). |
+| `widgets/web/` | Layouts y modales **solo web** (`*_web.dart`, `modal_*.dart`). |
+
+**Reglas:**
+
+- `mobile/` y `web/` **no** importan entre sí; ambos importan desde `shared/` o `<subflujo>/`.
+- Piezas idénticas mobile+web → `shared/` o `<subflujo>/`, **no** duplicar en `mobile/` y `web/`.
+- Orquestación (`open*`, `export*`, loading) → `actions/` (no `widgets/`).
+- Helpers de formato/display de dominio → `core/utils/` o `utils/` del módulo.
+
+## Referencia: `cash_shift/widgets/`
+
+```
+lib/modules/cash_shift/widgets/
+  shared/           # transversal al módulo
+    cash_shift_empty_screen.dart
+    cash_shift_sheet_helpers.dart
+    cash_shift_main_account_balance_card.dart
+    cash_shift_open_bank_info.dart
+  open_shift/       # apertura de turno (formulario)
+    open_shift_form.dart
+    open_shift_form_data.dart
+    open_shift_main_cash_card.dart
+  shift_open/       # turno abierto (KPIs, movimientos, recordatorios)
+    cash_shift_open_main_account_card.dart
+    cash_shift_shift_movements.dart
+    cash_shift_close_reminder_card.dart
+    ...
+  shift_closed/     # caja cerrada / historial
+    cash_shift_closed_history_empty.dart
+    cash_shift_closed_shift_history_tile.dart
+  close_shift/      # wizard de cierre (compartido mobile/web)
+    close_shift_wizard_progress_bars.dart
+    close_shift_wizard_bank_reconciliation_body.dart
+    ...
+  report_z/           # preview y secciones del Reporte Z
+    report_z_preview_web_header.dart
+    cash_shift_report_bank_reconciliation_section.dart
+    ...
+  mobile/             # pantallas y sheets mobile
+    cash_shift_open_mobile.dart
+    sheet_open_shift_mobile.dart
+    close_shift/...
+  web/                # pantallas y modales web
+    cash_shift_open_web.dart
+    modal_open_shift_web.dart
+    close_shift/...
+```
+
+## Checklist al añadir un widget
+
+1. ¿Es layout distinto mobile vs web? → `widgets/mobile/` o `widgets/web/`.
+2. ¿Pertenece a un flujo claro (apertura, cierre, reporte, historial)? → `widgets/<subflujo>/`.
+3. ¿Lo usan varios subflujos? → `widgets/shared/`.
+4. ¿Es navegación o carga async? → `actions/`.
+5. Actualizar imports y barrel `cash_shift.dart` (o equivalente del módulo) si el widget es export público.
+
+## Anti‑patrones
+
+```text
+# ❌ archivos sueltos en widgets/
+widgets/cash_shift_open_kpi_stats.dart
+widgets/open_shift_form.dart
+
+# ❌ helper de sheet en widgets/ sin subcarpeta
+widgets/cash_shift_sheet_helpers.dart   → widgets/shared/
+
+# ❌ import cruzado plataforma
+widgets/mobile/foo.dart  import  widgets/web/bar.dart
+```

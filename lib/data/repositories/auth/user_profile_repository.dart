@@ -63,6 +63,7 @@ class UserProfileRepository {
     required String email,
     required String name,
     required String ownerUserId,
+    String? defaultOperatingCashAccountId,
   }) {
     final trimmedOwner = ownerUserId.trim();
     if (trimmedOwner.isEmpty) {
@@ -74,10 +75,39 @@ class UserProfileRepository {
       name: name,
       role: AppRole.assistant,
       ownerUserId: trimmedOwner,
+      defaultOperatingCashAccountId: defaultOperatingCashAccountId,
+    );
+  }
+
+  /// Dueño asigna o quita caja menor operativa de un ayudante.
+  Future<UserProfileModel> updateAssistantOperatingCashAccount({
+    required String assistantUid,
+    required String ownerUserId,
+    String? defaultOperatingCashAccountId,
+  }) {
+    return _userFirestoreService.updateAssistantOperatingCashAccount(
+      assistantUid: assistantUid,
+      ownerUserId: ownerUserId,
+      defaultOperatingCashAccountId: defaultOperatingCashAccountId,
     );
   }
 
   /// Ayudantes del dueño para filtros de historial.
   Future<List<UserProfileModel>> fetchAssistantsForOwner(String ownerUserId) =>
       _userFirestoreService.fetchAssistantsForOwner(ownerUserId);
+
+  /// Persiste preferencias del recordatorio de cierre (solo dueño en su `users/{uid}`).
+  Future<UserProfileModel> updateCashCloseReminderSettings({
+    required String ownerUid,
+    required bool enabled,
+    required int hour,
+    required int minute,
+  }) {
+    return _userFirestoreService.updateCashCloseReminderSettings(
+      ownerUid: ownerUid,
+      enabled: enabled,
+      hour: hour,
+      minute: minute,
+    );
+  }
 }

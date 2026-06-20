@@ -7,6 +7,7 @@ export 'inventory/product_firestore_service.dart';
 export 'sales/sales_firestore_service.dart';
 export 'purchase/purchase_firestore_service.dart';
 export 'financial/financial_account_transaction_helpers.dart';
+export 'financial/cash_shift_report_composer.dart';
 export 'financial/cash_shift_ledger_service.dart';
 export 'financial/cash_shift_firestore_service.dart';
 export 'financial/financial_firestore_service.dart';

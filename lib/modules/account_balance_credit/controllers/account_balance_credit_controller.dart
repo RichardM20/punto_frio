@@ -24,8 +24,13 @@ class AccountBalanceCreditController extends GetxController {
 
   final RxBool isSubmitting = false.obs;
 
-  List<FinancialAccountModel> get accounts =>
-      FinancialAccountsController.to.accounts;
+  List<FinancialAccountModel> get accounts {
+    return filterAllAccountsForCashShiftRouting(
+      accounts: FinancialAccountsController.to.accounts,
+      operation: CashShiftRoutingOperation.externalCredit,
+      routing: activeCashShiftRoutingContextOrNull(),
+    );
+  }
 
   Future<void> submit() async {
     if (isSubmitting.value) return;
@@ -84,6 +89,11 @@ class AccountBalanceCreditController extends GetxController {
 
     isSubmitting.value = true;
     try {
+      validateAccountForCashShiftRouting(
+        account: selected,
+        operation: CashShiftRoutingOperation.externalCredit,
+        routing: activeCashShiftRoutingContextOrNull(),
+      );
       LoggerService.info(
         'AccountBalanceCreditController',
         'Ingreso saldo cuenta=${selected.id} por $amountCop COP',

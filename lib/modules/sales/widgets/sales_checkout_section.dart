@@ -27,6 +27,7 @@ class SalesCheckoutSection extends GetView<SalesController> {
       totalDueCop: controller.total,
       totalDueLabel: 'Total a cobrar',
       alreadyAllocatedCop: allocated,
+      routingOperation: CashShiftRoutingOperation.inboundCollection,
     );
     if (result != null) {
       controller.salePaymentSplits.add(result);

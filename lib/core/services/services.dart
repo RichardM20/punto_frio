@@ -4,3 +4,4 @@ export 'logger_service.dart';
 export 'user_session_storage_service.dart';
 export 'preferences_storage.dart';
 export 'release_notes_service.dart';
+export 'cash_close_reminder_service.dart';

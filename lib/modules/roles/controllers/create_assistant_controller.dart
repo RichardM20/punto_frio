@@ -15,6 +15,7 @@ class CreateAssistantController extends GetxController {
     required String name,
     required String email,
     required String password,
+    String? defaultOperatingCashAccountId,
   }) async {
     if (name.trim().isEmpty || email.trim().isEmpty || password.length < 6) {
       CustomSnackbar.showFailure(
@@ -31,6 +32,7 @@ class CreateAssistantController extends GetxController {
         name: name.trim(),
         email: email.trim(),
         password: password,
+        defaultOperatingCashAccountId: defaultOperatingCashAccountId,
       );
       LoggerService.success(
         'CreateAssistantController',

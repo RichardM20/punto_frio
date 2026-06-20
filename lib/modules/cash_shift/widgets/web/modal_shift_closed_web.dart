@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/actions/export_cash_shift_report_pdf.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/actions/open_cash_shift_report_preview.dart';
 
 class ModalShiftClosedWeb extends StatelessWidget {
-  const ModalShiftClosedWeb({super.key});
+  const ModalShiftClosedWeb({super.key, required this.report});
+
+  final CashShiftReportData report;
 
   @override
   Widget build(BuildContext context) {
+    final variance = report.totalVarianceCop;
+    final varianceColor = variance == 0
+        ? AppDesignColors.onSurface
+        : variance > 0
+        ? AppDesignColors.onWarning
+        : AppDesignColors.error;
+
     return CustomAlertDialog(
       title: 'Cierre de Caja Exitoso',
-      cancelButtonLabel: 'Ver Detalle',
-      saveButtonLabel: 'Compartir Cierre (Z)',
-      onCancel: () {},
-      onSave: () {},
+      cancelButtonLabel: 'Ver resumen',
+      saveButtonLabel: 'Compartir\nReporte (Z)',
+      onCancel: () {
+        Get.back<void>();
+        openCashShiftReportPreview(report);
+      },
+      onSave: () => exportCashShiftReportPdf(report),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -48,41 +64,47 @@ class ModalShiftClosedWeb extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _buildSummaryRow('Fecha y Hora', 'Oct 24, 2023 • 21:15'),
+                _buildSummaryRow(
+                  'Fecha y hora',
+                  report.closedAt != null
+                      ? formatShortDateTime(report.closedAt!)
+                      : '-',
+                ),
                 const Divider(height: 16),
                 _buildSummaryRow(
-                  'Diferencia Reportada',
-                  r'-$15.000 COP',
-                  valueColor: AppDesignColors.error,
+                  'Diferencia reportada',
+                  variance.toCOP,
+                  valueColor: varianceColor,
                 ),
-                const Divider(height: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Notas del Cajero',
-                      style: AppDesignTextStyles.semiboldInter11(
-                        AppDesignColors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppDesignColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '"Faltante menor en base de caja, posiblemente por '
-                        'redondeo de vueltas. Arqueo verificado por Admin POS."',
-                        style: AppDesignTextStyles.regularInter12(
+                if (report.notes != null && report.notes!.trim().isNotEmpty) ...[
+                  const Divider(height: 16),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Notas del cajero',
+                        style: AppDesignTextStyles.semiboldInter11(
                           AppDesignColors.onSurfaceVariant,
-                        ).copyWith(fontStyle: FontStyle.italic),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(height: 4),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppDesignColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          report.notes!.trim(),
+                          style: AppDesignTextStyles.regularInter12(
+                            AppDesignColors.onSurfaceVariant,
+                          ).copyWith(fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -111,13 +133,6 @@ class ModalShiftClosedWeb extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'POS PRECISION V4.2.1 • SUCURSAL NORTE',
-            style: AppDesignTextStyles.regularInter10(
-              AppDesignColors.onSurfaceVariant,
             ),
           ),
         ],

@@ -28,6 +28,9 @@ class RoleCapabilities {
   /// Crear/eliminar cuentas, transferencias e ingresos externos.
   bool get canManageFinancialAccounts => isOwner;
 
+  /// Abrir/cerrar turno de caja y arqueo (dueño y ayudante).
+  bool get canManageCashShift => canOperateSalesAndDebts;
+
   /// Módulo proveedores y movimientos de saldo con proveedor.
   bool get canAccessSuppliers => isOwner;
 

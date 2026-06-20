@@ -19,20 +19,23 @@ void main() {
   }
 
   group('FinancialFirestoreService caja mayor (fake Firestore)', () {
-    test('createAccount con isCajaMayor persiste flag en cuenta efectivo', () async {
-      final ctx = await createContext();
-      await ctx.service.createAccount(
-        userId: userId,
-        name: 'Caja principal',
-        accountType: AccountType.cash,
-        isCajaMayor: true,
-      );
-      final docs = await ctx.firestore
-          .collection(names.collectionNameFinancialAccounts)
-          .get();
-      expect(docs.docs, hasLength(1));
-      expect(docs.docs.single.data()['is_caja_mayor'], isTrue);
-    });
+    test(
+      'createAccount con isCajaMayor persiste flag en cuenta efectivo',
+      () async {
+        final ctx = await createContext();
+        await ctx.service.createAccount(
+          userId: userId,
+          name: 'Caja principal',
+          accountType: AccountType.cash,
+          isCajaMayor: true,
+        );
+        final docs = await ctx.firestore
+            .collection(names.collectionNameFinancialAccounts)
+            .get();
+        expect(docs.docs, hasLength(1));
+        expect(docs.docs.single.data()['is_caja_mayor'], isTrue);
+      },
+    );
 
     test('createAccount isCajaMayor desmarca la caja mayor anterior', () async {
       final ctx = await createContext();
@@ -56,7 +59,7 @@ void main() {
       final a = await coll.doc('acc_a').get();
       final b = (await coll.get()).docs.firstWhere((d) => d.id != 'acc_a');
       expect(a.data()!['is_caja_mayor'], isFalse);
-      expect(b.data()!['is_caja_mayor'], isTrue);
+      expect(b.data()['is_caja_mayor'], isTrue);
     });
 
     test('updateAccount activar caja mayor desmarca otra cuenta', () async {
@@ -92,41 +95,47 @@ void main() {
       expect(b.data()!['is_caja_mayor'], isTrue);
     });
 
-    test('createAccount isCajaMayor en cuenta bank lanza ValidationFailure', () async {
-      final ctx = await createContext();
-      expect(
-        () => ctx.service.createAccount(
-          userId: userId,
-          name: 'Bancolombia',
-          accountType: AccountType.bank,
-          isCajaMayor: true,
-        ),
-        throwsA(isA<ValidationFailure>()),
-      );
-    });
+    test(
+      'createAccount isCajaMayor en cuenta bank lanza ValidationFailure',
+      () async {
+        final ctx = await createContext();
+        expect(
+          () => ctx.service.createAccount(
+            userId: userId,
+            name: 'Bancolombia',
+            accountType: AccountType.bank,
+            isCajaMayor: true,
+          ),
+          throwsA(isA<ValidationFailure>()),
+        );
+      },
+    );
 
-    test('updateAccount isCajaMayor en cuenta bank lanza ValidationFailure', () async {
-      final ctx = await createContext();
-      final coll = ctx.firestore.collection(
-        names.collectionNameFinancialAccounts,
-      );
-      await coll.doc('bank_1').set({
-        'user_id': userId,
-        'name': 'Banco',
-        'account_type': 'bank',
-        'current_balance': 0,
-        'is_active': true,
-        'is_caja_mayor': false,
-      });
-      expect(
-        () => ctx.service.updateAccount(
-          userId: userId,
-          accountId: 'bank_1',
-          name: 'Banco',
-          isCajaMayor: true,
-        ),
-        throwsA(isA<ValidationFailure>()),
-      );
-    });
+    test(
+      'updateAccount isCajaMayor en cuenta bank lanza ValidationFailure',
+      () async {
+        final ctx = await createContext();
+        final coll = ctx.firestore.collection(
+          names.collectionNameFinancialAccounts,
+        );
+        await coll.doc('bank_1').set({
+          'user_id': userId,
+          'name': 'Banco',
+          'account_type': 'bank',
+          'current_balance': 0,
+          'is_active': true,
+          'is_caja_mayor': false,
+        });
+        expect(
+          () => ctx.service.updateAccount(
+            userId: userId,
+            accountId: 'bank_1',
+            name: 'Banco',
+            isCajaMayor: true,
+          ),
+          throwsA(isA<ValidationFailure>()),
+        );
+      },
+    );
   });
 }

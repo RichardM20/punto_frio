@@ -61,6 +61,7 @@ class UserFirestoreService {
     required String name,
     required AppRole role,
     String? ownerUserId,
+    String? defaultOperatingCashAccountId,
   }) async {
     final trimmed = uid.trim();
     if (trimmed.isEmpty) {
@@ -71,6 +72,7 @@ class UserFirestoreService {
       final existing = await ref.get();
       final now = FieldValue.serverTimestamp();
       final trimmedOwner = ownerUserId?.trim() ?? '';
+      final trimmedCashId = defaultOperatingCashAccountId?.trim() ?? '';
       final data = <String, dynamic>{
         'email': email.trim(),
         'name': name.trim(),
@@ -79,12 +81,100 @@ class UserFirestoreService {
         if (!existing.exists) 'created_at': now,
         if (role == AppRole.assistant && trimmedOwner.isNotEmpty)
           'owner_user_id': trimmedOwner,
+        if (role == AppRole.assistant && trimmedCashId.isNotEmpty)
+          'default_operating_cash_account_id': trimmedCashId,
       };
       await ref.set(data, SetOptions(merge: true));
       final saved = await ref.get();
       return UserProfileModel.fromFirestore(
         uid: trimmed,
         data: _normalizeTimestamps(saved.data() ?? data),
+      );
+    } catch (e, stack) {
+      if (e is AppFailure) rethrow;
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Dueño actualiza la caja menor asignada a un ayudante de su negocio.
+  Future<UserProfileModel> updateAssistantOperatingCashAccount({
+    required String assistantUid,
+    required String ownerUserId,
+    String? defaultOperatingCashAccountId,
+  }) async {
+    final trimmedAssistant = assistantUid.trim();
+    final trimmedOwner = ownerUserId.trim();
+    if (trimmedAssistant.isEmpty || trimmedOwner.isEmpty) {
+      throw const ValidationFailure('Ayudante o dueño no válido.');
+    }
+    try {
+      final ref = _usersCol.doc(trimmedAssistant);
+      final existing = await ref.get();
+      if (!existing.exists || existing.data() == null) {
+        throw const ValidationFailure('El ayudante no existe.');
+      }
+      final current = UserProfileModel.fromFirestore(
+        uid: trimmedAssistant,
+        data: _normalizeTimestamps(existing.data()!),
+      );
+      if (current.role != AppRole.assistant) {
+        throw const ValidationFailure('El usuario no es un ayudante.');
+      }
+      if (current.businessUserId != trimmedOwner) {
+        throw const PermissionFailure(
+          'No puedes editar ayudantes de otro negocio.',
+        );
+      }
+
+      final trimmedCashId = defaultOperatingCashAccountId?.trim() ?? '';
+      final data = <String, dynamic>{
+        'updated_at': FieldValue.serverTimestamp(),
+        if (trimmedCashId.isEmpty)
+          'default_operating_cash_account_id': FieldValue.delete()
+        else
+          'default_operating_cash_account_id': trimmedCashId,
+      };
+      await ref.set(data, SetOptions(merge: true));
+      final saved = await ref.get();
+      return UserProfileModel.fromFirestore(
+        uid: trimmedAssistant,
+        data: _normalizeTimestamps(saved.data()!),
+      );
+    } catch (e, stack) {
+      if (e is AppFailure) rethrow;
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Actualiza hora y activación del recordatorio de cierre de caja.
+  Future<UserProfileModel> updateCashCloseReminderSettings({
+    required String ownerUid,
+    required bool enabled,
+    required int hour,
+    required int minute,
+  }) async {
+    final trimmed = ownerUid.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('Usuario no válido');
+    }
+    final normalizedHour = hour.clamp(0, 23);
+    final normalizedMinute = minute.clamp(0, 59);
+    try {
+      final ref = _usersCol.doc(trimmed);
+      final data = <String, dynamic>{
+        'cash_close_reminder_enabled': enabled,
+        'cash_close_reminder_hour': normalizedHour,
+        'cash_close_reminder_minute': normalizedMinute,
+        'updated_at': FieldValue.serverTimestamp(),
+      };
+      await ref.set(data, SetOptions(merge: true));
+      final saved = await ref.get();
+      if (!saved.exists || saved.data() == null) {
+        throw const ValidationFailure('No se pudo guardar el recordatorio.');
+      }
+      return UserProfileModel.fromFirestore(
+        uid: trimmed,
+        data: _normalizeTimestamps(saved.data()!),
       );
     } catch (e, stack) {
       if (e is AppFailure) rethrow;

@@ -91,7 +91,7 @@ class RoundedDraggableSheetShell extends StatelessWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                        child: footer!,
+                        child: Center(child: footer!),
                       ),
                     ],
                   ],

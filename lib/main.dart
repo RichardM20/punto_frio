@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
@@ -22,6 +23,10 @@ void main() async {
       packageInfo.packageName,
     ),
   );
+
+  if (!kIsWeb) {
+    await CashCloseReminderService.instance.initialize();
+  }
 
   // Carga la sesión del usuario y las preferencias
   await PreferencesStorage.instance.loadFromStorage();

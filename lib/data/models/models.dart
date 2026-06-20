@@ -18,6 +18,7 @@ export 'debt/debtor_debt_group.dart';
 export 'debt/debtor_model.dart';
 export 'debt/debtor_statement_data.dart';
 export 'debt/update_debtor_params.dart';
+export 'financial/cash_shift_report_data.dart';
 export 'financial/cash_shift_ledger_summary.dart';
 export 'financial/cash_shift_model.dart';
 export 'financial/cash_shift_status.dart';

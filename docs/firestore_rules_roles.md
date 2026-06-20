@@ -66,7 +66,14 @@ match /users/{userId} {
   allow update: if isOwner() && request.auth.uid == userId
     && request.resource.data.role == resource.data.role;
 
-  allow update, delete: if false;
+  // Dueño actualiza perfiles de ayudantes de su negocio (p. ej. caja menor).
+  allow update: if isOwner()
+    && resource.data.role == 'assistant'
+    && resource.data.owner_user_id == request.auth.uid
+    && request.resource.data.role == 'assistant'
+    && request.resource.data.owner_user_id == resource.data.owner_user_id;
+
+  allow delete: if false;
 }
 ```
 
@@ -105,6 +112,8 @@ match /financial_accounts/{accountId} {
 
 Campos relevantes en `financial_accounts`: `is_caja_mayor` (bool; máximo una cuenta activa de efectivo por negocio — validado en app).
 
+Campos opcionales de **recordatorio de cierre** en `users/{ownerUid}`: `cash_close_reminder_enabled`, `cash_close_reminder_hour`, `cash_close_reminder_minute` (solo el dueño escribe su perfil). Colección de turnos: [`docs/firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md).
+
 ## Ventas, compras, fiados — operación del ayudante
 
 Con `ownsResource` / `ownsRequest` basados en `businessUserId()`:
@@ -133,6 +142,13 @@ Si creaste ayudantes antes del tenant compartido, en consola Firebase añade en 
 ```
 
 O vuelve a crear la cuenta desde **Inventario → Crear ayudante** (dueño logueado).
+
+## Campo `default_operating_cash_account_id` (caja menor del ayudante)
+
+Opcional en `users/{assistantUid}`: id de cuenta de efectivo **no** caja mayor. La app lo usa para preseleccionar cobros en efectivo y bloquear ventas si falta o no está abierta en el turno.
+
+- Asignación: **Inventario → Ayudantes** (dueño).
+- Migración de ayudantes antiguos: ver [`docs/MIGRACION_CAJA_MAYOR_MENOR.md`](MIGRACION_CAJA_MAYOR_MENOR.md).
 
 ## Índice
 

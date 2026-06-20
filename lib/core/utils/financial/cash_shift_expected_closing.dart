@@ -1,5 +1,3 @@
-/// Cálculo de saldos esperados y diferencias de arqueo para un turno.
-
 /// Saldo esperado por cuenta al cierre.
 ///
 /// Fase 2: replica [openingBalances]. Fase 3: agregará movimientos con `shift_id`
@@ -15,10 +13,7 @@ Map<String, int> computeCashShiftVariances({
   required Map<String, int> expectedClosing,
   required Map<String, int> countedClosing,
 }) {
-  final keys = <String>{
-    ...expectedClosing.keys,
-    ...countedClosing.keys,
-  };
+  final keys = <String>{...expectedClosing.keys, ...countedClosing.keys};
   return {
     for (final key in keys)
       key: (countedClosing[key] ?? 0) - (expectedClosing[key] ?? 0),

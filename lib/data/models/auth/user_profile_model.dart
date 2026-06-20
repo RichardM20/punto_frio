@@ -11,6 +11,10 @@ class UserProfileModel {
     this.ownerUserId,
     this.createdAt,
     this.updatedAt,
+    this.cashCloseReminderEnabled = true,
+    this.cashCloseReminderHour = 22,
+    this.cashCloseReminderMinute = 0,
+    this.defaultOperatingCashAccountId,
   });
 
   final String uid;
@@ -23,6 +27,14 @@ class UserProfileModel {
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  /// Recordatorio diario de cierre de caja (solo dueño escribe en Firestore).
+  final bool cashCloseReminderEnabled;
+  final int cashCloseReminderHour;
+  final int cashCloseReminderMinute;
+
+  /// Caja menor por defecto para cobros en efectivo (solo ayudantes).
+  final String? defaultOperatingCashAccountId;
 
   /// `user_id` de documentos operativos (productos, ventas, fiados, etc.).
   String get businessUserId {
@@ -51,7 +63,22 @@ class UserProfileModel {
       ownerUserId: ownerUserId?.isEmpty == true ? null : ownerUserId,
       createdAt: _parseTimestamp(data['created_at']),
       updatedAt: _parseTimestamp(data['updated_at']),
+      cashCloseReminderEnabled:
+          data['cash_close_reminder_enabled'] as bool? ?? true,
+      cashCloseReminderHour:
+          (data['cash_close_reminder_hour'] as num?)?.toInt() ?? 22,
+      cashCloseReminderMinute:
+          (data['cash_close_reminder_minute'] as num?)?.toInt() ?? 0,
+      defaultOperatingCashAccountId: _optionalTrimmedId(
+        data['default_operating_cash_account_id'],
+      ),
     );
+  }
+
+  static String? _optionalTrimmedId(dynamic raw) {
+    if (raw is! String) return null;
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   Map<String, dynamic> toFirestoreMap() {
@@ -61,6 +88,9 @@ class UserProfileModel {
       'role': AppRoleFirestore.toFirestoreValue(role),
       if (ownerUserId != null && ownerUserId!.isNotEmpty)
         'owner_user_id': ownerUserId,
+      if (defaultOperatingCashAccountId != null &&
+          defaultOperatingCashAccountId!.isNotEmpty)
+        'default_operating_cash_account_id': defaultOperatingCashAccountId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     };

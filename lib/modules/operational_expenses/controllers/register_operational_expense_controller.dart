@@ -35,9 +35,14 @@ class RegisterOperationalExpenseController extends GetxController {
     expenseDate.value = DateTime(n.year, n.month, n.day);
   }
 
-  /// Cuentas activas (mismo origen que transferencias / ingresos).
-  List<FinancialAccountModel> get accounts =>
-      FinancialAccountsController.to.accounts;
+  /// Cuentas permitidas para egresos según turno de caja.
+  List<FinancialAccountModel> get accounts {
+    return filterAllAccountsForCashShiftRouting(
+      accounts: FinancialAccountsController.to.accounts,
+      operation: CashShiftRoutingOperation.outboundPayment,
+      routing: activeCashShiftRoutingContextOrNull(),
+    );
+  }
 
   DateTime get _expenseDateOnly {
     final d = expenseDate.value;
@@ -94,6 +99,11 @@ class RegisterOperationalExpenseController extends GetxController {
 
     isSubmitting.value = true;
     try {
+      validateAccountForCashShiftRouting(
+        account: selected,
+        operation: CashShiftRoutingOperation.outboundPayment,
+        routing: activeCashShiftRoutingContextOrNull(),
+      );
       await _repository.registerOperationalExpense(
         RegisterOperationalExpenseParams(
           description: desc,

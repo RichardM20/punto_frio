@@ -15,6 +15,8 @@ class UserSessionStorageService {
   static const _userNameKey = 'session_user_name';
   static const _userRoleKey = 'session_user_role';
   static const _ownerUserIdKey = 'session_owner_user_id';
+  static const _defaultOperatingCashAccountIdKey =
+      'session_default_operating_cash_account_id';
 
   static final UserSessionStorageService instance =
       UserSessionStorageService._internal();
@@ -28,6 +30,7 @@ class UserSessionStorageService {
   String _userName = '';
   AppRole? _role;
   String _ownerUserId = '';
+  String _defaultOperatingCashAccountId = '';
 
   /// `uid` de Auth almacenado en caché de memoria.
   String get userId => _userId;
@@ -40,6 +43,9 @@ class UserSessionStorageService {
 
   /// Dueño del negocio (solo ayudantes; vacío si es dueño).
   String get ownerUserId => _ownerUserId;
+
+  /// Caja menor asignada al ayudante para cobros en efectivo.
+  String get defaultOperatingCashAccountId => _defaultOperatingCashAccountId;
 
   /// Tenant para consultas y escrituras en Firestore (productos, ventas, etc.).
   String get businessUserId {
@@ -64,6 +70,10 @@ class UserSessionStorageService {
     _userName = (await _secureStorage.read(key: _userNameKey) ?? '').trim();
     _ownerUserId =
         (await _secureStorage.read(key: _ownerUserIdKey) ?? '').trim();
+    _defaultOperatingCashAccountId =
+        (await _secureStorage.read(key: _defaultOperatingCashAccountIdKey) ??
+                '')
+            .trim();
     _role = AppRoleFirestore.fromFirestoreValue(
       await _secureStorage.read(key: _userRoleKey),
     );
@@ -89,14 +99,18 @@ class UserSessionStorageService {
     required String userName,
     required AppRole role,
     String ownerUserId = '',
+    String? defaultOperatingCashAccountId,
   }) async {
     final normalizedUserId = userId.trim();
     final normalizedUserName = userName.trim();
     final normalizedOwner = ownerUserId.trim();
+    final normalizedCashId = (defaultOperatingCashAccountId ?? '').trim();
     _userId = normalizedUserId;
     _userName = normalizedUserName;
     _role = role;
     _ownerUserId = role == AppRole.assistant ? normalizedOwner : '';
+    _defaultOperatingCashAccountId =
+        role == AppRole.assistant ? normalizedCashId : '';
 
     await PreferencesStorage.instance.setInstallApp(false);
     await _secureStorage.write(key: _userIdKey, value: normalizedUserId);
@@ -114,6 +128,15 @@ class UserSessionStorageService {
       await _secureStorage.delete(key: _ownerUserIdKey);
     }
 
+    if (_defaultOperatingCashAccountId.isNotEmpty) {
+      await _secureStorage.write(
+        key: _defaultOperatingCashAccountIdKey,
+        value: _defaultOperatingCashAccountId,
+      );
+    } else {
+      await _secureStorage.delete(key: _defaultOperatingCashAccountIdKey);
+    }
+
     if (role == AppRole.assistant) {
       validateBusinessContext();
     }
@@ -125,10 +148,12 @@ class UserSessionStorageService {
     _userName = '';
     _role = null;
     _ownerUserId = '';
+    _defaultOperatingCashAccountId = '';
     PreferencesStorage.instance.clear();
     await _secureStorage.delete(key: _userIdKey);
     await _secureStorage.delete(key: _userNameKey);
     await _secureStorage.delete(key: _userRoleKey);
     await _secureStorage.delete(key: _ownerUserIdKey);
+    await _secureStorage.delete(key: _defaultOperatingCashAccountIdKey);
   }
 }

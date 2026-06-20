@@ -24,6 +24,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
       ),
       totalDueCop: controller.totalPurchaseCost,
       alreadyAllocatedCop: allocated,
+      routingOperation: CashShiftRoutingOperation.outboundPayment,
     );
     if (result != null) {
       controller.purchasePaymentSplits.add(result);

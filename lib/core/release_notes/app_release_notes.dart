@@ -28,6 +28,28 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.5.1+30',
+      title: 'Novedades en v2.5.1',
+      items: [
+        'Cierre de caja con caja menor operativa: al abrir transfieres un fondo desde la caja mayor a la caja del turno.',
+        'Conciliación bancaria al cerrar: eliges una cuenta banco del día y comparas el saldo de tu app con lo registrado.',
+        'Reglas de apertura: tras un cierre normal abres al día siguiente; si cierras un turno vencido de ayer, puedes abrir el turno de hoy el mismo día.',
+        'Ventas en efectivo solo en la caja menor del turno; el efectivo contado vuelve a la caja mayor al cerrar.',
+        'Historial de los últimos cierres con acceso al Reporte Z desde la pantalla de caja.',
+      ],
+    ),
+    AppReleaseNote(
+      versionKey: '2.5.0+29',
+      title: 'Novedades en v2.5.0',
+      items: [
+        'Cierre de caja del día: abre un turno, opera ventas y compras, y cierra con arqueo en tres pasos.',
+        'Reporte Z en PDF al cerrar (ventas, gastos, movimientos y diferencias de arqueo).',
+        'Caja mayor: marca una cuenta de efectivo como referencia principal del turno.',
+        'Ventas y compras requieren turno abierto del día; si quedó abierto desde ayer, debes cerrarlo primero.',
+        'Recordatorio configurable: notificación en el celular o banner en inventario a la hora que elijas.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.4.1+28',
       title: 'Novedades en v2.4.1',
       items: [

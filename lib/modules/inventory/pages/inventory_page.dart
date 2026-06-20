@@ -36,6 +36,7 @@ class InventoryPage extends GetView<InventoryController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const FinancialAccountsSection(),
+          const CashShiftReminderBanner(),
           if (caps.canCreateProducts)
             TextButton.icon(
               onPressed: openConfigureProductPage,
@@ -51,7 +52,7 @@ class InventoryPage extends GetView<InventoryController> {
               child: SingleChildScrollView(
                 child: InventoryQuickActionsSection(
                   actions: [
-                    if (caps.canManageFinancialAccounts)
+                    if (caps.canManageCashShift)
                       InventoryQuickActionItem(
                         label: 'Cierre de caja',
                         icon: Icons.point_of_sale_outlined,
@@ -80,12 +81,18 @@ class InventoryPage extends GetView<InventoryController> {
                         icon: Icons.insights_outlined,
                         onTap: () => Get.toNamed(Routes.WEEK_SUMMARY),
                       ),
-                    if (caps.canCreateAssistants)
+                    if (caps.canCreateAssistants) ...[
                       InventoryQuickActionItem(
                         label: 'Crear ayudante',
                         icon: Icons.person_add_alt_1,
                         onTap: openCreateAssistantPage,
                       ),
+                      InventoryQuickActionItem(
+                        label: 'Ayudantes',
+                        icon: Icons.groups_outlined,
+                        onTap: openAssistantsManagementPage,
+                      ),
+                    ],
                   ],
                 ),
               ),

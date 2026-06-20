@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Formulario para añadir un tramo de pago (método, cuenta, monto en COP).
@@ -17,6 +18,7 @@ Future<PaymentSplit?> showAddPaymentSplitDialog({
   int? totalDueCop,
   String totalDueLabel = 'Total a pagar',
   int alreadyAllocatedCop = 0,
+  CashShiftRoutingOperation? routingOperation,
 }) {
   return Get.dialog<PaymentSplit?>(
     Dialog(
@@ -34,6 +36,7 @@ Future<PaymentSplit?> showAddPaymentSplitDialog({
             totalDueCop: totalDueCop,
             totalDueLabel: totalDueLabel,
             alreadyAllocatedCop: alreadyAllocatedCop,
+            routingOperation: routingOperation,
           ),
         ),
       ),
@@ -49,6 +52,7 @@ class AddPaymentSplitSheet extends StatefulWidget {
     this.totalDueCop,
     this.totalDueLabel = 'Total a pagar',
     this.alreadyAllocatedCop = 0,
+    this.routingOperation,
   });
 
   /// Fuerza efectivo o banco; usado al agregar el **segundo** tramo (mixto).
@@ -65,6 +69,9 @@ class AddPaymentSplitSheet extends StatefulWidget {
 
   /// Suma de `amountCop` de tramos ya agregados en este borrador (antes de abrir este modal).
   final int alreadyAllocatedCop;
+
+  /// Filtra cuentas según turno de caja; null = comportamiento anterior.
+  final CashShiftRoutingOperation? routingOperation;
 
   @override
   State<AddPaymentSplitSheet> createState() => _AddPaymentSplitSheetState();
@@ -83,6 +90,20 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
     if (remaining != null && remaining > 0) {
       _amountController.text = remaining.toString();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final list = _eligibleAccounts();
+      final preferred = resolvePreferredInboundCashAccount(
+        eligible: list,
+        role: UserSessionStorageService.instance.role,
+        defaultOperatingCashAccountId:
+            UserSessionStorageService.instance.defaultOperatingCashAccountId,
+        routing: activeCashShiftRoutingContextOrNull(),
+      );
+      if (preferred != null) {
+        setState(() => _account = preferred);
+      }
+    });
   }
 
   /// Restante = [totalDueCop] − [alreadyAllocatedCop]; `null` si no hay total de referencia.
@@ -101,8 +122,16 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
 
   List<FinancialAccountModel> _eligibleAccounts() {
     final fin = FinancialAccountsController.to;
-    return fin
-        .accountsOfType(_method)
+    final routing = activeCashShiftRoutingContextOrNull();
+    final base = widget.routingOperation == null
+        ? fin.accountsOfType(_method)
+        : filterAccountsForCashShiftRouting(
+            accounts: fin.accounts,
+            method: _method,
+            operation: widget.routingOperation!,
+            routing: routing,
+          );
+    return base
         .where((a) => !widget.excludedAccountIds.contains(a.id))
         .toList();
   }
@@ -113,6 +142,14 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
     if (_account != null && list.any((a) => a.id == _account!.id)) {
       return _account;
     }
+    final storage = UserSessionStorageService.instance;
+    final preferred = resolvePreferredInboundCashAccount(
+      eligible: list,
+      role: storage.role,
+      defaultOperatingCashAccountId: storage.defaultOperatingCashAccountId,
+      routing: activeCashShiftRoutingContextOrNull(),
+    );
+    if (preferred != null) return preferred;
     return list.first;
   }
 
@@ -309,8 +346,13 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      'No hay cuentas de ${_method.displayName} disponibles. '
-                      'Crea una en Inventario (panel Cuentas).',
+                      widget.routingOperation == null
+                          ? 'No hay cuentas de ${_method.displayName} disponibles. '
+                              'Crea una en Inventario (panel Cuentas).'
+                          : activeShiftAccountsRoutingHint(
+                              method: _method,
+                              operation: widget.routingOperation!,
+                            ),
                       style: AppDesignTextStyles.regularInter13(
                         AppDesignColors.onWarning,
                       ),

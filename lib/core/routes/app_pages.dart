@@ -65,6 +65,9 @@ abstract class Routes {
   /// Alta de cuenta ayudante (solo dueño).
   static const CREATE_ASSISTANT = '/create_assistant';
 
+  /// Asignación de caja menor a ayudantes (solo dueño).
+  static const ASSISTANTS_MANAGEMENT = '/assistants_management';
+
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
 
@@ -133,12 +136,18 @@ abstract class AppPages {
       name: Routes.CASH_SHIFT,
       page: () => const CashShiftPage(),
       binding: CashShiftBinding(),
-      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+      middlewares: [AuthMiddleware()],
     ),
     GetPage(
       name: Routes.CREATE_ASSISTANT,
       page: () => const CreateAssistantPage(),
       binding: CreateAssistantBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.ASSISTANTS_MANAGEMENT,
+      page: () => const AssistantsManagementPage(),
+      binding: AssistantsManagementBinding(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(

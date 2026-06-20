@@ -92,6 +92,10 @@ class CashShiftLedgerService {
         .get();
     for (final doc in transfersSnap.docs) {
       final data = doc.data();
+      final note = (data['note'] as String? ?? '').trim();
+      // El fondo de apertura ya está en opening_balances como línea «Apertura».
+      if (note == 'Fondo de apertura de turno') continue;
+
       final amount = (data['amount_cop'] as num?)?.toInt() ?? 0;
       final fromId = (data['from_account_id'] as String? ?? '').trim();
       final toId = (data['to_account_id'] as String? ?? '').trim();
@@ -235,6 +239,49 @@ class CashShiftLedgerService {
       accountLedgers: ledgers,
       salesTotalCop: salesTotalCop,
       expensesTotalCop: expensesTotalCop,
+    );
+  }
+
+  /// Ventas del turno agrupadas por cuenta y etiqueta de método de pago.
+  Future<CashShiftSalesPaymentBreakdown> buildSalesPaymentBreakdown({
+    required String userId,
+    required String shiftId,
+    required Map<String, String> accountNames,
+  }) async {
+    final byAccountName = <String, int>{};
+    final byPaymentMethodLabel = <String, int>{};
+
+    final salesSnap = await _firebaseService.firestore
+        .collection(collectionNameSales)
+        .where('user_id', isEqualTo: userId)
+        .where('shift_id', isEqualTo: shiftId)
+        .get();
+
+    for (final doc in salesSnap.docs) {
+      final data = doc.data();
+      final total = (data['total'] as num?)?.toInt() ?? 0;
+      final splits = await _readPaymentSplits(
+        parentRef: doc.reference,
+        parentData: data,
+        amountFallback: total,
+      );
+      for (final split in splits) {
+        final accountName =
+            accountNames[split.financialAccountId] ?? 'Cuenta';
+        byAccountName[accountName] =
+            (byAccountName[accountName] ?? 0) + split.amountCop;
+
+        final methodLabel = split.paymentMethodLabel.trim().isNotEmpty
+            ? split.paymentMethodLabel.trim()
+            : 'Otro';
+        byPaymentMethodLabel[methodLabel] =
+            (byPaymentMethodLabel[methodLabel] ?? 0) + split.amountCop;
+      }
+    }
+
+    return CashShiftSalesPaymentBreakdown(
+      byAccountName: byAccountName,
+      byPaymentMethodLabel: byPaymentMethodLabel,
     );
   }
 

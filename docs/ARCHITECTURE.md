@@ -308,6 +308,19 @@ Cierre MVP incluye **KPIs por periodo**, **disposición mensual** (Recaudar / Re
 | Guía usuario | [`docs/GUIA_USO_APP.txt`](GUIA_USO_APP.txt) § 3.4.1. |
 | Capas | `WeekSummaryController` → `WeekSummaryRepository` + `WeekSummaryComposer` / `week_summary_math`; `FinancialRepository` → `FinancialFirestoreService`; sin Firebase en controllers. |
 
+### Módulo `cash_shift` («Cierre de caja», MVP)
+
+Cierre MVP incluye **turno diario**, **caja mayor/menor**, **conciliación bancaria**, **Reporte Z**, **reglas de calendario** y documentación en [**`docs/MODULE_CASH_SHIFT.md`**](MODULE_CASH_SHIFT.md).
+
+| Criterio | Estado |
+|----------|--------|
+| Doc módulo | [`MODULE_CASH_SHIFT.md`](MODULE_CASH_SHIFT.md) — rutas, UI, Firestore, capas, tests, evolutivos. |
+| Tests | `test/cash_shift_fake_firestore_test.dart`, `test/cash_shift_calendar_rules_test.dart`, `test/cash_shift_account_routing_test.dart`, `test/cash_shift_report_pdf_test.dart`, `test/cash_close_reminder_test.dart`, `test/cash_shift_closed_mobile_widget_test.dart` y utilidades asociadas. |
+| `PROJECT_CONTEXT.md` | Sección `cash_shifts` + implementado `cash_shift/`. |
+| Firestore | Colección `cash_shifts`; reglas e índices en [`firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md) (**desplegar** según entorno). |
+| Guía usuario | [`docs/GUIA_USO_APP.txt`](GUIA_USO_APP.txt) § 3.3.4; ayuda in-app `cash_shift`. |
+| Capas | `CashShiftController` → `CashShiftRepository` → `CashShiftFirestoreService` + `CashShiftLedgerService`; sin Firebase en controllers. |
+
 ---
 
 ## Publicación APK y web (versión y despliegue)

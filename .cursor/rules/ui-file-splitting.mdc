@@ -23,7 +23,11 @@ Cada archivo `.dart` de UI debe ser **cohesivo y breve**. Acumular muchas clases
 ```
 lib/modules/<modulo>/
   pages/           ← Página principal (Scaffold, layout)
-  widgets/         ← Sub-widgets del módulo (1 clase pública por archivo)
+  widgets/         ← Sub-widgets agrupados por subflujo (ver module-widgets-subfolders.mdc)
+    shared/        ← Transversal al módulo
+    <subflujo>/    ← open_shift, shift_open, report_z, etc.
+    mobile/        ← Layouts solo mobile
+    web/           ← Layouts solo web
   utils/           ← Helpers de presentación/formato propios del módulo
   controllers/     ← Lógica de estado (GetX)
 
