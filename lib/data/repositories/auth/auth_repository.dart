@@ -141,6 +141,7 @@ class AuthRepository {
       role: profile.role,
       ownerUserId: profile.ownerUserId ?? '',
       defaultOperatingCashAccountId: profile.defaultOperatingCashAccountId,
+      permissions: profile.permissions,
     );
   }
 

@@ -4,7 +4,9 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 17 de junio de 2026.
+**Última revisión:** 22 de junio de 2026.
+
+**Módulo cobra diarios:** [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md) — préstamos con interés, desembolso en cuenta, abonos, PDF y alcance por operador (ayudante ve solo sus deudores). Mockups Stitch: [`docs/stitch_daily_lending/README.md`](docs/stitch_daily_lending/README.md).
 
 **Módulo cierre de caja:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md) — turno diario, caja mayor/menor, conciliación banco, Reporte Z y reglas de calendario.
 

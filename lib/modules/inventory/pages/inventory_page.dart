@@ -58,6 +58,12 @@ class InventoryPage extends GetView<InventoryController> {
                         icon: Icons.point_of_sale_outlined,
                         onTap: () => Get.toNamed(Routes.CASH_SHIFT),
                       ),
+                    if (caps.canAccessDailyLending)
+                      InventoryQuickActionItem(
+                        label: 'Cobra diarios',
+                        icon: Icons.savings_outlined,
+                        onTap: () => Get.toNamed(Routes.DAILY_LENDING),
+                      ),
                     InventoryQuickActionItem(
                       label: 'Deudores',
                       icon: Icons.receipt_long,

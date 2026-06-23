@@ -70,6 +70,19 @@ String get collectionNameDebtLines => _collectionName('lines');
 /// Abonos parciales bajo un documento de [collectionNameDebts].
 String get collectionNameDebtPayments => _collectionName('payments');
 
+/// Deudores de cobra diarios (préstamos con interés).
+String get collectionNameLoanBorrowers => _collectionName('loan_borrowers');
+
+/// Préstamos de cobra diarios; cuotas y abonos en subcolecciones.
+String get collectionNameDailyLoans => _collectionName('daily_loans');
+
+/// Cuotas planificadas bajo [collectionNameDailyLoans].
+String get collectionNameDailyLoanInstallments =>
+    _collectionName('installments');
+
+/// Abonos bajo [collectionNameDailyLoans].
+String get collectionNameDailyLoanPayments => _collectionName('payments');
+
 /// Proveedores del usuario para gestión de saldos por pagar.
 String get collectionNameSuppliers => _collectionName('suppliers');
 

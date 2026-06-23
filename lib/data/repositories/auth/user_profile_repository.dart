@@ -96,6 +96,19 @@ class UserProfileRepository {
   Future<List<UserProfileModel>> fetchAssistantsForOwner(String ownerUserId) =>
       _userFirestoreService.fetchAssistantsForOwner(ownerUserId);
 
+  /// Dueño actualiza permisos de un ayudante.
+  Future<UserProfileModel> updateAssistantPermissions({
+    required String assistantUid,
+    required String ownerUserId,
+    required Map<String, bool> permissions,
+  }) {
+    return _userFirestoreService.updateAssistantPermissions(
+      assistantUid: assistantUid,
+      ownerUserId: ownerUserId,
+      permissions: permissions,
+    );
+  }
+
   /// Persiste preferencias del recordatorio de cierre (solo dueño en su `users/{uid}`).
   Future<UserProfileModel> updateCashCloseReminderSettings({
     required String ownerUid,

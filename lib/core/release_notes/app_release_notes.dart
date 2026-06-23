@@ -28,6 +28,16 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.6.0+31',
+      title: 'Novedades en v2.6.0',
+      items: [
+        'Cobra diarios: préstamos con interés fijo o variable, desembolso desde cuenta y registro de abonos.',
+        'Deudores con dirección, teléfono, ubicación (Maps) y enlace a WhatsApp.',
+        'Exporta PDF del estado de cuenta con plan de cuotas y abonos.',
+        'Permisos por ayudante: el dueño activa o desactiva accesos desde Inventario → Ayudantes.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.5.1+30',
       title: 'Novedades en v2.5.1',
       items: [

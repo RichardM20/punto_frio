@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/auth/role_capabilities.dart';
 import 'package:punto_frio_donde_angel/core/services/user_session_storage_service.dart';
@@ -12,8 +13,30 @@ class AuthorizationService {
 
   AppRole? get currentRole => _session.role;
 
-  RoleCapabilities get capabilities =>
-      capabilitiesForRole(_session.role);
+  RoleCapabilities get capabilities => capabilitiesForRole(
+    _session.role,
+    permissions: _session.permissions,
+  );
+
+  bool hasPermission(AppPermission permission) {
+    final caps = capabilities;
+    return switch (permission) {
+      AppPermission.viewInventory => caps.canViewInventory,
+      AppPermission.operateSalesAndDebts => caps.canOperateSalesAndDebts,
+      AppPermission.manageCashShift => caps.canManageCashShift,
+      AppPermission.createProducts => caps.canCreateProducts,
+      AppPermission.editProducts => caps.canEditProducts,
+      AppPermission.deleteProducts => caps.canDeleteProducts,
+      AppPermission.manageFinancialAccounts => caps.canManageFinancialAccounts,
+      AppPermission.registerPurchases => caps.canRegisterPurchases,
+      AppPermission.accessSuppliers => caps.canAccessSuppliers,
+      AppPermission.accessOperationalExpenses =>
+        caps.canAccessOperationalExpenses,
+      AppPermission.viewWeekSummary => caps.canViewWeekSummary,
+      AppPermission.createAssistants => caps.canCreateAssistants,
+      AppPermission.accessDailyLending => caps.canAccessDailyLending,
+    };
+  }
 
   bool get isLoggedIn => _session.userId.isNotEmpty;
 

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/auth/role_capabilities.dart';
 
@@ -11,6 +12,7 @@ void main() {
       expect(caps.canManageFinancialAccounts, isTrue);
       expect(caps.canRegisterPurchases, isTrue);
       expect(caps.canCreateAssistants, isTrue);
+      expect(caps.canAccessDailyLending, isTrue);
     });
 
     test('assistant is limited to operations', () {
@@ -22,6 +24,18 @@ void main() {
       expect(caps.canCreateAssistants, isFalse);
       expect(caps.canOperateSalesAndDebts, isTrue);
       expect(caps.canViewInventory, isTrue);
+      expect(caps.canAccessDailyLending, isFalse);
+    });
+
+    test('assistant with explicit permission', () {
+      final caps = RoleCapabilities(
+        AppRole.assistant,
+        grantedPermissions: {
+          AppPermission.accessDailyLending,
+        },
+      );
+      expect(caps.canAccessDailyLending, isTrue);
+      expect(caps.canCreateProducts, isFalse);
     });
 
     test('null role without session falls back to assistant capabilities', () {

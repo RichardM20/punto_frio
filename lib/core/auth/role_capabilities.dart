@@ -1,62 +1,78 @@
+import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/services/user_session_storage_service.dart';
 
-/// Capacidades derivadas del [AppRole] activo en sesión.
-///
-/// Centraliza permisos para UI, middleware y validaciones en controladores.
+/// Capacidades derivadas del [AppRole] y permisos granulares en sesión.
 class RoleCapabilities {
-  const RoleCapabilities(this.role);
+  const RoleCapabilities(
+    this.role, {
+    Set<AppPermission>? grantedPermissions,
+  }) : _granted = grantedPermissions;
 
   final AppRole role;
+  final Set<AppPermission>? _granted;
 
   bool get isOwner => role == AppRole.owner;
 
   bool get isAssistant => role == AppRole.assistant;
 
-  /// Alta de productos y presentaciones.
-  bool get canCreateProducts => isOwner;
+  bool _has(AppPermission permission) {
+    if (isOwner) return true;
+    final granted = _granted ?? AppPermission.defaultAssistantPermissions();
+    return granted.contains(permission);
+  }
 
-  /// Edición de productos y presentaciones.
-  bool get canEditProducts => isOwner;
+  bool get canCreateProducts => _has(AppPermission.createProducts);
 
-  /// Eliminación de productos y presentaciones.
-  bool get canDeleteProducts => isOwner;
+  bool get canEditProducts => _has(AppPermission.editProducts);
 
-  /// Dashboard «Semana a semana» y métricas de utilidad.
-  bool get canViewWeekSummary => isOwner;
+  bool get canDeleteProducts => _has(AppPermission.deleteProducts);
 
-  /// Crear/eliminar cuentas, transferencias e ingresos externos.
-  bool get canManageFinancialAccounts => isOwner;
+  bool get canViewWeekSummary => _has(AppPermission.viewWeekSummary);
 
-  /// Abrir/cerrar turno de caja y arqueo (dueño y ayudante).
-  bool get canManageCashShift => canOperateSalesAndDebts;
+  bool get canManageFinancialAccounts =>
+      _has(AppPermission.manageFinancialAccounts);
 
-  /// Módulo proveedores y movimientos de saldo con proveedor.
-  bool get canAccessSuppliers => isOwner;
+  bool get canManageCashShift => _has(AppPermission.manageCashShift);
 
-  /// Gastos operativos.
-  bool get canAccessOperationalExpenses => isOwner;
+  bool get canAccessSuppliers => _has(AppPermission.accessSuppliers);
 
-  /// Registrar compras / surtido.
-  bool get canRegisterPurchases => isOwner;
+  bool get canAccessOperationalExpenses =>
+      _has(AppPermission.accessOperationalExpenses);
 
-  /// Crear cuentas de ayudante desde la app.
-  bool get canCreateAssistants => isOwner;
+  bool get canRegisterPurchases => _has(AppPermission.registerPurchases);
 
-  /// Inventario, ventas, fiados y abonos.
-  bool get canOperateSalesAndDebts => true;
+  bool get canCreateAssistants => _has(AppPermission.createAssistants);
 
-  /// Lectura de inventario y listado de productos.
-  bool get canViewInventory => true;
+  bool get canOperateSalesAndDebts =>
+      _has(AppPermission.operateSalesAndDebts);
+
+  bool get canViewInventory => _has(AppPermission.viewInventory);
+
+  bool get canAccessDailyLending => _has(AppPermission.accessDailyLending);
 }
 
-/// Capacidades según [role]. Sin rol en memoria: dueño si hay sesión legacy (uid guardado).
-RoleCapabilities capabilitiesForRole(AppRole? role) {
-  if (role != null) return RoleCapabilities(role);
+/// Capacidades según [role] y permisos en sesión.
+RoleCapabilities capabilitiesForRole(
+  AppRole? role, {
+  Map<String, bool>? permissions,
+}) {
+  if (role != null) {
+    final granted = role == AppRole.owner
+        ? AppPermission.values.toSet()
+        : AppPermission.resolveEffective(stored: permissions ?? const {});
+    return RoleCapabilities(role, grantedPermissions: granted);
+  }
 
   final hasLegacySession = UserSessionStorageService.instance.userId.isNotEmpty;
   if (hasLegacySession) {
-    return const RoleCapabilities(AppRole.owner);
+    return RoleCapabilities(
+      AppRole.owner,
+      grantedPermissions: AppPermission.values.toSet(),
+    );
   }
-  return const RoleCapabilities(AppRole.assistant);
+  return RoleCapabilities(
+    AppRole.assistant,
+    grantedPermissions: AppPermission.defaultAssistantPermissions(),
+  );
 }

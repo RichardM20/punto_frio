@@ -2,6 +2,7 @@
 export 'inventory/inventory.dart';
 export 'transactions/transactions.dart';
 export 'debts/debts.dart';
+export 'daily_lending/daily_lending.dart';
 export 'home/home.dart';
 
 export 'sales/sales.dart';

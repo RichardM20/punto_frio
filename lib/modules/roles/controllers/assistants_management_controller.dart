@@ -65,4 +65,31 @@ class AssistantsManagementController extends GetxController {
       isSaving.value = false;
     }
   }
+
+  Future<void> updatePermissions({
+    required String assistantUid,
+    required Map<String, bool> permissions,
+  }) async {
+    try {
+      isSaving.value = true;
+      final updated = await _userProfileRepository.updateAssistantPermissions(
+        assistantUid: assistantUid,
+        ownerUserId: _userSessionStorage.userId,
+        permissions: permissions,
+      );
+      final index = assistants.indexWhere((a) => a.uid == assistantUid);
+      if (index >= 0) {
+        assistants[index] = updated;
+        assistants.refresh();
+      }
+      CustomSnackbar.showSuccess(
+        title: 'Permisos actualizados',
+        message: 'Los accesos del ayudante se guardaron correctamente.',
+      );
+    } catch (e) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+    } finally {
+      isSaving.value = false;
+    }
+  }
 }

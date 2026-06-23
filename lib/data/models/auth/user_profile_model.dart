@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
 
@@ -15,6 +16,7 @@ class UserProfileModel {
     this.cashCloseReminderHour = 22,
     this.cashCloseReminderMinute = 0,
     this.defaultOperatingCashAccountId,
+    this.permissions = const {},
   });
 
   final String uid;
@@ -35,6 +37,9 @@ class UserProfileModel {
 
   /// Caja menor por defecto para cobros en efectivo (solo ayudantes).
   final String? defaultOperatingCashAccountId;
+
+  /// Permisos granulares (`true` = concedido). Solo aplica a ayudantes.
+  final Map<String, bool> permissions;
 
   /// `user_id` de documentos operativos (productos, ventas, fiados, etc.).
   String get businessUserId {
@@ -72,7 +77,19 @@ class UserProfileModel {
       defaultOperatingCashAccountId: _optionalTrimmedId(
         data['default_operating_cash_account_id'],
       ),
+      permissions: _parsePermissions(data['permissions']),
     );
+  }
+
+  static Map<String, bool> _parsePermissions(dynamic raw) {
+    if (raw is! Map) return const {};
+    final out = <String, bool>{};
+    for (final entry in raw.entries) {
+      final key = entry.key.toString().trim();
+      if (key.isEmpty) continue;
+      out[key] = entry.value == true;
+    }
+    return out;
   }
 
   static String? _optionalTrimmedId(dynamic raw) {
@@ -93,7 +110,17 @@ class UserProfileModel {
         'default_operating_cash_account_id': defaultOperatingCashAccountId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (role == AppRole.assistant && permissions.isNotEmpty)
+        'permissions': permissions,
     };
+  }
+
+  /// Permisos efectivos del ayudante (defaults si el mapa está vacío).
+  Set<AppPermission> get effectivePermissions {
+    if (role == AppRole.owner) {
+      return AppPermission.values.toSet();
+    }
+    return AppPermission.resolveEffective(stored: permissions);
   }
 
   /// Valida que un ayudante tenga dueño de negocio vinculado.

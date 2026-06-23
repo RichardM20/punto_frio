@@ -68,6 +68,18 @@ abstract class Routes {
   /// Asignación de caja menor a ayudantes (solo dueño).
   static const ASSISTANTS_MANAGEMENT = '/assistants_management';
 
+  /// Cobra diarios (préstamos con interés).
+  static const DAILY_LENDING = '/daily_lending';
+  static const BORROWER_LOANS = '/borrower_loans/:borrowerId';
+  static const DAILY_LOAN_CREATE = '/daily_loan_create/:borrowerId';
+  static const DAILY_LOAN_DETAIL = '/daily_loan/:loanId';
+
+  static String borrowerLoansPath(String borrowerId) =>
+      '/borrower_loans/$borrowerId';
+  static String createDailyLoanPath(String borrowerId) =>
+      '/daily_loan_create/$borrowerId';
+  static String dailyLoanDetailPath(String loanId) => '/daily_loan/$loanId';
+
   /// Ruta concreta para navegar al detalle de la deuda [debtId].
   static String debtDetailPath(String debtId) => '/debt_detail/$debtId';
 
@@ -154,6 +166,30 @@ abstract class AppPages {
       name: Routes.DEBTS,
       page: () => const DebtsPage(),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.DAILY_LENDING,
+      page: () => const DailyLendingPage(),
+      binding: DailyLendingBinding(),
+      middlewares: [AuthMiddleware(), dailyLendingMiddleware],
+    ),
+    GetPage(
+      name: Routes.BORROWER_LOANS,
+      page: () => const BorrowerLoansPage(),
+      binding: BorrowerLoansBinding(),
+      middlewares: [AuthMiddleware(), dailyLendingMiddleware],
+    ),
+    GetPage(
+      name: Routes.DAILY_LOAN_CREATE,
+      page: () => const CreateLoanPage(),
+      binding: CreateLoanBinding(),
+      middlewares: [AuthMiddleware(), dailyLendingMiddleware],
+    ),
+    GetPage(
+      name: Routes.DAILY_LOAN_DETAIL,
+      page: () => const LoanDetailPage(),
+      binding: LoanDetailBinding(),
+      middlewares: [AuthMiddleware(), dailyLendingMiddleware],
     ),
     GetPage(
       name: Routes.DEBT_CREATE,

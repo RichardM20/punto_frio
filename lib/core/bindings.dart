@@ -64,6 +64,10 @@ class MainBindings extends Bindings {
       fenix: true,
     );
     Get.lazyPut(
+      () => DailyLendingFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
       () => OperationalExpenseFirestoreService(firebaseService: Get.find()),
       fenix: true,
     );
@@ -266,6 +270,70 @@ void _ensureDebtDependencies() {
         userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
+    );
+  }
+}
+
+void _ensureDailyLendingDependencies() {
+  _ensureFinancialDependenciesForBalanceTransfer();
+  if (!Get.isRegistered<DailyLendingRepository>()) {
+    Get.lazyPut(
+      () => DailyLendingRepository(
+        service: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+  }
+}
+
+/// Dependencias para [DailyLendingPage].
+class DailyLendingBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDailyLendingDependencies();
+    Get.lazyPut(() => DailyLendingController(repository: Get.find()));
+  }
+}
+
+/// Dependencias para [BorrowerLoansPage].
+class BorrowerLoansBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDailyLendingDependencies();
+    Get.lazyPut(
+      () => BorrowerLoansController(
+        borrowerId: Get.parameters['borrowerId'] ?? '',
+        repository: Get.find(),
+      ),
+    );
+  }
+}
+
+/// Dependencias para [CreateLoanPage].
+class CreateLoanBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDailyLendingDependencies();
+    Get.lazyPut(
+      () => CreateLoanController(
+        borrowerId: Get.parameters['borrowerId'] ?? '',
+        repository: Get.find(),
+      ),
+    );
+  }
+}
+
+/// Dependencias para [LoanDetailPage].
+class LoanDetailBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureDailyLendingDependencies();
+    Get.lazyPut(
+      () => LoanDetailController(
+        loanId: Get.parameters['loanId'] ?? '',
+        repository: Get.find(),
+      ),
     );
   }
 }

@@ -5,7 +5,7 @@ description: "Inventary Beer App — inventario y ventas de bebidas."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
-version: 2.5.1+30
+version: 2.6.0+31
 
 environment:
   sdk: ^3.10.1
@@ -44,6 +44,8 @@ dependencies:
   timezone: ^0.11.0
   flutter_timezone: ^5.1.0
   permission_handler: ^12.0.3
+  url_launcher: ^6.3.2
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

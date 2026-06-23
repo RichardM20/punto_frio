@@ -4,6 +4,7 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/roles/controllers/assistants_management_controller.dart';
 import 'package:punto_frio_donde_angel/modules/roles/widgets/assistant_operating_cash_dropdown.dart';
+import 'package:punto_frio_donde_angel/modules/roles/widgets/assistant_permissions_section.dart';
 
 /// Dueño: asigna caja menor operativa a cada ayudante.
 class AssistantsManagementPage extends GetView<AssistantsManagementController> {
@@ -42,6 +43,11 @@ class AssistantsManagementPage extends GetView<AssistantsManagementController> {
                 assistantUid: assistant.uid,
                 defaultOperatingCashAccountId: accountId,
               ),
+              onPermissionsChanged: (permissions) =>
+                  controller.updatePermissions(
+                assistantUid: assistant.uid,
+                permissions: permissions,
+              ),
             );
           },
         );
@@ -55,11 +61,13 @@ class _AssistantTile extends StatelessWidget {
     required this.assistant,
     required this.isSaving,
     required this.onCashChanged,
+    required this.onPermissionsChanged,
   });
 
   final UserProfileModel assistant;
   final bool isSaving;
   final ValueChanged<String?> onCashChanged;
+  final ValueChanged<Map<String, bool>> onPermissionsChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +93,12 @@ class _AssistantTile extends StatelessWidget {
             style: AppDesignTextStyles.regularInter12(
               AppDesignColors.onSurfaceVariant,
             ),
+          ),
+          const SizedBox(height: 12),
+          AssistantPermissionsSection(
+            assistant: assistant,
+            isSaving: isSaving,
+            onChanged: onPermissionsChanged,
           ),
           const SizedBox(height: 12),
           IgnorePointer(

@@ -49,5 +49,7 @@
 	<string>Se usa la cámara para escanear códigos de barras de productos.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Te avisaremos cuando sea hora de cerrar la caja del día.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Se usa la ubicación para guardar la dirección del deudor en Cobra diarios y abrir Google Maps.</string>
 </dict>
 </plist>

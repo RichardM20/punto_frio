@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/errors/app_failure.dart';
@@ -17,6 +19,7 @@ class UserSessionStorageService {
   static const _ownerUserIdKey = 'session_owner_user_id';
   static const _defaultOperatingCashAccountIdKey =
       'session_default_operating_cash_account_id';
+  static const _permissionsKey = 'session_permissions_json';
 
   static final UserSessionStorageService instance =
       UserSessionStorageService._internal();
@@ -31,6 +34,7 @@ class UserSessionStorageService {
   AppRole? _role;
   String _ownerUserId = '';
   String _defaultOperatingCashAccountId = '';
+  Map<String, bool> _permissions = const {};
 
   /// `uid` de Auth almacenado en caché de memoria.
   String get userId => _userId;
@@ -46,6 +50,9 @@ class UserSessionStorageService {
 
   /// Caja menor asignada al ayudante para cobros en efectivo.
   String get defaultOperatingCashAccountId => _defaultOperatingCashAccountId;
+
+  /// Permisos granulares del usuario en sesión (vacío si es dueño sin mapa).
+  Map<String, bool> get permissions => Map.unmodifiable(_permissions);
 
   /// Tenant para consultas y escrituras en Firestore (productos, ventas, etc.).
   String get businessUserId {
@@ -74,6 +81,9 @@ class UserSessionStorageService {
         (await _secureStorage.read(key: _defaultOperatingCashAccountIdKey) ??
                 '')
             .trim();
+    _permissions = _decodePermissions(
+      await _secureStorage.read(key: _permissionsKey),
+    );
     _role = AppRoleFirestore.fromFirestoreValue(
       await _secureStorage.read(key: _userRoleKey),
     );
@@ -100,6 +110,7 @@ class UserSessionStorageService {
     required AppRole role,
     String ownerUserId = '',
     String? defaultOperatingCashAccountId,
+    Map<String, bool> permissions = const {},
   }) async {
     final normalizedUserId = userId.trim();
     final normalizedUserName = userName.trim();
@@ -111,6 +122,9 @@ class UserSessionStorageService {
     _ownerUserId = role == AppRole.assistant ? normalizedOwner : '';
     _defaultOperatingCashAccountId =
         role == AppRole.assistant ? normalizedCashId : '';
+    _permissions = role == AppRole.assistant
+        ? Map<String, bool>.from(permissions)
+        : const {};
 
     await PreferencesStorage.instance.setInstallApp(false);
     await _secureStorage.write(key: _userIdKey, value: normalizedUserId);
@@ -137,6 +151,15 @@ class UserSessionStorageService {
       await _secureStorage.delete(key: _defaultOperatingCashAccountIdKey);
     }
 
+    if (_permissions.isNotEmpty) {
+      await _secureStorage.write(
+        key: _permissionsKey,
+        value: jsonEncode(_permissions),
+      );
+    } else {
+      await _secureStorage.delete(key: _permissionsKey);
+    }
+
     if (role == AppRole.assistant) {
       validateBusinessContext();
     }
@@ -149,11 +172,28 @@ class UserSessionStorageService {
     _role = null;
     _ownerUserId = '';
     _defaultOperatingCashAccountId = '';
+    _permissions = const {};
     PreferencesStorage.instance.clear();
     await _secureStorage.delete(key: _userIdKey);
     await _secureStorage.delete(key: _userNameKey);
     await _secureStorage.delete(key: _userRoleKey);
     await _secureStorage.delete(key: _ownerUserIdKey);
     await _secureStorage.delete(key: _defaultOperatingCashAccountIdKey);
+    await _secureStorage.delete(key: _permissionsKey);
+  }
+
+  static Map<String, bool> _decodePermissions(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const {};
+      final out = <String, bool>{};
+      for (final entry in decoded.entries) {
+        out[entry.key.toString()] = entry.value == true;
+      }
+      return out;
+    } catch (_) {
+      return const {};
+    }
   }
 }

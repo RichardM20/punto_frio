@@ -83,6 +83,10 @@ class UserFirestoreService {
           'owner_user_id': trimmedOwner,
         if (role == AppRole.assistant && trimmedCashId.isNotEmpty)
           'default_operating_cash_account_id': trimmedCashId,
+        if (role == AppRole.assistant)
+          'permissions': AppPermission.toFirestoreMap(
+            AppPermission.defaultAssistantPermissions(),
+          ),
       };
       await ref.set(data, SetOptions(merge: true));
       final saved = await ref.get();
@@ -133,6 +137,61 @@ class UserFirestoreService {
           'default_operating_cash_account_id': FieldValue.delete()
         else
           'default_operating_cash_account_id': trimmedCashId,
+      };
+      await ref.set(data, SetOptions(merge: true));
+      final saved = await ref.get();
+      return UserProfileModel.fromFirestore(
+        uid: trimmedAssistant,
+        data: _normalizeTimestamps(saved.data()!),
+      );
+    } catch (e, stack) {
+      if (e is AppFailure) rethrow;
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Dueño actualiza permisos granulares de un ayudante.
+  Future<UserProfileModel> updateAssistantPermissions({
+    required String assistantUid,
+    required String ownerUserId,
+    required Map<String, bool> permissions,
+  }) async {
+    final trimmedAssistant = assistantUid.trim();
+    final trimmedOwner = ownerUserId.trim();
+    if (trimmedAssistant.isEmpty || trimmedOwner.isEmpty) {
+      throw const ValidationFailure('Ayudante o dueño no válido.');
+    }
+    try {
+      final ref = _usersCol.doc(trimmedAssistant);
+      final existing = await ref.get();
+      if (!existing.exists || existing.data() == null) {
+        throw const ValidationFailure('El ayudante no existe.');
+      }
+      final current = UserProfileModel.fromFirestore(
+        uid: trimmedAssistant,
+        data: _normalizeTimestamps(existing.data()!),
+      );
+      if (current.role != AppRole.assistant) {
+        throw const ValidationFailure('El usuario no es un ayudante.');
+      }
+      if (current.businessUserId != trimmedOwner) {
+        throw const PermissionFailure(
+          'No puedes editar ayudantes de otro negocio.',
+        );
+      }
+
+      final normalized = <String, bool>{
+        for (final p in AppPermission.values) p.firestoreKey: false,
+      };
+      for (final entry in permissions.entries) {
+        final key = entry.key.trim();
+        if (key.isEmpty) continue;
+        normalized[key] = entry.value;
+      }
+
+      final data = <String, dynamic>{
+        'permissions': normalized,
+        'updated_at': FieldValue.serverTimestamp(),
       };
       await ref.set(data, SetOptions(merge: true));
       final saved = await ref.get();
