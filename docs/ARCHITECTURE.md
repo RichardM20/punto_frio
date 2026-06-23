@@ -315,6 +315,7 @@ Cierre MVP incluye **turno diario**, **caja mayor/menor**, **conciliación banca
 | Criterio | Estado |
 |----------|--------|
 | Doc módulo | [`MODULE_CASH_SHIFT.md`](MODULE_CASH_SHIFT.md) — rutas, UI, Firestore, capas, tests, evolutivos. |
+| Organización UI | `actions/` (flujos, PDF, preview); `widgets/` por subflujo — [`.cursor/rules/module-widgets-subfolders.mdc`](../.cursor/rules/module-widgets-subfolders.mdc). |
 | Tests | `test/cash_shift_fake_firestore_test.dart`, `test/cash_shift_calendar_rules_test.dart`, `test/cash_shift_account_routing_test.dart`, `test/cash_shift_report_pdf_test.dart`, `test/cash_close_reminder_test.dart`, `test/cash_shift_closed_mobile_widget_test.dart` y utilidades asociadas. |
 | `PROJECT_CONTEXT.md` | Sección `cash_shifts` + implementado `cash_shift/`. |
 | Firestore | Colección `cash_shifts`; reglas e índices en [`firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md) (**desplegar** según entorno). |

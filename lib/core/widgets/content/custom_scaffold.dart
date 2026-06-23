@@ -23,25 +23,27 @@ class CustomScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   @override
   Widget build(BuildContext context) {
+    final horizontalPadding = kIsWeb ? 140.0 : 16.0;
+    final topPadding = 16.0;
+
     return Scaffold(
       backgroundColor: AppDesignColors.background,
-      appBar: kIsWeb
-          ? null
-          : AppBar(
-              title: Text(title),
-              leading:
-                  leading ??
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: Get.back,
-                  ),
-              actions: actions,
+      appBar: AppBar(
+        title: Text(title),
+        leading:
+            leading ??
+            IconButton(
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Volver',
+              onPressed: () => _handleBack(context),
             ),
+        actions: actions,
+      ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-          kIsWeb ? 140 : 16,
-          kIsWeb ? 42 : 16,
-          kIsWeb ? 140 : 16,
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
           kIsWeb ? 0 : 16,
         ),
         child: LayoutBuilder(
@@ -59,5 +61,18 @@ class CustomScaffold extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
     );
+  }
+
+  /// Cierra diálogos GetX abiertos y luego sale de la ruta actual.
+  void _handleBack(BuildContext context) {
+    while (Get.isDialogOpen == true) {
+      Get.back<void>();
+    }
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+      return;
+    }
+    Get.back<void>();
   }
 }

@@ -27,7 +27,12 @@ class ModalShiftClosedWeb extends StatelessWidget {
         Get.back<void>();
         openCashShiftReportPreview(report);
       },
-      onSave: () => exportCashShiftReportPdf(report),
+      onSave: () async {
+        await exportCashShiftReportPdf(report);
+        if (Get.isDialogOpen ?? false) {
+          Get.back<void>();
+        }
+      },
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,

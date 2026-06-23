@@ -8,9 +8,14 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/report_z/repor
 
 /// Preview WEB del Reporte Z (Stitch `12_reporte_z_preview.png`, 720px).
 class ReporteZPreviewWeb extends StatelessWidget {
-  const ReporteZPreviewWeb({super.key, required this.report});
+  const ReporteZPreviewWeb({
+    super.key,
+    required this.report,
+    this.onClose,
+  });
 
   final CashShiftReportData report;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +35,7 @@ class ReporteZPreviewWeb extends StatelessWidget {
                 ? 'Negocio'
                 : report.businessDisplayName.trim(),
             dateLabel: dateLabel,
-            onClose: () => Get.back<void>(),
+            onClose: onClose ?? () => Get.back<void>(),
           ),
           Expanded(
             child: SingleChildScrollView(

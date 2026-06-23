@@ -82,6 +82,8 @@ Ayudantes: `default_operating_cash_account_id` en perfil; preselección si esa c
 
 **Wizard de cierre (3–4 pasos):** resumen ledger → arqueo menores → conciliación banco (si aplica) → confirmación. Post-cierre: sheet/modal con Reporte Z y PDF.
 
+**Navegación web:** `CashShiftPage` usa `CustomScaffold`, que muestra **AppBar con «Volver»** también en web (vuelve a Inventario). El botón cierra primero cualquier diálogo GetX abierto (p. ej. preview del Reporte Z) y luego sale de la ruta. Tras descargar el PDF desde el modal de cierre exitoso, el modal se cierra solo.
+
 **Bloqueos:** `requireValidCashShiftForSaleLikeOperation` en ventas/compras; gate `showOverdueCashShiftDialogIfNeeded` en home.
 
 ---
@@ -105,7 +107,17 @@ CashShiftController → CashShiftRepository
 
 Sin Firebase directo en controllers. Sesión: `cash_shift_session.dart` (`activeCashShiftIdOrNull`, `requireValidCashShiftForSaleLikeOperation`).
 
+**Orquestación UI** (no en controllers): carpeta `actions/` — `cash_shift_flow.dart`, `cash_shift_loading_dialog.dart`, `open_cash_shift_report_preview.dart`, `export_cash_shift_report_pdf.dart`.
+
+**Widgets** agrupados por subflujo en `widgets/` (`shared/`, `open_shift/`, `shift_open/`, `shift_closed/`, `close_shift/`, `report_z/`, `mobile/`, `web/`). Referencia de convención: [`.cursor/rules/module-widgets-subfolders.mdc`](../.cursor/rules/module-widgets-subfolders.mdc).
+
 ---
+
+## Compatibilidad web (Firestore)
+
+En **`CashShiftFirestoreService.openShift`**, las consultas de turno abierto, historial de cerrados y reglas de calendario se ejecutan **antes** de `runTransaction`. Dentro de la transacción solo `transaction.get(DocumentReference)` y escrituras.
+
+Motivo: en **web**, Firestore no permite `Query.get()` dentro de una transacción (solo lecturas por referencia de documento). Sin este orden, abrir caja en navegador lanzaba excepción en `FirebaseService.runTransaction`.
 
 ## Tests automatizados
 
@@ -131,16 +143,17 @@ Ejecutar: `flutter test` (raíz del paquete).
 | Pieza | Archivos |
 |-------|----------|
 | Página | `pages/cash_shift_page.dart`, `cash_shift_body_mobile.dart`, `cash_shift_body_web.dart` |
-| Controladores | `cash_shift_controller.dart`, `close_cash_shift_wizard_controller.dart`, `cash_close_reminder_controller.dart` |
-| Flujos | `widgets/cash_shift_flow.dart`, `cash_shift_session.dart` |
-| Apertura | `open_shift_form.dart`, `sheet_open_sift_mobile.dart`, `modal_open_shift_web.dart` |
-| Cierre | `close_shift/*`, `modal_close_shift_wizard.dart` |
-| Reporte | `actions/export_cash_shift_report_pdf.dart`, `open_cash_shift_report_preview.dart` |
+| Controladores | `controllers/cash_shift_controller.dart`, `close_cash_shift_wizard_controller.dart`, `cash_close_reminder_controller.dart` |
+| Flujos / acciones | `actions/cash_shift_flow.dart`, `actions/cash_shift_loading_dialog.dart`, `cash_shift_session.dart` |
+| Apertura | `widgets/open_shift/open_shift_form.dart`, `widgets/mobile/sheet_open_shift_mobile.dart`, `widgets/web/modal_open_shift_web.dart` |
+| Turno abierto / cerrado | `widgets/shift_open/*`, `widgets/shift_closed/*`, `widgets/mobile/cash_shift_open_mobile.dart`, `widgets/web/cash_shift_open_web.dart`, `widgets/mobile/cash_shift_closed_mobile.dart`, `widgets/web/cash_shift_closed_web.dart` |
+| Cierre | `widgets/close_shift/*`, `widgets/web/close_shift/modal_close_shift_wizard.dart`, `widgets/mobile/close_shift/sheet_close_shift_wizard.dart` |
+| Post-cierre | `widgets/web/modal_shift_closed_web.dart`, `widgets/mobile/sheet_shift_closed_mobile.dart` |
+| Reporte Z | `actions/export_cash_shift_report_pdf.dart`, `actions/open_cash_shift_report_preview.dart`, `widgets/report_z/*`, `widgets/web/report_z_preview_web.dart`, `widgets/mobile/report_z_preview_mobile.dart` |
+| Compartidos | `widgets/shared/cash_shift_empty_screen.dart`, `widgets/shared/cash_shift_sheet_helpers.dart` |
 | Barrel | `cash_shift.dart` |
 
-Utils core: `lib/core/utils/financial/cash_shift_*.dart`, `cash_close_reminder_utils.dart`.
-
----
+Utils core: `lib/core/utils/financial/cash_shift_*.dart`, `cash_close_reminder_utils.dart`. Scaffold de la página: `lib/core/widgets/content/custom_scaffold.dart` (AppBar + «Volver» en web y móvil).
 
 ## Limitaciones y evolutivos
 
@@ -149,6 +162,18 @@ Utils core: `lib/core/utils/financial/cash_shift_*.dart`, `cash_close_reminder_u
 - Turnos abiertos antes del modelo mayor/menor: cerrar y abrir turno nuevo para routing coherente.
 - Anulación de ventas con reverso de `shift_id`: backlog global.
 - Reportes agregados por turno: [`ROADMAP_REPORTS_DASHBOARD.md`](ROADMAP_REPORTS_DASHBOARD.md).
+
+---
+
+## Actualizaciones recientes (jun 2026)
+
+| Área | Cambio |
+|------|--------|
+| **Estructura** | Flujos en `actions/`; widgets en subcarpetas (`shared/`, `open_shift/`, `shift_open/`, `shift_closed/`, `close_shift/`, `report_z/`, `mobile/`, `web/`). Renombre `sheet_open_shift_mobile.dart`. |
+| **Web — navegación** | `CustomScaffold` muestra AppBar con «Volver» en web; cierra diálogos GetX antes de salir de la ruta. Preview Reporte Z usa `Navigator.pop` del contexto del diálogo + `PopScope`. Modal post-cierre cierra al descargar PDF. |
+| **Web — Firestore** | `openShift`: consultas de turno abierto/cerrados y reglas de calendario **fuera** de `runTransaction` (web no permite `Query.get()` dentro de transacción). |
+| **UI** | Botón «Compartir Reporte (Z)» en dos líneas en modal de cierre web. Scroll en pantallas `CashShiftOpenWeb` / `CashShiftClosedWeb`. |
+| **Convención** | Regla Cursor [`.cursor/rules/module-widgets-subfolders.mdc`](../.cursor/rules/module-widgets-subfolders.mdc) con árbol de referencia `cash_shift`. |
 
 ---
 

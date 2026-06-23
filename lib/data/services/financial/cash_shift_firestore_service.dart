@@ -78,37 +78,40 @@ class CashShiftFirestoreService {
       );
     }
 
+    final shiftsCol = _firebaseService.firestore.collection(
+      collectionNameCashShifts,
+    );
+    final openQuery = shiftsCol
+        .where('user_id', isEqualTo: userId)
+        .where('status', isEqualTo: CashShiftStatus.open.value)
+        .limit(1);
+    final openSnap = await openQuery.get();
+    if (openSnap.docs.isNotEmpty) {
+      throw const ValidationFailure(
+        'Ya hay un turno de caja abierto. Ciérralo antes de abrir otro.',
+      );
+    }
+
+    // Índice existente: user_id + status + opened_at (no requiere índice por closed_at).
+    // Las consultas van fuera de la transacción: en web no se puede usar Query.get()
+    // dentro de runTransaction (solo transaction.get(DocumentReference)).
+    final closedQuery = shiftsCol
+        .where('user_id', isEqualTo: userId)
+        .where('status', isEqualTo: CashShiftStatus.closed.value)
+        .orderBy('opened_at', descending: true)
+        .limit(50);
+    final closedSnap = await closedQuery.get();
+    final lastClosed = _lastClosedShiftTimesFromDocs(closedSnap.docs);
+    final openBlocked = cashShiftOpenBlockedMessage(
+      lastClosedAt: lastClosed.lastClosedAt,
+      lastClosedShiftOpenedAt: lastClosed.lastOpenedAt,
+    );
+    if (openBlocked != null) {
+      throw ValidationFailure(openBlocked);
+    }
+
     try {
       return await _firebaseService.runTransaction((transaction) async {
-        final openQuery = _firebaseService.firestore
-            .collection(collectionNameCashShifts)
-            .where('user_id', isEqualTo: userId)
-            .where('status', isEqualTo: CashShiftStatus.open.value)
-            .limit(1);
-        final openSnap = await openQuery.get();
-        if (openSnap.docs.isNotEmpty) {
-          throw const ValidationFailure(
-            'Ya hay un turno de caja abierto. Ciérralo antes de abrir otro.',
-          );
-        }
-
-        // Índice existente: user_id + status + opened_at (no requiere índice por closed_at).
-        final closedQuery = _firebaseService.firestore
-            .collection(collectionNameCashShifts)
-            .where('user_id', isEqualTo: userId)
-            .where('status', isEqualTo: CashShiftStatus.closed.value)
-            .orderBy('opened_at', descending: true)
-            .limit(50);
-        final closedSnap = await closedQuery.get();
-        final lastClosed = _lastClosedShiftTimesFromDocs(closedSnap.docs);
-        final openBlocked = cashShiftOpenBlockedMessage(
-          lastClosedAt: lastClosed.lastClosedAt,
-          lastClosedShiftOpenedAt: lastClosed.lastOpenedAt,
-        );
-        if (openBlocked != null) {
-          throw ValidationFailure(openBlocked);
-        }
-
         final accountsCol = _firebaseService.firestore.collection(
           collectionNameFinancialAccounts,
         );
@@ -248,9 +251,7 @@ class CashShiftFirestoreService {
           openingBalancesToStore = params.openingBalances;
         }
 
-        final shiftRef = _firebaseService.firestore
-            .collection(collectionNameCashShifts)
-            .doc();
+        final shiftRef = shiftsCol.doc();
         final shiftId = shiftRef.id;
 
         final shiftPayload = <String, dynamic>{

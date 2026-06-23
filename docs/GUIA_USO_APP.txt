@@ -190,7 +190,13 @@ Importante sobre usuarios y negocio compartido:
        4) Confirmación y cierre definitivo (el efectivo contado de la menor
           vuelve a la caja mayor).
      - Tras cerrar verás el resumen y podrás **compartir o descargar el Reporte Z**
-       (PDF con ventas, gastos, arqueo y conciliación).
+       (PDF con ventas, gastos, arqueo y conciliación). En **computador**, «Ver resumen»
+       abre el preview en pantalla; «Compartir Reporte (Z)» descarga el PDF y cierra el
+       aviso de cierre. Usa la **X** del preview o el botón **atrás del navegador** para
+       cerrar el reporte.
+     - Para **volver a Inventario** desde Cierre de caja, usa la flecha **«Volver»** de
+       la barra superior (web y móvil). Si acabas de ver o descargar un reporte, esa flecha
+       cierra primero cualquier ventana abierta encima y luego regresa.
      - **Historial:** en pantalla de caja cerrada (y en web con turno abierto)
        puedes consultar los últimos cierres y abrir cada Reporte Z.
      - **Recordatorio:** en turno abierto el **dueño** puede activar un aviso
