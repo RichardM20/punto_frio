@@ -22,6 +22,7 @@ class CreateLoanController extends GetxController {
 
   final termUnit = DailyLoanTermUnit.months.obs;
   final interestMode = DailyLoanInterestMode.fixed.obs;
+  final amountInputMode = DailyLoanAmountInputMode.principal.obs;
   final selectedAccount = Rxn<FinancialAccountModel>();
   final isSubmitting = false.obs;
   final preview = Rxn<DailyLoanSchedulePreview>();
@@ -37,6 +38,7 @@ class CreateLoanController extends GetxController {
     installmentCountC.addListener(_rebuildPreview);
     ever(termUnit, (_) => _rebuildPreview());
     ever(interestMode, (_) => _rebuildPreview());
+    ever(amountInputMode, (_) => _rebuildPreview());
     _rebuildPreview();
   }
 
@@ -50,11 +52,31 @@ class CreateLoanController extends GetxController {
   }
 
   void _rebuildPreview() {
-    final principal = extractNumbersOnly(principalC.text) ?? 0;
-    final rate = double.tryParse(rateC.text.replaceAll(',', '.')) ??
-        DailyLoanCalculator.defaultInterestRatePercent;
     final termValue = int.tryParse(termValueC.text.trim()) ?? 0;
     final installmentCount = int.tryParse(installmentCountC.text.trim()) ?? 0;
+    final amountRaw = extractNumbersOnly(principalC.text) ?? 0;
+
+    if (amountInputMode.value == DailyLoanAmountInputMode.totalDue) {
+      if (amountRaw <= 0 || termValue <= 0 || installmentCount <= 0) {
+        preview.value = null;
+        return;
+      }
+      final principal = _resolvedPrincipalCop();
+      preview.value = _calculator.buildScheduleFromTotalDueAmount(
+        totalDueCop: amountRaw,
+        principalCop: principal > 0 ? principal : amountRaw,
+        termUnit: termUnit.value,
+        termValue: termValue,
+        installmentCount: installmentCount,
+        startDate: DateTime.now(),
+      );
+      return;
+    }
+
+    final principal = amountRaw;
+    final rate =
+        double.tryParse(rateC.text.replaceAll(',', '.')) ??
+        DailyLoanCalculator.defaultInterestRatePercent;
     if (principal <= 0 || termValue <= 0 || installmentCount <= 0) {
       preview.value = null;
       return;
@@ -70,16 +92,41 @@ class CreateLoanController extends GetxController {
     );
   }
 
+  int _resolvedPrincipalCop() {
+    final amountRaw = extractNumbersOnly(principalC.text) ?? 0;
+    if (amountInputMode.value == DailyLoanAmountInputMode.principal) {
+      return amountRaw;
+    }
+    if (amountRaw <= 0) return 0;
+    final rate =
+        double.tryParse(rateC.text.replaceAll(',', '.')) ??
+        DailyLoanCalculator.defaultInterestRatePercent;
+    final termValue = int.tryParse(termValueC.text.trim()) ?? 0;
+    if (termValue <= 0) return 0;
+    return _calculator.derivePrincipalFromTotalDue(
+      totalDueCop: amountRaw,
+      interestRatePercent: rate,
+      interestMode: interestMode.value,
+      termUnit: termUnit.value,
+      termValue: termValue,
+    );
+  }
+
   Future<String?> submit() async {
-    final principal = extractNumbersOnly(principalC.text) ?? 0;
-    final rate = double.tryParse(rateC.text.replaceAll(',', '.')) ??
+    final principal = _resolvedPrincipalCop();
+    final rate =
+        double.tryParse(rateC.text.replaceAll(',', '.')) ??
         DailyLoanCalculator.defaultInterestRatePercent;
     final termValue = int.tryParse(termValueC.text.trim()) ?? 0;
     final installmentCount = int.tryParse(installmentCountC.text.trim()) ?? 0;
     final account = selectedAccount.value;
     if (principal <= 0) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('Indica un monto válido a prestar.'),
+        ValidationFailure(
+          amountInputMode.value == DailyLoanAmountInputMode.totalDue
+              ? 'Indica un monto total válido y completa el plazo.'
+              : 'Indica un monto válido a prestar.',
+        ),
       );
       return null;
     }
@@ -98,6 +145,7 @@ class CreateLoanController extends GetxController {
 
     isSubmitting.value = true;
     try {
+      final totalDueRaw = extractNumbersOnly(principalC.text) ?? 0;
       final loanId = await _repository.createLoan(
         CreateDailyLoanParams(
           borrowerId: borrowerId,
@@ -108,6 +156,10 @@ class CreateLoanController extends GetxController {
           termValue: termValue,
           installmentCount: installmentCount,
           disbursementAccountId: account.id,
+          amountInputMode: amountInputMode.value,
+          totalDueCop: amountInputMode.value == DailyLoanAmountInputMode.totalDue
+              ? totalDueRaw
+              : null,
         ),
       );
       CustomSnackbar.showSuccess(

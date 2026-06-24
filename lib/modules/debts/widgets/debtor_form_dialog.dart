@@ -147,9 +147,9 @@ class _DebtorFormDialogState extends State<DebtorFormDialog> {
     final form = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CustomTextField(controller: _nameC, label: 'Nombre'),
+        CustomTextField(controller: _nameC, labelText: 'Nombre'),
         const SizedBox(height: 12),
-        CustomTextField(controller: _phoneC, label: 'Teléfono (opcional)'),
+        CustomTextField(controller: _phoneC, labelText: 'Teléfono (opcional)'),
       ],
     );
 

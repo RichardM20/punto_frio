@@ -92,13 +92,13 @@ class RecordOwnerProfitWithdrawalSheet
               ),
               CustomTextField(
                 controller: controller.performedByController,
-                label: 'Registrado por',
+                labelText: 'Registrado por',
                 icon: Icons.person_outline,
                 validator: (_) => null,
               ),
               CustomTextField(
                 controller: controller.noteController,
-                label: 'Nota (opcional)',
+                labelText: 'Nota (opcional)',
                 hintText: 'Ej. Retiro mensual a caja personal',
                 icon: Icons.notes_outlined,
                 validator: (_) => null,

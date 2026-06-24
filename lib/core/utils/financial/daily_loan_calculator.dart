@@ -50,7 +50,11 @@ class DailyLoanCalculator {
     required int termValue,
   }) {
     if (termValue <= 0) return 0;
-    return unit == DailyLoanTermUnit.months ? termValue.toDouble() : termValue / 30.0;
+    return switch (unit) {
+      DailyLoanTermUnit.months => termValue.toDouble(),
+      DailyLoanTermUnit.weeks => termValue * 7 / 30.0,
+      DailyLoanTermUnit.days => termValue / 30.0,
+    };
   }
 
   /// Días equivalentes del plazo.
@@ -59,7 +63,11 @@ class DailyLoanCalculator {
     required int termValue,
   }) {
     if (termValue <= 0) return 0;
-    return unit == DailyLoanTermUnit.days ? termValue : termValue * 30;
+    return switch (unit) {
+      DailyLoanTermUnit.days => termValue,
+      DailyLoanTermUnit.weeks => termValue * 7,
+      DailyLoanTermUnit.months => termValue * 30,
+    };
   }
 
   static double dailyRateFromPercent(double interestRatePercent) {
@@ -99,6 +107,63 @@ class DailyLoanCalculator {
     return List<int>.generate(
       count,
       (i) => base + (i == count - 1 ? remainder : 0),
+    );
+  }
+
+  /// Capital implícito cuando el usuario indica el total a cobrar (capital + interés).
+  int derivePrincipalFromTotalDue({
+    required int totalDueCop,
+    required double interestRatePercent,
+    required DailyLoanInterestMode interestMode,
+    required DailyLoanTermUnit termUnit,
+    required int termValue,
+  }) {
+    if (totalDueCop <= 0) return 0;
+    if (interestMode == DailyLoanInterestMode.fixed) {
+      final months = termMonths(unit: termUnit, termValue: termValue);
+      final factor = 1 + (interestRatePercent / 100.0) * months;
+      if (factor <= 0) return 0;
+      return (totalDueCop / factor).round();
+    }
+    final days = termDays(unit: termUnit, termValue: termValue);
+    final dailyRate = dailyRateFromPercent(interestRatePercent);
+    final factor = 1 + dailyRate * days;
+    if (factor <= 0) return 0;
+    return (totalDueCop / factor).round();
+  }
+
+  /// Plan de cuotas cuando el usuario ingresa el total a cobrar (preview sin desglose).
+  DailyLoanSchedulePreview buildScheduleFromTotalDueAmount({
+    required int totalDueCop,
+    required int principalCop,
+    required DailyLoanTermUnit termUnit,
+    required int termValue,
+    required int installmentCount,
+    required DateTime startDate,
+  }) {
+    final days = termDays(unit: termUnit, termValue: termValue);
+    final maturityAt = startDate.add(Duration(days: days));
+    final count = installmentCount.clamp(1, 999);
+    final totalParts = splitCopEvenly(totalDueCop, count);
+    final installments = List<DailyLoanInstallmentPreview>.generate(count, (i) {
+      final installmentNumber = i + 1;
+      final dayOffset = ((days * installmentNumber) / count).round();
+      return DailyLoanInstallmentPreview(
+        installmentNumber: installmentNumber,
+        dueDate: startDate.add(Duration(days: dayOffset)),
+        capitalCop: totalParts[i],
+        interestCop: 0,
+        totalCop: totalParts[i],
+        isEstimated: false,
+      );
+    });
+    return DailyLoanSchedulePreview(
+      principalCop: principalCop,
+      totalInterestCop: totalDueCop > principalCop ? totalDueCop - principalCop : 0,
+      totalDueCop: totalDueCop,
+      maturityAt: maturityAt,
+      installments: installments,
+      isEstimated: false,
     );
   }
 

@@ -13,10 +13,10 @@ import '../../../modules/financial/controllers/financial_accounts_controller.dar
 /// con [FinancialAccountsController.accountsOfType].
 ///
 /// Comportamiento documentado:
-/// - Al cambiar método de pago, limpia la cuenta seleccionada para evitar
-///   valores huérfanos en el dropdown de cuentas.
+/// - Al cambiar método de pago, selecciona la primera cuenta disponible de ese
+///   tipo (según [routingOperation] si aplica).
 /// - Si la cuenta reactiva actual deja de pertenecer al tipo elegido,
-///   la normaliza a `null` en el siguiente frame.
+///   se normaliza a la primera cuenta válida del nuevo tipo.
 class PaymentMethodAccountSelector extends StatelessWidget {
   const PaymentMethodAccountSelector({
     super.key,
@@ -46,6 +46,24 @@ class PaymentMethodAccountSelector extends StatelessWidget {
   /// Filtra cuentas según turno de caja (modelo mayor/menor); null = sin filtro extra.
   final CashShiftRoutingOperation? routingOperation;
 
+  List<FinancialAccountModel> _accountsForMethod(AccountType method) {
+    final fin = FinancialAccountsController.to;
+    final routing = activeCashShiftRoutingContextOrNull();
+    if (routingOperation == null) {
+      return fin.accountsOfType(method);
+    }
+    return filterAccountsForCashShiftRouting(
+      accounts: fin.accounts,
+      method: method,
+      operation: routingOperation!,
+      routing: routing,
+    );
+  }
+
+  void _selectDefaultAccount(List<FinancialAccountModel> list) {
+    onSelectAccount(list.isNotEmpty ? list.first : null);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -64,9 +82,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
             onChanged: (v) {
               if (v != null) {
                 paymentMethod.value = v;
-                // Al cambiar el método, la cuenta previa puede quedar fuera del
-                // nuevo listado y provocar error de valor inválido en el dropdown.
-                onSelectAccount(null);
+                _selectDefaultAccount(_accountsForMethod(v));
               }
             },
           ),
@@ -74,21 +90,20 @@ class PaymentMethodAccountSelector extends StatelessWidget {
         const SizedBox(height: 12),
         Obx(() {
           final fin = FinancialAccountsController.to;
-          final routing = activeCashShiftRoutingContextOrNull();
           final list = routingOperation == null
               ? fin.accountsOfType(paymentMethod.value)
-              : filterAccountsForCashShiftRouting(
-                  accounts: fin.accounts,
-                  method: paymentMethod.value,
-                  operation: routingOperation!,
-                  routing: routing,
-                );
+              : _accountsForMethod(paymentMethod.value);
           final current = selectedAccount.value;
           final safeSelected = list.contains(current) ? current : null;
-          if (current != null && safeSelected == null) {
-            // Sincroniza estado externo cuando la cuenta ya no pertenece al tipo elegido.
+          if (current != safeSelected) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              onSelectAccount(null);
+              _selectDefaultAccount(list);
+            });
+          } else if (safeSelected == null && list.isNotEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (selectedAccount.value == null) {
+                _selectDefaultAccount(list);
+              }
             });
           }
           if (list.isEmpty) {

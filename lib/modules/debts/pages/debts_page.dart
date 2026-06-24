@@ -18,7 +18,7 @@ class DebtsPage extends GetView<DebtsController> {
               padding: const EdgeInsets.only(top: 16),
               child: CustomTextField(
                 controller: controller.searchController,
-                label: 'Buscar por deudor',
+                labelText: 'Buscar por deudor',
                 icon: Icons.search,
                 validator: (_) => null,
               ),

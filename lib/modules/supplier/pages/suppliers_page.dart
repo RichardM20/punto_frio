@@ -18,7 +18,7 @@ class SuppliersPage extends GetView<SuppliersController> {
               padding: const EdgeInsets.only(top: 16, bottom: 8),
               child: CustomTextField(
                 controller: controller.searchController,
-                label: 'Buscar proveedor',
+                labelText: 'Buscar proveedor',
                 icon: Icons.search,
                 validator: (_) => null,
               ),

@@ -29,6 +29,8 @@ class CreateDailyLoanParams {
     required this.termValue,
     required this.installmentCount,
     required this.disbursementAccountId,
+    this.amountInputMode = DailyLoanAmountInputMode.principal,
+    this.totalDueCop,
   });
 
   final String borrowerId;
@@ -39,6 +41,10 @@ class CreateDailyLoanParams {
   final int termValue;
   final int installmentCount;
   final String disbursementAccountId;
+  final DailyLoanAmountInputMode amountInputMode;
+
+  /// Monto total pactado cuando [amountInputMode] es [DailyLoanAmountInputMode.totalDue].
+  final int? totalDueCop;
 }
 
 /// Parámetros para registrar abono de préstamo.

@@ -76,7 +76,7 @@ class _EditAccountDialogContentState extends State<EditAccountDialogContent> {
         children: [
           CustomTextField(
             controller: nameCtrl,
-            label: 'Nombre',
+            labelText: 'Nombre',
             hintText: 'Ej: Caja principal',
           ),
           Align(

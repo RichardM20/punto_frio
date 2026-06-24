@@ -13,6 +13,8 @@ class DailyLoanStatementPdfBuilder {
   static final _copFormat = NumberFormat('#,###', 'es_CO');
 
   Future<Uint8List> build(DailyLoanStatementData data) async {
+    final loan = data.loan;
+    final hideBreakdown = loan.hideInterestBreakdown;
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
@@ -30,27 +32,39 @@ class DailyLoanStatementPdfBuilder {
           if (data.borrower?.address.isNotEmpty == true)
             pw.Text('Dirección: ${data.borrower!.address}'),
           pw.SizedBox(height: 12),
-          pw.Text('Capital: ${_cop(data.loan.principalCop)}'),
-          pw.Text('Interés: ${_cop(data.loan.totalInterestCop)}'),
-          pw.Text('Total: ${_cop(data.loan.totalDueCop)}'),
-          pw.Text('Pagado: ${_cop(data.loan.paidAmountCop)}'),
-          pw.Text('Pendiente: ${_cop(data.loan.remainingAmountCop)}'),
+          if (hideBreakdown) ...[
+            pw.Text('Total pactado: ${_cop(loan.totalDueCop)}'),
+          ] else ...[
+            pw.Text('Capital: ${_cop(loan.principalCop)}'),
+            pw.Text('Interés: ${_cop(loan.totalInterestCop)}'),
+            pw.Text('Total: ${_cop(loan.totalDueCop)}'),
+          ],
+          pw.Text('Pagado: ${_cop(loan.paidAmountCop)}'),
+          pw.Text('Pendiente: ${_cop(loan.remainingAmountCop)}'),
           pw.SizedBox(height: 16),
           pw.Text(
             'Plan de cuotas',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.Table.fromTextArray(
-            headers: ['Cuota', 'Vence', 'Capital', 'Interés', 'Total'],
+            headers: hideBreakdown
+                ? ['Cuota', 'Vence', 'Total']
+                : ['Cuota', 'Vence', 'Capital', 'Interés', 'Total'],
             data: data.installments
                 .map(
-                  (i) => [
-                    '${i.installmentNumber}',
-                    formatShortDateTime(i.dueDate),
-                    _cop(i.capitalCop),
-                    _cop(i.interestCop),
-                    _cop(i.totalCop),
-                  ],
+                  (i) => hideBreakdown
+                      ? [
+                          '${i.installmentNumber}',
+                          formatDayMonthAbbrYearEs(i.dueDate),
+                          _cop(i.totalCop),
+                        ]
+                      : [
+                          '${i.installmentNumber}',
+                          formatShortDateTime(i.dueDate),
+                          _cop(i.capitalCop),
+                          _cop(i.interestCop),
+                          _cop(i.totalCop),
+                        ],
                 )
                 .toList(),
           ),

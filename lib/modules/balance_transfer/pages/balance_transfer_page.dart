@@ -138,7 +138,7 @@ class BalanceTransferPage extends GetView<BalanceTransferController> {
             const SizedBox(height: 16),
             CustomTextField(
               controller: controller.performedByController,
-              label: 'Registrado por',
+              labelText: 'Registrado por',
               hintText: 'Nombre de quien declara el movimiento',
               icon: Icons.person_outline,
               maxLength: kBalanceTransferPerformedByNameMaxLength,

@@ -4,7 +4,6 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
-  final String? label;
   final IconData? icon;
   final bool isNumber;
   final bool obscureText;
@@ -24,7 +23,6 @@ class CustomTextField extends StatelessWidget {
   const CustomTextField({
     super.key,
     this.controller,
-    this.label,
     this.icon,
     this.isNumber = false,
     this.obscureText = false,
@@ -73,7 +71,6 @@ class CustomTextField extends StatelessWidget {
             decoration: InputDecoration(
               suffixIcon: suffixIcon,
               suffixText: suffixText,
-              labelText: label,
               hintText: hintText,
               hintStyle: AppDesignTextStyles.regularInter14(
                 AppDesignColors.hint,

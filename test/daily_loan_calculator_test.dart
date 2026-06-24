@@ -40,6 +40,28 @@ void main() {
       );
       expect(interest, 30000);
     });
+
+    test('weeks convert to days using x7', () {
+      expect(
+        DailyLoanCalculator.termDays(
+          unit: DailyLoanTermUnit.weeks,
+          termValue: 4,
+        ),
+        28,
+      );
+    });
+
+    test('derives principal from total due fixed 1 month 10%', () {
+      const calculator = DailyLoanCalculator();
+      final principal = calculator.derivePrincipalFromTotalDue(
+        totalDueCop: 1100000,
+        interestRatePercent: 10,
+        interestMode: DailyLoanInterestMode.fixed,
+        termUnit: DailyLoanTermUnit.months,
+        termValue: 1,
+      );
+      expect(principal, 1000000);
+    });
   });
 
   group('DailyLoanCalculator variable', () {

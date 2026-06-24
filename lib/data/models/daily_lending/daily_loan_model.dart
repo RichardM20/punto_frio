@@ -28,6 +28,7 @@ class DailyLoanModel {
     required this.maturityAt,
     required this.createdAt,
     required this.isScheduleEstimated,
+    this.amountInputMode = DailyLoanAmountInputMode.principal,
   });
 
   final String id;
@@ -54,8 +55,13 @@ class DailyLoanModel {
   final DateTime maturityAt;
   final DateTime createdAt;
   final bool isScheduleEstimated;
+  final DailyLoanAmountInputMode amountInputMode;
 
   bool get isActive => status == DailyLoanStatus.active;
+
+  /// Préstamo pactado por monto total: ocultar desglose de capital/interés en UI.
+  bool get hideInterestBreakdown =>
+      amountInputMode == DailyLoanAmountInputMode.totalDue;
 
   factory DailyLoanModel.fromMap(Map<String, dynamic> m, String id) {
     return DailyLoanModel(
@@ -92,6 +98,9 @@ class DailyLoanModel {
           dateTimeFromFirestoreField(m['created_at']) ??
           DateTime.fromMillisecondsSinceEpoch(0),
       isScheduleEstimated: m['is_schedule_estimated'] as bool? ?? false,
+      amountInputMode: DailyLoanAmountInputMode.fromString(
+        m['amount_input_mode'] as String?,
+      ),
     );
   }
 }

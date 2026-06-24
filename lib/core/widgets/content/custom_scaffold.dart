@@ -54,7 +54,7 @@ class CustomScaffold extends StatelessWidget {
                     height: double.infinity,
                     child: bodyWeb,
                   )
-                : ResponsivePageWidth(child: bodyMobile);
+                : ResponsivePageWidth(widePadding: 0, child: bodyMobile);
           },
         ),
       ),

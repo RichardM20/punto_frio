@@ -43,14 +43,14 @@ Imágenes sin ordenar: [`../_incoming/MOBILE/`](../_incoming/MOBILE/).
 
 | # | Nombre pantalla | Título AppBar | Archivo PNG | Implementación Flutter | Hecho |
 |---|-----------------|---------------|-------------|------------------------|-------|
-| 01 | **Listado de deudores** | Cobra diarios | `01_listado_deudores.png` | `DailyLendingPage` / `DailyLendingBodyMobile` | [ ] |
-| 02 | **Nuevo / editar deudor** | Nuevo deudor / Editar deudor | `02_dialog_nuevo_deudor.png` | `LoanBorrowerFormDialog` | [ ] |
-| 03 | **Préstamos del deudor** | {nombre deudor} | `03_prestamos_deudor.png` | `BorrowerLoansPage` / `BorrowerLoansBodyMobile` | [ ] |
-| 04 | **Nuevo préstamo** | Nuevo préstamo | `04_nuevo_prestamo.png` | `CreateLoanPage` / `CreateLoanBodyMobile` | [ ] |
-| 05 | **Detalle del préstamo** (activo) | Detalle del préstamo | `05_detalle_prestamo_activo.png` | `LoanDetailPage` / `LoanDetailBodyMobile` | [ ] |
+| 01 | **Listado de deudores** | Cobra diarios | `01_listado_deudores.png` | `DailyLendingPage` / `DailyLendingBodyMobile` | [x] |
+| 02 | **Nuevo / editar deudor** | Nuevo deudor / Editar deudor | `02_dialog_nuevo_deudor.png` | `LoanBorrowerFormDialog` | [x] |
+| 03 | **Préstamos del deudor** | {nombre deudor} | `03_prestamos_deudor.png` | `BorrowerLoansPage` / `BorrowerLoansBodyMobile` | [x] |
+| 04 | **Nuevo préstamo** | Nuevo préstamo | `04_nuevo_prestamo.png` | `CreateLoanPage` / `CreateLoanBodyMobile` | [x] |
+| 05 | **Detalle del préstamo** (activo) | Detalle del préstamo | `05_detalle_prestamo_activo.png` | `LoanDetailPage` / `LoanDetailBodyMobile` | [x] |
 | 05b | **Detalle del préstamo** (pagado) | Detalle del préstamo | `05b_detalle_prestamo_pagado.png` | mismo, estado `paid` | [ ] |
-| 06 | **Registrar abono** | Registrar abono | `06_sheet_registrar_abono.png` | `RegisterLoanPaymentSheet` (bottom sheet) | [ ] |
-| 07 | **Permisos de ayudantes** | Ayudantes | `07_ayudantes_permisos.png` | `AssistantPermissionsSection` | [ ] |
+| 06 | **Registrar abono** | Registrar abono | `06_sheet_registrar_abono.png` | `RegisterLoanPaymentSheet` (bottom sheet) | [x] |
+| 07 | **Permisos de ayudantes** | Ayudantes | `07_ayudantes_permisos.png` | `AssistantPermissionsSection` | [x] |
 
 > Versión **web** de cada pantalla (mismo #, distinto layout): [`../WEB/DESIGN.md`](../WEB/DESIGN.md).
 

@@ -170,8 +170,13 @@ class DailyLendingFirestoreService {
         'full_name': trimmedName,
         'address': params.address.trim(),
         'phone': params.phone.trim(),
-        if (params.latitude != null) 'latitude': params.latitude,
-        if (params.longitude != null) 'longitude': params.longitude,
+        if (params.latitude != null && params.longitude != null) ...{
+          'latitude': params.latitude,
+          'longitude': params.longitude,
+        } else ...{
+          'latitude': FieldValue.delete(),
+          'longitude': FieldValue.delete(),
+        },
         'updated_at': FieldValue.serverTimestamp(),
       });
     } catch (e, stack) {
@@ -236,15 +241,27 @@ class DailyLendingFirestoreService {
         final accountName = (accountData['name'] as String?)?.trim() ?? 'Cuenta';
 
         final now = DateTime.now();
-        final schedule = _calculator.buildSchedule(
-          principalCop: params.principalCop,
-          interestRatePercent: params.interestRatePercent,
-          interestMode: params.interestMode,
-          termUnit: params.termUnit,
-          termValue: params.termValue,
-          installmentCount: params.installmentCount,
-          startDate: now,
-        );
+        final schedule =
+            params.amountInputMode == DailyLoanAmountInputMode.totalDue &&
+                    params.totalDueCop != null &&
+                    params.totalDueCop! > 0
+                ? _calculator.buildScheduleFromTotalDueAmount(
+                    totalDueCop: params.totalDueCop!,
+                    principalCop: params.principalCop,
+                    termUnit: params.termUnit,
+                    termValue: params.termValue,
+                    installmentCount: params.installmentCount,
+                    startDate: now,
+                  )
+                : _calculator.buildSchedule(
+                    principalCop: params.principalCop,
+                    interestRatePercent: params.interestRatePercent,
+                    interestMode: params.interestMode,
+                    termUnit: params.termUnit,
+                    termValue: params.termValue,
+                    installmentCount: params.installmentCount,
+                    startDate: now,
+                  );
 
         final loanRef = _loansCol.doc();
         transaction.set(loanRef, {
@@ -273,6 +290,7 @@ class DailyLendingFirestoreService {
           'maturity_at': Timestamp.fromDate(schedule.maturityAt),
           'last_accrual_at': Timestamp.fromDate(now),
           'is_schedule_estimated': schedule.isEstimated,
+          'amount_input_mode': params.amountInputMode.value,
           'created_at': FieldValue.serverTimestamp(),
         });
 

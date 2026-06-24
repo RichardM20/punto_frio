@@ -56,14 +56,14 @@ class CreateSupplierPage extends GetView<CreateSupplierController> {
               const SizedBox(height: 14),
               CustomTextField(
                 controller: controller.nameController,
-                label: 'Nombre del proveedor',
+                labelText: 'Nombre del proveedor',
                 icon: Icons.person_outline,
                 validator: (_) => null,
               ),
               const SizedBox(height: 10),
               CustomTextField(
                 controller: controller.phoneController,
-                label: 'Teléfono (opcional)',
+                labelText: 'Teléfono (opcional)',
                 icon: Icons.phone_outlined,
                 maxLength: 10,
                 validator: (_) => null,
@@ -71,7 +71,7 @@ class CreateSupplierPage extends GetView<CreateSupplierController> {
               const SizedBox(height: 10),
               CustomTextField(
                 controller: controller.emailController,
-                label: 'Email (opcional)',
+                labelText: 'Email (opcional)',
                 icon: Icons.alternate_email,
                 keyboardType: TextInputType.emailAddress,
                 validator: (_) => null,

@@ -51,4 +51,7 @@ class BorrowerLoansController extends GetxController {
   int get totalRemainingCop => loans
       .where((l) => l.status == DailyLoanStatus.active)
       .fold<int>(0, (sum, l) => sum + l.remainingAmountCop);
+
+  int get activeLoanCount =>
+      loans.where((l) => l.status == DailyLoanStatus.active).length;
 }

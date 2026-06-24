@@ -64,20 +64,20 @@ class _CreateAssistantPageState extends State<CreateAssistantPage> {
             const SizedBox(height: 16),
             CustomTextField(
               controller: nameController,
-              label: 'Nombre',
+              labelText: 'Nombre',
               icon: Icons.person_outline,
             ),
             const SizedBox(height: 12),
             CustomTextField(
               controller: emailController,
-              label: 'Correo electrónico',
+              labelText: 'Correo electrónico',
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 12),
             CustomTextField(
               controller: passwordController,
-              label: 'Contraseña inicial',
+              labelText: 'Contraseña inicial',
               icon: Icons.lock_outline,
               obscureText: true,
             ),

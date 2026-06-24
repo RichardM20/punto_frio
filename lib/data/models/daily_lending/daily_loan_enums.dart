@@ -1,4 +1,20 @@
 /// Perfil de préstamo diario en Firestore `daily_loans/{id}`.
+enum DailyLoanAmountInputMode {
+  principal('principal'),
+  totalDue('total_due');
+
+  const DailyLoanAmountInputMode(this.value);
+  final String value;
+
+  static DailyLoanAmountInputMode fromString(String? raw) {
+    return switch (raw) {
+      'total_due' => DailyLoanAmountInputMode.totalDue,
+      _ => DailyLoanAmountInputMode.principal,
+    };
+  }
+}
+
+/// Perfil de préstamo diario en Firestore `daily_loans/{id}`.
 enum DailyLoanInterestMode {
   fixed('fixed'),
   variable('variable');
@@ -17,6 +33,7 @@ enum DailyLoanInterestMode {
 /// Unidad de plazo del préstamo.
 enum DailyLoanTermUnit {
   days('days'),
+  weeks('weeks'),
   months('months');
 
   const DailyLoanTermUnit(this.value);
@@ -24,6 +41,7 @@ enum DailyLoanTermUnit {
 
   static DailyLoanTermUnit fromString(String? raw) {
     return switch (raw) {
+      'weeks' => DailyLoanTermUnit.weeks,
       'months' => DailyLoanTermUnit.months,
       _ => DailyLoanTermUnit.days,
     };

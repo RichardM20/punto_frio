@@ -135,26 +135,26 @@ Estado de exportación. Cada fila = **un PNG por plataforma** (mobile y web por 
 
 | ID | Nombre pantalla | Archivo | Prompt | Estado |
 |----|-----------------|---------|--------|--------|
-| MOBILE-01 | Listado de deudores | `01_listado_deudores.png` | §4 MOBILE-01 | pendiente |
-| MOBILE-02 | Nuevo / editar deudor | `02_dialog_nuevo_deudor.png` | §4 MOBILE-02 | pendiente |
-| MOBILE-03 | Préstamos del deudor | `03_prestamos_deudor.png` | §4 MOBILE-03 | pendiente |
-| MOBILE-04 | Nuevo préstamo | `04_nuevo_prestamo.png` | §4 MOBILE-04 | pendiente |
-| MOBILE-05 | Detalle del préstamo (activo) | `05_detalle_prestamo_activo.png` | §4 MOBILE-05 | pendiente |
+| MOBILE-01 | Listado de deudores | `01_listado_deudores.png` | §4 MOBILE-01 | exportado |
+| MOBILE-02 | Nuevo / editar deudor | `02_dialog_nuevo_deudor.png` | §4 MOBILE-02 | exportado |
+| MOBILE-03 | Préstamos del deudor | `03_prestamos_deudor.png` | §4 MOBILE-03 | exportado |
+| MOBILE-04 | Nuevo préstamo | `04_nuevo_prestamo.png` | §4 MOBILE-04 | exportado |
+| MOBILE-05 | Detalle del préstamo (activo) | `05_detalle_prestamo_activo.png` | §4 MOBILE-05 | exportado |
 | MOBILE-05b | Detalle del préstamo (pagado) | `05b_detalle_prestamo_pagado.png` | §4 MOBILE-05b | opcional |
-| MOBILE-06 | Registrar abono | `06_sheet_registrar_abono.png` | §4 MOBILE-06 | pendiente |
-| MOBILE-07 | Permisos de ayudantes | `07_ayudantes_permisos.png` | §4 MOBILE-07 | opcional |
+| MOBILE-06 | Registrar abono | `06_sheet_registrar_abono.png` | §4 MOBILE-06 | exportado |
+| MOBILE-07 | Permisos de ayudantes | `07_ayudantes_permisos.png` | §4 MOBILE-07 | exportado |
 
 ### WEB — `docs/stitch_daily_lending/WEB/` (1280×900)
 
 | ID | Nombre pantalla | Archivo | Prompt | Estado |
 |----|-----------------|---------|--------|--------|
-| WEB-01 | Listado de deudores | `01_listado_deudores.png` | §4 WEB-01 | pendiente |
-| WEB-02 | Nuevo / editar deudor | `02_dialog_nuevo_deudor.png` | §4 WEB-02 | pendiente |
-| WEB-03 | Préstamos del deudor | `03_prestamos_deudor.png` | §4 WEB-03 | pendiente |
-| WEB-04 | Nuevo préstamo | `04_nuevo_prestamo.png` | §4 WEB-04 | pendiente |
-| WEB-05 | Detalle del préstamo | `05_detalle_prestamo.png` | §4 WEB-05 | pendiente |
-| WEB-06 | Registrar abono | `06_modal_registrar_abono.png` | §4 WEB-06 | pendiente |
-| WEB-07 | Permisos de ayudantes | `07_ayudantes_permisos.png` | §4 WEB-07 | opcional |
+| WEB-01 | Listado de deudores | `01_listado_deudores.png` | §4 WEB-01 | exportado |
+| WEB-02 | Nuevo / editar deudor | `02_dialog_nuevo_deudor.png` | §4 WEB-02 | exportado |
+| WEB-03 | Préstamos del deudor | `03_prestamos_deudor.png` | §4 WEB-03 | exportado |
+| WEB-04 | Nuevo préstamo | `04_nuevo_prestamo.png` | §4 WEB-04 | exportado |
+| WEB-05 | Detalle del préstamo | `05_detalle_prestamo.png` | §4 WEB-05 | exportado |
+| WEB-06 | Registrar abono | `06_modal_registrar_abono.png` | §4 WEB-06 | exportado |
+| WEB-07 | Permisos de ayudantes | `07_ayudantes_permisos.png` | §4 WEB-07 | exportado |
 
 ---
 

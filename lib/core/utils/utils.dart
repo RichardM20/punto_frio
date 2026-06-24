@@ -14,6 +14,7 @@ export 'financial/cash_shift_arqueo_utils.dart';
 export 'financial/cash_shift_report_utils.dart';
 export 'financial/assistant_operating_cash_utils.dart';
 export 'financial/daily_loan_calculator.dart';
+export 'financial/daily_loan_installment_utils.dart';
 export 'platform/external_app_launcher.dart';
 export 'platform/geo_location_capture.dart';
 export 'pdf/daily_loan_statement_pdf_builder.dart';

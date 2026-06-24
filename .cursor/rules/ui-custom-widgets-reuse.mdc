@@ -111,7 +111,7 @@ Todo color y estilo de texto debe provenir de los archivos centralizados en `lib
 ## Ejemplos
 
 - Mal: crear `TextField` con decoración repetida para formulario de módulo.
-- Bien: usar `CustomTextField(label: ..., controller: ..., validator: (_) => null)` en búsquedas.
+- Bien: usar `CustomTextField(labelText: ..., controller: ..., validator: (_) => null)` en búsquedas.
 - Mal: `showModalBottomSheet` + columna propia con handle y `FilledButton` en filtros/formularios.
 - Bien: `Get.bottomSheet` transparente + `RoundedDraggableSheetShell` + `PrimaryButton` en `footer` (ver `custom_history_sales_filters_sheet.dart`).
 - Mal: usar `FilledButton` manual para acción primaria de formulario.

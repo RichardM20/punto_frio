@@ -46,7 +46,7 @@ class RegisterForm extends StatelessWidget {
           const SizedBox(height: 32),
           CustomTextField(
             controller: nameController,
-            label: 'Nombre completo',
+            labelText: 'Nombre completo',
             icon: Icons.person_outline,
           ),
           const SizedBox(height: 16),
@@ -54,14 +54,14 @@ class RegisterForm extends StatelessWidget {
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
             icon: Icons.email_outlined,
-            label: 'Correo electrónico',
+            labelText: 'Correo electrónico',
           ),
           const SizedBox(height: 16),
           Obx(
             () => CustomTextField(
               controller: passwordController,
               obscureText: auth.isObscure.value,
-              label: 'Contraseña (mínimo 6 caracteres)',
+              labelText: 'Contraseña (mínimo 6 caracteres)',
               icon: Icons.lock_outline,
               suffixIcon: IconButton(
                 icon: Icon(

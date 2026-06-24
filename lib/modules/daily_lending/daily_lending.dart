@@ -1,4 +1,6 @@
 export 'actions/export_daily_loan_statement_pdf.dart';
+export 'actions/open_create_loan_field_help.dart';
+export 'actions/open_register_loan_payment.dart';
 export 'controllers/borrower_loans_controller.dart';
 export 'controllers/create_loan_controller.dart';
 export 'controllers/daily_lending_controller.dart';
@@ -8,4 +10,3 @@ export 'pages/create_loan_page.dart';
 export 'pages/daily_lending_page.dart';
 export 'pages/loan_detail_page.dart';
 export 'widgets/borrower_form/loan_borrower_form_dialog.dart';
-export 'widgets/register_loan_payment_sheet.dart';

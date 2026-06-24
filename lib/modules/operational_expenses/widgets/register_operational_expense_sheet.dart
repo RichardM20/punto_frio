@@ -61,7 +61,7 @@ class RegisterOperationalExpenseSheet
               const SizedBox(height: 16),
               CustomTextField(
                 controller: controller.descriptionController,
-                label: 'Descripción',
+                labelText: 'Descripción',
                 hintText: 'Ej. Recarga de hielo, envío moto',
                 icon: Icons.notes_outlined,
                 validator: (_) => null,
@@ -128,7 +128,7 @@ class RegisterOperationalExpenseSheet
                   children: [
                     CustomTextField(
                       controller: controller.otherNoteController,
-                      label: 'Detalle (opcional)',
+                      labelText: 'Detalle (opcional)',
                       hintText: 'Especifica el tipo de gasto',
                       icon: Icons.label_outline,
                       validator: (_) => null,

@@ -54,14 +54,14 @@ class _LoginPageState extends State<LoginPage> {
             Image.asset(AssetsUtils.logoT, width: 250, height: 250),
             CustomTextField(
               controller: emailController,
-              label: 'Correo electrónico',
+              labelText: 'Correo electrónico',
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
             Obx(
               () => CustomTextField(
-                label: 'Contraseña',
+                labelText: 'Contraseña',
                 icon: Icons.lock_outline,
                 controller: passwordController,
                 obscureText: controller.isObscure.value,

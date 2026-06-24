@@ -39,12 +39,12 @@ Imágenes sin ordenar: [`../_incoming/WEB/`](../_incoming/WEB/).
 
 | # | Nombre pantalla | Título AppBar | Archivo PNG | Implementación Flutter | Hecho |
 |---|-----------------|---------------|-------------|------------------------|-------|
-| 01 | **Listado de deudores** | Cobra diarios | `01_listado_deudores.png` | `DailyLendingBodyWeb` | [ ] |
-| 02 | **Nuevo / editar deudor** | Nuevo deudor / Editar deudor | `02_dialog_nuevo_deudor.png` | `LoanBorrowerFormDialog` | [ ] |
-| 03 | **Préstamos del deudor** | {nombre deudor} | `03_prestamos_deudor.png` | `BorrowerLoansBodyWeb` | [ ] |
-| 04 | **Nuevo préstamo** | Nuevo préstamo | `04_nuevo_prestamo.png` | `CreateLoanBodyWeb` | [ ] |
-| 05 | **Detalle del préstamo** | Detalle del préstamo | `05_detalle_prestamo.png` | `LoanDetailBodyWeb` | [ ] |
-| 06 | **Registrar abono** | Registrar abono | `06_modal_registrar_abono.png` | `RegisterLoanPaymentSheet` (modal web) | [ ] |
-| 07 | **Permisos de ayudantes** | Ayudantes | `07_ayudantes_permisos.png` | `AssistantsManagementPage` | [ ] |
+| 01 | **Listado de deudores** | Cobra diarios | `01_listado_deudores.png` | `DailyLendingBodyWeb` | [x] |
+| 02 | **Nuevo / editar deudor** | Nuevo deudor / Editar deudor | `02_dialog_nuevo_deudor.png` | `LoanBorrowerFormDialog` | [x] |
+| 03 | **Préstamos del deudor** | {nombre deudor} | `03_prestamos_deudor.png` | `BorrowerLoansBodyWeb` | [x] |
+| 04 | **Nuevo préstamo** | Nuevo préstamo | `04_nuevo_prestamo.png` | `CreateLoanBodyWeb` | [x] |
+| 05 | **Detalle del préstamo** | Detalle del préstamo | `05_detalle_prestamo.png` | `LoanDetailBodyWeb` | [x] |
+| 06 | **Registrar abono** | Registrar abono | `06_modal_registrar_abono.png` | `RegisterLoanPaymentSheet` (modal web) | [x] |
+| 07 | **Permisos de ayudantes** | Ayudantes | `07_ayudantes_permisos.png` | `AssistantsManagementPage` | [x] |
 
 > Versión **mobile** de cada pantalla (mismo #, distinto layout): [`../MOBILE/DESIGN.md`](../MOBILE/DESIGN.md).
