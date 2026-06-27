@@ -98,6 +98,9 @@ class LoanInstallmentsDetailTable extends StatelessWidget {
     final installment = row.installment;
     final isCurrent = row.isCurrent;
     final isPaid = row.status == DailyLoanInstallmentRowStatus.paid;
+    final isPartial = !isPaid &&
+        row.paidOnInstallmentCop > 0 &&
+        row.remainingOnInstallmentCop > 0;
     final rowColor = isPaid
         ? AppDesignColors.successSurface
         : isCurrent
@@ -134,6 +137,18 @@ class LoanInstallmentsDetailTable extends StatelessWidget {
                       )
                     : AppDesignTextStyles.regularInter14(),
               ),
+              if (isPartial) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Pagado ${row.paidOnInstallmentCop.toCOP} · '
+                  'Falta ${row.remainingOnInstallmentCop.toCOP}',
+                  style: AppDesignTextStyles.semiboldInter12(
+                    isCurrent
+                        ? AppDesignColors.primary
+                        : AppDesignColors.warning,
+                  ),
+                ),
+              ],
               if (!hideInterestBreakdown && !installment.isEstimated) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -150,7 +165,10 @@ class LoanInstallmentsDetailTable extends StatelessWidget {
           ),
         ),
         if (showStatusColumn)
-          SizedBox(width: 88, child: _statusBadge(row.status, isCurrent)),
+          SizedBox(
+            width: 88,
+            child: _statusBadge(row, isCurrent, isPartial),
+          ),
         SizedBox(
           width: 100,
           child: Text(
@@ -193,8 +211,30 @@ class LoanInstallmentsDetailTable extends StatelessWidget {
     );
   }
 
-  Widget _statusBadge(DailyLoanInstallmentRowStatus status, bool isCurrent) {
-    return switch (status) {
+  Widget _statusBadge(
+    DailyLoanInstallmentRowView row,
+    bool isCurrent,
+    bool isPartial,
+  ) {
+    if (isPartial) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: isCurrent
+              ? AppDesignColors.primarySurface
+              : AppDesignColors.warningSurface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          'PARCIAL',
+          style: AppDesignTextStyles.semiboldInter11(
+            isCurrent ? AppDesignColors.primary : AppDesignColors.warning,
+          ),
+        ),
+      );
+    }
+
+    return switch (row.status) {
       DailyLoanInstallmentRowStatus.paid => const DailyLoanStatusChip(
         status: DailyLoanStatus.paid,
         compact: true,

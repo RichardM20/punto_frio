@@ -52,14 +52,13 @@ class RegisterLoanPaymentForm extends StatelessWidget {
                       spacing: 4,
                       children: [
                         Text(
-                          'Cuota vigente #${due.installment.installmentNumber}',
-                          style: AppDesignTextStyles.semiboldInter14(
+                          'Cuota vigente #${due.installment.installmentNumber} por ${due.amountDueCop.toCOP}',
+                          style: AppDesignTextStyles.semiboldInter15(
                             AppDesignColors.primary,
                           ),
                         ),
                         Text(
-                          'Vence ${formatDayMonthAbbrYearEs(due.installment.dueDate)} · '
-                          '${due.amountDueCop.toCOP}',
+                          'Vence ${formatDayMonthAbbrYearEs(due.installment.dueDate)}',
                           style: AppDesignTextStyles.regularInter13(),
                         ),
                       ],
@@ -68,7 +67,7 @@ class RegisterLoanPaymentForm extends StatelessWidget {
                 Text(
                   'Saldo pendiente: ${loan.remainingAmountCop.toCOP}',
                   style: AppDesignTextStyles.regularInter13(
-                    AppDesignColors.onSurfaceVariant,
+                    AppDesignColors.success,
                   ),
                 ),
               ],
@@ -118,7 +117,8 @@ class RegisterLoanPaymentFooter extends StatelessWidget {
       final pending = loan?.remainingAmountCop ?? 0;
       final canPayInstallment =
           pending > 0 && due != null && due.amountDueCop > 0;
-      final canSettle = pending > 0 && (due == null || pending > due.amountDueCop);
+      final canSettle =
+          pending > 0 && (due == null || pending > due.amountDueCop);
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

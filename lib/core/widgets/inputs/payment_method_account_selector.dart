@@ -72,7 +72,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
       children: [
         Obx(
           () => CustomDropdownHideUnderline(
-            label: 'Método de pago',
+            labelText: 'Método de pago',
             initialValue: paymentMethod.value,
             items: AccountType.values
                 .map(
@@ -112,7 +112,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
               child: Text(
                 routingOperation == null
                     ? 'No hay cuentas de ${paymentMethod.value.displayName}. '
-                        'Crea una en Inventario (panel Cuentas).'
+                          'Crea una en Inventario (panel Cuentas).'
                     : activeShiftAccountsRoutingHint(
                         method: paymentMethod.value,
                         operation: routingOperation!,
@@ -124,7 +124,7 @@ class PaymentMethodAccountSelector extends StatelessWidget {
             );
           }
           return CustomDropdownHideUnderline(
-            label: accountDropdownLabel,
+            labelText: accountDropdownLabel,
             initialValue: safeSelected,
             items: list
                 .map(

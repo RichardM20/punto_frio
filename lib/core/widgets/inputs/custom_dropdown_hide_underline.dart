@@ -101,6 +101,8 @@ class CustomDropdownHideUnderline<T> extends StatelessWidget {
                   width: 2,
                 ),
               ),
+              filled: true,
+              fillColor: AppDesignColors.surface,
             ),
             child: Container(
               alignment: Alignment.centerLeft,

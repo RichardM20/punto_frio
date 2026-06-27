@@ -17,45 +17,28 @@ void _openCreateLoanFieldHelp({
   );
 }
 
-/// Ayuda sobre Fijo vs Variable en el formulario de nuevo préstamo.
-void openCreateLoanInterestModeHelp() {
-  _openCreateLoanFieldHelp(
-    title: 'Tipo de interés',
-    items: const [
-      CreateLoanFieldHelpItem(
-        heading: 'Fijo',
-        body:
-            'El interés se calcula sobre el capital según el porcentaje '
-            'y la duración del plazo. El total a pagar queda definido '
-            'desde el inicio del préstamo.',
-      ),
-      CreateLoanFieldHelpItem(
-        heading: 'Variable',
-        body:
-            'El interés se devenga día a día sobre el capital pendiente. '
-            'El plan de cuotas es estimado y puede variar según los abonos '
-            'y el tiempo transcurrido.',
-      ),
-    ],
-  );
-}
-
 /// Ayuda sobre Días / Semanas / Meses en el formulario de nuevo préstamo.
 void openCreateLoanTermUnitHelp() {
   _openCreateLoanFieldHelp(
-    title: 'Unidad de plazo',
+    title: 'Plazo',
     items: const [
       CreateLoanFieldHelpItem(
-        heading: 'Días',
-        body: 'Indica cuántos días dura el préstamo.',
+        heading: 'Diario',
+        body:
+            'Indica cuántos días dura el préstamo. Cada día es una cuota '
+            '(4 días = 4 cuotas diarias).',
       ),
       CreateLoanFieldHelpItem(
-        heading: 'Semanas',
-        body: 'Indica cuántas semanas dura el préstamo (1 semana = 7 días).',
+        heading: 'Semanal',
+        body:
+            'Indica cuántas semanas dura el préstamo (1 semana = 7 días). '
+            'Cada semana es una cuota (4 semanas = 4 cuotas semanales).',
       ),
       CreateLoanFieldHelpItem(
-        heading: 'Meses',
-        body: 'Indica cuántos meses dura el préstamo (1 mes = 30 días).',
+        heading: 'Mensual',
+        body:
+            'Indica cuántos meses dura el préstamo (1 mes = 30 días). '
+            'Cada mes es una cuota (4 meses = 4 cuotas mensuales).',
       ),
     ],
   );

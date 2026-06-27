@@ -22,9 +22,7 @@ class DailyLendingController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    searchController.addListener(() {
-      searchQuery.value = searchController.text;
-    });
+    searchController.addListener(_syncSearchQuery);
     _borrowersSub = _repository.watchBorrowers().listen(borrowers.assignAll);
     _loansSub = _repository.watchLoans().listen(loans.assignAll);
   }
@@ -37,20 +35,51 @@ class DailyLendingController extends GetxController {
     super.onClose();
   }
 
+  void _syncSearchQuery() {
+    searchQuery.value = searchController.text;
+  }
+
+  void updateSearch(String value) {
+    if (searchController.text == value) {
+      searchQuery.value = value;
+      return;
+    }
+    searchController.text = value;
+    searchQuery.value = value;
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery.value = '';
+  }
+
+  bool get isSearching => searchQuery.value.trim().isNotEmpty;
+
   List<LoanBorrowerModel> get visibleBorrowers {
     final q = searchQuery.value.trim().toLowerCase();
     var list = List<LoanBorrowerModel>.from(borrowers);
     if (q.isNotEmpty) {
-      list = list
-          .where(
-            (b) =>
-                b.fullName.toLowerCase().contains(q) ||
-                b.phone.contains(q),
-          )
-          .toList();
+      list = list.where((b) => _matchesBorrowerSearch(b, q)).toList();
     }
     list.sort((a, b) => a.fullName.compareTo(b.fullName));
     return list;
+  }
+
+  /// Total por cobrar de los deudores visibles según la búsqueda.
+  int get visibleActiveRemainingCop => visibleBorrowers.fold<int>(
+    0,
+    (sum, b) => sum + activeRemainingForBorrower(b.id),
+  );
+
+  bool _matchesBorrowerSearch(LoanBorrowerModel borrower, String query) {
+    if (borrower.fullName.toLowerCase().contains(query)) return true;
+    if (borrower.address.toLowerCase().contains(query)) return true;
+    if (borrower.phone.toLowerCase().contains(query)) return true;
+
+    final queryDigits = query.replaceAll(RegExp(r'[^\d]'), '');
+    if (queryDigits.isEmpty) return false;
+    final phoneDigits = borrower.phone.replaceAll(RegExp(r'[^\d]'), '');
+    return phoneDigits.contains(queryDigits);
   }
 
   int activeRemainingForBorrower(String borrowerId) {

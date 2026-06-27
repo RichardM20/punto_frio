@@ -46,7 +46,7 @@ class DailyLoanStatementPdfBuilder {
             'Plan de cuotas',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
-          pw.Table.fromTextArray(
+          pw.TableHelper.fromTextArray(
             headers: hideBreakdown
                 ? ['Cuota', 'Vence', 'Total']
                 : ['Cuota', 'Vence', 'Capital', 'Interés', 'Total'],
@@ -76,7 +76,7 @@ class DailyLoanStatementPdfBuilder {
           if (data.payments.isEmpty)
             pw.Text('Sin abonos registrados.')
           else
-            pw.Table.fromTextArray(
+            pw.TableHelper.fromTextArray(
               headers: ['Fecha', 'Monto', 'Capital', 'Interés', 'Cuenta'],
               data: data.payments
                   .map(

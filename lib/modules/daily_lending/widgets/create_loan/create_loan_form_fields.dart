@@ -22,9 +22,9 @@ ButtonStyle _createLoanSegmentStyle() {
 
 String _termValueLabel(DailyLoanTermUnit unit) {
   return switch (unit) {
-    DailyLoanTermUnit.days => 'Ingrese el número de días',
-    DailyLoanTermUnit.weeks => 'Ingrese el número de semanas',
-    DailyLoanTermUnit.months => 'Ingrese el número de meses',
+    DailyLoanTermUnit.days => 'Número de días (1 cuota por día)',
+    DailyLoanTermUnit.weeks => 'Número de semanas (1 cuota por semana)',
+    DailyLoanTermUnit.months => 'Número de meses (1 cuota por mes)',
   };
 }
 
@@ -72,8 +72,8 @@ class CreateLoanFormFields extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Indica cuánto debe pagar en total (capital + interés). '
-              'El capital a desembolsar se calcula según el plazo.',
+              'Indica cuánto debe pagar en total. El monto se reparte en cuotas '
+              'iguales y se desembolsa como capital.',
               style: AppDesignTextStyles.regularInter12(
                 AppDesignColors.onSurfaceVariant,
               ),
@@ -81,69 +81,38 @@ class CreateLoanFormFields extends StatelessWidget {
           );
         }),
         Obx(() {
-          final isTotalDue =
-              controller.amountInputMode.value ==
-              DailyLoanAmountInputMode.totalDue;
-
+          if (controller.amountInputMode.value ==
+              DailyLoanAmountInputMode.totalDue) {
+            return const SizedBox.shrink();
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!isTotalDue) ...[
-                const SizedBox(height: 12),
-                CustomTextField(
-                  controller: controller.rateC,
-                  labelText: isWeb
-                      ? 'Porcentaje interés (%)'
-                      : 'Porcentaje de interés (%)',
-                  isNumber: true,
-                  validator: (_) => null,
+              const SizedBox(height: 12),
+              CustomTextField(
+                controller: controller.rateC,
+                labelText: isWeb
+                    ? 'Porcentaje interés por cuota (%)'
+                    : 'Porcentaje de interés por cuota (%)',
+                isNumber: true,
+                validator: (_) => null,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Cada cuota suma su parte del capital más el % sobre el monto prestado.',
+                style: AppDesignTextStyles.regularInter12(
+                  AppDesignColors.onSurfaceVariant,
                 ),
-                const SizedBox(height: 12),
-              ],
-              if (isWeb)
-                isTotalDue
-                    ? _labeledSegmentGroup(
-                        label: 'Unidad de plazo',
-                        onInfoTap: openCreateLoanTermUnitHelp,
-                        child: _termUnitSegmented(),
-                      )
-                    : Row(
-                        spacing: 8,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _labeledSegmentGroup(
-                              label: 'Tipo de interés',
-                              onInfoTap: openCreateLoanInterestModeHelp,
-                              child: _interestModeSegmented(),
-                            ),
-                          ),
-                          Expanded(
-                            child: _labeledSegmentGroup(
-                              label: 'Unidad de plazo',
-                              onInfoTap: openCreateLoanTermUnitHelp,
-                              child: _termUnitSegmented(),
-                            ),
-                          ),
-                        ],
-                      )
-              else ...[
-                if (!isTotalDue)
-                  _labeledSegmentGroup(
-                    label: 'Tipo de interés',
-                    onInfoTap: openCreateLoanInterestModeHelp,
-                    child: _interestModeSegmented(),
-                  ),
-                if (!isTotalDue) const SizedBox(height: 12),
-                _labeledSegmentGroup(
-                  label: 'Unidad de plazo',
-                  onInfoTap: openCreateLoanTermUnitHelp,
-                  child: _termUnitSegmented(),
-                ),
-              ],
+              ),
             ],
           );
         }),
+        const SizedBox(height: 12),
+        _labeledSegmentGroup(
+          label: 'Plazo',
+          onInfoTap: openCreateLoanTermUnitHelp,
+          child: _termUnitSegmented(),
+        ),
         const SizedBox(height: 12),
         Obx(
           () => CustomTextField(
@@ -152,13 +121,6 @@ class CreateLoanFormFields extends StatelessWidget {
             isNumber: true,
             validator: (_) => null,
           ),
-        ),
-        const SizedBox(height: 12),
-        CustomTextField(
-          controller: controller.installmentCountC,
-          labelText: 'Número de cuotas',
-          isNumber: true,
-          validator: (_) => null,
         ),
         const SizedBox(height: 16),
         Text(
@@ -228,36 +190,15 @@ class CreateLoanFormFields extends StatelessWidget {
         segments: const [
           ButtonSegment(
             value: DailyLoanAmountInputMode.principal,
-            label: Text('Por capital'),
+            label: Text('Por porcentaje'),
           ),
           ButtonSegment(
             value: DailyLoanAmountInputMode.totalDue,
-            label: Text('Por total'),
+            label: Text('Sin porcentaje'),
           ),
         ],
         selected: {controller.amountInputMode.value},
         onSelectionChanged: (s) => controller.amountInputMode.value = s.first,
-      ),
-    );
-  }
-
-  Widget _interestModeSegmented() {
-    return Obx(
-      () => SegmentedButton<DailyLoanInterestMode>(
-        style: _createLoanSegmentStyle(),
-        showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(
-            value: DailyLoanInterestMode.fixed,
-            label: Text('Fijo'),
-          ),
-          ButtonSegment(
-            value: DailyLoanInterestMode.variable,
-            label: Text('Variable'),
-          ),
-        ],
-        selected: {controller.interestMode.value},
-        onSelectionChanged: (s) => controller.interestMode.value = s.first,
       ),
     );
   }
@@ -268,9 +209,12 @@ class CreateLoanFormFields extends StatelessWidget {
         style: _createLoanSegmentStyle(),
         showSelectedIcon: false,
         segments: const [
-          ButtonSegment(value: DailyLoanTermUnit.days, label: Text('Días')),
-          ButtonSegment(value: DailyLoanTermUnit.weeks, label: Text('Semanas')),
-          ButtonSegment(value: DailyLoanTermUnit.months, label: Text('Meses')),
+          ButtonSegment(value: DailyLoanTermUnit.days, label: Text('Diario')),
+          ButtonSegment(value: DailyLoanTermUnit.weeks, label: Text('Semanal')),
+          ButtonSegment(
+            value: DailyLoanTermUnit.months,
+            label: Text('Mensual'),
+          ),
         ],
         selected: {controller.termUnit.value},
         onSelectionChanged: (s) => controller.termUnit.value = s.first,

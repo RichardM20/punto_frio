@@ -25,8 +25,6 @@ class HomePage extends GetView<HomeController> {
   Widget build(BuildContext context) {
     final caps = AuthorizationService.instance.capabilities;
     final destinations = homeNavDestinationsFor(caps);
-    print('context.width: ${context.width}');
-    print('context.height: ${context.height}');
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {

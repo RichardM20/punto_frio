@@ -41,7 +41,10 @@ class LoanDetailContent extends GetView<LoanDetailController> {
               label: compact ? 'Pagar cuota' : '+ Pagar cuota',
               icon: Icons.payments_outlined,
               color: AppDesignColors.primary,
-              onPressed: openRegisterLoanPayment,
+              isLoading: controller.isSubmitting.value,
+              onPressed: controller.isSubmitting.value
+                  ? null
+                  : openRegisterLoanPayment,
             ),
         ],
       );

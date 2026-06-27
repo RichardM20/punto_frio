@@ -241,27 +241,14 @@ class DailyLendingFirestoreService {
         final accountName = (accountData['name'] as String?)?.trim() ?? 'Cuenta';
 
         final now = DateTime.now();
-        final schedule =
-            params.amountInputMode == DailyLoanAmountInputMode.totalDue &&
-                    params.totalDueCop != null &&
-                    params.totalDueCop! > 0
-                ? _calculator.buildScheduleFromTotalDueAmount(
-                    totalDueCop: params.totalDueCop!,
-                    principalCop: params.principalCop,
-                    termUnit: params.termUnit,
-                    termValue: params.termValue,
-                    installmentCount: params.installmentCount,
-                    startDate: now,
-                  )
-                : _calculator.buildSchedule(
-                    principalCop: params.principalCop,
-                    interestRatePercent: params.interestRatePercent,
-                    interestMode: params.interestMode,
-                    termUnit: params.termUnit,
-                    termValue: params.termValue,
-                    installmentCount: params.installmentCount,
-                    startDate: now,
-                  );
+        final schedule = _calculator.buildSchedule(
+          principalCop: params.principalCop,
+          interestRatePercent: params.interestRatePercent,
+          termUnit: params.termUnit,
+          termValue: params.termValue,
+          installmentCount: params.installmentCount,
+          startDate: now,
+        );
 
         final loanRef = _loansCol.doc();
         transaction.set(loanRef, {
@@ -273,7 +260,7 @@ class DailyLendingFirestoreService {
           'borrower_name': borrowerName,
           'principal_cop': params.principalCop,
           'interest_rate_percent': params.interestRatePercent,
-          'interest_mode': params.interestMode.value,
+          'interest_mode': DailyLoanInterestMode.fixed.value,
           'term_unit': params.termUnit.value,
           'term_value': params.termValue,
           'installment_count': params.installmentCount,

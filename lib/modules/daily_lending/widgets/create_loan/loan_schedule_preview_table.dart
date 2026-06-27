@@ -36,7 +36,7 @@ class LoanSchedulePreviewTable extends StatelessWidget {
         if (!hideInterestBreakdown && preview.isEstimated) ...[
           const SizedBox(height: 10),
           Text(
-            'Plan estimado (interés variable según días transcurridos).',
+            'Plan estimado.',
             style: AppDesignTextStyles.regularInter13(
               AppDesignColors.onSurfaceVariant,
             ),

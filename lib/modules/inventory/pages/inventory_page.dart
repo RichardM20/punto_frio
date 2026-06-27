@@ -32,7 +32,7 @@ class InventoryPage extends GetView<InventoryController> {
         ],
       ),
       body: Column(
-        spacing: 12,
+        spacing: 4,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const FinancialAccountsSection(),
@@ -94,7 +94,7 @@ class InventoryPage extends GetView<InventoryController> {
                         onTap: openCreateAssistantPage,
                       ),
                       InventoryQuickActionItem(
-                        label: 'Ayudantes',
+                        label: 'Gestionar ayudantes',
                         icon: Icons.groups_outlined,
                         onTap: openAssistantsManagementPage,
                       ),

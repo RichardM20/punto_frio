@@ -5,40 +5,47 @@ import 'package:punto_frio_donde_angel/data/models/daily_lending/daily_loan_enum
 void main() {
   const calculator = DailyLoanCalculator();
 
-  group('DailyLoanCalculator fixed monthly', () {
-    test('calculates 10% for 1 month on 1_000_000', () {
-      final interest = DailyLoanCalculator.fixedTotalInterestCop(
-        principalCop: 1000000,
-        interestRatePercent: 10,
-        unit: DailyLoanTermUnit.months,
-        termValue: 1,
-      );
-      expect(interest, 100000);
+  group('DailyLoanCalculator per-installment interest', () {
+    test('500k at 10% for 5 months yields 150k per cuota', () {
       final preview = calculator.buildSchedule(
-        principalCop: 1000000,
+        principalCop: 500000,
         interestRatePercent: 10,
-        interestMode: DailyLoanInterestMode.fixed,
         termUnit: DailyLoanTermUnit.months,
-        termValue: 1,
-        installmentCount: 2,
+        termValue: 5,
+        installmentCount: 5,
         startDate: DateTime(2026, 1, 1),
       );
-      expect(preview.totalDueCop, 1100000);
-      expect(preview.installments.length, 2);
-      expect(
-        preview.installments.fold<int>(0, (s, i) => s + i.totalCop),
-        1100000,
-      );
+
+      expect(preview.totalInterestCop, 250000);
+      expect(preview.totalDueCop, 750000);
+      expect(preview.installments.length, 5);
+      for (final row in preview.installments) {
+        expect(row.interestCop, 50000);
+        expect(row.capitalCop, 100000);
+        expect(row.totalCop, 150000);
+      }
     });
 
-    test('days convert to months using /30', () {
-      final interest = DailyLoanCalculator.fixedTotalInterestCop(
-        principalCop: 300000,
+    test('interest per cuota is rate on full principal regardless of unit', () {
+      final weekly = calculator.buildSchedule(
+        principalCop: 500000,
         interestRatePercent: 10,
-        unit: DailyLoanTermUnit.days,
-        termValue: 30,
+        termUnit: DailyLoanTermUnit.weeks,
+        termValue: 5,
+        installmentCount: 5,
+        startDate: DateTime(2026, 1, 1),
       );
-      expect(interest, 30000);
+      expect(weekly.installments.first.interestCop, 50000);
+      expect(weekly.totalInterestCop, 250000);
+    });
+
+    test('derives principal from total due', () {
+      final principal = calculator.derivePrincipalFromTotalDue(
+        totalDueCop: 750000,
+        interestRatePercent: 10,
+        installmentCount: 5,
+      );
+      expect(principal, 500000);
     });
 
     test('weeks convert to days using x7', () {
@@ -50,21 +57,9 @@ void main() {
         28,
       );
     });
-
-    test('derives principal from total due fixed 1 month 10%', () {
-      const calculator = DailyLoanCalculator();
-      final principal = calculator.derivePrincipalFromTotalDue(
-        totalDueCop: 1100000,
-        interestRatePercent: 10,
-        interestMode: DailyLoanInterestMode.fixed,
-        termUnit: DailyLoanTermUnit.months,
-        termValue: 1,
-      );
-      expect(principal, 1000000);
-    });
   });
 
-  group('DailyLoanCalculator variable', () {
+  group('DailyLoanCalculator legacy variable', () {
     test('daily accrual on principal', () {
       final interest = DailyLoanCalculator.variableAccruedInterestCop(
         principalBalanceCop: 1000000,

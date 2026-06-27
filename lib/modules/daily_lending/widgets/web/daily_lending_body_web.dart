@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/daily_lending_controller.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_list/borrowers_list.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_list/daily_lending_borrower_search_field.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/shared/daily_lending_total_card.dart';
 
 /// Cuerpo web del listado: búsqueda + KPI + tabla ancha.
@@ -17,20 +17,21 @@ class DailyLendingBodyWeb extends GetView<DailyLendingController> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
+            const Expanded(
               flex: 2,
-              child: CustomTextField(
-                controller: controller.searchController,
-                labelText: 'Buscar por nombre, teléfono o dirección…',
-                icon: Icons.search,
-                validator: (_) => null,
+              child: DailyLendingBorrowerSearchField(
+                labelText: 'Buscar deudor',
+                hintText: 'Nombre, teléfono o dirección',
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Obx(
                 () => DailyLendingTotalCard(
-                  totalCop: controller.totalActiveRemainingCop,
+                  totalCop: controller.isSearching
+                      ? controller.visibleActiveRemainingCop
+                      : controller.totalActiveRemainingCop,
+                  subtitle: controller.isSearching ? 'Total filtrado' : null,
                   variant: DailyLendingTotalCardVariant.web,
                 ),
               ),

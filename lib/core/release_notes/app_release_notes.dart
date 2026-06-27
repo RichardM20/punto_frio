@@ -28,10 +28,21 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.6.1+32',
+      title: 'Novedades en v2.6.1',
+      items: [
+        'Cobra diarios: el interés se calcula por cuota sobre el capital prestado (ej. 500.000 al 10 % → 50.000 de interés en cada cuota).',
+        'Al crear préstamo: el plazo (días, semanas o meses) define cuántas cuotas hay; ya no hay un campo aparte de número de cuotas.',
+        'Modo «Sin porcentaje»: indicas el total a cobrar y el plan reparte ese monto sin interés; el campo de % no aparece.',
+        'Cuenta de desembolso preseleccionada; detalle con carga más clara, pago de cuota vigente y abono rápido si solo tienes una cuenta.',
+        'Búsqueda de deudores en Cobra diarios y campos de formulario con el mismo estilo visual.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.6.0+31',
       title: 'Novedades en v2.6.0',
       items: [
-        'Cobra diarios: préstamos con interés fijo o variable, desembolso desde cuenta y registro de abonos.',
+        'Cobra diarios: préstamos en efectivo, desembolso desde cuenta y registro de abonos.',
         'Deudores con dirección, teléfono, ubicación (Maps) y enlace a WhatsApp.',
         'Exporta PDF del estado de cuenta con plan de cuotas y abonos.',
         'Permisos por ayudante: el dueño activa o desactiva accesos desde Inventario → Ayudantes.',

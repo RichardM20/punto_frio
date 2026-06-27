@@ -24,7 +24,6 @@ class CreateDailyLoanParams {
     required this.borrowerId,
     required this.principalCop,
     required this.interestRatePercent,
-    required this.interestMode,
     required this.termUnit,
     required this.termValue,
     required this.installmentCount,
@@ -36,7 +35,6 @@ class CreateDailyLoanParams {
   final String borrowerId;
   final int principalCop;
   final double interestRatePercent;
-  final DailyLoanInterestMode interestMode;
   final DailyLoanTermUnit termUnit;
   final int termValue;
   final int installmentCount;

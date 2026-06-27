@@ -17,11 +17,11 @@ class BorrowersList extends GetView<DailyLendingController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final query = controller.searchQuery.value;
       final list = controller.visibleBorrowers;
       if (list.isEmpty) {
         final isSearchEmpty =
-            controller.borrowers.isNotEmpty &&
-            controller.searchQuery.value.trim().isNotEmpty;
+            controller.borrowers.isNotEmpty && query.trim().isNotEmpty;
         return DailyLendingBorrowersEmptyState(
           compact: compact,
           isSearchEmpty: isSearchEmpty,

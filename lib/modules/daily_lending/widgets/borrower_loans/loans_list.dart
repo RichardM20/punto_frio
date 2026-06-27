@@ -56,7 +56,6 @@ class LoansList extends GetView<BorrowerLoansController> {
           columns: const [
             DataColumn(label: Text('CAPITAL')),
             DataColumn(label: Text('INTERÉS %')),
-            DataColumn(label: Text('MODO')),
             DataColumn(label: Text('ESTADO')),
             DataColumn(label: Text('PENDIENTE')),
           ],
@@ -67,13 +66,6 @@ class LoansList extends GetView<BorrowerLoansController> {
               cells: [
                 DataCell(Text(loan.principalCop.toCOP)),
                 DataCell(Text('${loan.interestRatePercent.toStringAsFixed(0)}%')),
-                DataCell(
-                  Text(
-                    loan.interestMode == DailyLoanInterestMode.fixed
-                        ? 'Fijo'
-                        : 'Variable',
-                  ),
-                ),
                 DataCell(DailyLoanStatusChip(status: loan.status, compact: true)),
                 DataCell(
                   Text(

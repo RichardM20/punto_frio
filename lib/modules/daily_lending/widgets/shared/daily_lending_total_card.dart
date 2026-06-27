@@ -11,10 +11,12 @@ class DailyLendingTotalCard extends StatelessWidget {
     super.key,
     required this.totalCop,
     this.variant = DailyLendingTotalCardVariant.mobile,
+    this.subtitle,
   });
 
   final int totalCop;
   final DailyLendingTotalCardVariant variant;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class DailyLendingTotalCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'TOTAL POR COBRAR',
+                      subtitle ?? 'TOTAL POR COBRAR',
                       style: AppDesignTextStyles.semiboldInter11(
                         AppDesignColors.onSurfaceVariant,
                       ).copyWith(letterSpacing: 0.5),

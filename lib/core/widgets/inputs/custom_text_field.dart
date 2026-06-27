@@ -160,8 +160,9 @@ class CustomMultilineTextField extends StatelessWidget {
   }
 }
 
-/// Campo para montos en COP: misma altura y alineación que [CustomTextField] (relleno gris, radio 10);
-/// foco con borde ámbar. Separadores vía [DecimalTextInputFormatter]. Parsear con [extractNumbersOnly].
+/// Campo para montos en COP: misma altura y alineación que [CustomTextField]
+/// (relleno [AppDesignColors.surface], radio 8); separadores vía [DecimalTextInputFormatter].
+/// Parsear con [extractNumbersOnly].
 class PriceInputField extends StatelessWidget {
   const PriceInputField({
     super.key,
@@ -227,10 +228,13 @@ class PriceInputField extends StatelessWidget {
               prefixText: showCurrencyPrefix ? '\$ ' : null,
               prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: AppDesignColors.outlineVariant,
+                ),
               ),
               filled: true,
-              fillColor: Colors.transparent,
+              fillColor: AppDesignColors.surface,
             ),
             validator:
                 validator ??

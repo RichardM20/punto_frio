@@ -5,6 +5,7 @@ import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/borrowe
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_form/loan_borrower_form_dialog.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_loans/loans_list.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_profile/borrower_profile_header_card.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/loan_detail/loan_detail_loading_view.dart';
 
 /// Cuerpo web: cabecera en fila + tabla de préstamos.
 class BorrowerLoansBodyWeb extends GetView<BorrowerLoansController> {
@@ -22,8 +23,8 @@ class BorrowerLoansBodyWeb extends GetView<BorrowerLoansController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.loading.value && controller.loans.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+      if (controller.loading.value) {
+        return const LoanDetailLoadingView(compact: false);
       }
       final borrower = controller.borrower.value;
       return Column(

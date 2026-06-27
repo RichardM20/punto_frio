@@ -92,7 +92,7 @@ class _MobileSummary extends StatelessWidget {
             Expanded(child: _metric('Capital', loan.principalCop.toCOP)),
             Expanded(
               child: _metric(
-                'Interés (${loan.interestRatePercent.toStringAsFixed(0)}%)',
+                'Interés (${loan.interestRatePercent.toStringAsFixed(0)}% c/u)',
                 loan.totalInterestCop.toCOP,
               ),
             ),
@@ -138,9 +138,6 @@ class _WebSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modeLabel =
-        loan.interestMode == DailyLoanInterestMode.fixed ? 'Fijo' : 'Variable';
-
     return DailyLendingSurfaceCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -169,7 +166,7 @@ class _WebSummary extends StatelessWidget {
           ] else ...[
             _row('Capital', loan.principalCop.toCOP),
             _row(
-              'Interés (${loan.interestRatePercent.toStringAsFixed(0)}% $modeLabel)',
+              'Interés (${loan.interestRatePercent.toStringAsFixed(0)}% por cuota)',
               loan.totalInterestCop.toCOP,
             ),
             _row('Total', loan.totalDueCop.toCOP),

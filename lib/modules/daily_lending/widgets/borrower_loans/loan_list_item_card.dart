@@ -17,8 +17,6 @@ class LoanListItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPaid = loan.status == DailyLoanStatus.paid;
-    final modeLabel =
-        loan.interestMode == DailyLoanInterestMode.fixed ? 'Fijo' : 'Variable';
     final progress = loan.totalDueCop <= 0
         ? 0.0
         : (loan.paidAmountCop / loan.totalDueCop).clamp(0.0, 1.0);
@@ -80,7 +78,7 @@ class LoanListItemCard extends StatelessWidget {
                     ),
                   const SizedBox(width: 6),
                   Text(
-                    isPaid ? 'Pagado · $modeLabel' : 'Activo · $modeLabel',
+                    isPaid ? 'Pagado' : 'Activo',
                     style: AppDesignTextStyles.regularInter12(
                       AppDesignColors.onSurfaceVariant,
                     ),

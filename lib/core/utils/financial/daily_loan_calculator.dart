@@ -38,24 +38,14 @@ class DailyLoanSchedulePreview {
   final bool isEstimated;
 }
 
-/// Cálculos de interés fijo (mensual) y variable (devengo diario).
+/// Cálculos de préstamos cobra diarios.
+///
+/// Interés por cuota: [interestRatePercent] sobre el capital prestado completo
+/// (mismo monto en cada cuota). Capital por cuota: reparto uniforme del principal.
 class DailyLoanCalculator {
   const DailyLoanCalculator();
 
   static const defaultInterestRatePercent = 10.0;
-
-  /// Meses equivalentes del plazo.
-  static double termMonths({
-    required DailyLoanTermUnit unit,
-    required int termValue,
-  }) {
-    if (termValue <= 0) return 0;
-    return switch (unit) {
-      DailyLoanTermUnit.months => termValue.toDouble(),
-      DailyLoanTermUnit.weeks => termValue * 7 / 30.0,
-      DailyLoanTermUnit.days => termValue / 30.0,
-    };
-  }
 
   /// Días equivalentes del plazo.
   static int termDays({
@@ -74,20 +64,32 @@ class DailyLoanCalculator {
     return interestRatePercent / 100.0 / 30.0;
   }
 
-  /// Interés total modo fijo: capital × % × meses.
-  static int fixedTotalInterestCop({
+  /// Interés de una cuota: % sobre el capital prestado (no sobre saldo pendiente).
+  static int interestPerInstallmentCop({
     required int principalCop,
     required double interestRatePercent,
-    required DailyLoanTermUnit unit,
-    required int termValue,
   }) {
     if (principalCop <= 0) return 0;
-    final months = termMonths(unit: unit, termValue: termValue);
-    final interest = principalCop * (interestRatePercent / 100.0) * months;
-    return interest.round();
+    return (principalCop * (interestRatePercent / 100.0)).round();
+  }
+
+  /// Interés total del préstamo (misma cuota de interés × número de cuotas).
+  static int totalInterestCop({
+    required int principalCop,
+    required double interestRatePercent,
+    required int installmentCount,
+  }) {
+    if (installmentCount <= 0) return 0;
+    return interestPerInstallmentCop(
+          principalCop: principalCop,
+          interestRatePercent: interestRatePercent,
+        ) *
+        installmentCount;
   }
 
   /// Interés devengado variable sobre [principalBalanceCop] por [elapsedDays].
+  ///
+  /// Solo para préstamos legacy con [DailyLoanInterestMode.variable] en Firestore.
   static int variableAccruedInterestCop({
     required int principalBalanceCop,
     required double interestRatePercent,
@@ -114,64 +116,18 @@ class DailyLoanCalculator {
   int derivePrincipalFromTotalDue({
     required int totalDueCop,
     required double interestRatePercent,
-    required DailyLoanInterestMode interestMode,
-    required DailyLoanTermUnit termUnit,
-    required int termValue,
+    required int installmentCount,
   }) {
-    if (totalDueCop <= 0) return 0;
-    if (interestMode == DailyLoanInterestMode.fixed) {
-      final months = termMonths(unit: termUnit, termValue: termValue);
-      final factor = 1 + (interestRatePercent / 100.0) * months;
-      if (factor <= 0) return 0;
-      return (totalDueCop / factor).round();
-    }
-    final days = termDays(unit: termUnit, termValue: termValue);
-    final dailyRate = dailyRateFromPercent(interestRatePercent);
-    final factor = 1 + dailyRate * days;
+    if (totalDueCop <= 0 || installmentCount <= 0) return 0;
+    final factor = 1 + (interestRatePercent / 100.0) * installmentCount;
     if (factor <= 0) return 0;
     return (totalDueCop / factor).round();
-  }
-
-  /// Plan de cuotas cuando el usuario ingresa el total a cobrar (preview sin desglose).
-  DailyLoanSchedulePreview buildScheduleFromTotalDueAmount({
-    required int totalDueCop,
-    required int principalCop,
-    required DailyLoanTermUnit termUnit,
-    required int termValue,
-    required int installmentCount,
-    required DateTime startDate,
-  }) {
-    final days = termDays(unit: termUnit, termValue: termValue);
-    final maturityAt = startDate.add(Duration(days: days));
-    final count = installmentCount.clamp(1, 999);
-    final totalParts = splitCopEvenly(totalDueCop, count);
-    final installments = List<DailyLoanInstallmentPreview>.generate(count, (i) {
-      final installmentNumber = i + 1;
-      final dayOffset = ((days * installmentNumber) / count).round();
-      return DailyLoanInstallmentPreview(
-        installmentNumber: installmentNumber,
-        dueDate: startDate.add(Duration(days: dayOffset)),
-        capitalCop: totalParts[i],
-        interestCop: 0,
-        totalCop: totalParts[i],
-        isEstimated: false,
-      );
-    });
-    return DailyLoanSchedulePreview(
-      principalCop: principalCop,
-      totalInterestCop: totalDueCop > principalCop ? totalDueCop - principalCop : 0,
-      totalDueCop: totalDueCop,
-      maturityAt: maturityAt,
-      installments: installments,
-      isEstimated: false,
-    );
   }
 
   /// Construye plan de cuotas desde [startDate].
   DailyLoanSchedulePreview buildSchedule({
     required int principalCop,
     required double interestRatePercent,
-    required DailyLoanInterestMode interestMode,
     required DailyLoanTermUnit termUnit,
     required int termValue,
     required int installmentCount,
@@ -180,76 +136,39 @@ class DailyLoanCalculator {
     final days = termDays(unit: termUnit, termValue: termValue);
     final maturityAt = startDate.add(Duration(days: days));
     final count = installmentCount.clamp(1, 999);
-
-    if (interestMode == DailyLoanInterestMode.fixed) {
-      final totalInterest = fixedTotalInterestCop(
-        principalCop: principalCop,
-        interestRatePercent: interestRatePercent,
-        unit: termUnit,
-        termValue: termValue,
-      );
-      final totalDue = principalCop + totalInterest;
-      final capitalParts = splitCopEvenly(principalCop, count);
-      final interestParts = splitCopEvenly(totalInterest, count);
-      final totalParts = splitCopEvenly(totalDue, count);
-      final installments = List<DailyLoanInstallmentPreview>.generate(count, (
-        i,
-      ) {
-        final installmentNumber = i + 1;
-        final dayOffset = ((days * installmentNumber) / count).round();
-        return DailyLoanInstallmentPreview(
-          installmentNumber: installmentNumber,
-          dueDate: startDate.add(Duration(days: dayOffset)),
-          capitalCop: capitalParts[i],
-          interestCop: interestParts[i],
-          totalCop: totalParts[i],
-          isEstimated: false,
-        );
-      });
-      return DailyLoanSchedulePreview(
-        principalCop: principalCop,
-        totalInterestCop: totalInterest,
-        totalDueCop: totalDue,
-        maturityAt: maturityAt,
-        installments: installments,
-        isEstimated: false,
-      );
-    }
-
-    final projectedInterest = variableAccruedInterestCop(
-      principalBalanceCop: principalCop,
+    final interestEach = interestPerInstallmentCop(
+      principalCop: principalCop,
       interestRatePercent: interestRatePercent,
-      elapsedDays: days,
     );
-    final projectedTotal = principalCop + projectedInterest;
+    final totalInterest = interestEach * count;
+    final totalDue = principalCop + totalInterest;
     final capitalParts = splitCopEvenly(principalCop, count);
-    final interestParts = splitCopEvenly(projectedInterest, count);
-    final totalParts = splitCopEvenly(projectedTotal, count);
     final installments = List<DailyLoanInstallmentPreview>.generate(count, (
       i,
     ) {
       final installmentNumber = i + 1;
       final dayOffset = ((days * installmentNumber) / count).round();
+      final capital = capitalParts[i];
       return DailyLoanInstallmentPreview(
         installmentNumber: installmentNumber,
         dueDate: startDate.add(Duration(days: dayOffset)),
-        capitalCop: capitalParts[i],
-        interestCop: interestParts[i],
-        totalCop: totalParts[i],
-        isEstimated: true,
+        capitalCop: capital,
+        interestCop: interestEach,
+        totalCop: capital + interestEach,
+        isEstimated: false,
       );
     });
     return DailyLoanSchedulePreview(
       principalCop: principalCop,
-      totalInterestCop: projectedInterest,
-      totalDueCop: projectedTotal,
+      totalInterestCop: totalInterest,
+      totalDueCop: totalDue,
       maturityAt: maturityAt,
       installments: installments,
-      isEstimated: true,
+      isEstimated: false,
     );
   }
 
-  /// Monto máximo cobrable hoy en préstamo variable (capital pendiente + interés devengado).
+  /// Monto máximo cobrable hoy en préstamo variable legacy.
   int maxCollectibleCop({
     required int remainingPrincipalCop,
     required double interestRatePercent,

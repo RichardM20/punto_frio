@@ -7,7 +7,8 @@
 La aplicación sirve para: llevar el inventario en unidades, vender por
 presentación (unidad, sixpack, caja u otras que configures) y temperatura,
 registrar compras con costo, controlar cuentas de efectivo y banco, **cerrar la caja
-del día** (turno, arqueo y Reporte Z), y administrar fiados por deudor. Los montos se manejan en pesos colombianos (COP).
+del día** (turno, arqueo y Reporte Z), administrar fiados por deudor y **Cobra diarios**
+(préstamos en efectivo con plan de cuotas). Los montos se manejan en pesos colombianos (COP).
 
 Importante sobre usuarios y negocio compartido:
 - **Dueño** y **ayudante** pueden iniciar sesión con su propio correo y contraseña.
@@ -40,8 +41,9 @@ Importante sobre usuarios y negocio compartido:
 2.3  Toca o haz clic en el ícono o nombre de cada sección para cambiar de
      pantalla.
 
-2.4  Fiados (deudores) no son un quinto ítem del menú principal: se entran
-     desde la pantalla Inventario, tarjeta «Deudores» (ver sección 9).
+2.4  Fiados (deudores) y Cobra diarios no son ítems extra del menú principal:
+     se entran desde la pantalla Inventario (tarjetas «Deudores» y «Cobra diarios»;
+     ver secciones 9 y 10).
 
 2.5  En Inventario también existe acceso rápido al módulo de Productos
      (listado completo con búsqueda por nombre), separado del listado visual
@@ -668,10 +670,52 @@ Importante sobre usuarios y negocio compartido:
 
 
 --------------------------------------------------------------------------------
-10. NOVEDADES DE LA VERSIÓN 2.0
+10. COBRA DIARIOS (PRÉSTAMOS EN EFECTIVO)
 --------------------------------------------------------------------------------
 
-10.1  Productos configurables
+10.1  Cómo entrar
+     - Desde **Inventario**, tarjeta **Cobra diarios** (requiere permiso; el
+       dueño lo tiene siempre; el ayudante solo si el dueño se lo activó).
+
+10.2  Deudores y búsqueda
+     - Listado de personas a las que prestas. Puedes buscar por nombre, teléfono
+       o dirección.
+     - Alta de deudor con nombre, dirección, teléfono y ubicación opcional
+       (Maps / WhatsApp).
+
+10.3  Crear un préstamo
+     - Elige **Por porcentaje** o **Sin porcentaje**:
+       • **Por porcentaje:** indicas cuánto prestas, el % de interés **por cuota**
+         y el plazo. Cada cuota suma una parte del capital más el interés calculado
+         sobre el monto prestado (ej. 500.000 al 10 % en 5 meses → cuotas de
+         150.000: 100.000 capital + 50.000 interés).
+       • **Sin porcentaje:** indicas el **total a cobrar**; no aparece el campo
+         de porcentaje; el total se reparte en cuotas iguales sin interés.
+     - **Plazo:** Diario, Semanal o Mensual. El número que ingresas (días,
+       semanas o meses) es también el **número de cuotas** (4 meses = 4 cuotas
+       mensuales).
+     - Elige la **cuenta de desembolso** (se preselecciona la primera disponible);
+       al confirmar, ese capital sale de la cuenta.
+
+10.4  Detalle y abonos
+     - Resumen: capital, interés, total, pagado y pendiente.
+     - Plan de cuotas con fechas; la cuota vigente se puede pagar desde la fila
+       o con **Pagar cuota**.
+     - Si solo tienes una cuenta válida para cobrar, el abono de la cuota puede
+       registrarse de inmediato.
+     - **Liquidar saldo** para cerrar el préstamo cuando corresponda.
+     - Exportar PDF del estado de cuenta.
+
+10.5  Ayudante
+     - Solo ve deudores y préstamos que él mismo registró, salvo que el dueño
+       amplíe permisos en Inventario → Ayudantes.
+
+
+--------------------------------------------------------------------------------
+11. NOVEDADES DE LA VERSIÓN 2.0
+--------------------------------------------------------------------------------
+
+11.1  Productos configurables
      - Ahora cada producto define sus propias **presentaciones de venta**. Ya no
        estás limitado a «Unidad, Sixpack, Caja»: puedes crear las que necesites
        (Litro, Paquete, Display, etc.) con el factor de conversión que
@@ -679,18 +723,18 @@ Importante sobre usuarios y negocio compartido:
      - Los productos antiguos siguen funcionando igual y muestran las
        presentaciones estándar automáticamente.
 
-10.2  Tarjeta de producto rediseñada
+11.2  Tarjeta de producto rediseñada
      - Las tarjetas en el inventario ahora muestran las presentaciones como
        chips individuales con su factor de conversión, y una sección de precios
        con formato de tabla clara (con acento azul), adaptada a si el producto
        maneja una o dos temperaturas.
 
-10.3  Detalle de venta y compra en pantalla completa
+11.3  Detalle de venta y compra en pantalla completa
      - El detalle de una venta o compra desde el historial ahora se abre en
        una pantalla dedicada (en lugar de una hoja inferior), con mejor espacio
        para ver productos, presentaciones y métodos de pago.
 
-10.4  Filtros en historial de ventas
+11.4  Filtros en historial de ventas
      - Búsqueda por nombre de producto dentro del periodo.
      - Filtro por categoría de producto (chips de categoría).
      - Filtro por **tipo de cuenta** del cobro: todas, solo efectivo, solo banco
@@ -698,22 +742,22 @@ Importante sobre usuarios y negocio compartido:
      - Si eres **dueño**, filtro por **quién registró** la venta: todos, tú o
        cada ayudante del negocio.
 
-10.5  Ventas: búsqueda y pantalla unificada
+11.5  Ventas: búsqueda y pantalla unificada
      - La pestaña Ventas ya no muestra una grilla de todos los productos: se
        busca por nombre (lista desplegable) o se escanea el código en móvil.
      - Carrito, pagos, descuento y confirmación en una sola pantalla, con total
        fijo abajo.
 
-10.6  Código de barras por presentación
+11.6  Código de barras por presentación
      - Cada presentación de venta puede tener su propio código; escáner al
        configurar presentación y al vender (móvil).
 
-10.7  Diseño visual unificado
+11.7  Diseño visual unificado
      - Todos los colores, estilos de texto y el tema visual de la app se
        centralizaron para una apariencia más consistente y profesional en
        todas las pantallas.
 
-10.8  Mejoras v2.4.1 (junio 2026)
+11.8  Mejoras v2.4.1 (junio 2026)
      - El buscador de ventas se vacía de forma más fiable al agregar un
        producto (listo para buscar el siguiente de inmediato).
      - Escáner de código de barras con recuadro guía en cámara (configurar
@@ -728,7 +772,7 @@ Importante sobre usuarios y negocio compartido:
 
 
 --------------------------------------------------------------------------------
-11. QUÉ AÚN NO HACE LA APP (referencia)
+12. QUÉ AÚN NO HACE LA APP (referencia)
 --------------------------------------------------------------------------------
 
 Algunas funciones están planeadas pero no implementadas aún, por ejemplo:

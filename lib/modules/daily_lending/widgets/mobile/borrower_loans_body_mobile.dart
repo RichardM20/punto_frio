@@ -5,6 +5,7 @@ import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/borrowe
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_form/loan_borrower_form_dialog.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_loans/loans_list.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_profile/borrower_profile_header_card.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/loan_detail/loan_detail_loading_view.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/shared/daily_lending_section_header.dart';
 
 /// Cuerpo mobile: cabecera del deudor + lista de préstamos.
@@ -23,8 +24,8 @@ class BorrowerLoansBodyMobile extends GetView<BorrowerLoansController> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.loading.value && controller.loans.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+      if (controller.loading.value) {
+        return const LoanDetailLoadingView(compact: true);
       }
       final borrower = controller.borrower.value;
       return Column(

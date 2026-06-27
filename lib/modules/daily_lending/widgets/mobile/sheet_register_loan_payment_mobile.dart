@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/actions/confirm_settle_loan_balance.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/loan_detail_controller.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/register_loan/register_loan_payment_form.dart';
 import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
@@ -51,10 +52,7 @@ class _SheetRegisterLoanPaymentMobileState
     final amount = settleFullBalance
         ? (controller.loan.value?.remainingAmountCop ?? 0)
         : (extractNumbersOnly(_amountC.text) ?? 0);
-    await _registerPaymentAmount(
-      amount,
-      settleFullBalance: settleFullBalance,
-    );
+    await _registerPaymentAmount(amount, settleFullBalance: settleFullBalance);
   }
 
   Future<void> _payInstallment() async {
@@ -62,6 +60,16 @@ class _SheetRegisterLoanPaymentMobileState
     if (due == null || due.amountDueCop <= 0) return;
     _amountC.text = due.amountDueCop.toString();
     await _registerPaymentAmount(due.amountDueCop);
+  }
+
+  Future<void> _confirmAndSettleBalance() async {
+    final pending = controller.loan.value?.remainingAmountCop ?? 0;
+    if (pending <= 0) return;
+    final confirmed = await confirmSettleLoanBalance(
+      remainingAmountCop: pending,
+    );
+    if (!confirmed) return;
+    await _submit(settleFullBalance: true);
   }
 
   Future<void> _registerPaymentAmount(
@@ -76,7 +84,10 @@ class _SheetRegisterLoanPaymentMobileState
       return;
     }
     try {
-      final split = PaymentSplit.fromAccount(account: acc, amountCop: amountCop);
+      final split = PaymentSplit.fromAccount(
+        account: acc,
+        amountCop: amountCop,
+      );
       validatePaymentSplitsForActiveShiftRouting(
         splits: [split],
         operation: CashShiftRoutingOperation.inboundCollection,
@@ -102,7 +113,7 @@ class _SheetRegisterLoanPaymentMobileState
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.sizeOf(context).height * 0.72;
+    final maxH = MediaQuery.sizeOf(context).height * 0.75;
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
       title: 'Pagar cuota',
@@ -117,7 +128,7 @@ class _SheetRegisterLoanPaymentMobileState
         controller: controller,
         isLoading: controller.isSubmitting,
         onPayInstallment: _payInstallment,
-        onSettleBalance: () => _submit(settleFullBalance: true),
+        onSettleBalance: _confirmAndSettleBalance,
         onSubmit: _submit,
       ),
     );

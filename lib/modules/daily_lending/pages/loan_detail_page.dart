@@ -37,11 +37,6 @@ class LoanDetailPage extends GetView<LoanDetailController> {
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: () => exportDailyLoanStatementPdf(controller.loanId),
           ),
-        IconButton(
-          tooltip: 'Actualizar',
-          icon: const Icon(Icons.refresh),
-          onPressed: () => controller.refreshDetails(showLoadingOverlay: false),
-        ),
       ],
       bodyMobile: const LoanDetailBodyMobile(),
       bodyWeb: const LoanDetailBodyWeb(),

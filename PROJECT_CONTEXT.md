@@ -6,7 +6,7 @@
 
 **Última revisión:** 22 de junio de 2026.
 
-**Módulo cobra diarios:** [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md) — préstamos con interés, desembolso en cuenta, abonos, PDF y alcance por operador (ayudante ve solo sus deudores). Mockups Stitch: [`docs/stitch_daily_lending/README.md`](docs/stitch_daily_lending/README.md).
+**Módulo cobra diarios:** [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md) — préstamos con interés **por cuota** sobre capital prestado, plazo = número de cuotas, modos «Por porcentaje» / «Sin porcentaje», desembolso en cuenta, abonos, PDF y alcance por operador. Mockups Stitch: [`docs/stitch_daily_lending/README.md`](docs/stitch_daily_lending/README.md).
 
 **Módulo cierre de caja:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md) — turno diario, caja mayor/menor, conciliación banco, Reporte Z y reglas de calendario.
 
@@ -49,6 +49,16 @@ Resumen de decisiones y piezas añadidas o alineadas en este frente (para onboar
 - **PDF catálogo de precios (Productos):** **`exportProductSalePricesPdf`** / **`buildProductSalePricesCatalogData`** incluyen solo productos con **`stockUnits > 1`** y precios de venta configurados (sin costos ni cantidades). Banner **`ProductsInventoryValueBanner`**: Compartir/Descargar catálogo. Ayuda in-app y guía alineadas (v2.4.1).
 - **Sheet presentación — precios y stock (v2.4.1):** **`AddPresentationPricingCard`** calcula **MARGEN EST.** en vivo al editar precio (`ListenableBuilder` + `estimatedMarginPercentLabel`); **`_onPriceChanged`** / **`_onConversionFactorChanged`** en **`AddPresentationSheet`** separan flujos precio→margen vs factor→margen. **`hydratePresentationStockFromTotal`**: conserva cantidades por presentación solo si su suma coincide con `stockUnits`; si no (p. ej. stock cambió por ventas/compras), redistribuye de mayor a menor factor. **`CompactNumericField`**: `TextInputAction.done` y cierre de teclado al terminar edición.
 - **Historial ventas — filtros ampliados:** **`CustomFiltersSheet`** añade **tipo de cuenta** (efectivo / banco / mixto) y **ayudante** (solo dueño: Todos + dueño + ayudantes vía `UserFirestoreService.fetchAssistantsForOwner`). **`HistoryController`** filtra por `user_name` y clasifica tramos con **`sales_history_report_filters.dart`**. `SaleModel` expone `userName` y `parentPaymentSplits` (fallback legacy).
+
+### Cobra diarios — refinamiento v2.6.1 (jun 2026)
+
+- **Cálculo único por cuota:** `DailyLoanCalculator.interestPerInstallmentCop` — interés = `% × capital prestado` en **cada** cuota; capital = reparto uniforme. Eliminado selector Fijo/Variable en creación; legacy `variable` en Firestore sigue en `registerPayment`.
+- **Plazo = cuotas:** un campo (días/semanas/meses); N unidades → N cuotas (sin input «número de cuotas»).
+- **Formulario:** «Por porcentaje» (capital + %) vs «Sin porcentaje» (total a cobrar, sin campo %, interés 0). Cuenta de desembolso preseleccionada (`CreateLoanController` + stream de cuentas).
+- **Detalle / abonos:** `LoanDetailLoadingView`, cuota vigente (`daily_loan_installment_utils`), pago rápido con una cuenta (`open_register_loan_payment`), tabla de cuotas con estados pagado/parcial, «Pagar cuota».
+- **Listado:** búsqueda de deudores por nombre/teléfono/dirección.
+- **Inputs core:** `PriceInputField` y `CustomDropdownHideUnderline` alineados a `AppDesignColors.surface` como `CustomTextField`.
+- **Tests:** `daily_loan_calculator_test.dart`, `daily_loan_installment_utils_test.dart`. Doc funcional: [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md).
 
 ### Promedio ponderado al comprar, precios y vista previa (implementado)
 

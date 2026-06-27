@@ -1,31 +1,99 @@
 # Módulo Cobra diarios
 
-Préstamos en efectivo con interés fijo (mensual) o variable (devengo diario), desembolso desde cuenta financiera, abonos con acreditación en cuenta y export PDF.
+Préstamos en efectivo con plan de cuotas, desembolso desde cuenta financiera, abonos con acreditación en cuenta y export PDF.
+
+**Última revisión:** junio 2026 (cálculo por cuota, formulario simplificado, UX detalle/abonos).
 
 ## Colecciones
 
 - `loan_borrowers` — deudores (nombre, dirección, teléfono, geo opcional, `operator_user_id`)
 - `daily_loans` — cabecera del préstamo
-- `daily_loans/{id}/installments` — plan de cuotas
+- `daily_loans/{id}/installments` — plan de cuotas (capital + interés por fila)
 - `daily_loans/{id}/payments` — abonos
 
 ## Rutas
 
-- `/daily_lending` — listado
+- `/daily_lending` — listado de deudores
 - `/borrower_loans/:borrowerId` — préstamos del deudor
 - `/daily_loan_create/:borrowerId` — nuevo préstamo
 - `/daily_loan/:loanId` — detalle y abonos
 
 ## Permiso
 
-`access_daily_lending` en `users/{uid}.permissions` (dueño siempre tiene acceso).
+`access_daily_lending` en `users/{uid}.permissions` (dueño siempre tiene acceso). Ayudante ve solo deudores/préstamos con su `operator_user_id`.
 
-## Cálculo
+## Formulario — nuevo préstamo
 
-- **Fijo:** `interés = capital × (%/100) × meses` (`días ÷ 30` si plazo en días)
-- **Variable:** devengo diario `saldo × (%/100/30) × días` desde último evento
+### Modos de monto
 
-Ver `lib/core/utils/financial/daily_loan_calculator.dart`.
+| Modo UI | Enum | Comportamiento |
+|---------|------|----------------|
+| **Por porcentaje** | `DailyLoanAmountInputMode.principal` | Usuario indica capital a prestar + % por cuota + plazo. |
+| **Sin porcentaje** | `DailyLoanAmountInputMode.totalDue` | Usuario indica **total a cobrar**; no se muestra campo de %; interés 0; el total es capital y se reparte en cuotas iguales. |
+
+### Plazo y cuotas
+
+- Selector **Plazo:** Diario / Semanal / Mensual (`DailyLoanTermUnit`).
+- Un solo campo numérico: **N días / semanas / meses**.
+- **Número de cuotas = N** (1 cuota por unidad de plazo). No hay campo aparte de «número de cuotas».
+
+### Cuenta de desembolso
+
+- `CreateLoanController` preselecciona la **primera cuenta activa** del catálogo (`FinancialAccountsController.accounts`) si el usuario no elige otra.
+
+### Tipo de interés (eliminado en UI)
+
+- Ya no existe selector Fijo / Variable en creación.
+- Préstamos nuevos persisten `interest_mode: fixed` en Firestore.
+- Préstamos **legacy** con `interest_mode: variable` siguen cobrándose con devengo diario en `registerPayment` (`DailyLoanCalculator.variableAccruedInterestCop`).
+
+## Cálculo (`DailyLoanCalculator`)
+
+Fuente: `lib/core/utils/financial/daily_loan_calculator.dart`.
+
+### Interés por cuota (modo por porcentaje)
+
+- **Interés de cada cuota** = `capital_prestado × (% / 100)` — siempre sobre el **capital original**, no sobre saldo pendiente.
+- **Capital de cada cuota** = reparto uniforme del principal (`splitCopEvenly`).
+- **Total cuota** = capital cuota + interés cuota (constante en todas las cuotas salvo redondeo COP en la última fila de capital).
+
+**Ejemplo:** 500.000 COP, 10 %, 5 meses → 5 cuotas de 100.000 + 50.000 = **150.000** cada una; total a cobrar **750.000**.
+
+Plazo diario/semanal/mensual usa la misma regla de interés por cuota; solo cambian fechas de vencimiento (`termDays`: días = N, semanas = N×7, meses = N×30).
+
+### Modo sin porcentaje
+
+- `interestRatePercent = 0`.
+- Total ingresado = capital desembolsado; cuotas = reparto igual del total sin línea de interés en preview/detalle (`amount_input_mode: total_due`, `hideInterestBreakdown`).
+
+### Persistencia del plan
+
+- Cada fila en `installments` guarda `capital_cop`, `interest_cop`, `total_cop`, `is_estimated: false` (plan definitivo, no estimado).
+
+## Detalle del préstamo y abonos
+
+- **Loading:** `LoanDetailLoadingView` (skeleton); reutilizado en listado de préstamos del deudor.
+- **Cuota vigente:** `daily_loan_installment_utils.dart` — reparte `paid_amount_cop` secuencialmente; fila actual tappable; «Pagar cuota» / «Liquidar saldo» con confirmación.
+- **Pago rápido:** `open_register_loan_payment.dart` — si hay **una sola cuenta** elegible (turno de caja), registra la cuota vigente directo con `CustomLoadingDialog`.
+- **Abonos parciales:** validados contra cuota vigente; UI muestra PARCIAL / pagado en verde.
+- **`PaymentMethodAccountSelector`:** al cambiar método, preselecciona primera cuenta válida del tipo.
+
+## Listado Cobra diarios
+
+- Búsqueda por nombre, teléfono y dirección del deudor (`DailyLendingController` + `DailyLendingBorrowerSearchField`).
+
+## PDF
+
+- `DailyLoanStatementPdfBuilder` — estado de cuenta con plan y abonos (`export_daily_loan_statement_pdf.dart`).
+
+## UI compartida (inputs)
+
+- `CustomTextField`, `PriceInputField` y `CustomDropdownHideUnderline` usan **`fillColor: AppDesignColors.surface`** y borde `outlineVariant` (radio 8) para alineación visual en formularios del módulo.
+
+## Tests
+
+- `test/daily_loan_calculator_test.dart` — interés por cuota (ej. 500k / 10 % / 5 cuotas), derivación capital desde total, `splitCopEvenly`.
+- `test/daily_loan_installment_utils_test.dart` — cuota vigente y validación de abonos.
 
 ## Diseño Stitch (mockups)
 

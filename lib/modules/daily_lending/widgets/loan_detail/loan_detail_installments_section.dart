@@ -32,6 +32,30 @@ class LoanDetailInstallmentsSection extends StatelessWidget {
         rows.where((r) => r.status == DailyLoanInstallmentRowStatus.paid).length;
     final canPay = loan.isActive && currentDue != null;
 
+    DailyLoanInstallmentRowView? currentRowView;
+    for (final r in rows) {
+      if (r.isCurrent) {
+        currentRowView = r;
+        break;
+      }
+    }
+    final hasPartialOnCurrent = currentRowView != null &&
+        currentRowView.paidOnInstallmentCop > 0 &&
+        currentRowView.remainingOnInstallmentCop > 0;
+
+    String currentDueLabel(DailyLoanInstallmentDueInfo due) {
+      final base =
+          'Cuota vigente: #${due.installment.installmentNumber} · '
+          '${formatDayMonthAbbrYearEs(due.installment.dueDate)} · ';
+      final partialRow = currentRowView;
+      if (hasPartialOnCurrent && partialRow != null) {
+        return '$base'
+            'Falta ${due.amountDueCop.toCOP} '
+            '(pagado ${partialRow.paidOnInstallmentCop.toCOP})';
+      }
+      return '$base${due.amountDueCop.toCOP}';
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,9 +71,7 @@ class LoanDetailInstallmentsSection extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Cuota vigente: #${currentDue.installment.installmentNumber} · '
-                        '${formatDayMonthAbbrYearEs(currentDue.installment.dueDate)} · '
-                        '${currentDue.amountDueCop.toCOP}',
+                        currentDueLabel(currentDue),
                         style: AppDesignTextStyles.semiboldInter13(
                           AppDesignColors.primary,
                         ),
