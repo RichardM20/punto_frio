@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -19,11 +21,17 @@ class SalesController extends GetxController {
   /// Instancia registrada en GetX (tras el binding de ventas).
   static SalesController get to => Get.find<SalesController>();
 
-  SalesController({required SalesRepository repository})
-    : _repository = repository;
+  SalesController({
+    required SalesRepository repository,
+    required SalesShortcutRepository shortcutRepository,
+  }) : _repository = repository,
+       _shortcutRepository = shortcutRepository;
 
   /// Persistencia de ventas y descuento de [ProductModel.stockUnits] vía capa de datos.
   final SalesRepository _repository;
+
+  /// Atajos de venta (top semanal y recientes de hoy), local-first.
+  final SalesShortcutRepository _shortcutRepository;
 
   /// Temperatura elegida en la UI para la siguiente línea que se agrega al carrito (fría / clima).
   final selectedTemp = Rx<Temperature>(Temperature.cold);
@@ -60,6 +68,18 @@ class SalesController extends GetxController {
   /// la hora actual al persistir en [confirmSale] para conservar orden dentro del día.
   final Rx<DateTime> saleBusinessDate = Rx<DateTime>(_dateOnlyLocal(DateTime.now()));
 
+  /// Top 5 productos/presentaciones más vendidos en la semana actual.
+  final RxList<SaleShortcutEntry> weeklyTopShortcuts = <SaleShortcutEntry>[].obs;
+
+  /// Últimos vendidos hoy (carrito vacío).
+  final RxList<SaleShortcutEntry> todayRecentShortcuts = <SaleShortcutEntry>[].obs;
+
+  /// `true` mientras se cargan atajos al abrir ventas.
+  final RxBool isLoadingShortcuts = false.obs;
+
+  /// Origen de los atajos mostrados (local, remoto, calculado).
+  final Rx<SalesShortcutSource> shortcutsSource = SalesShortcutSource.empty.obs;
+
   /// Hay al menos un tramo de cobro y como máximo dos (no se exige suma = [total]).
   bool get salePaymentsMatchTotal {
     if (salePaymentSplits.isEmpty) return false;
@@ -69,6 +89,90 @@ class SalesController extends GetxController {
 
   static DateTime _dateOnlyLocal(DateTime d) =>
       DateTime(d.year, d.month, d.day);
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadSaleShortcuts();
+  }
+
+  /// Carga atajos desde cache local, respaldo remoto o historial de ventas.
+  Future<void> loadSaleShortcuts() async {
+    if (isLoadingShortcuts.value) return;
+    isLoadingShortcuts.value = true;
+    try {
+      final result = await _shortcutRepository.loadShortcuts();
+      final products = _inventoryProductsOrEmpty();
+      weeklyTopShortcuts.assignAll(
+        filterValidSaleShortcuts(
+          shortcuts: result.weeklyTop,
+          products: products,
+        ).take(salesShortcutWeeklyDisplayLimit),
+      );
+      todayRecentShortcuts.assignAll(
+        filterValidSaleShortcuts(
+          shortcuts: result.todayRecent,
+          products: products,
+        ).take(salesShortcutRecentDisplayLimit),
+      );
+      shortcutsSource.value = result.source;
+    } catch (e) {
+      LoggerService.warning(
+        'SalesController',
+        'No se pudieron cargar atajos de venta: $e',
+      );
+      weeklyTopShortcuts.clear();
+      todayRecentShortcuts.clear();
+      shortcutsSource.value = SalesShortcutSource.empty;
+    } finally {
+      isLoadingShortcuts.value = false;
+    }
+  }
+
+  List<ProductModel> _inventoryProductsOrEmpty() {
+    if (!Get.isRegistered<InventoryController>()) return const [];
+    return InventoryController.to.products.toList();
+  }
+
+  /// Agrega al carrito desde un chip de atajo (top semanal o reciente).
+  void openSaleLineForShortcut(SaleShortcutEntry shortcut) {
+    final products = _inventoryProductsOrEmpty();
+    final product = products.firstWhereOrNull((p) => p.id == shortcut.productId);
+    if (product == null) {
+      CustomSnackbar.showError(
+        title: 'Producto no disponible',
+        message: 'El producto ya no está en inventario.',
+      );
+      loadSaleShortcuts();
+      return;
+    }
+
+    resetProductSearch();
+    selectedTemp.value = shortcut.temperatureEnum;
+
+    final presId = shortcut.salePresentationId.trim();
+    if (presId.isEmpty) {
+      CustomSnackbar.showError(
+        title: 'Atajo no disponible',
+        message: 'Este atajo ya no es válido. Se actualizará la lista.',
+      );
+      loadSaleShortcuts();
+      return;
+    }
+
+    if (tryQuickAddSaleLineToCart(
+      product,
+      preselectedPresentationId: presId,
+      preselectedTemperature: shortcut.temperatureEnum,
+    )) {
+      return;
+    }
+    openAddSaleLineSheet(
+      product,
+      preselectedPresentationId: presId,
+      preselectedTemperature: shortcut.temperatureEnum,
+    );
+  }
 
   /// [saleBusinessDate] + hora local actual (misma semántica que `sales.date` con servidor).
   DateTime get _saleRecordedAtForPersistence {
@@ -452,6 +556,17 @@ class SalesController extends GetxController {
         paymentSplits: salePaymentSplits.toList(),
         saleRecordedAt: _saleRecordedAtForPersistence,
         shiftId: activeCashShiftIdOrNull(),
+      );
+
+      final soldAt = _saleRecordedAtForPersistence;
+      final cartSnapshot = cart.toList();
+      unawaited(
+        _shortcutRepository
+            .recordSaleSignals(
+              signals: saleShortcutSignalsFromCart(cartSnapshot, soldAt),
+              soldAt: soldAt,
+            )
+            .then((_) => loadSaleShortcuts()),
       );
 
       LoggerService.success(

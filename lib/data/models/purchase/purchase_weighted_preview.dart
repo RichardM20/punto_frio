@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/utils/products/presentation_pricing_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
@@ -6,13 +7,13 @@ import 'package:punto_frio_donde_angel/data/models/inventory/weighted_average_pr
 /// Efecto esperado sobre precios de venta en la vista previa de compra (misma lógica
 /// que [maybeWeightedPricingAfterPurchase] en servidor).
 enum PurchaseWeightedPreviewRetailEffect {
-  /// El promedio no modifica `costPerBoxCOP` respecto al producto actual.
+  /// El promedio no modifica el costo respecto al producto actual.
   noCostChange,
 
-  /// Cambia el costo por caja; no se escribirán precios (switch desactivado o umbral COP).
+  /// Cambia el costo; no se escribirán precios (switch desactivado o umbral COP).
   costOnly,
 
-  /// Cambia costo y se persistirán las seis celdas de `prices`.
+  /// Cambia costo y se persistirán `sale_presentations` recalculadas.
   pricesRecalculated,
 }
 
@@ -27,11 +28,9 @@ class PurchaseWeightedPreviewRow {
     required this.productName,
     required this.purchaseTotalUnits,
     required this.stockUnitsBefore,
-    required this.previousCostPerBoxCOP,
-    required this.newCostPerBoxCOP,
-    required this.previousPrices,
+    required this.previousCostReferenceCop,
+    required this.newCostReferenceCop,
     required this.retailEffect,
-    this.newPricesByKey,
     required this.previousPresentations,
     this.newPresentations,
     required this.pricingUiMode,
@@ -42,14 +41,9 @@ class PurchaseWeightedPreviewRow {
   final String productName;
   final int purchaseTotalUnits;
   final int stockUnitsBefore;
-  final int previousCostPerBoxCOP;
-  final int newCostPerBoxCOP;
-  final Map<String, int> previousPrices;
+  final int previousCostReferenceCop;
+  final int newCostReferenceCop;
   final PurchaseWeightedPreviewRetailEffect retailEffect;
-
-  /// Claves `presentation_temperature` → precio sugerido nuevo; solo si [retailEffect] es
-  /// [PurchaseWeightedPreviewRetailEffect.pricesRecalculated].
-  final Map<String, int>? newPricesByKey;
 
   /// Presentaciones del producto antes de la compra.
   final List<SalePresentationModel> previousPresentations;
@@ -115,6 +109,7 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
     final livePresentations =
         List<SalePresentationModel>.from(live.salePresentations);
     final mode = live.pricingUiMode;
+    final previousRef = costReferencePresentationCop(product: live);
 
     if (outcome == null) {
       out.add(
@@ -123,11 +118,9 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
           productName: live.name,
           purchaseTotalUnits: totals.totalUnits,
           stockUnitsBefore: live.stockUnits,
-          previousCostPerBoxCOP: live.costPerBoxCOP,
-          newCostPerBoxCOP: live.costPerBoxCOP,
-          previousPrices: Map<String, int>.from(live.prices),
+          previousCostReferenceCop: previousRef,
+          newCostReferenceCop: previousRef,
           retailEffect: PurchaseWeightedPreviewRetailEffect.noCostChange,
-          newPricesByKey: null,
           previousPresentations: livePresentations,
           newPresentations: null,
           pricingUiMode: mode,
@@ -135,20 +128,19 @@ List<PurchaseWeightedPreviewRow> buildWeightedPurchasePreview({
         ),
       );
     } else {
-      final full = outcome.newPricesMap != null;
+      final full = outcome.newSalePresentations != null;
       out.add(
         PurchaseWeightedPreviewRow(
           productId: id,
           productName: live.name,
           purchaseTotalUnits: totals.totalUnits,
           stockUnitsBefore: live.stockUnits,
-          previousCostPerBoxCOP: live.costPerBoxCOP,
-          newCostPerBoxCOP: outcome.newCostPerBoxCOP,
-          previousPrices: Map<String, int>.from(live.prices),
+          previousCostReferenceCop: previousRef,
+          newCostReferenceCop:
+              outcome.newCostReferenceInputCop ?? previousRef,
           retailEffect: full
               ? PurchaseWeightedPreviewRetailEffect.pricesRecalculated
               : PurchaseWeightedPreviewRetailEffect.costOnly,
-          newPricesByKey: outcome.newPricesMap,
           previousPresentations: livePresentations,
           newPresentations: outcome.newSalePresentations,
           pricingUiMode: mode,

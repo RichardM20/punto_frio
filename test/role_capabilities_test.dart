@@ -5,14 +5,36 @@ import 'package:punto_frio_donde_angel/core/auth/role_capabilities.dart';
 
 void main() {
   group('RoleCapabilities', () {
-    test('owner has full management capabilities', () {
-      const caps = RoleCapabilities(AppRole.owner);
+    test('owner has full management capabilities from firebase map', () {
+      final caps = RoleCapabilities(
+        AppRole.owner,
+        grantedPermissions: AppPermission.fullPermissions(),
+      );
       expect(caps.canCreateProducts, isTrue);
       expect(caps.canViewWeekSummary, isTrue);
       expect(caps.canManageFinancialAccounts, isTrue);
       expect(caps.canRegisterPurchases, isTrue);
       expect(caps.canCreateAssistants, isTrue);
       expect(caps.canAccessDailyLending, isTrue);
+    });
+
+    test('owner without explicit map has no capabilities until session loads', () {
+      const caps = RoleCapabilities(AppRole.owner);
+      expect(caps.canCreateProducts, isFalse);
+      expect(caps.canAccessDailyLending, isFalse);
+    });
+
+    test('owner with access_daily_lending false in firebase map', () {
+      final caps = capabilitiesForRole(
+        AppRole.owner,
+        permissions: AppPermission.toFirestoreMap(
+          AppPermission.fullPermissions()
+            .where((p) => p != AppPermission.accessDailyLending)
+            .toSet(),
+        ),
+      );
+      expect(caps.canAccessDailyLending, isFalse);
+      expect(caps.canViewInventory, isTrue);
     });
 
     test('assistant is limited to operations', () {
@@ -25,6 +47,17 @@ void main() {
       expect(caps.canOperateSalesAndDebts, isTrue);
       expect(caps.canViewInventory, isTrue);
       expect(caps.canAccessDailyLending, isFalse);
+    });
+
+    test('owner respects firebase map when a permission is false', () {
+      final caps = capabilitiesForRole(
+        AppRole.owner,
+        permissions: AppPermission.toFirestoreMap(const {
+          AppPermission.viewInventory,
+        }),
+      );
+      expect(caps.canViewInventory, isTrue);
+      expect(caps.canCreateProducts, isFalse);
     });
 
     test('assistant with explicit permission', () {

@@ -1,3 +1,5 @@
+import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
+
 /// Permisos granulares por usuario (Firestore `users/{uid}.permissions`).
 enum AppPermission {
   viewInventory('view_inventory'),
@@ -87,11 +89,68 @@ enum AppPermission {
     AppPermission.manageCashShift,
   };
 
+  /// Todos los permisos del catálogo (dueño en Firestore).
+  static Set<AppPermission> fullPermissions() => AppPermission.values.toSet();
+
+  /// Mapa Firestore con todos los permisos en `true` (dueño).
+  static Map<String, bool> ownerFirestoreMap() =>
+      toFirestoreMap(fullPermissions());
+
   /// Resuelve permisos efectivos: mapa vacío → defaults legacy.
   static Set<AppPermission> resolveEffective({
     required Map<String, bool> stored,
   }) {
     if (stored.isEmpty) return defaultAssistantPermissions();
     return fromFirestoreMap(stored);
+  }
+
+  /// Permisos efectivos según rol y mapa persistido en Firestore.
+  static Set<AppPermission> resolveEffectiveForRole({
+    required AppRole role,
+    required Map<String, bool> stored,
+  }) {
+    if (stored.isEmpty) {
+      return role == AppRole.assistant
+          ? defaultAssistantPermissions()
+          : const {};
+    }
+    return fromFirestoreMap(stored);
+  }
+
+  /// `true` si Firestore aún no tiene el mapa completo de permisos del catálogo.
+  static bool storedNeedsBootstrap(Map<String, bool> stored) {
+    if (stored.isEmpty) return true;
+    for (final p in AppPermission.values) {
+      if (!stored.containsKey(p.firestoreKey)) return true;
+    }
+    return false;
+  }
+
+  /// Mapa listo para persistir: vacío/incompleto → defaults legacy; incompleto conserva valores.
+  static Map<String, bool> bootstrapFirestoreMap(Map<String, bool> stored) {
+    if (stored.isEmpty) {
+      return toFirestoreMap(defaultAssistantPermissions());
+    }
+    final out = toFirestoreMap(const {});
+    for (final entry in stored.entries) {
+      final permission = fromFirestoreKey(entry.key);
+      if (permission == null) continue;
+      out[entry.key] = entry.value;
+    }
+    for (final p in defaultAssistantPermissions()) {
+      out.putIfAbsent(p.firestoreKey, () => true);
+    }
+    return out;
+  }
+
+  /// Mapa bootstrap según rol (dueño: todos `true`; ayudante: defaults legacy).
+  static Map<String, bool> bootstrapFirestoreMapForRole({
+    required AppRole role,
+    required Map<String, bool> stored,
+  }) {
+    if (role == AppRole.owner) {
+      return ownerFirestoreMap();
+    }
+    return bootstrapFirestoreMap(stored);
   }
 }

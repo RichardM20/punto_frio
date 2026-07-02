@@ -24,7 +24,7 @@ class CreateDebtPage extends GetView<CreateDebtController> {
         scrolledUnderElevation: 2,
         iconTheme: IconThemeData(color: AppDesignColors.primary),
         title: Text(
-          'Nuevo fiado',
+          'Nueva cuenta por cobrar',
           style: AppDesignTextStyles.boldInter18(AppDesignColors.primary),
         ),
       ),

@@ -37,17 +37,23 @@ class AuthRepository {
       if (user == null) return null;
 
       final sessionUserName = _resolveDisplayName(user, authModel.name);
-      await _userProfileRepository.createOwnerProfile(
+      final ownerProfile = await _userProfileRepository.createOwnerProfile(
         uid: user.uid,
         email: authModel.email.trim(),
         name: sessionUserName,
+      );
+      final withPermissions =
+          await _userProfileRepository.ensurePermissionsBootstrap(
+        profile: ownerProfile,
       );
 
       await _userSessionStorage.saveSessionUser(
         userId: user.uid,
         userName: sessionUserName,
         role: AppRole.owner,
+        permissions: withPermissions.permissions,
       );
+      AuthorizationService.instance.notifySessionUpdated();
       return user;
     } catch (e) {
       rethrow;
@@ -76,13 +82,14 @@ class AuthRepository {
     }
 
     final displayName = _resolveDisplayName(user, name);
-    return _userProfileRepository.createAssistantProfile(
+    final created = await _userProfileRepository.createAssistantProfile(
       uid: user.uid,
       email: email.trim(),
       name: displayName,
       ownerUserId: _userSessionStorage.userId,
       defaultOperatingCashAccountId: defaultOperatingCashAccountId,
     );
+    return _userProfileRepository.ensurePermissionsBootstrap(profile: created);
   }
 
   /// Sincroniza rol al abrir la app: Firestore o dueño para cuentas pre-RBAC.
@@ -135,14 +142,17 @@ class AuthRepository {
       email: email,
       displayName: displayName,
     );
+    final withPermissions =
+        await _userProfileRepository.ensurePermissionsBootstrap(profile: profile);
     await _userSessionStorage.saveSessionUser(
       userId: uid,
       userName: displayName,
-      role: profile.role,
-      ownerUserId: profile.ownerUserId ?? '',
-      defaultOperatingCashAccountId: profile.defaultOperatingCashAccountId,
-      permissions: profile.permissions,
+      role: withPermissions.role,
+      ownerUserId: withPermissions.ownerUserId ?? '',
+      defaultOperatingCashAccountId: withPermissions.defaultOperatingCashAccountId,
+      permissions: withPermissions.permissions,
     );
+    AuthorizationService.instance.notifySessionUpdated();
   }
 
   String _resolveDisplayName(User user, String fallbackName) {

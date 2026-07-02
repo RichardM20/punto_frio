@@ -35,22 +35,21 @@ class DebtDetailScrollContent extends StatelessWidget {
       color: AppDesignColors.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPad),
+        padding: EdgeInsets.only(bottom: bottomPad),
         child: Obx(
           () => Column(
+            spacing: 18,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DebtDetailHeroCard(debt: debt),
-              const SizedBox(height: 18),
               DebtDetailQuickStatsRow(
                 debt: debt,
                 lineCount: lines.length,
                 paymentCount: payments.length,
               ),
-              const SizedBox(height: 28),
               DebtDetailSectionHeading(
                 icon: Icons.inventory_2_outlined,
-                title: 'Productos fiados',
+                title: 'Productos por cobrar',
                 trailing: lines.length <= _kDebtDetailPreviewLimit
                     ? null
                     : LinkTextButton(
@@ -76,7 +75,6 @@ class DebtDetailScrollContent extends StatelessWidget {
                         subtitle: debtDetailLineSubtitle(l, debt.createdAt),
                       ),
                     ),
-              const SizedBox(height: 28),
               DebtDetailSectionHeading(
                 icon: Icons.history,
                 title: 'Historial de abonos',

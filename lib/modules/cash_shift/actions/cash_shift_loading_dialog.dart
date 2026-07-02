@@ -7,27 +7,12 @@ void showCashShiftBlockingLoadingDialog({
   required String title,
   required String subtitle,
 }) {
-  Get.dialog<void>(
-    CustomLoadingDialog(
-      body: AsyncLoadingDialogContent(
-        title: title,
-        subtitle: subtitle,
-      ),
-    ),
-    barrierDismissible: false,
-  );
+  showBlockingLoadingDialog(title: title, subtitle: subtitle);
 }
 
 /// Cierra el modal de [showCashShiftBlockingLoadingDialog].
-///
-/// No usar [Get.isDialogOpen]: con un bottom sheet debajo GetX a veces no lo detecta.
 void dismissCashShiftBlockingLoadingDialog() {
-  final overlay = Get.overlayContext;
-  if (overlay == null) return;
-  final navigator = Navigator.of(overlay);
-  if (navigator.canPop()) {
-    navigator.pop();
-  }
+  dismissBlockingLoadingDialog();
 }
 
 /// Abre un bottom sheet del módulo cierre de caja con el patrón estándar.

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/auth/role_capabilities.dart';
@@ -9,14 +10,19 @@ class AuthorizationService {
 
   static final AuthorizationService instance = AuthorizationService._();
 
+  /// Incrementa al actualizar permisos/rol en sesión; enlazar con [Obx] en UI.
+  final RxInt sessionRevision = 0.obs;
+
   UserSessionStorageService get _session => UserSessionStorageService.instance;
 
   AppRole? get currentRole => _session.role;
 
-  RoleCapabilities get capabilities => capabilitiesForRole(
-    _session.role,
-    permissions: _session.permissions,
-  );
+  RoleCapabilities get capabilities =>
+      capabilitiesForRole(_session.role, permissions: _session.permissions);
+
+  void notifySessionUpdated() {
+    sessionRevision.value++;
+  }
 
   bool hasPermission(AppPermission permission) {
     final caps = capabilities;
@@ -43,13 +49,18 @@ class AuthorizationService {
   bool get isOwner => capabilities.isOwner;
 
   /// Exige [predicate]; lanza [StateError] para cortar flujos en controladores.
-  void require(bool predicate, {String message = 'No tienes permiso para esta acción.'}) {
+  void require(
+    bool predicate, {
+    String message = 'No tienes permiso para esta acción.',
+  }) {
     if (!predicate) {
       throw StateError(message);
     }
   }
 
-  void requireOwner({String message = 'Solo el dueño puede realizar esta acción.'}) {
+  void requireOwner({
+    String message = 'Solo el dueño puede realizar esta acción.',
+  }) {
     require(isOwner, message: message);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
 /// Diálogo modal sin acciones; solo envuelve [body] con estilo de carga bloqueante.
@@ -72,5 +73,33 @@ class AsyncLoadingDialogContent extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+/// Abre modal de carga bloqueante antes de un `await` perceptible.
+void showBlockingLoadingDialog({
+  required String title,
+  String? subtitle,
+}) {
+  Get.dialog<void>(
+    CustomLoadingDialog(
+      body: AsyncLoadingDialogContent(
+        title: title,
+        subtitle: subtitle,
+      ),
+    ),
+    barrierDismissible: false,
+  );
+}
+
+/// Cierra el modal abierto con [showBlockingLoadingDialog].
+///
+/// No usar [Get.isDialogOpen]: con un bottom sheet debajo GetX a veces no lo detecta.
+void dismissBlockingLoadingDialog() {
+  final overlay = Get.overlayContext;
+  if (overlay == null) return;
+  final navigator = Navigator.of(overlay);
+  if (navigator.canPop()) {
+    navigator.pop();
   }
 }

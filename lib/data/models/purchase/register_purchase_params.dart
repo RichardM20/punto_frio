@@ -14,7 +14,7 @@ class RegisterPurchaseParams {
   /// [userId] / [userName] - Usuario que registra la compra.
   /// [paymentSplits] - 1 o 2 tramos; suma de `amountCop` debe ser el costo total del carrito.
   /// [applyWeightedRetailPricesByProductId] - Por `productId`: `false` hace que ese producto
-  /// solo persista `costPerBoxCOP` (promedio), no `prices`. Ausente → `true`.
+  /// solo persista `cost_per_base_unit_cop` (promedio), no `sale_presentations`. Ausente → `true`.
   /// [weightedMinCostPerBoxDeltaCopForRetailPrices] - Umbral fase C; `0` recalcula precios ante cualquier cambio de caja.
   const RegisterPurchaseParams({
     required this.items,
@@ -33,7 +33,7 @@ class RegisterPurchaseParams {
   /// Preferencias por producto del carrito agregado; ver constructor.
   final Map<String, bool> applyWeightedRetailPricesByProductId;
 
-  /// Mínimo |Δ costo por caja| en COP para recalcular `prices` (además del flag por producto).
+  /// Mínimo |Δ costo referencia| en COP para recalcular `sale_presentations` (además del flag por producto).
   final int weightedMinCostPerBoxDeltaCopForRetailPrices;
 
   /// Turno de caja abierto al registrar la compra.
@@ -47,8 +47,8 @@ class RegisterPurchaseParams {
 /// Resultado de [PurchaseFirestoreService.registerPurchase] para feedback en UI.
 ///
 /// [recalculatedPriceProductNames] — productos donde se **recalcularon** precios de venta.
-/// [updatedWeightedCostOnlyProductNames] — costo por caja actualizado pero **sin** tocar `prices`
-/// (umbral COP o el flag de ese `productId` en `false`).
+/// [updatedWeightedCostOnlyProductNames] — costo base actualizado pero **sin** tocar
+/// `sale_presentations` (umbral COP o el flag de ese `productId` en `false`).
 class RegisterPurchaseResult {
   /// Crea el resultado post-compra.
   const RegisterPurchaseResult({
@@ -56,9 +56,9 @@ class RegisterPurchaseResult {
     this.updatedWeightedCostOnlyProductNames = const [],
   });
 
-  /// Nombres con `prices` regenerados (márgenes × nuevo costo).
+  /// Nombres con `sale_presentations` regeneradas (márgenes × nuevo costo).
   final List<String> recalculatedPriceProductNames;
 
-  /// Nombres con solo `costPerBoxCOP` persistido por promedio.
+  /// Nombres con solo `cost_per_base_unit_cop` persistido por promedio.
   final List<String> updatedWeightedCostOnlyProductNames;
 }

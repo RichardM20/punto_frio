@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_dashed_add_button.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_section_label.dart';
-import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_summary_totals_card.dart';
+import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 
 /// Bloque de cobro: métodos de pago, descuento, resumen y total.
 class SalesCheckoutSection extends GetView<SalesController> {
@@ -116,6 +113,10 @@ class SalesCheckoutSection extends GetView<SalesController> {
                 ),
               ),
             ),
+
+            SalesCashChangeBlock(),
+            const SizedBox(height: 12),
+
             Obx(
               () => SalesSummaryTotalsCard(
                 subtotalLabel: controller.subtotalBeforeDiscount.toCOP,

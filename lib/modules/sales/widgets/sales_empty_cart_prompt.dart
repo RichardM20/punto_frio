@@ -2,8 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
-import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
+import 'package:punto_frio_donde_angel/modules/modules.dart';
 
 /// Estado vacío del carrito: invita a buscar o escanear productos.
 class SalesEmptyCartPrompt extends GetView<SalesController> {
@@ -36,17 +35,16 @@ class SalesEmptyCartPrompt extends GetView<SalesController> {
             Text(
               'Agrega productos a la venta',
               textAlign: TextAlign.center,
-              style: AppDesignTextStyles.boldInter18(
-                AppDesignColors.onSurface,
-              ),
+              style: AppDesignTextStyles.boldInter18(AppDesignColors.onSurface),
             ),
             Text(
-              'Usa el buscador de arriba o escanea el código de barras de la presentación.',
+              'Usa el buscador de arriba, los atajos o escanea el código de barras.',
               textAlign: TextAlign.center,
               style: AppDesignTextStyles.regularInter14(
                 AppDesignColors.onSurfaceVariant,
               ).copyWith(height: 1.4),
             ),
+
             if (!kIsWeb)
               PrimaryButton(
                 label: 'Escanear código',

@@ -11,7 +11,7 @@ import 'package:punto_frio_donde_angel/modules/inventory/products/widgets/add_pr
 class ConfigurableProductMapper {
   ConfigurableProductMapper._();
 
-  /// Construye producto nuevo o actualización (`id` no vacío) con campos v2 + legacy.
+  /// Construye producto nuevo o actualización (`id` no vacío) con campos v2.
   static ProductModel fromConfigureDraft({
     required String? productId,
     required String name,
@@ -30,14 +30,6 @@ class ConfigurableProductMapper {
     required int stockUnits,
     required int minimumThreshold,
   }) {
-    final mode = pricingUiMode;
-    final prices = legacyPricesFromPresentations(presentations, mode);
-    final margins = _targetMarginsFromPresentations(
-      presentations,
-      mode,
-      costPerBaseUnitCop,
-    );
-
     return ProductModel(
       id: productId?.trim() ?? '',
       name: name.trim(),
@@ -52,137 +44,12 @@ class ConfigurableProductMapper {
       baseUnitType: baseUnitType,
       sellCold: sellCold,
       sellAmbient: sellAmbient,
-      pricingMode: pricingModeFirestoreValue(mode),
+      pricingMode: pricingModeFirestoreValue(pricingUiMode),
       costPerBaseUnitCop: costPerBaseUnitCop,
       costReferenceTemplateId: costReferenceTemplateId,
       costReferenceInputCop: costReferenceInputCop,
       salePresentations: List<SalePresentationModel>.from(presentations),
-      costPerBoxCOP: _legacyCostPerBoxCop(
-        baseUnitType: baseUnitType,
-        costPerBaseUnitCop: costPerBaseUnitCop,
-        unitsPerBox: unitsPerBox,
-      ),
-      targetMarginPercentAmbient: margins.ambient,
-      targetMarginPercentCold: margins.cold,
-      prices: prices,
     );
-  }
-
-  static int _legacyCostPerBoxCop({
-    required String baseUnitType,
-    required num costPerBaseUnitCop,
-    required int unitsPerBox,
-  }) {
-    if (costPerBaseUnitCop <= 0) return 0;
-    final factor = switch (baseUnitType) {
-      kBaseUnitGramos => 1000,
-      kBaseUnitMililitros => 1000,
-      _ => unitsPerBox < 1 ? 24 : unitsPerBox,
-    };
-    return presentationCostCop(
-      costPerBaseUnitCop: costPerBaseUnitCop,
-      conversionFactor: factor,
-    );
-  }
-
-  static ({int ambient, int cold}) _targetMarginsFromPresentations(
-    List<SalePresentationModel> presentations,
-    ProductPricingUiMode mode,
-    num costPerBaseUnitCop,
-  ) {
-    var ambient = 0;
-    var cold = 0;
-    for (final p in presentations) {
-      final cost = presentationCostCop(
-        costPerBaseUnitCop: costPerBaseUnitCop,
-        conversionFactor: p.conversionFactor,
-      );
-      if (cost <= 0) continue;
-      switch (mode) {
-        case ProductPricingUiMode.single:
-          final price = p.priceSingleCop;
-          if (price > 0) {
-            final m = marginPercentFromSalePrice(
-              salePriceCop: price,
-              costPresentationCop: cost,
-            );
-            ambient = m;
-            cold = m;
-          }
-        case ProductPricingUiMode.coldOnly:
-          if (p.priceColdCop > 0) {
-            cold = marginPercentFromSalePrice(
-              salePriceCop: p.priceColdCop,
-              costPresentationCop: cost,
-            );
-          }
-        case ProductPricingUiMode.ambientOnly:
-          if (p.priceAmbientCop > 0) {
-            ambient = marginPercentFromSalePrice(
-              salePriceCop: p.priceAmbientCop,
-              costPresentationCop: cost,
-            );
-          }
-        case ProductPricingUiMode.dual:
-          if (p.priceColdCop > 0) {
-            cold = marginPercentFromSalePrice(
-              salePriceCop: p.priceColdCop,
-              costPresentationCop: cost,
-            );
-          }
-          if (p.priceAmbientCop > 0) {
-            ambient = marginPercentFromSalePrice(
-              salePriceCop: p.priceAmbientCop,
-              costPresentationCop: cost,
-            );
-          }
-      }
-    }
-    return (ambient: ambient, cold: cold);
-  }
-
-  /// Mapea nombres de plantilla conocidos a llaves legacy `unit` / `sixpack` / `box`.
-  static Map<String, int> legacyPricesFromPresentations(
-    List<SalePresentationModel> presentations,
-    ProductPricingUiMode mode,
-  ) {
-    final prices = <String, int>{};
-    for (final p in presentations) {
-      final unitKey = _legacyUnitKeyForPresentationName(p.name);
-      if (unitKey == null) continue;
-      switch (mode) {
-        case ProductPricingUiMode.single:
-          final price = p.priceSingleCop;
-          if (price <= 0) continue;
-          prices['${unitKey}_Caliente'] = price;
-          prices['${unitKey}_fria'] = price;
-        case ProductPricingUiMode.coldOnly:
-          if (p.priceColdCop > 0) {
-            prices['${unitKey}_fria'] = p.priceColdCop;
-          }
-        case ProductPricingUiMode.ambientOnly:
-          if (p.priceAmbientCop > 0) {
-            prices['${unitKey}_Caliente'] = p.priceAmbientCop;
-          }
-        case ProductPricingUiMode.dual:
-          if (p.priceColdCop > 0) {
-            prices['${unitKey}_fria'] = p.priceColdCop;
-          }
-          if (p.priceAmbientCop > 0) {
-            prices['${unitKey}_Caliente'] = p.priceAmbientCop;
-          }
-      }
-    }
-    return prices;
-  }
-
-  static String? _legacyUnitKeyForPresentationName(String name) {
-    final n = name.trim().toLowerCase();
-    if (n.contains('sixpack')) return 'sixpack';
-    if (n.contains('caja')) return 'box';
-    if (n.contains('unidad') || n == 'unit') return 'unit';
-    if (n.contains('docena')) return 'box';
-    return null;
   }
 
   /// Infiere plantilla y costo ingresado si el doc no trae referencia (docs antiguos).
@@ -215,12 +82,16 @@ class ConfigurableProductMapper {
         inputCop: 0,
       );
     }
-    final factor = switch (product.baseUnitType) {
-      kBaseUnitGramos => 1000,
-      kBaseUnitMililitros => 1000,
-      _ => product.effectiveUnitsPerBox,
-    };
-    final inputCop = (base * factor).round();
+    final factor = costReferenceConversionFactor(
+      baseUnitType: product.baseUnitType,
+      costReferenceTemplateId: product.costReferenceTemplateId,
+      unitsPerBox: product.effectiveUnitsPerBox,
+      salePresentations: product.salePresentations,
+    );
+    final inputCop = presentationCostCop(
+      costPerBaseUnitCop: base,
+      conversionFactor: factor,
+    );
     final inferred = product.baseUnitType == kBaseUnitUnidad &&
             factor == product.effectiveUnitsPerBox
         ? kPresentationTemplateCaja

@@ -179,6 +179,19 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
       );
       return;
     }
+    if (widget.routingOperation ==
+        CashShiftRoutingOperation.outboundPayment) {
+      if (acc.currentBalance < amount) {
+        CustomSnackbar.showError(
+          title: 'Saldo insuficiente',
+          message: insufficientAccountBalanceMessage(
+            account: acc,
+            amountCop: amount,
+          ),
+        );
+        return;
+      }
+    }
     Get.back(
       result: PaymentSplit.fromAccount(account: acc, amountCop: amount),
     );
@@ -364,8 +377,15 @@ class _AddPaymentSplitSheetState extends State<AddPaymentSplitSheet> {
                     initialValue: resolved,
                     items: list
                         .map(
-                          (a) =>
-                              DropdownMenuItem(value: a, child: Text(a.name)),
+                          (a) => DropdownMenuItem(
+                            value: a,
+                            child: Text(
+                              widget.routingOperation ==
+                                      CashShiftRoutingOperation.outboundPayment
+                                  ? '${a.name} · ${a.currentBalance.toCOP}'
+                                  : a.name,
+                            ),
+                          ),
                         )
                         .toList(),
                     onChanged: (v) => setState(() => _account = v),

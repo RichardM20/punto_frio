@@ -38,7 +38,7 @@ class UserProfileModel {
   /// Caja menor por defecto para cobros en efectivo (solo ayudantes).
   final String? defaultOperatingCashAccountId;
 
-  /// Permisos granulares (`true` = concedido). Solo aplica a ayudantes.
+  /// Permisos granulares (`true` = concedido). Dueño: todos en Firestore; ayudante: editables por el dueño.
   final Map<String, bool> permissions;
 
   /// `user_id` de documentos operativos (productos, ventas, fiados, etc.).
@@ -110,17 +110,16 @@ class UserProfileModel {
         'default_operating_cash_account_id': defaultOperatingCashAccountId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (role == AppRole.assistant && permissions.isNotEmpty)
-        'permissions': permissions,
+      if (permissions.isNotEmpty) 'permissions': permissions,
     };
   }
 
-  /// Permisos efectivos del ayudante (defaults si el mapa está vacío).
+  /// Permisos efectivos según rol y mapa en Firestore.
   Set<AppPermission> get effectivePermissions {
-    if (role == AppRole.owner) {
-      return AppPermission.values.toSet();
-    }
-    return AppPermission.resolveEffective(stored: permissions);
+    return AppPermission.resolveEffectiveForRole(
+      role: role,
+      stored: permissions,
+    );
   }
 
   /// Valida que un ayudante tenga dueño de negocio vinculado.

@@ -28,6 +28,17 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.7.0+33',
+      title: 'Novedades en v2.7.0',
+      items: [
+        'Ventas más rápidas con atajos inteligentes: verás una fila única de chips con recientes de hoy y top de la semana.',
+        'Los atajos ahora guardan presentación y temperatura para agregar al carrito con menos pasos, incluso en productos dual.',
+        'Permisos de ayudantes ampliados y mejor organización visual en la gestión de accesos.',
+        'Mejoras en fiados/deudas: registro de pago total, exportes y ajustes de experiencia en detalle y listados.',
+        'Ajustes de estabilidad en costos ponderados, cuentas financieras y migración de productos legacy.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.6.1+32',
       title: 'Novedades en v2.6.1',
       items: [

@@ -102,6 +102,7 @@ class InventoryBinding extends Bindings {
 
     _deleteIfPreparedOrRegistered<ProductRepository>();
     _deleteIfPreparedOrRegistered<SalesRepository>();
+    _deleteIfPreparedOrRegistered<SalesShortcutRepository>();
     _deleteIfPreparedOrRegistered<PurchaseRepository>();
     _deleteIfPreparedOrRegistered<FinancialRepository>();
     _deleteIfPreparedOrRegistered<DebtRepository>();
@@ -140,6 +141,18 @@ class InventoryBinding extends Bindings {
     Get.lazyPut(
       () => SalesRepository(
         salesService: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => SalesShortcutFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
+    Get.lazyPut(
+      () => SalesShortcutRepository(
+        salesRepository: Get.find(),
+        shortcutFirestoreService: Get.find(),
         userSessionStorage: UserSessionStorageService.instance,
       ),
       fenix: true,
@@ -203,7 +216,13 @@ class InventoryBinding extends Bindings {
 
     // Proveemos el servicio, repositorio y controlador
     Get.put(InventoryController(repository: Get.find()));
-    Get.lazyPut(() => SalesController(repository: Get.find()), fenix: true);
+    Get.lazyPut(
+      () => SalesController(
+        repository: Get.find(),
+        shortcutRepository: Get.find(),
+      ),
+      fenix: true,
+    );
     Get.lazyPut(
       () => HistoryController(
         repository: Get.find(),

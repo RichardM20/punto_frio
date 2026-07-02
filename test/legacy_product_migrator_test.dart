@@ -230,6 +230,71 @@ void main() {
       expect(presentations.length, 2);
     });
   });
+
+  group('LegacyProductMigrator.buildLegacyCleanupPatch', () {
+    test('hasLegacyFieldsToRemove when configurable doc still has prices', () {
+      final doc = {
+        'pricing_mode': 'dual',
+        'sale_presentations': [
+          {'id': 'unidad', 'name': 'Unidad', 'conversion_factor': 1},
+        ],
+        'cost_per_base_unit_cop': 2000,
+        'prices': {'unit_fria': 3000},
+        'costPerBoxCOP': 48000,
+      };
+      expect(LegacyProductMigrator.hasLegacyFieldsToRemove(doc), isTrue);
+      expect(LegacyProductMigrator.needsMigration(doc), isFalse);
+    });
+
+    test('cleanup patch deletes legacy fields and keeps v2 cost', () {
+      final doc = {
+        'pricing_mode': 'dual',
+        'base_unit_type': 'unidad',
+        'unitsPerBox': 24,
+        'cost_per_base_unit_cop': 2000,
+        'cost_reference_input_cop': 48000,
+        'cost_reference_template_id': 'caja',
+        'sale_presentations': [
+          {
+            'id': 'unidad',
+            'name': 'Unidad',
+            'conversion_factor': 1,
+            'price_cold_cop': 3000,
+            'price_ambient_cop': 2500,
+          },
+        ],
+        'prices': {'unit_fria': 3000},
+        'costPerBoxCOP': 48000,
+        'targetMarginPercentAmbient': 30,
+        'targetMarginPercentCold': 30,
+      };
+
+      final patch = LegacyProductMigrator.buildLegacyCleanupPatch(doc);
+      expect(patch, isNotNull);
+      expect(patch!['prices'], isNotNull);
+      expect(patch['costPerBoxCOP'], isNotNull);
+      expect(patch.containsKey('cost_per_base_unit_cop'), isFalse);
+    });
+
+    test('derives cost_per_base_unit_cop from costPerBoxCOP before delete', () {
+      final doc = {
+        'pricing_mode': 'dual',
+        'base_unit_type': 'unidad',
+        'unitsPerBox': 24,
+        'costPerBoxCOP': 48000,
+        'sale_presentations': [
+          {'id': 'unidad', 'name': 'Unidad', 'conversion_factor': 1},
+        ],
+        'prices': {'unit_fria': 3000},
+      };
+
+      final patch = LegacyProductMigrator.buildLegacyCleanupPatch(doc);
+      expect(patch, isNotNull);
+      expect(patch!['cost_per_base_unit_cop'], 2000);
+      expect(patch['cost_reference_input_cop'], 48000);
+      expect(patch['cost_reference_template_id'], 'caja');
+    });
+  });
 }
 
 Map<String, dynamic> _legacyDoc({

@@ -74,7 +74,7 @@ class PaymentSplitCard extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: Text(
-            'Método s de pago',
+            'Métodos de pago',
             textAlign: TextAlign.start,
             style: AppDesignTextStyles.boldInter16(
               AppDesignColors.onSurfaceStrong,

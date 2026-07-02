@@ -3,6 +3,7 @@ export 'auth/auth_repository.dart';
 export 'auth/user_profile_repository.dart';
 export 'inventory/producto_repository.dart';
 export 'sales/sales_repository.dart';
+export 'sales/sales_shortcut_repository.dart';
 export 'purchase/purchase_repository.dart';
 export 'financial/cash_shift_repository.dart';
 export 'financial/financial_repository.dart';

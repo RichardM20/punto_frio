@@ -78,6 +78,10 @@ void main() {
         expect(salePres.first['name'], 'Unidad');
         expect(salePres.first['price_single_cop'], 3500);
         expect(salePres.first['stock_quantity'], 10);
+        expect(data.containsKey('prices'), isFalse);
+        expect(data.containsKey('costPerBoxCOP'), isFalse);
+        expect(data.containsKey('targetMarginPercentAmbient'), isFalse);
+        expect(data.containsKey('targetMarginPercentCold'), isFalse);
 
         final loaded = ProductModel.fromFirestore(data, docs.docs.first.id);
         expect(loaded.pricingMode, isNotEmpty);

@@ -20,14 +20,15 @@ class FailureMapper {
       );
     }
 
+    if (error is AppFailure) {
+      return error;
+    }
+
     LoggerService.error(
       'FailureMapper',
       'Error mapeando excepción',
       'error: $error, stackTrace: $stackTrace',
     );
-    if (error is AppFailure) {
-      return error;
-    }
     // Manejo específico para errores de Autenticación
     if (error is FirebaseAuthException) {
       return _fromAuth(error);

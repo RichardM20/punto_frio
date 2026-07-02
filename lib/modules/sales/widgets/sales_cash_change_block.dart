@@ -31,9 +31,10 @@ class SalesCashChangeBlock extends GetView<SalesController> {
             return const SizedBox.shrink();
           }
           final amountLabel = hint.amountCop!.toCOP;
-          final isShortfall =
-              hint.kind == SalesCashChangeHintKind.shortfall;
-          final label = isShortfall ? 'Falta: $amountLabel' : 'Vuelto: $amountLabel';
+          final isShortfall = hint.kind == SalesCashChangeHintKind.shortfall;
+          final label = isShortfall
+              ? 'Falta: $amountLabel'
+              : 'Vuelto: $amountLabel';
           final color = isShortfall
               ? AppDesignColors.warning
               : AppDesignColors.success;
@@ -41,10 +42,9 @@ class SalesCashChangeBlock extends GetView<SalesController> {
             padding: const EdgeInsets.only(top: 6, bottom: 4),
             child: Text(
               label,
-              style: AppDesignTextStyles.semiboldInter14(color).copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppDesignTextStyles.semiboldInter14(
+                color,
+              ).copyWith(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           );
         }),

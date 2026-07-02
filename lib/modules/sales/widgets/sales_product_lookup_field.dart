@@ -6,6 +6,7 @@ import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 import 'package:punto_frio_donde_angel/modules/sales/controllers/sales_controller.dart';
 import 'package:punto_frio_donde_angel/modules/sales/utils/sale_product_lookup_options.dart';
 import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_product_search_dropfield.dart';
+import 'package:punto_frio_donde_angel/modules/sales/widgets/sales_shortcut_chips_bar.dart';
 
 /// Buscador de productos para ventas: dropfield custom + escáner en móvil.
 class SalesProductLookupField extends GetView<SalesController> {
@@ -49,6 +50,22 @@ class SalesProductLookupField extends GetView<SalesController> {
               if (!kIsWeb) _SalesBarcodeScannerButton(onTap: _scanBarcode),
             ],
           ),
+          Obx(() {
+            if (controller.isLoadingShortcuts.value) {
+              return const SalesShortcutChipsLoadingBar(topPadding: 4);
+            }
+
+            final shortcuts = mergeSalesShortcutDisplayEntries(
+              todayRecent: controller.todayRecentShortcuts.toList(),
+              weeklyTop: controller.weeklyTopShortcuts.toList(),
+            );
+            if (shortcuts.isEmpty) return const SizedBox.shrink();
+            return SalesShortcutChipsBar(
+              title: 'Atajos rápidos',
+              entries: shortcuts,
+              topPadding: 4,
+            );
+          }),
           Obx(() {
             final query = controller.productSearchQuery.value;
             if (query.isEmpty) return const SizedBox.shrink();

@@ -14,14 +14,11 @@ class DebtsPage extends GetView<DebtsController> {
       body: ResponsivePageWidth(
         child: Column(
           children: [
-            Padding(
+            SearchProductInput(
               padding: const EdgeInsets.only(top: 16),
-              child: CustomTextField(
-                controller: controller.searchController,
-                labelText: 'Buscar por deudor',
-                icon: Icons.search,
-                validator: (_) => null,
-              ),
+              controller: controller.searchController,
+              hintText: 'Buscar por deudor',
+              onChanged: controller.updateSearchQuery,
             ),
             const SizedBox(height: 16),
             Builder(
@@ -119,7 +116,7 @@ class DebtsPage extends GetView<DebtsController> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Get.toNamed(Routes.DEBT_CREATE),
-        label: const Text('Nuevo fiado'),
+        label: const Text('Nueva cuenta por cobrar'),
         icon: const Icon(Icons.add),
       ),
     );

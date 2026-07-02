@@ -108,6 +108,9 @@ String get collectionNameCashShifts => _collectionName('cash_shifts');
 /// Perfiles de usuario (`role`, nombre, email) para RBAC.
 String get collectionNameUsers => _collectionName('users');
 
+/// Atajos agregados de venta (top semanal y recientes diarios) por usuario.
+String get collectionNameSalesShortcuts => _collectionName('sales_shortcuts');
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de

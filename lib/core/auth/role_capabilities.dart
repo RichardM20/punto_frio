@@ -4,10 +4,8 @@ import 'package:punto_frio_donde_angel/core/services/user_session_storage_servic
 
 /// Capacidades derivadas del [AppRole] y permisos granulares en sesión.
 class RoleCapabilities {
-  const RoleCapabilities(
-    this.role, {
-    Set<AppPermission>? grantedPermissions,
-  }) : _granted = grantedPermissions;
+  const RoleCapabilities(this.role, {Set<AppPermission>? grantedPermissions})
+    : _granted = grantedPermissions;
 
   final AppRole role;
   final Set<AppPermission>? _granted;
@@ -17,8 +15,11 @@ class RoleCapabilities {
   bool get isAssistant => role == AppRole.assistant;
 
   bool _has(AppPermission permission) {
-    if (isOwner) return true;
-    final granted = _granted ?? AppPermission.defaultAssistantPermissions();
+    final granted =
+        _granted ??
+        (isAssistant
+            ? AppPermission.defaultAssistantPermissions()
+            : const <AppPermission>{});
     return granted.contains(permission);
   }
 
@@ -44,8 +45,7 @@ class RoleCapabilities {
 
   bool get canCreateAssistants => _has(AppPermission.createAssistants);
 
-  bool get canOperateSalesAndDebts =>
-      _has(AppPermission.operateSalesAndDebts);
+  bool get canOperateSalesAndDebts => _has(AppPermission.operateSalesAndDebts);
 
   bool get canViewInventory => _has(AppPermission.viewInventory);
 
@@ -58,18 +58,16 @@ RoleCapabilities capabilitiesForRole(
   Map<String, bool>? permissions,
 }) {
   if (role != null) {
-    final granted = role == AppRole.owner
-        ? AppPermission.values.toSet()
-        : AppPermission.resolveEffective(stored: permissions ?? const {});
+    final granted = AppPermission.resolveEffectiveForRole(
+      role: role,
+      stored: permissions ?? const {},
+    );
     return RoleCapabilities(role, grantedPermissions: granted);
   }
 
-  final hasLegacySession = UserSessionStorageService.instance.userId.isNotEmpty;
-  if (hasLegacySession) {
-    return RoleCapabilities(
-      AppRole.owner,
-      grantedPermissions: AppPermission.values.toSet(),
-    );
+  final session = UserSessionStorageService.instance;
+  if (session.userId.isNotEmpty) {
+    return capabilitiesForRole(session.role, permissions: session.permissions);
   }
   return RoleCapabilities(
     AppRole.assistant,

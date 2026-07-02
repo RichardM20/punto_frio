@@ -5,6 +5,7 @@ export 'auth/auth_firebase_service.dart';
 export 'auth/user_firestore_service.dart';
 export 'inventory/product_firestore_service.dart';
 export 'sales/sales_firestore_service.dart';
+export 'sales/sales_shortcut_firestore_service.dart';
 export 'purchase/purchase_firestore_service.dart';
 export 'financial/financial_account_transaction_helpers.dart';
 export 'financial/cash_shift_report_composer.dart';

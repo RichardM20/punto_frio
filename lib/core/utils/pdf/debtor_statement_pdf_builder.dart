@@ -114,9 +114,9 @@ class DebtorStatementPdfBuilder {
           _formatCop(data.totalRemainingCop),
           bold: true,
         ),
-        _summaryRow('Total fiado (abiertos)', _formatCop(data.totalDebtCop)),
+        _summaryRow('Total por cobrar (abiertas)', _formatCop(data.totalDebtCop)),
         _summaryRow('Total abonado (abiertos)', _formatCop(data.totalPaidCop)),
-        _summaryRow('Fiados con saldo', '${data.sections.length}'),
+        _summaryRow('Cuentas por cobrar con saldo', '${data.sections.length}'),
       ],
     );
   }
@@ -145,7 +145,7 @@ class DebtorStatementPdfBuilder {
       return [
         pw.SizedBox(height: 16),
         pw.Text(
-          'No hay fiados abiertos con saldo.',
+          'No hay cuentas por cobrar abiertas con saldo.',
           style: const pw.TextStyle(fontSize: 11),
         ),
       ];
@@ -173,12 +173,12 @@ class DebtorStatementPdfBuilder {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          'Fiado #$index - ref ...$ref',
+          'Cuenta por cobrar #$index - ref ...$ref',
           style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 4),
         pw.Text(
-          'Fiado del ${formatShortDateTime(debt.createdAt)} - Abierto',
+          'Cuenta del ${formatShortDateTime(debt.createdAt)} - Abierta',
           style: const pw.TextStyle(fontSize: 10),
         ),
         pw.Text(

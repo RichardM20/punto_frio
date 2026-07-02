@@ -23,7 +23,7 @@ El campo **`debtor_name`** en cada `debts` es una copia al crear el fiado; al **
 ## Servicio y repositorio
 
 - **`DebtFirestoreService`**: `createDebtor`, **`updateDebtor`**, `createDebt`, `registerDebtPayment`, `getDebtorMap`, `getOpenDebtMapsForDebtor`, lecturas de líneas/abonos.
-- **`DebtRepository`**: casos de uso para la UI; tenant vía `businessUserId`.
+- **`DebtRepository`**: casos de uso para la UI; tenant vía `businessUserId`; **`registerDebtorFullPayment`** liquida todos los fiados abiertos de una lista visible en pantalla (una transacción por fiado).
 
 ### Export PDF (fiados abiertos)
 
@@ -34,6 +34,13 @@ El campo **`debtor_name`** en cada `debts` es una copia al crear el fiado; al **
    - **Web:** descarga con `package:web` (Blob + anchor).
 
 UI: botón **Exportar PDF** / **Descargar PDF** en `DebtorDebtsPage` (solo si hay fiados con saldo).
+
+### Pagar todo (fiados abiertos del deudor)
+
+1. Botón **Pagar todo** en `DebtorPendingBalanceExportCard` (`DebtorDebtsPage`), visible si hay saldo pendiente.
+2. `openRegisterDebtorFullPaymentSheet` → `RegisterDebtorFullPaymentSheet` con `PaymentMethodAccountSelector` (efectivo + primera cuenta preseleccionados).
+3. Al confirmar: `CustomLoadingDialog` + `DebtsController.registerDebtorFullPayment` → `DebtRepository.registerDebtorFullPayment` sobre los fiados abiertos **ya listados en pantalla** (sin consulta previa adicional).
+4. Cada fiado se liquida con `registerDebtPayment` (venta ledger propia si saldo llega a 0).
 
 ### Editar deudor
 

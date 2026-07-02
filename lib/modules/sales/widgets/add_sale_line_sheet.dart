@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -8,6 +9,7 @@ import 'package:punto_frio_donde_angel/modules/sales/sales.dart';
 bool tryQuickAddSaleLineToCart(
   ProductModel product, {
   String? preselectedPresentationId,
+  Temperature? preselectedTemperature,
 }) {
   final sales = SalesController.to;
   QuickSaleLineAdd? add;
@@ -17,6 +19,7 @@ bool tryQuickAddSaleLineToCart(
       product: product,
       presentationId: preselectedPresentationId.trim(),
       selectedOnSalesGrid: sales.selectedTemp.value,
+      knownTemperature: preselectedTemperature,
     );
   }
   add ??= resolveQuickSaleLineAdd(
@@ -43,11 +46,13 @@ bool tryQuickAddSaleLineToCart(
 void openAddSaleLineSheet(
   ProductModel product, {
   String? preselectedPresentationId,
+  Temperature? preselectedTemperature,
 }) {
   SalesController.to.resetProductSearch();
   if (tryQuickAddSaleLineToCart(
     product,
     preselectedPresentationId: preselectedPresentationId,
+    preselectedTemperature: preselectedTemperature,
   )) {
     return;
   }
@@ -55,6 +60,7 @@ void openAddSaleLineSheet(
     AddSaleLineSheet(
       product: product,
       preselectedPresentationId: preselectedPresentationId,
+      preselectedTemperature: preselectedTemperature,
     ),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -70,10 +76,12 @@ class AddSaleLineSheet extends StatefulWidget {
     super.key,
     required this.product,
     this.preselectedPresentationId,
+    this.preselectedTemperature,
   });
 
   final ProductModel product;
   final String? preselectedPresentationId;
+  final Temperature? preselectedTemperature;
 
   @override
   State<AddSaleLineSheet> createState() => _AddSaleLineSheetState();
@@ -101,10 +109,30 @@ class _AddSaleLineSheetState extends State<AddSaleLineSheet> {
         : null;
     if (_needsTemperatureStep) {
       _step = _SaleLineSheetStep.temperature;
+      _tryAutoConfirmFromShortcutTemperature();
     } else {
       _step = _SaleLineSheetStep.presentation;
       _temperature = defaultTemperatureForSale(widget.product);
     }
+  }
+
+  /// Atajo con presentación + temperatura: confirma sin paso intermedio (modo dual).
+  void _tryAutoConfirmFromShortcutTemperature() {
+    final preTemp = widget.preselectedTemperature;
+    if (preTemp == null || !_hasPreselectedPresentation) return;
+
+    final pick = salePresentationPickById(
+      product: widget.product,
+      temperature: preTemp,
+      presentationId: _selectedPresentationId!,
+    );
+    if (pick == null) return;
+
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _temperature = preTemp;
+      _confirmConfigurable(pick);
+    });
   }
 
   void _advanceToPresentation() {

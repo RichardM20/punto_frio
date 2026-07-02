@@ -13,7 +13,7 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const CreateDebtSectionTitle(
-          title: 'Productos fiados',
+          title: 'Productos por cobrar',
           subtitle: 'Solo productos configurables con presentación de venta',
           uppercaseTitle: true,
         ),

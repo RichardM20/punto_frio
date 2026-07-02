@@ -4,6 +4,21 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/services/general/firebase_service.dart';
 import 'package:punto_frio_donde_angel/data/services/inventory/legacy_product_migration_service.dart';
 
+/// Ejecuta la migración legacy → configurable sin diálogo de confirmación.
+///
+/// Retorna `null` si el operador no tiene permiso.
+Future<MigrationResult?> executeLegacyProductMigration() async {
+  if (!AuthorizationService.instance.capabilities.canEditProducts) {
+    return null;
+  }
+
+  final service = LegacyProductMigrationService(
+    firebaseService: Get.find<FirebaseService>(),
+  );
+  final userId = UserSessionStorageService.instance.businessUserId;
+  return service.migrateAllForUser(userId);
+}
+
 /// Temporary admin action: migrates all legacy products (without `pricing_mode`)
 /// to the configurable structure. Safe to run multiple times.
 ///
@@ -19,54 +34,54 @@ Future<void> runLegacyProductMigration() async {
   }
 
   final confirmed = await Get.dialog<bool>(
-    AlertDialog(
-      title: const Text('Migrar productos legacy'),
+    CustomAlertDialog(
+      title: 'Migrar productos legacy',
+      cancelButtonLabel: 'Cancelar',
+      saveButtonLabel: 'Migrar',
+      onCancel: () => Get.back(result: false),
+      onSave: () => Get.back(result: true),
       content: const Text(
-        'Esto convertirá todos los productos sin "pricing_mode" '
-        'a la estructura configurable.\n\n'
+        'Esto convertirá productos sin "pricing_mode" a la estructura '
+        'configurable y eliminará campos legacy (prices, costPerBoxCOP, …) '
+        'en productos ya migrados.\n\n'
         'La operación es segura y se puede ejecutar varias veces.',
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(result: false),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: () => Get.back(result: true),
-          child: const Text('Migrar'),
-        ),
-      ],
     ),
   );
 
   if (confirmed != true) return;
 
   try {
-    final service = LegacyProductMigrationService(
-      firebaseService: Get.find<FirebaseService>(),
-    );
-    final userId = UserSessionStorageService.instance.businessUserId;
-
-    final result = await service.migrateAllForUser(userId);
-
-    CustomSnackbar.showSuccess(
-      title: 'Migración completada',
-      message:
-          '${result.migrated} migrados, '
-          '${result.skipped} ya configurables'
-          '${result.hasErrors ? ', ${result.errors.length} errores' : ''}',
-    );
-
-    if (result.hasErrors) {
-      LoggerService.error(
-        'LegacyMigration',
-        'Errores: ${result.errors.join('; ')}',
-      );
-    }
+    final result = await executeLegacyProductMigration();
+    if (result == null) return;
+    _showMigrationResultSnackbars(result);
   } catch (e) {
     CustomSnackbar.showError(
       title: 'Error de migración',
       message: e.toString(),
+    );
+  }
+}
+
+/// Snackbars de resultado compartidos (botón manual y modal forzado).
+void showLegacyProductMigrationResultSnackbars(MigrationResult result) {
+  _showMigrationResultSnackbars(result);
+}
+
+void _showMigrationResultSnackbars(MigrationResult result) {
+  CustomSnackbar.showSuccess(
+    title: 'Migración completada',
+    message:
+        '${result.migrated} migrados, '
+        '${result.cleaned} limpiados, '
+        '${result.skipped} sin cambios'
+        '${result.hasErrors ? ', ${result.errors.length} errores' : ''}',
+  );
+
+  if (result.hasErrors) {
+    LoggerService.error(
+      'LegacyMigration',
+      'Errores: ${result.errors.join('; ')}',
     );
   }
 }

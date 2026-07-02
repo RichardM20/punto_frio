@@ -139,8 +139,8 @@ void main() {
       rows.single.retailEffect,
       PurchaseWeightedPreviewRetailEffect.pricesRecalculated,
     );
-    expect(rows.single.newCostPerBoxCOP, 48000);
-    expect(rows.single.newPricesByKey, isNotNull);
+    expect(rows.single.newCostReferenceCop, 48000);
+    expect(rows.single.newPresentations, isNotNull);
   });
 
   test('buildWeightedPurchasePreview respects per-product retail off', () {
@@ -155,7 +155,7 @@ void main() {
       rows.single.retailEffect,
       PurchaseWeightedPreviewRetailEffect.costOnly,
     );
-    expect(rows.single.newPricesByKey, isNull);
+    expect(rows.single.newPresentations, isNull);
   });
 
   test('populates previousPresentations and newPresentations', () {

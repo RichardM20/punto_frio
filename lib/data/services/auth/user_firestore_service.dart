@@ -73,6 +73,16 @@ class UserFirestoreService {
       final now = FieldValue.serverTimestamp();
       final trimmedOwner = ownerUserId?.trim() ?? '';
       final trimmedCashId = defaultOperatingCashAccountId?.trim() ?? '';
+      final existingPermissions = existing.data()?['permissions'];
+      final hasStoredPermissions = existingPermissions is Map &&
+          existingPermissions.isNotEmpty &&
+          !AppPermission.storedNeedsBootstrap(
+            Map<String, bool>.from(
+              existingPermissions.map(
+                (k, v) => MapEntry(k.toString(), v == true),
+              ),
+            ),
+          );
       final data = <String, dynamic>{
         'email': email.trim(),
         'name': name.trim(),
@@ -83,10 +93,12 @@ class UserFirestoreService {
           'owner_user_id': trimmedOwner,
         if (role == AppRole.assistant && trimmedCashId.isNotEmpty)
           'default_operating_cash_account_id': trimmedCashId,
-        if (role == AppRole.assistant)
-          'permissions': AppPermission.toFirestoreMap(
-            AppPermission.defaultAssistantPermissions(),
-          ),
+        if (!hasStoredPermissions)
+          'permissions': role == AppRole.owner
+              ? AppPermission.ownerFirestoreMap()
+              : AppPermission.toFirestoreMap(
+                  AppPermission.defaultAssistantPermissions(),
+                ),
       };
       await ref.set(data, SetOptions(merge: true));
       final saved = await ref.get();
@@ -148,6 +160,56 @@ class UserFirestoreService {
       if (e is AppFailure) rethrow;
       throw FailureMapper.fromAny(e, stackTrace: stack);
     }
+  }
+
+  /// Escribe `permissions` en Firestore si el usuario aún no tiene el mapa completo.
+  Future<UserProfileModel> ensureUserPermissionsIfMissing(String uid) async {
+    final trimmed = uid.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('Usuario no válido');
+    }
+    try {
+      final existing = await getProfile(trimmed);
+      if (existing == null) {
+        throw const ValidationFailure('El usuario no existe.');
+      }
+      if (!AppPermission.storedNeedsBootstrap(existing.permissions)) {
+        return existing;
+      }
+
+      final permissions = AppPermission.bootstrapFirestoreMapForRole(
+        role: existing.role,
+        stored: existing.permissions,
+      );
+      final ref = _usersCol.doc(trimmed);
+      await ref.set(
+        <String, dynamic>{
+          'permissions': permissions,
+          'updated_at': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      final saved = await ref.get();
+      return UserProfileModel.fromFirestore(
+        uid: trimmed,
+        data: _normalizeTimestamps(saved.data()!),
+      );
+    } catch (e, stack) {
+      if (e is AppFailure) rethrow;
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Backfill de permisos para todos los ayudantes del dueño que aún no tengan mapa.
+  Future<int> backfillAssistantsPermissionsForOwner(String ownerUserId) async {
+    final assistants = await fetchAssistantsForOwner(ownerUserId);
+    var updated = 0;
+    for (final assistant in assistants) {
+      if (!AppPermission.storedNeedsBootstrap(assistant.permissions)) continue;
+      await ensureUserPermissionsIfMissing(assistant.uid);
+      updated++;
+    }
+    return updated;
   }
 
   /// Dueño actualiza permisos granulares de un ayudante.

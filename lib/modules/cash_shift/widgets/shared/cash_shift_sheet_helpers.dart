@@ -36,39 +36,18 @@ Widget cashShiftSheetDualFooter({
 Widget cashShiftDialogActions({
   required String secondaryLabel,
   required String primaryLabel,
-  required IconData primaryIcon,
-  IconData secondaryIcon = Icons.close,
   VoidCallback? onSecondary,
   VoidCallback? onPrimary,
   bool showSecondary = true,
   bool isLoading = false,
 }) {
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.end,
-    children: [
-      if (showSecondary) ...[
-        SizedBox(
-          width: 140,
-          child: OutlinedPrimaryButton(
-            label: secondaryLabel,
-            icon: secondaryIcon,
-            onPressed: isLoading ? null : onSecondary ?? () => Get.back<void>(),
-            height: 48,
-          ),
-        ),
-        const SizedBox(width: 12),
-      ],
-      SizedBox(
-        width: showSecondary ? 200 : double.infinity,
-        child: PrimaryButton(
-          label: primaryLabel,
-          icon: primaryIcon,
-          onPressed: isLoading ? null : onPrimary,
-          isLoading: isLoading,
-          height: 48,
-        ),
-      ),
-    ],
+  return DialogActionButtonRow(
+    secondaryLabel: secondaryLabel,
+    primaryLabel: primaryLabel,
+    onSecondary: onSecondary ?? () => Get.back<void>(),
+    onPrimary: onPrimary,
+    showSecondary: showSecondary,
+    isLoading: isLoading,
   );
 }
 

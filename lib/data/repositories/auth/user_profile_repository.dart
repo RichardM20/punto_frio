@@ -123,4 +123,11 @@ class UserProfileRepository {
       minute: minute,
     );
   }
+
+  /// Asegura `users/{uid}.permissions` en Firestore si el mapa no está completo.
+  Future<UserProfileModel> ensurePermissionsBootstrap({
+    required UserProfileModel profile,
+  }) {
+    return _userFirestoreService.ensureUserPermissionsIfMissing(profile.uid);
+  }
 }

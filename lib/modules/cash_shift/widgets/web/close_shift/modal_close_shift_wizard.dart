@@ -107,7 +107,6 @@ class ModalCloseShiftWizard extends StatelessWidget {
       return cashShiftDialogActions(
         secondaryLabel: 'Cancelar',
         primaryLabel: 'Continuar al arqueo',
-        primaryIcon: Icons.arrow_forward,
         onSecondary: cancelCashShiftCloseFlow,
         onPrimary: advanceCashShiftCloseToStep2,
       );
@@ -115,9 +114,7 @@ class ModalCloseShiftWizard extends StatelessWidget {
     if (step == 2) {
       return cashShiftDialogActions(
         secondaryLabel: 'Volver',
-        secondaryIcon: Icons.arrow_back,
         primaryLabel: 'Continuar',
-        primaryIcon: Icons.arrow_forward,
         onSecondary: popCashShiftCloseWizardStep,
         onPrimary: advanceCashShiftCloseToStep3,
       );
@@ -125,9 +122,7 @@ class ModalCloseShiftWizard extends StatelessWidget {
     if (wizard.hasBankReconciliation && step == 3) {
       return cashShiftDialogActions(
         secondaryLabel: 'Volver',
-        secondaryIcon: Icons.arrow_back,
         primaryLabel: 'Continuar',
-        primaryIcon: Icons.arrow_forward,
         onSecondary: popCashShiftCloseWizardStep,
         onPrimary: advanceCashShiftCloseToConfirmation,
       );
@@ -135,9 +130,7 @@ class ModalCloseShiftWizard extends StatelessWidget {
     return Obx(
       () => cashShiftDialogActions(
         secondaryLabel: 'Volver',
-        secondaryIcon: Icons.arrow_back,
         primaryLabel: 'Cerrar caja',
-        primaryIcon: Icons.lock_outline,
         onSecondary: wizard.isClosing.value ? null : popCashShiftCloseWizardStep,
         onPrimary: wizard.confirmed.value && !wizard.isClosing.value
             ? confirmCashShiftClose

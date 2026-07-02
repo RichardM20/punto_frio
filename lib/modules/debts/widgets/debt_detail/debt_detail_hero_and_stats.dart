@@ -33,7 +33,7 @@ class DebtDetailHeroCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -47,8 +47,9 @@ class DebtDetailHeroCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     debt.remainingAmountCop.toCOP,
-                    style: AppDesignTextStyles.extraBoldManrope32(onHero)
-                        .copyWith(height: 1.05),
+                    style: AppDesignTextStyles.extraBoldManrope32(
+                      onHero,
+                    ).copyWith(height: 1.05),
                   ),
                   const SizedBox(height: 16),
                   DecoratedBox(
@@ -73,7 +74,9 @@ class DebtDetailHeroCard extends StatelessWidget {
                           Flexible(
                             child: Text(
                               debt.debtorName,
-                              style: AppDesignTextStyles.semiboldInter14(onHero),
+                              style: AppDesignTextStyles.semiboldInter14(
+                                onHero,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -119,7 +122,7 @@ class DebtDetailQuickStatsRow extends StatelessWidget {
             iconColor: AppDesignColors.primaryDark,
             badgeLabel: '$lineCount ${lineCount == 1 ? 'ítem' : 'ítems'}',
             badgeColor: AppDesignColors.primary,
-            caption: 'Total fiado',
+            caption: 'Total por cobrar',
             amount: debt.totalAmountCop.toCOP,
           ),
         ),

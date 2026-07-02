@@ -250,4 +250,113 @@ void main() {
         await fake.collection(names.collectionNameProduct).doc('p1').get();
     expect((prodAfter.data()!['stockUnits'] as num).toInt(), 3999);
   });
+
+  test('registerDebtorFullPayment liquida varios fiados abiertos del deudor', () async {
+    final fake = FakeFirebaseFirestore();
+    await fake
+        .collection(names.collectionNameFinancialAccounts)
+        .doc('cash1')
+        .set({
+          'user_id': userId,
+          'name': 'Caja',
+          'account_type': 'cash',
+          'current_balance': 0,
+          'is_active': true,
+        });
+    await fake.collection(names.collectionNameProduct).doc('p1').set({
+      'name': 'Aceite',
+      'stockUnits': 20,
+      'minimumThreshold': 0,
+      'pricing_mode': 'automatic',
+      'base_unit_type': kBaseUnitMililitros,
+      'sale_presentations': [
+        {
+          'id': 'ml',
+          'name': 'Mililitros',
+          'conversion_factor': 1,
+          'price_single_cop': 5000,
+        },
+      ],
+    });
+
+    final svc = DebtFirestoreService(
+      firebaseService: FirebaseService(firestore: fake),
+      stockMovementService: StockMovementService(),
+    );
+
+    final debtorId = await svc.createDebtor(
+      userId: userId,
+      name: 'Cliente C',
+    );
+    final product = _configurableDebtProduct(id: 'p1', stockUnits: 20);
+
+    final debtId1 = await svc.createDebt(
+      CreateDebtParams(
+        debtorId: debtorId,
+        debtorName: 'Cliente C',
+        lines: [_mlLine(product, qty: 1)],
+      ),
+      userId: userId,
+      userName: 'Tester',
+    );
+    final debtId2 = await svc.createDebt(
+      CreateDebtParams(
+        debtorId: debtorId,
+        debtorName: 'Cliente C',
+        lines: [_mlLine(product, qty: 2)],
+      ),
+      userId: userId,
+      userName: 'Tester',
+    );
+
+    final debt1Snap =
+        await fake.collection(names.collectionNameDebts).doc(debtId1).get();
+    final debt2Snap =
+        await fake.collection(names.collectionNameDebts).doc(debtId2).get();
+    final openDebts = [
+      DebtModel.fromMap(debt1Snap.data()!, debtId1),
+      DebtModel.fromMap(debt2Snap.data()!, debtId2),
+    ];
+
+    final account = FinancialAccountModel(
+      id: 'cash1',
+      name: 'Caja',
+      accountType: AccountType.cash,
+      currentBalance: 0,
+      isActive: true,
+    );
+
+    var settled = 0;
+    for (final debt in openDebts) {
+      final split = PaymentSplit.fromAccount(
+        account: account,
+        amountCop: debt.remainingAmountCop,
+      );
+      await svc.registerDebtPayment(
+        userId: userId,
+        params: RegisterDebtPaymentParams(
+          debtId: debt.id,
+          amountCop: debt.remainingAmountCop,
+          split: split,
+        ),
+      );
+      settled++;
+    }
+    expect(settled, 2);
+
+    final cash = await fake
+        .collection(names.collectionNameFinancialAccounts)
+        .doc('cash1')
+        .get();
+    expect((cash.data()!['current_balance'] as num).toInt(), 15000);
+
+    final sales = await fake.collection(names.collectionNameSales).get();
+    expect(sales.docs, hasLength(2));
+
+    for (final debtId in [debtId1, debtId2]) {
+      final snap =
+          await fake.collection(names.collectionNameDebts).doc(debtId).get();
+      expect(snap.data()!['status'], 'paid');
+    }
+  });
 }

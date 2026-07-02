@@ -85,7 +85,7 @@ class CreateDebtConfirmationDialogContent extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Total fiado: ${totalAmountCop.toCOP}',
+              'Total por cobrar: ${totalAmountCop.toCOP}',
               style: AppDesignTextStyles.extraBoldInter16(
                 AppDesignColors.primary,
               ),

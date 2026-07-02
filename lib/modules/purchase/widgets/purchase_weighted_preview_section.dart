@@ -85,7 +85,7 @@ class _PurchaseWeightedPreviewTrend {
         bg: AppDesignColors.onSurfaceVariantLight,
       );
     }
-    final cmp = row.newCostPerBoxCOP.compareTo(row.previousCostPerBoxCOP);
+    final cmp = row.newCostReferenceCop.compareTo(row.previousCostReferenceCop);
     if (cmp > 0) {
       return (
         label: 'Costo sube',
@@ -255,9 +255,9 @@ class PurchaseWeightedPreviewSection extends StatelessWidget {
       case PurchaseWeightedPreviewRetailEffect.noCostChange:
         return 'Sin cambio de costo';
       case PurchaseWeightedPreviewRetailEffect.costOnly:
-        return '${row.previousCostPerBoxCOP.toCOP} → ${row.newCostPerBoxCOP.toCOP} · precios sin cambio';
+        return '${row.previousCostReferenceCop.toCOP} → ${row.newCostReferenceCop.toCOP} · precios sin cambio';
       case PurchaseWeightedPreviewRetailEffect.pricesRecalculated:
-        return '${row.previousCostPerBoxCOP.toCOP} → ${row.newCostPerBoxCOP.toCOP} · se actualizan precios';
+        return '${row.previousCostReferenceCop.toCOP} → ${row.newCostReferenceCop.toCOP} · se actualizan precios';
     }
   }
 
@@ -665,7 +665,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
               const SizedBox(height: 10),
               if (hasCostChange) ...[
                 Text(
-                  row.previousCostPerBoxCOP.toCOP,
+                  row.previousCostReferenceCop.toCOP,
                   style: AppDesignTextStyles.regularInter14(
                     AppDesignColors.hint,
                   ).copyWith(decoration: TextDecoration.lineThrough),
@@ -676,7 +676,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      row.newCostPerBoxCOP.toCOP,
+                      row.newCostReferenceCop.toCOP,
                       style: AppDesignTextStyles.extraBoldManrope26(
                         AppDesignColors.onSurface,
                       ),
@@ -684,25 +684,25 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                     const SizedBox(width: 8),
                     Icon(
                       _deltaIcon(
-                        row.previousCostPerBoxCOP,
-                        row.newCostPerBoxCOP,
+                        row.previousCostReferenceCop,
+                        row.newCostReferenceCop,
                       ),
                       size: 20,
                       color: _deltaColor(
-                        row.previousCostPerBoxCOP,
-                        row.newCostPerBoxCOP,
+                        row.previousCostReferenceCop,
+                        row.newCostReferenceCop,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       _percentChange(
-                        row.previousCostPerBoxCOP,
-                        row.newCostPerBoxCOP,
+                        row.previousCostReferenceCop,
+                        row.newCostReferenceCop,
                       ),
                       style: AppDesignTextStyles.semiboldInter14(
                         _deltaColor(
-                          row.previousCostPerBoxCOP,
-                          row.newCostPerBoxCOP,
+                          row.previousCostReferenceCop,
+                          row.newCostReferenceCop,
                         ),
                       ),
                     ),
@@ -710,7 +710,7 @@ class _PurchaseWeightedPreviewProductDetailBody extends StatelessWidget {
                 ),
               ] else
                 Text(
-                  '${row.previousCostPerBoxCOP.toCOP} (sin cambio)',
+                  '${row.previousCostReferenceCop.toCOP} (sin cambio)',
                   style: AppDesignTextStyles.boldInter18(
                     AppDesignColors.onSurfaceMuted,
                   ),

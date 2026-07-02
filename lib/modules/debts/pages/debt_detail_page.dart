@@ -19,16 +19,8 @@ class DebtDetailPage extends GetView<DebtDetailController> {
           d.status == DebtStatus.open &&
           d.remainingAmountCop > 0;
 
-      return Scaffold(
-        backgroundColor: AppDesignColors.background,
-        appBar: AppBar(
-          title: const Text('Detalle de deuda'),
-          elevation: 0,
-          centerTitle: true,
-          backgroundColor: AppDesignColors.primary,
-          foregroundColor: AppDesignColors.onPrimary,
-          iconTheme: IconThemeData(color: AppDesignColors.onPrimary),
-        ),
+      return CustomScaffold(
+        title: 'Detalle de deuda',
         floatingActionButton: showAbonoFab
             ? FloatingActionButton.extended(
                 backgroundColor: AppDesignColors.primary,
@@ -38,8 +30,8 @@ class DebtDetailPage extends GetView<DebtDetailController> {
                 label: const Text('Registrar abono'),
               )
             : null,
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        body: Center(
+        bodyMobile: DebtDetailPageBody(showAbonoFab: showAbonoFab),
+        bodyWeb: Center(
           child: Container(
             constraints: BoxConstraints(maxWidth: 480),
             child: DebtDetailPageBody(showAbonoFab: showAbonoFab),

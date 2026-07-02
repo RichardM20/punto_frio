@@ -23,9 +23,11 @@ class HomePage extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    final caps = AuthorizationService.instance.capabilities;
-    final destinations = homeNavDestinationsFor(caps);
-    return Scaffold(
+    return Obx(() {
+      AuthorizationService.instance.sessionRevision.value;
+      final caps = AuthorizationService.instance.capabilities;
+      final destinations = homeNavDestinationsFor(caps);
+      return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth > 600) {
@@ -73,5 +75,6 @@ class HomePage extends GetView<HomeController> {
             )
           : null,
     );
+    });
   }
 }

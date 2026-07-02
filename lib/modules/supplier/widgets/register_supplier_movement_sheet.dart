@@ -101,8 +101,18 @@ class _RegisterSupplierMovementSheetState
           operation: CashShiftRoutingOperation.outboundPayment,
           routing: activeCashShiftRoutingContextOrNull(),
         );
-      } catch (e) {
-        CustomSnackbar.showFailure(FailureMapper.fromAny(e));
+        if (selected.currentBalance < amount) {
+          CustomSnackbar.showError(
+            title: 'Saldo insuficiente',
+            message: insufficientAccountBalanceMessage(
+              account: selected,
+              amountCop: amount,
+            ),
+          );
+          return;
+        }
+      } on ValidationFailure catch (e) {
+        CustomSnackbar.showFailure(e);
         return;
       }
       financialAccountId = selected.id;
@@ -173,7 +183,7 @@ class _RegisterSupplierMovementSheetState
                     return Text(
                       activeCashShiftRoutingContextOrNull() != null
                           ? 'No hay cuenta de pago permitida en este turno '
-                              '(efectivo: caja mayor; banco: cuenta del turno).'
+                              '(efectivo: caja mayor; banco: cuentas bancarias activas).'
                           : 'No hay cuentas activas. Crea una en Inventario.',
                       style: AppDesignTextStyles.regularInter14(
                         AppDesignColors.onWarning,

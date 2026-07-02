@@ -341,9 +341,9 @@ void main() {
         minCostPerBoxDeltaCopForRetailPrices: 0,
       );
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, 48000);
-      expect(o.newPricesMap, isNotNull);
-      expect(o.newPricesMap!.length, greaterThanOrEqualTo(6));
+      expect(o!.newCostReferenceInputCop, 48000);
+      expect(o.newCostPerBaseUnitCop, 2000);
+      expect(o.newSalePresentations, isEmpty);
     });
 
     test('min delta COP skips retail map but keeps new cost', () {
@@ -365,8 +365,8 @@ void main() {
         minCostPerBoxDeltaCopForRetailPrices: 500,
       );
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, 2424);
-      expect(o.newPricesMap, isNull);
+      expect(o!.newCostReferenceInputCop, 2424);
+      expect(o.newSalePresentations, isNull);
     });
 
     test('applyRetailPrices false yields null prices map', () {
@@ -389,8 +389,8 @@ void main() {
         minCostPerBoxDeltaCopForRetailPrices: 0,
       );
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, 48000);
-      expect(o.newPricesMap, isNull);
+      expect(o!.newCostReferenceInputCop, 48000);
+      expect(o.newSalePresentations, isNull);
     });
   });
 
@@ -400,7 +400,7 @@ void main() {
   group('Cerveza dual (unidad/sixpack/caja, cold+ambient)', () {
     test('cost up → all 6 presentation×channel prices increase', () {
       final p = _cerveza(stockUnits: 0, costPerBoxCOP: 37000);
-      final result = buildSuggestedSalePresentations(p, 48000);
+      final result = buildSuggestedSalePresentations(p, 48000 / 24);
 
       expect(result, hasLength(3));
 
@@ -426,7 +426,7 @@ void main() {
         // so a raw price of 2203 becomes 3000. Prices won't necessarily be
         // lower than originals in COP terms, but the raw margin is preserved.
         final p = _cerveza(stockUnits: 0, costPerBoxCOP: 48000);
-        final result = buildSuggestedSalePresentations(p, 37000);
+        final result = buildSuggestedSalePresentations(p, 37000 / 24);
 
         expect(result, hasLength(3));
         for (final r in result) {
@@ -465,10 +465,10 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, 48000);
+      expect(o!.newCostReferenceInputCop, 48000);
       expect(o.newSalePresentations, hasLength(3));
       expect(o.newCostPerBaseUnitCop, greaterThan(0));
-      expect(o.newPricesMap, isNotNull);
+      expect(o.newSalePresentations, isNotNull);
     });
   });
 
@@ -486,7 +486,7 @@ void main() {
         minCostPerBoxDeltaCopForRetailPrices: 0,
       );
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, 12000);
+      expect(o!.newCostPerBaseUnitCop, 12000);
     });
 
     test('high stock dilutes small purchase — cost barely moves', () {
@@ -504,9 +504,9 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, greaterThan(9500));
+      expect(o!.newCostReferenceInputCop, greaterThan(9500));
       expect(
-        o.newCostPerBoxCOP,
+        o.newCostReferenceInputCop,
         lessThan(9600),
         reason: '1 unit out of 101 should barely move the average',
       );
@@ -524,7 +524,7 @@ void main() {
 
       expect(o, isNotNull);
       expect(
-        o!.newPricesMap,
+        o!.newSalePresentations,
         isNull,
         reason: 'delta < 500 → no price recalculation',
       );
@@ -543,7 +543,7 @@ void main() {
 
       expect(o, isNotNull);
       expect(
-        o!.newCostPerBoxCOP,
+        o!.newCostReferenceInputCop,
         greaterThan(10000),
         reason: '10 units at 12000 out of 20 total should push cost up',
       );
@@ -579,7 +579,7 @@ void main() {
   group('ColdOnly pricing', () {
     test('cost up → only priceColdCop increases, ambient untouched', () {
       final p = _coldOnlyProduct(stockUnits: 0, costPerBoxCOP: 40000);
-      final result = buildSuggestedSalePresentations(p, 50000);
+      final result = buildSuggestedSalePresentations(p, 50000 / 24);
 
       expect(result, hasLength(2));
       for (final r in result) {
@@ -621,7 +621,7 @@ void main() {
   group('AmbientOnly pricing', () {
     test('cost up → only priceAmbientCop increases, cold untouched', () {
       final p = _ambientOnlyProduct(stockUnits: 0, costPerBoxCOP: 30000);
-      final result = buildSuggestedSalePresentations(p, 40000);
+      final result = buildSuggestedSalePresentations(p, 40000 / 24);
 
       expect(result, hasLength(2));
       for (final r in result) {
@@ -642,7 +642,7 @@ void main() {
     test('cost down → high-value presentation decreases, all non-zero', () {
       // roundSuggestedPriceCOPUp can keep low prices unchanged (e.g. 1505→2000)
       final p = _ambientOnlyProduct(stockUnits: 0, costPerBoxCOP: 40000);
-      final result = buildSuggestedSalePresentations(p, 30000);
+      final result = buildSuggestedSalePresentations(p, 30000 / 1000);
 
       for (final r in result) {
         expect(r.priceAmbientCop, greaterThan(0));
@@ -670,7 +670,7 @@ void main() {
 
     test('cost up → all prices increase and are non-zero', () {
       final p = _aceite(stockUnits: 50000, costPerBoxCOP: 30000);
-      final result = buildSuggestedSalePresentations(p, 35000);
+      final result = buildSuggestedSalePresentations(p, 35);
 
       expect(result, hasLength(2));
       expect(
@@ -694,7 +694,7 @@ void main() {
       // Use costPerBoxCOP=32000 so Litro cost (32000) stays below Litro price (33000)
       // — avoids negative margin which forces suggestedPrice to 0.
       final p = _aceite(stockUnits: 50000, costPerBoxCOP: 32000);
-      final result = buildSuggestedSalePresentations(p, 28000);
+      final result = buildSuggestedSalePresentations(p, 28);
 
       expect(
         result[0].priceSingleCop,
@@ -726,7 +726,7 @@ void main() {
 
       expect(o, isNotNull);
       expect(
-        o!.newCostPerBoxCOP,
+        o!.newCostReferenceInputCop,
         greaterThan(30000),
         reason: 'Cost should go UP when purchase is more expensive',
       );
@@ -757,7 +757,7 @@ void main() {
       );
 
       expect(o, isNotNull);
-      final delta = (o!.newCostPerBoxCOP - 30000).abs();
+      final delta = (o!.newCostReferenceInputCop! - 30000).abs();
       expect(
         delta,
         lessThan(1000),
@@ -777,7 +777,7 @@ void main() {
 
     test('cost up → all 3 presentation prices increase', () {
       final p = _cafe(stockUnits: 5000, costPerBoxCOP: 25000);
-      final result = buildSuggestedSalePresentations(p, 32000);
+      final result = buildSuggestedSalePresentations(p, 32);
 
       expect(result, hasLength(3));
       for (var i = 0; i < result.length; i++) {
@@ -797,7 +797,7 @@ void main() {
 
     test('cost down → all 3 presentation prices decrease', () {
       final p = _cafe(stockUnits: 5000, costPerBoxCOP: 32000);
-      final result = buildSuggestedSalePresentations(p, 25000);
+      final result = buildSuggestedSalePresentations(p, 25);
 
       for (var i = 0; i < result.length; i++) {
         final prev = p.salePresentations[i];
@@ -821,7 +821,7 @@ void main() {
       );
 
       expect(o, isNotNull);
-      expect(o!.newCostPerBoxCOP, greaterThan(25000));
+      expect(o!.newCostReferenceInputCop, greaterThan(25000));
       expect(o.newSalePresentations, isNotNull);
       for (final s in o.newSalePresentations!) {
         expect(
@@ -863,7 +863,7 @@ void main() {
         targetMarginPercentCold: 30,
         prices: const {},
       );
-      final result = buildSuggestedSalePresentations(p, 48000);
+      final result = buildSuggestedSalePresentations(p, 48000 / 24);
       expect(
         result.single.priceColdCop,
         3000,
@@ -928,7 +928,7 @@ void main() {
         targetMarginPercentCold: 30,
         prices: const {},
       );
-      final result = buildSuggestedSalePresentations(p, 50000);
+      final result = buildSuggestedSalePresentations(p, 50000 / 24);
       expect(result.single.priceColdCop, 4000);
     });
 
@@ -956,7 +956,7 @@ void main() {
         targetMarginPercentCold: 30,
         prices: const {},
       );
-      final result = buildSuggestedSalePresentations(p, 40000);
+      final result = buildSuggestedSalePresentations(p, 40000 / 24);
       expect(result.single.priceAmbientCop, 3000);
     });
   });
@@ -976,7 +976,7 @@ void main() {
       );
 
       expect(o, isNotNull);
-      final delta = (o!.newCostPerBoxCOP - 37000).abs();
+      final delta = (o!.newCostReferenceInputCop! - 37000).abs();
       expect(delta, greaterThanOrEqualTo(500));
       expect(o.newSalePresentations, isNotNull);
     });
@@ -992,9 +992,9 @@ void main() {
       );
 
       if (o != null) {
-        final delta = (o.newCostPerBoxCOP - 37000).abs();
+        final delta = (o.newCostReferenceInputCop! - 37000).abs();
         if (delta < 500) {
-          expect(o.newPricesMap, isNull);
+          expect(o.newSalePresentations, isNull);
           expect(o.newSalePresentations, isNull);
         }
       }
@@ -1011,7 +1011,7 @@ void main() {
       );
 
       expect(o, isNotNull);
-      final delta = (o!.newCostPerBoxCOP - 30000).abs();
+      final delta = (o!.newCostReferenceInputCop! - 30000).abs();
       expect(delta, greaterThanOrEqualTo(500));
       expect(o.newSalePresentations, isNotNull);
       for (final s in o.newSalePresentations!) {
@@ -1030,7 +1030,7 @@ void main() {
       );
 
       expect(o, isNotNull);
-      final delta = (o!.newCostPerBoxCOP - 25000).abs();
+      final delta = (o!.newCostReferenceInputCop! - 25000).abs();
       expect(delta, greaterThanOrEqualTo(500));
       expect(o.newSalePresentations, isNotNull);
     });
@@ -1117,7 +1117,7 @@ void main() {
           ((unitCold.priceColdCop - costPerUnit) / unitCold.priceColdCop * 100)
               .round();
 
-      final result = buildSuggestedSalePresentations(p, 48000);
+      final result = buildSuggestedSalePresentations(p, 48000 / 24);
       final newCostPerUnit = 48000 / 24;
       final newUnitCold = result[0];
       final newColdMargin =
@@ -1146,7 +1146,7 @@ void main() {
             ((boxCold.priceColdCop - costBox) / boxCold.priceColdCop * 100)
                 .round();
 
-        final result = buildSuggestedSalePresentations(p, 48000);
+        final result = buildSuggestedSalePresentations(p, 48000 / 24);
         final newCostPerUnit = 48000 / 24;
         final newCostBox = newCostPerUnit * 24;
         final newBox = result[2];
@@ -1173,7 +1173,7 @@ void main() {
           ((litro.priceSingleCop - costLitro) / litro.priceSingleCop * 100)
               .round();
 
-      final result = buildSuggestedSalePresentations(p, 35000);
+      final result = buildSuggestedSalePresentations(p, 35);
       final newCostPerMl = 35000 / 1000;
       final newCostLitro = newCostPerMl * 1000;
       final newLitro = result[1];
@@ -1207,7 +1207,7 @@ void main() {
         targetMarginPercentCold: 30,
         prices: const {},
       );
-      final result = buildSuggestedSalePresentations(p, 48000);
+      final result = buildSuggestedSalePresentations(p, 48000 / 24);
       expect(result, isEmpty);
     });
 

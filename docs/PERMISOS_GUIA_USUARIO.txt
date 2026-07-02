@@ -1,0 +1,177 @@
+GUÍA DE PERMISOS PARA AYUDANTES
+================================
+
+Cuando gestiones ayudantes (Inventario → Gestionar ayudantes), cada interruptor
+controla qué puede hacer esa persona en la app.
+
+Marca EN (activado) = puede usar eso.
+Marca APAGADO = no lo ve o no puede hacerlo.
+
+────────────────────────────────────────────────────────────────────────────
+OPERACIÓN DEL DÍA A DÍA
+────────────────────────────────────────────────────────────────────────────
+
+VER INVENTARIO
+  Clave en base de datos: view_inventory
+  ¿Qué controla?
+    • Ver la pestaña Inventario y la lista de productos con stock.
+    • Consultar productos sin editarlos.
+  Si lo apagas: no debería entrar al inventario ni al listado de productos.
+  Viene activado por defecto en ayudantes nuevos.
+
+VENTAS Y FIADOS
+  Clave en base de datos: operate_sales_and_debts
+  ¿Qué controla?
+    • Usar la pestaña Ventas (cobrar, carrito, confirmar venta).
+    • Entrar a Deudores / fiados, crear fiados y registrar abonos.
+  Si lo apagas: no puede vender ni manejar fiados.
+  Viene activado por defecto en ayudantes nuevos.
+
+CIERRE DE CAJA
+  Clave en base de datos: manage_cash_shift
+  ¿Qué controla?
+    • Abrir y cerrar turno de caja.
+    • Ver el acceso rápido «Cierre de caja».
+    • Recibir avisos de cierre pendiente.
+  Si lo apagas: no administra turnos de caja; las ventas pueden seguir
+  bloqueadas si el negocio exige turno abierto.
+  Viene activado por defecto en ayudantes nuevos.
+
+COBRA DIARIOS
+  Clave en base de datos: access_daily_lending
+  ¿Qué controla?
+    • Ver el acceso «Cobra diarios».
+    • Préstamos con interés, prestatarios, cuotas y saldos del módulo.
+  Si lo apagas: no entra a Cobra diarios.
+  Viene apagado por defecto.
+
+────────────────────────────────────────────────────────────────────────────
+PRODUCTOS
+────────────────────────────────────────────────────────────────────────────
+
+CREAR PRODUCTOS
+  Clave en base de datos: create_products
+  ¿Qué controla?
+    • Botón «Añadir producto» / «AÑADIR PRODUCTO».
+    • Dar de alta productos nuevos en el catálogo.
+  Si lo apagas: solo consulta productos, no crea nuevos.
+  Viene apagado por defecto.
+
+EDITAR PRODUCTOS
+  Clave en base de datos: edit_products
+  ¿Qué controla?
+    • Tocar un producto para abrir su ficha y cambiar datos.
+    • Herramientas de migración de productos antiguos (solo dueño en la práctica).
+  Si lo apagas: ve productos pero no los modifica.
+  Viene apagado por defecto.
+
+ELIMINAR PRODUCTOS
+  Clave en base de datos: delete_products
+  ¿Qué controla?
+    • Borrar productos del catálogo (cuando esa opción esté disponible en la app).
+  Si lo apagas: no puede eliminar productos.
+  Viene apagado por defecto.
+  Nota: hoy este permiso está definido pero la app aún no muestra un botón
+  de eliminar para ayudantes en todas las pantallas.
+
+────────────────────────────────────────────────────────────────────────────
+FINANZAS Y COMPRAS
+────────────────────────────────────────────────────────────────────────────
+
+GESTIONAR CUENTAS
+  Clave en base de datos: manage_financial_accounts
+  ¿Qué controla?
+    • Crear, editar y eliminar cuentas (Caja Principal, Nequi, etc.).
+    • Gestionar el panel «Cuentas» arriba del inventario.
+  Si lo apagas: puede ver saldos pero no cambiar la configuración de cuentas.
+  Viene apagado por defecto.
+
+REGISTRAR COMPRAS
+  Clave en base de datos: register_purchases
+  ¿Qué controla?
+    • Ver y usar la pestaña Compras del menú inferior.
+    • Registrar entradas de mercancía al negocio.
+  Si lo apagas: no aparece la pestaña Compras.
+  Viene apagado por defecto.
+
+PROVEEDORES
+  Clave en base de datos: access_suppliers
+  ¿Qué controla?
+    • Acceso rápido «Proveedores».
+    • Listado de proveedores, saldos y movimientos con ellos.
+  Si lo apagas: no entra al módulo de proveedores.
+  Viene apagado por defecto.
+
+GASTOS OPERATIVOS
+  Clave en base de datos: access_operational_expenses
+  ¿Qué controla?
+    • Acceso rápido «Gastos».
+    • Registrar y consultar gastos del negocio (servicios, arriendo, etc.).
+  Si lo apagas: no entra a gastos operativos.
+  Viene apagado por defecto.
+
+SEMANA A SEMANA
+  Clave en base de datos: view_week_summary
+  ¿Qué controla?
+    • Acceso rápido «Semana a semana».
+    • Resumen operativo del negocio por periodos.
+  Si lo apagas: no ve ese reporte.
+  Viene apagado por defecto.
+
+────────────────────────────────────────────────────────────────────────────
+ADMINISTRACIÓN
+────────────────────────────────────────────────────────────────────────────
+
+GESTIONAR AYUDANTES
+  Clave en base de datos: create_assistants
+  ¿Qué controla?
+    • «Crear ayudante» y «Gestionar ayudantes».
+    • Dar de alta cuentas de ayudante y cambiar sus permisos y caja menor.
+  Si lo apagas: no administra otras cuentas de personal.
+  Viene apagado por defecto.
+  Recomendación: solo activarlo en personas de total confianza.
+
+────────────────────────────────────────────────────────────────────────────
+RESUMEN RÁPIDO — AYUDANTE TÍPICO DE MOSTRADOR
+────────────────────────────────────────────────────────────────────────────
+
+Suele llevar ACTIVADO:
+  • Ver inventario
+  • Ventas y fiados
+  • Cierre de caja
+
+Suele llevar APAGADO:
+  • Todo lo demás (compras, proveedores, gastos, semana a semana,
+    cobra diarios, crear/editar productos, gestionar cuentas, gestionar ayudantes)
+
+────────────────────────────────────────────────────────────────────────────
+DUEÑO DE LA CUENTA
+────────────────────────────────────────────────────────────────────────────
+
+El dueño tiene todos los permisos en la base de datos.
+No se cambian desde la app con interruptores; solo tú (dueño) o alguien con
+acceso a la consola de Firebase podría modificarlos allí.
+
+Después de cambiar permisos en Firebase, el usuario debe cerrar sesión y
+volver a entrar (o reiniciar la app) para que se reflejen.
+
+────────────────────────────────────────────────────────────────────────────
+¿DUDAS FRECUENTES?
+────────────────────────────────────────────────────────────────────────────
+
+¿Activé un permiso y no aparece el botón?
+  → Pide al ayudante que cierre sesión y vuelva a entrar.
+
+¿Quiero que solo venda y nada más?
+  → Activa: Ver inventario + Ventas y fiados.
+  → Apaga: Cierre de caja y todo lo demás.
+
+¿Quiero que haga cierre pero no compre?
+  → Activa: Ver inventario, Ventas y fiados, Cierre de caja.
+  → Apaga: Registrar compras.
+
+¿Quiero que registre compras a proveedor?
+  → Activa además: Registrar compras y Proveedores (y si maneja pagos,
+    valorar Gestionar cuentas).
+
+Documento técnico completo (desarrolladores): docs/PERMISSIONS_CATALOG.md

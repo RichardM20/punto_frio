@@ -139,14 +139,14 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     final price = extractNumbersOnly(_priceController.text) ?? 0;
     if (qty <= 0) {
       CustomSnackbar.showError(
-        title: 'Fiado',
+        title: 'Cuenta por cobrar',
         message: 'Indica una cantidad mayor a cero.',
       );
       return;
     }
     if (price <= 0) {
       CustomSnackbar.showError(
-        title: 'Fiado',
+        title: 'Cuenta por cobrar',
         message: 'Indica un precio pactado mayor a cero.',
       );
       return;
@@ -374,7 +374,7 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
             ),
           if (showBack) const SizedBox(height: 4),
           PrimaryButton(
-            label: 'Agregar al fiado',
+            label: 'Agregar a la cuenta',
             icon: Icons.add,
             color: AppDesignColors.primary,
             onPressed: _pick != null ? _confirm : null,

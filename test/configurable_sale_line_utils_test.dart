@@ -230,5 +230,29 @@ void main() {
       expect(add, isNotNull);
       expect(add!.salePresentationId, 'only');
     });
+
+    test('dual con knownTemperature agrega sin paso de temperatura', () {
+      final p = _configurableProduct(
+        pricingMode: 'dual',
+        sellCold: true,
+        sellAmbient: true,
+      );
+      final withoutKnown = resolveQuickSaleLineAddForPresentation(
+        product: p,
+        presentationId: 'pres_u',
+        selectedOnSalesGrid: Temperature.cold,
+      );
+      expect(withoutKnown, isNull);
+
+      final add = resolveQuickSaleLineAddForPresentation(
+        product: p,
+        presentationId: 'pres_u',
+        selectedOnSalesGrid: Temperature.cold,
+        knownTemperature: Temperature.ambient,
+      );
+      expect(add, isNotNull);
+      expect(add!.temperature, Temperature.ambient);
+      expect(add.unitPriceCop, 2100);
+    });
   });
 }

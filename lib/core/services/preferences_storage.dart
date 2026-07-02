@@ -10,6 +10,10 @@ class PreferencesStorage {
   static const String lastSeenReleaseNotesVersion =
       'last_seen_release_notes_version';
 
+  /// Clave de versión en la que el dueño completó la migración forzada de productos.
+  static const String completedLegacyProductMigrationVersion =
+      'completed_legacy_product_migration_version';
+
   static final PreferencesStorage instance = PreferencesStorage._internal();
 
   factory PreferencesStorage() => instance;
@@ -65,6 +69,21 @@ class PreferencesStorage {
     await init();
     await _sharedPreferences!.setString(
       lastSeenReleaseNotesVersion,
+      versionKey.trim(),
+    );
+  }
+
+  /// Versión en la que el dueño ya ejecutó la migración forzada de productos.
+  Future<String?> getCompletedLegacyProductMigrationVersion() async {
+    await init();
+    return _sharedPreferences!.getString(completedLegacyProductMigrationVersion);
+  }
+
+  /// Marca la migración forzada como completada para [versionKey].
+  Future<void> setCompletedLegacyProductMigrationVersion(String versionKey) async {
+    await init();
+    await _sharedPreferences!.setString(
+      completedLegacyProductMigrationVersion,
       versionKey.trim(),
     );
   }

@@ -40,13 +40,12 @@ class CustomAlertDialog extends StatelessWidget {
         ),
         child: content,
       ),
-      actionsAlignment: MainAxisAlignment.center,
+      actionsAlignment: MainAxisAlignment.end,
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       actions: [
-        DualActionButtonRow(
+        DialogActionButtonRow(
           secondaryLabel: cancelButtonLabel ?? 'CANCELAR',
           primaryLabel: saveButtonLabel ?? 'GUARDAR',
-          primaryIcon: Icons.save,
           onSecondary: onCancel ?? () => Get.back(),
           onPrimary: onSave,
           isLoading: isLoading,

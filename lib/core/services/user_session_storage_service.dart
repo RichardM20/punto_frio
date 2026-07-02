@@ -51,7 +51,7 @@ class UserSessionStorageService {
   /// Caja menor asignada al ayudante para cobros en efectivo.
   String get defaultOperatingCashAccountId => _defaultOperatingCashAccountId;
 
-  /// Permisos granulares del usuario en sesión (vacío si es dueño sin mapa).
+  /// Permisos granulares del usuario en sesión (dueño y ayudante).
   Map<String, bool> get permissions => Map.unmodifiable(_permissions);
 
   /// Tenant para consultas y escrituras en Firestore (productos, ventas, etc.).
@@ -122,9 +122,7 @@ class UserSessionStorageService {
     _ownerUserId = role == AppRole.assistant ? normalizedOwner : '';
     _defaultOperatingCashAccountId =
         role == AppRole.assistant ? normalizedCashId : '';
-    _permissions = role == AppRole.assistant
-        ? Map<String, bool>.from(permissions)
-        : const {};
+    _permissions = Map<String, bool>.from(permissions);
 
     await PreferencesStorage.instance.setInstallApp(false);
     await _secureStorage.write(key: _userIdKey, value: normalizedUserId);

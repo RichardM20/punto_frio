@@ -1,7 +1,77 @@
+import 'package:punto_frio_donde_angel/core/catalog/product_base_unit_catalog.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_draft.dart';
+
+/// Id de plantilla «Caja» para factor de costo referencial (unidad base `unidad`).
+const String kCostReferenceTemplateCaja = 'caja';
+
+/// Factor de conversión de la presentación sobre la que se ingresó el costo.
+int costReferenceConversionFactor({
+  required String baseUnitType,
+  required String? costReferenceTemplateId,
+  required int unitsPerBox,
+  List<SalePresentationModel> salePresentations = const [],
+}) {
+  final tid = costReferenceTemplateId?.trim();
+  if (tid == null || tid.isEmpty || tid == kCostReferenceTemplateCaja) {
+    return switch (baseUnitType) {
+      kBaseUnitGramos => 1000,
+      kBaseUnitMililitros => 1000,
+      _ => ProductModel.normalizeStoredUnitsPerBox(unitsPerBox),
+    };
+  }
+
+  final known = switch (tid) {
+    'unidad' => 1,
+    'gramos' => 1,
+    'mililitros' => 1,
+    'sixpack' => 6,
+    'docena' => 12,
+    'kilogramos' => 1000,
+    'toneladas' => 1000000,
+    'litro' => 1000,
+    'galon' => 3785,
+    _ => null,
+  };
+  if (known != null) return known;
+
+  for (final p in salePresentations) {
+    if (p.id == tid) {
+      return normalizedPresentationConversionFactor(p.conversionFactor);
+    }
+  }
+
+  return ProductModel.normalizeStoredUnitsPerBox(unitsPerBox);
+}
+
+/// Costo de referencia en COP (presentación elegida al capturar costo).
+int costReferencePresentationCop({
+  required ProductModel product,
+  num? costPerBaseUnitCopOverride,
+}) {
+  if (product.costReferenceInputCop > 0) {
+    return product.costReferenceInputCop;
+  }
+  num base = costPerBaseUnitCopOverride ?? product.costPerBaseUnitCop;
+  if (base <= 0 && product.costPerBoxCOP > 0) {
+    base = costPerBaseUnitFromPresentationCost(
+      costPresentationCop: product.costPerBoxCOP,
+      referenceConversionFactor: product.legacyBoxConversionFactor,
+    );
+  }
+  if (base <= 0) return 0;
+  return presentationCostCop(
+    costPerBaseUnitCop: base,
+    conversionFactor: costReferenceConversionFactor(
+      baseUnitType: product.baseUnitType,
+      costReferenceTemplateId: product.costReferenceTemplateId,
+      unitsPerBox: product.effectiveUnitsPerBox,
+      salePresentations: product.salePresentations,
+    ),
+  );
+}
 
 /// Costo por unidad base (2 decimales) desde costo en presentación de referencia.
 ///

@@ -78,6 +78,10 @@ class RecordOwnerProfitWithdrawalController extends GetxController {
         operation: CashShiftRoutingOperation.outboundPayment,
         routing: activeCashShiftRoutingContextOrNull(),
       );
+      assertSufficientAccountBalanceForDebit(
+        account: selected,
+        amountCop: amountCop,
+      );
       await _repository.recordOwnerProfitWithdrawal(
         calendarMonthKey: calendarMonthKey,
         accountId: selected.id,

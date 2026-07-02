@@ -4,21 +4,26 @@ import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final Color? color;
   final bool isLoading;
   final double? width;
   final double? height;
+
+  /// Si es `false`, el botón solo ocupa el ancho de su etiqueta (diálogos).
+  final bool fullWidth;
+
   const PrimaryButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.onPressed,
     this.color,
     this.isLoading = false,
     this.width,
     this.height,
+    this.fullWidth = true,
   });
 
   @override
@@ -30,35 +35,43 @@ class PrimaryButton extends StatelessWidget {
     final displayLabel = isLoading ? 'Cargando...' : label;
     final multiline = displayLabel.contains('\n');
 
-    final labelWidget = multiline
-        ? Flexible(
-            child: Text(
-              displayLabel,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppDesignTextStyles.boldInter13(
-                AppDesignColors.onPrimary,
-              ).copyWith(height: 1.15),
-            ),
-          )
-        : Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.center,
-              child: Text(
-                displayLabel,
-                style: AppDesignTextStyles.boldInter16(
-                  AppDesignColors.onPrimary,
+    final labelStyle = multiline
+        ? AppDesignTextStyles.boldInter13(AppDesignColors.onPrimary)
+            .copyWith(height: 1.15)
+        : AppDesignTextStyles.boldInter16(AppDesignColors.onPrimary);
+
+  final labelText = Text(
+      displayLabel,
+      textAlign: icon != null ? TextAlign.center : null,
+      maxLines: multiline ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: labelStyle,
+    );
+
+    final buttonChild = icon != null
+        ? Row(
+            spacing: 8,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: iconSize),
+              if (multiline)
+                Flexible(child: labelText)
+              else
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: labelText,
+                  ),
                 ),
-              ),
-            ),
+            ],
+          )
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: labelText,
           );
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: h,
-      child: ElevatedButton(
+    final button = ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: bg,
@@ -74,17 +87,13 @@ class PrimaryButton extends StatelessWidget {
               ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
               : null,
         ),
-        child: Row(
-          spacing: 8,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: iconSize),
+        child: buttonChild,
+      );
 
-            labelWidget,
-          ],
-        ),
-      ),
-    );
+    if (fullWidth) {
+      return SizedBox(width: width ?? double.infinity, height: h, child: button);
+    }
+    return SizedBox(height: h, child: button);
   }
 }
 

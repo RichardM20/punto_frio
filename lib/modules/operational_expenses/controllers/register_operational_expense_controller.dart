@@ -104,6 +104,10 @@ class RegisterOperationalExpenseController extends GetxController {
         operation: CashShiftRoutingOperation.outboundPayment,
         routing: activeCashShiftRoutingContextOrNull(),
       );
+      assertSufficientAccountBalanceForDebit(
+        account: selected,
+        amountCop: amountCop,
+      );
       await _repository.registerOperationalExpense(
         RegisterOperationalExpenseParams(
           description: desc,

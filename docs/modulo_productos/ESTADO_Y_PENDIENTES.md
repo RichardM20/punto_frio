@@ -32,7 +32,7 @@
 | Edición: dropdown costo + calculadora stock visual    | ✅ (22-may)                                                           |
 | Compra con `sale_presentations`                       | ✅ sheet unificado (config + legacy tarjetas), carrito, Firestore     |
 | Fiado con `sale_presentations`                        | ✅ `AddDebtLineSheet`, salto si 1 presentación, Firestore             |
-| Resumen compra: costo/precios al confirmar            | 🟡 UI legacy `costPerBoxCOP`; falta preview por `sale_presentations` |
+| Resumen compra: costo/precios al confirmar            | ✅ preview por `sale_presentations` + costo referencia v2 |
 | Historial ventas: filtro por categoría                | ✅ chips + «Ver más» + sheet                                          |
 | Pulido UX (responsive, sheet shell unificado)         | 🟡                                                                   |
 | **Legacy** `ProductFormPage` / compra `UnitType`      | 🟡 solo datos sin `pricing_mode` o UI compra legacy en tarjetas      |

@@ -66,6 +66,9 @@ bool isAccountAllowedForCashShiftRouting({
   required CashShiftRoutingContext routing,
 }) {
   if (method == AccountType.bank) {
+    if (operation == CashShiftRoutingOperation.outboundPayment) {
+      return true;
+    }
     final bankId = routing.bankOperatingAccountId?.trim() ?? '';
     if (bankId.isEmpty) return false;
     return account.id == bankId;
@@ -76,13 +79,9 @@ bool isAccountAllowedForCashShiftRouting({
       return routing.operatingCashAccountIds.contains(account.id) &&
           !account.isCajaMayor;
     case CashShiftRoutingOperation.outboundPayment:
-      if (method == AccountType.bank) {
-        final bankId = routing.bankOperatingAccountId?.trim() ?? '';
-        if (bankId.isEmpty) return false;
-        return account.id == bankId;
-      }
-      return routing.operatingCashAccountIds.contains(account.id) &&
-          !account.isCajaMayor;
+      final mainId = routing.mainAccountId?.trim() ?? '';
+      if (mainId.isEmpty) return false;
+      return account.id == mainId;
     case CashShiftRoutingOperation.externalCredit:
       if (method == AccountType.bank) {
         final bankId = routing.bankOperatingAccountId?.trim() ?? '';
@@ -179,13 +178,16 @@ String emptyAccountsRoutingHint({
     if (assistantBlock != null) return assistantBlock;
   }
   if (method == AccountType.bank) {
+    if (operation == CashShiftRoutingOperation.outboundPayment) {
+      return 'No hay cuentas bancarias. Crea una en Inventario (panel Cuentas).';
+    }
     return 'No hay cuenta bancaria del turno. Ábrela al iniciar el día en Cierre de caja.';
   }
   return switch (operation) {
     CashShiftRoutingOperation.inboundCollection =>
       'No hay caja menor abierta en el turno para cobrar en efectivo.',
     CashShiftRoutingOperation.outboundPayment =>
-      'Los egresos en efectivo solo salen de la caja menor del turno.',
+      'Los pagos en efectivo solo salen de la caja mayor.',
     CashShiftRoutingOperation.externalCredit =>
       'No hay cuenta de efectivo permitida para este ingreso en el turno.',
   };
@@ -217,13 +219,16 @@ String _routingErrorMessage({
   required AccountType method,
 }) {
   if (method == AccountType.bank) {
+    if (operation == CashShiftRoutingOperation.outboundPayment) {
+      return 'La cuenta bancaria no está disponible para este pago.';
+    }
     return 'Solo puedes usar la cuenta bancaria del turno abierto.';
   }
   return switch (operation) {
     CashShiftRoutingOperation.inboundCollection =>
       'En ventas y abonos el efectivo solo puede ir a cajas menores abiertas en el turno.',
     CashShiftRoutingOperation.outboundPayment =>
-      'En pagos en efectivo solo puedes usar la caja menor del turno.',
+      'En pagos en efectivo solo puedes usar la caja mayor.',
     CashShiftRoutingOperation.externalCredit =>
       'Esa cuenta de efectivo no está permitida para ingresos en este turno.',
   };

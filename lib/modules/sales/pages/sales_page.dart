@@ -57,7 +57,7 @@ class SalesPage extends GetView<SalesController> {
                               SliverToBoxAdapter(child: SizedBox(height: 4)),
                               SalesCartSection(),
                               SalesCheckoutSection(),
-                              SliverToBoxAdapter(child: SizedBox(height: 16)),
+                              SliverToBoxAdapter(child: SizedBox(height: 20)),
                             ],
                           )
                         : const SalesEmptyCartPrompt(

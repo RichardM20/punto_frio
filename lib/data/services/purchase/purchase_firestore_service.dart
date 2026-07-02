@@ -33,10 +33,11 @@ class PurchaseFirestoreService {
   /// **Promedio ponderado de costo (por producto):** antes de escribir, se lee cada producto
   /// único del carrito. Por `productId` se agregan unidades y COP de línea
   /// ([StockMovementService.aggregatePurchaseLineTotalsByProduct]). Si el nuevo
-  /// `costPerBoxCOP` derivado de [maybeWeightedPricingAfterPurchase] difiere del guardado
-  /// (**disparador B**), en el mismo `update` se persiste `costPerBoxCOP`. El mapa `prices`
-  /// solo se escribe si [RegisterPurchaseParams.applyWeightedRetailPricesFor] es `true`
-  /// para ese `productId` y el umbral
+  /// `cost_per_base_unit_cop` derivado de [maybeWeightedPricingAfterPurchase] difiere
+  /// del guardado (**disparador B**), en el mismo `update` se persiste costo base y
+  /// `cost_reference_input_cop`. `sale_presentations` solo se escribe si
+  /// [RegisterPurchaseParams.applyWeightedRetailPricesFor] es `true` para ese
+  /// `productId` y el umbral
   /// [RegisterPurchaseParams.weightedMinCostPerBoxDeltaCopForRetailPrices] lo permiten
   /// (véase [kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices]).
   ///
@@ -180,20 +181,19 @@ class PurchaseFirestoreService {
                 params.weightedMinCostPerBoxDeltaCopForRetailPrices,
           );
           if (outcome != null) {
-            update['costPerBoxCOP'] = outcome.newCostPerBoxCOP;
-            if (outcome.newPricesMap != null) {
-              update['prices'] = outcome.newPricesMap;
-              recalculatedPriceProductNames.add(model.name);
-            } else {
-              updatedWeightedCostOnlyProductNames.add(model.name);
+            update['cost_per_base_unit_cop'] = outcome.newCostPerBaseUnitCop;
+            if (outcome.newCostReferenceInputCop != null &&
+                outcome.newCostReferenceInputCop! > 0) {
+              update['cost_reference_input_cop'] =
+                  outcome.newCostReferenceInputCop;
             }
             if (outcome.newSalePresentations != null) {
               update['sale_presentations'] = outcome.newSalePresentations!
                   .map((p) => salePresentationToFirestore(p, model.pricingUiMode))
                   .toList();
-            }
-            if (outcome.newCostPerBaseUnitCop != null) {
-              update['cost_per_base_unit_cop'] = outcome.newCostPerBaseUnitCop;
+              recalculatedPriceProductNames.add(model.name);
+            } else {
+              updatedWeightedCostOnlyProductNames.add(model.name);
             }
           }
 

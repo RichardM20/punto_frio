@@ -1,6 +1,6 @@
 # Módulo «Novedades de la app» (`release_notes/`)
 
-**Última actualización:** junio 2026.
+**Última actualización:** julio 2026.
 
 Modal al entrar al home (una vez por `X.Y.Z+build` vía prefs) y historial desde el **catálogo embebido** [`app_release_notes.dart`](../lib/core/release_notes/app_release_notes.dart). Sin historial JSON local.
 
@@ -47,9 +47,9 @@ sequenceDiagram
 - **Tarjetas:** `ReleaseNotesHistoryItem` + `ExpandableSectionCard` — título = `note.title`; en el cuerpo, «Versión X.Y.Z+build»; la instalada lleva **`ReleaseNotesCurrentVersionBadge`** («Versión actual») en `trailing` y se expande al abrir la pantalla.
 - **Acceso:** tocar la versión en `LoggedUserIndicator` → `Routes.RELEASE_NOTES_HISTORY`.
 
-## Catálogo actual (junio 2026)
+## Catálogo actual (julio 2026)
 
-Entradas en `app_release_notes.dart`: `2.4.0+27`, `2.3.0+26`, `2.2.1+25`, `2.1.1+23`, `2.0.0+20`. Solo la clave que coincide con `pubspec.yaml` dispara el modal.
+Entradas en `app_release_notes.dart`: `2.7.0+33`, `2.6.1+32`, `2.6.0+31`, `2.5.1+30`, `2.5.0+29`, `2.4.1+28`, `2.4.0+27`, `2.3.0+26`, `2.2.1+25`, `2.1.1+23`, `2.0.0+20`. Solo la clave que coincide con `pubspec.yaml` dispara el modal.
 
 ## Eliminado (junio 2026)
 

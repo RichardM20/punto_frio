@@ -50,6 +50,7 @@ export 'operational_expenses/register_operational_expense_params.dart';
 export 'purchase/register_purchase_params.dart';
 export 'supplier/register_supplier_movement_params.dart';
 export 'sales/sale_detail_model.dart';
+export 'sales/sale_shortcut_entry.dart';
 export 'sales/sales_models.dart';
 export 'sales/save_sale_params.dart';
 export 'supplier/supplier_balance_movement_model.dart';

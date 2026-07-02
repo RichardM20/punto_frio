@@ -174,7 +174,7 @@ class DebtFirestoreService {
   }) async {
     try {
       if (params.lines.isEmpty) {
-        throw const ValidationFailure('Agrega al menos un producto al fiado.');
+        throw const ValidationFailure('Agrega al menos un producto a la cuenta por cobrar.');
       }
       for (final line in params.lines) {
         if (line.quantity <= 0) {

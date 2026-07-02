@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/debts/actions/open_register_debtor_full_payment_sheet.dart';
 import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
 
 final _debtorListFilters = [
@@ -46,7 +47,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
     );
     if (!hasOpen) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('No hay fiados con saldo para exportar.'),
+        const ValidationFailure('No hay cuentas por cobrar con saldo para exportar.'),
       );
       return;
     }
@@ -57,7 +58,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
       final data = await repo.buildOpenDebtorStatement(_debtorId);
       if (data.sections.isEmpty) {
         CustomSnackbar.showFailure(
-          const ValidationFailure('No hay fiados con saldo para exportar.'),
+          const ValidationFailure('No hay cuentas por cobrar con saldo para exportar.'),
         );
         return;
       }
@@ -66,7 +67,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
         debtorName: data.debtorDisplayName,
         generatedAt: data.generatedAt,
       );
-      final shareText = 'Estado de cuenta fiados — ${data.debtorDisplayName}';
+      final shareText = 'Estado de cuenta por cobrar — ${data.debtorDisplayName}';
       await deliverDebtorStatementPdf(
         bytes: bytes,
         fileName: fileName,
@@ -109,7 +110,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
               .toList();
           final name = debts.isNotEmpty
               ? debts.first.debtorName
-              : 'Fiados del deudor';
+              : 'Cuentas por cobrar del deudor';
           return Text(name);
         }),
       ),
@@ -177,13 +178,25 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                 final all = debtsController.debtList
                     .where((d) => d.debtorId == _debtorId)
                     .toList();
-                final pending = all
+                final openDebts = all
                     .where((d) => d.status == DebtStatus.open)
-                    .fold<int>(0, (s, d) => s + d.remainingAmountCop);
+                    .toList();
+                final pending = openDebts.fold<int>(
+                  0,
+                  (s, d) => s + d.remainingAmountCop,
+                );
                 return DebtorPendingBalanceExportCard(
                   pendingAmountCop: pending,
                   exportingPdf: _exportingPdf,
                   onExportPdf: _exportPdf,
+                  payingAll:
+                      debtsController.isSubmittingDebtorFullPayment.value,
+                  onPayAll: openDebts.isEmpty
+                      ? null
+                      : () => openRegisterDebtorFullPaymentSheet(
+                            openDebts: openDebts,
+                            totalAmountCop: pending,
+                          ),
                 );
               }),
             ),
@@ -215,7 +228,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
                 if (all.isEmpty) {
                   return const Center(
-                    child: Text('No hay fiados para este deudor.'),
+                    child: Text('No hay cuentas por cobrar para este deudor.'),
                   );
                 }
                 if (filtered.isEmpty) {
@@ -246,20 +259,20 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
 String _sectionTitle(DebtListFilter f) {
   switch (f) {
     case DebtListFilter.open:
-      return 'Fiados con saldo';
+      return 'Cuentas por cobrar con saldo';
     case DebtListFilter.paid:
-      return 'Fiados pagados';
+      return 'Cuentas por cobrar pagadas';
     case DebtListFilter.all:
-      return 'Todos los fiados';
+      return 'Todas las cuentas por cobrar';
   }
 }
 
 String _emptyMessage(DebtListFilter f) {
   switch (f) {
     case DebtListFilter.open:
-      return 'Ningún fiado con saldo.';
+      return 'Ninguna cuenta por cobrar con saldo.';
     case DebtListFilter.paid:
-      return 'Ningún fiado pagado.';
+      return 'Ninguna cuenta por cobrar pagada.';
     case DebtListFilter.all:
       return 'Sin resultados.';
   }

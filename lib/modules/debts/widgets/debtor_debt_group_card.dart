@@ -84,7 +84,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                           if (group.closedDebtCount > 0) ...[
                             const SizedBox(height: 4),
                             Text(
-                              '${group.closedDebtCount} fiado${group.closedDebtCount == 1 ? '' : 's'} cerrado${group.closedDebtCount == 1 ? '' : 's'}',
+                              '${group.closedDebtCount} cuenta${group.closedDebtCount == 1 ? '' : 's'} por cobrar cerrada${group.closedDebtCount == 1 ? '' : 's'}',
                               style: AppDesignTextStyles.regularInter11(
                                 AppDesignColors.onSurfaceVariant,
                               ),
@@ -127,7 +127,7 @@ class DebtorDebtGroupCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '${group.openDebtCount} fiados con saldo',
+                      '${group.openDebtCount} cuentas por cobrar con saldo',
                       style: AppDesignTextStyles.regularInter11(
                         AppDesignColors.onSurfaceVariant,
                       ),

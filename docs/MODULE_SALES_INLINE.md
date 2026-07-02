@@ -1,6 +1,6 @@
 # Módulo ventas — pantalla inline, búsqueda y barcode
 
-**Última actualización:** junio 2026.
+**Última actualización:** julio 2026.
 
 Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, búsqueda con dropfield, código de barras y animaciones de carrito.
 
@@ -20,7 +20,17 @@ Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, 
 | `SalesCartSection` | `sales_cart_section.dart` | `SliverList` de `BuildCartItem` |
 | `SalesCheckoutSection` | `sales_checkout_section.dart` | Pagos, descuento, fecha de negocio |
 | `SalesConfirmBar` | `sales_confirm_bar.dart` | Pie fijo |
-| `SalesEmptyCartPrompt` | `sales_empty_cart_prompt.dart` | Estado vacío |
+| `SalesEmptyCartPrompt` | `sales_empty_cart_prompt.dart` | Estado vacío + últimos vendidos hoy |
+| `SalesShortcutChipsBar` | `sales_shortcut_chips_bar.dart` | Chips horizontales de atajos (top semanal / recientes) |
+
+## Atajos inteligentes (venta rápida)
+
+- **Top semanal:** debajo del buscador, hasta 5 chips con producto + presentación más vendidos en la semana (lun–dom).
+- **Recientes hoy:** en carrito vacío, chips con las últimas líneas vendidas en el día.
+- **Local-first:** cache en `SharedPreferences`; Firestore (`sales_shortcuts/{userId}/weekly|daily`) solo como respaldo o si no hay datos locales.
+- **Actualización:** al confirmar venta se incrementa el ranking y se sincroniza cache local + respaldo remoto en background.
+- **Solo presentación configurable:** atajos exigen `sale_presentation_id`; líneas históricas legacy sin presentación se ignoran al leer cache o reconstruir desde historial.
+- **Tap en chip:** reutiliza quick-add o `AddSaleLineSheet` según temperatura/presentación del producto.
 
 ## Búsqueda (dropfield)
 

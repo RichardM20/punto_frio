@@ -28,8 +28,9 @@ class CashShiftReminderBanner extends StatelessWidget {
       final backgroundColor = isOverdue
           ? AppDesignColors.errorSurface
           : AppDesignColors.warningSurface;
-      final foregroundColor =
-          isOverdue ? AppDesignColors.error : AppDesignColors.onWarning;
+      final foregroundColor = isOverdue
+          ? AppDesignColors.error
+          : AppDesignColors.onWarning;
       final title = isOverdue
           ? 'Cierre pendiente del $overdueDate'
           : 'Es hora de cerrar la caja';
@@ -44,45 +45,50 @@ class CashShiftReminderBanner extends StatelessWidget {
         ),
         child: Material(
           color: backgroundColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: InkWell(
             onTap: () => Get.toNamed(Routes.CASH_SHIFT),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(4),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(
-                    isOverdue ? Icons.error_outline : Icons.warning_amber_rounded,
-                    color: foregroundColor,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      spacing: 4,
                       children: [
-                        Text(
-                          title,
-                          style: AppDesignTextStyles.semiboldInter14(
-                            foregroundColor,
-                          ),
+                        Icon(
+                          isOverdue
+                              ? Icons.error_outline
+                              : Icons.warning_amber_rounded,
+                          color: foregroundColor,
+                          size: 22,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          message,
-                          style: AppDesignTextStyles.regularInter13(
-                            foregroundColor,
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: AppDesignTextStyles.semiboldInter14(
+                                  foregroundColor,
+                                ),
+                              ),
+                              Text(
+                                message,
+                                style: AppDesignTextStyles.regularInter11(
+                                  foregroundColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: foregroundColor,
-                  ),
+                  Icon(Icons.chevron_right, color: foregroundColor),
                 ],
               ),
             ),

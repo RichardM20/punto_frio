@@ -49,7 +49,7 @@ void main() {
       );
     });
 
-    test('egreso efectivo solo caja menor del turno', () {
+    test('egreso efectivo solo caja mayor', () {
       expect(
         isAccountAllowedForCashShiftRouting(
           account: account(id: 'minor1'),
@@ -57,7 +57,7 @@ void main() {
           operation: CashShiftRoutingOperation.outboundPayment,
           routing: routing,
         ),
-        isTrue,
+        isFalse,
       );
       expect(
         isAccountAllowedForCashShiftRouting(
@@ -66,7 +66,28 @@ void main() {
           operation: CashShiftRoutingOperation.outboundPayment,
           routing: routing,
         ),
-        isFalse,
+        isTrue,
+      );
+    });
+
+    test('egreso banco permite cualquier cuenta bancaria del usuario', () {
+      expect(
+        isAccountAllowedForCashShiftRouting(
+          account: account(id: 'bank1', type: AccountType.bank),
+          method: AccountType.bank,
+          operation: CashShiftRoutingOperation.outboundPayment,
+          routing: routing,
+        ),
+        isTrue,
+      );
+      expect(
+        isAccountAllowedForCashShiftRouting(
+          account: account(id: 'bank2', type: AccountType.bank),
+          method: AccountType.bank,
+          operation: CashShiftRoutingOperation.outboundPayment,
+          routing: routing,
+        ),
+        isTrue,
       );
     });
 

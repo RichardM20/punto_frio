@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:punto_frio_donde_angel/core/catalog/product_base_unit_catalog.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/presentation_pricing_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
@@ -6,8 +7,8 @@ import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_
 /// configurable product structure (`pricing_mode`, `sale_presentations`,
 /// `cost_per_base_unit_cop`, etc.).
 ///
-/// The migration is **additive**: legacy fields (`prices`, `costPerBoxCOP`)
-/// are preserved for backward compatibility with historical transaction docs.
+/// Re-running migration on already-configurable docs removes legacy fields
+/// (`prices`, `costPerBoxCOP`, …) via [buildLegacyCleanupPatch].
 class LegacyProductMigrator {
   LegacyProductMigrator._();
 
@@ -70,6 +71,87 @@ class LegacyProductMigrator {
     out['sale_presentations'] = presentations;
 
     return out;
+  }
+
+  static const _legacyFieldKeys = [
+    'prices',
+    'costPerBoxCOP',
+    'targetMarginPercentAmbient',
+    'targetMarginPercentCold',
+  ];
+
+  /// `true` when the doc is configurable but still stores legacy cost/price fields.
+  static bool hasLegacyFieldsToRemove(Map<String, dynamic> doc) {
+    if (needsMigration(doc)) return false;
+    return _legacyFieldKeys.any((k) => doc.containsKey(k));
+  }
+
+  /// Patch to backfill v2 cost (if needed) and delete legacy fields.
+  ///
+  /// Returns `null` if the doc is not safe to clean (missing `sale_presentations`
+  /// or no derivable cost base).
+  static Map<String, dynamic>? buildLegacyCleanupPatch(Map<String, dynamic> doc) {
+    if (needsMigration(doc) || !hasLegacyFieldsToRemove(doc)) return null;
+
+    final presentations = doc['sale_presentations'];
+    if (presentations is! List || presentations.isEmpty) return null;
+
+    final unitsPerBox = _intField(doc, 'unitsPerBox', fallback: 24);
+    final effectiveUnitsPerBox = unitsPerBox < 1 ? 24 : unitsPerBox;
+    final baseUnitType =
+        doc['base_unit_type']?.toString() ?? kBaseUnitUnidad;
+
+    var costPerBase = _numField(doc, 'cost_per_base_unit_cop');
+    final costPerBox = _intField(doc, 'costPerBoxCOP');
+    if (costPerBase <= 0 && costPerBox > 0) {
+      final factor = switch (baseUnitType) {
+        kBaseUnitGramos => 1000,
+        kBaseUnitMililitros => 1000,
+        _ => effectiveUnitsPerBox,
+      };
+      costPerBase = costPerBaseUnitFromPresentationCost(
+        costPresentationCop: costPerBox,
+        referenceConversionFactor: factor,
+      );
+    }
+    if (costPerBase <= 0) return null;
+
+    final patch = <String, dynamic>{
+      for (final key in _legacyFieldKeys) key: FieldValue.delete(),
+    };
+
+    if (_numField(doc, 'cost_per_base_unit_cop') <= 0) {
+      patch['cost_per_base_unit_cop'] = costPerBase;
+    }
+
+    final refInput = _intField(doc, 'cost_reference_input_cop');
+    if (refInput <= 0) {
+      final refFactor = costReferenceConversionFactor(
+        baseUnitType: baseUnitType,
+        costReferenceTemplateId:
+            doc['cost_reference_template_id']?.toString(),
+        unitsPerBox: effectiveUnitsPerBox,
+      );
+      final derivedRef = presentationCostCop(
+        costPerBaseUnitCop: costPerBase,
+        conversionFactor: refFactor,
+      );
+      if (derivedRef > 0) {
+        patch['cost_reference_input_cop'] = derivedRef;
+      }
+      if (doc['cost_reference_template_id'] == null) {
+        patch['cost_reference_template_id'] = 'caja';
+      }
+    }
+
+    return patch;
+  }
+
+  static num _numField(Map<String, dynamic> json, String key) {
+    final v = json[key];
+    if (v == null) return 0;
+    if (v is num) return v;
+    return num.tryParse(v.toString()) ?? 0;
   }
 
   // ---------------------------------------------------------------------------

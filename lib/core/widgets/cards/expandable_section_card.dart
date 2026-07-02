@@ -11,8 +11,11 @@ class ExpandableSectionCard extends StatefulWidget {
     required this.icon,
     required this.title,
     required this.child,
+    this.subtitle,
     this.trailing,
     this.initiallyExpanded = false,
+    this.isExpanded,
+    this.onExpansionChanged,
     this.borderRadius = 12,
     this.elevation = 2,
     this.bodyPadding = const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -21,12 +24,19 @@ class ExpandableSectionCard extends StatefulWidget {
 
   final IconData icon;
   final String title;
+
+  /// Texto secundario bajo [title] en la cabecera (p. ej. correo).
+  final String? subtitle;
   final Widget child;
 
   /// Acción visible en cabecera (p. ej. botón), incluso colapsado.
   final Widget? trailing;
 
   final bool initiallyExpanded;
+
+  /// Expansión controlada desde el padre (p. ej. acordeón de ayudantes).
+  final bool? isExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
   final double borderRadius;
   final double elevation;
   final EdgeInsetsGeometry bodyPadding;
@@ -39,15 +49,24 @@ class ExpandableSectionCard extends StatefulWidget {
 }
 
 class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
-  late bool _expanded;
+  late bool _internalExpanded;
+
+  bool get _expanded => widget.isExpanded ?? _internalExpanded;
 
   @override
   void initState() {
     super.initState();
-    _expanded = widget.initiallyExpanded;
+    _internalExpanded = widget.initiallyExpanded;
   }
 
-  void _toggle() => setState(() => _expanded = !_expanded);
+  void _toggle() {
+    final next = !_expanded;
+    if (widget.onExpansionChanged != null) {
+      widget.onExpansionChanged!(next);
+    } else {
+      setState(() => _internalExpanded = next);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,11 +105,28 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
-                                widget.title,
-                                style: AppDesignTextStyles.semiboldInter16(
-                                  AppDesignColors.primary,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.title,
+                                    style: AppDesignTextStyles.semiboldInter16(
+                                      AppDesignColors.primary,
+                                    ),
+                                  ),
+                                  if (widget.subtitle != null &&
+                                      widget.subtitle!.trim().isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      widget.subtitle!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppDesignTextStyles.regularInter12(
+                                        AppDesignColors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ],

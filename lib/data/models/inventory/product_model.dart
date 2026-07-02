@@ -97,7 +97,7 @@ class ProductModel {
     this.costPerBoxCOP = 0,
     this.targetMarginPercentAmbient = 0,
     this.targetMarginPercentCold = 0,
-    required this.prices,
+    this.prices = const {},
   });
 
   /// Always `true` after the legacy→configurable migration batch.
@@ -344,10 +344,6 @@ class ProductModel {
         'cost_reference_input_cop': costReferenceInputCop,
       if (saleMaps.isNotEmpty) 'sale_presentations': saleMaps,
       'unitsPerBox': effectiveUnitsPerBox,
-      'costPerBoxCOP': costPerBoxCOP,
-      'targetMarginPercentAmbient': targetMarginPercentAmbient,
-      'targetMarginPercentCold': targetMarginPercentCold,
-      'prices': prices,
     };
   }
 

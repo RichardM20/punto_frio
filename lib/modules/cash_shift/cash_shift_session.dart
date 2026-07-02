@@ -84,7 +84,7 @@ Future<void> showOverdueCashShiftDialogIfNeeded() async {
     CustomAlertDialog(
       title: 'Cierre pendiente',
       showCancelButton: false,
-      saveButtonLabel: 'Ir a cerrar caja',
+      saveButtonLabel: 'Cerrar caja',
       onSave: () {
         Get.back<void>();
         Get.toNamed(Routes.CASH_SHIFT);

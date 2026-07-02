@@ -81,6 +81,40 @@ class DebtRepository {
     );
   }
 
+  /// Liquida por completo cada fiado abierto de [openDebts] en [account].
+  ///
+  /// Usa la lista visible en pantalla (sin lectura previa adicional). Ejecuta una
+  /// transacción Firestore independiente por fiado vía [registerDebtPayment].
+  /// Si falla a mitad, los fiados ya liquidados permanecen cerrados.
+  Future<int> registerDebtorFullPayment({
+    required List<DebtModel> openDebts,
+    required FinancialAccountModel account,
+    String? shiftId,
+  }) async {
+    final sorted = List<DebtModel>.from(openDebts)
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    var settled = 0;
+    for (final debt in sorted) {
+      if (debt.status != DebtStatus.open || debt.remainingAmountCop <= 0) {
+        continue;
+      }
+      final split = PaymentSplit.fromAccount(
+        account: account,
+        amountCop: debt.remainingAmountCop,
+      );
+      await registerDebtPayment(
+        RegisterDebtPaymentParams(
+          debtId: debt.id,
+          amountCop: debt.remainingAmountCop,
+          split: split,
+          shiftId: shiftId,
+        ),
+      );
+      settled++;
+    }
+    return settled;
+  }
+
   /// Cabecera de deuda o null.
   Future<DebtModel?> getDebt(String debtId) async {
     final raw = await _service.getDebtMap(debtId);

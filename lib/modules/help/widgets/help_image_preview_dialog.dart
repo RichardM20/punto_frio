@@ -92,14 +92,14 @@ class HelpImagePreviewDialog extends StatelessWidget {
           ],
         ),
       ),
+      actionsAlignment: MainAxisAlignment.end,
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       actions: [
-        SizedBox(
-          width: 140,
-          child: OutlinedPrimaryButton(
-            label: 'Cerrar',
-            icon: Icons.close,
-            onPressed: () => Get.back<void>(),
-          ),
+        DialogActionButtonRow(
+          primaryLabel: 'Cerrar',
+          secondaryLabel: '',
+          showSecondary: false,
+          onPrimary: () => Get.back<void>(),
         ),
       ],
     );

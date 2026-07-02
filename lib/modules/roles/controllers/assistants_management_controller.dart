@@ -42,8 +42,14 @@ class AssistantsManagementController extends GetxController {
     required String assistantUid,
     String? defaultOperatingCashAccountId,
   }) async {
+    if (isSaving.value) return;
+
+    isSaving.value = true;
+    showBlockingLoadingDialog(
+      title: 'Guardando…',
+      subtitle: 'Actualizando la caja menor del ayudante.',
+    );
     try {
-      isSaving.value = true;
       final updated =
           await _userProfileRepository.updateAssistantOperatingCashAccount(
         assistantUid: assistantUid,
@@ -63,6 +69,7 @@ class AssistantsManagementController extends GetxController {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isSaving.value = false;
+      dismissBlockingLoadingDialog();
     }
   }
 
@@ -70,8 +77,14 @@ class AssistantsManagementController extends GetxController {
     required String assistantUid,
     required Map<String, bool> permissions,
   }) async {
+    if (isSaving.value) return;
+
+    isSaving.value = true;
+    showBlockingLoadingDialog(
+      title: 'Guardando…',
+      subtitle: 'Actualizando permisos del ayudante.',
+    );
     try {
-      isSaving.value = true;
       final updated = await _userProfileRepository.updateAssistantPermissions(
         assistantUid: assistantUid,
         ownerUserId: _userSessionStorage.userId,
@@ -90,6 +103,7 @@ class AssistantsManagementController extends GetxController {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
       isSaving.value = false;
+      dismissBlockingLoadingDialog();
     }
   }
 }

@@ -4,4 +4,6 @@ export 'logger_service.dart';
 export 'user_session_storage_service.dart';
 export 'preferences_storage.dart';
 export 'release_notes_service.dart';
+export 'legacy_product_migration_prompt_service.dart';
+export 'sales_shortcut_local_storage.dart';
 export 'cash_close_reminder_service.dart';

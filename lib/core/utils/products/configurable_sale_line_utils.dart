@@ -159,22 +159,26 @@ class QuickSaleLineAdd {
   final int unitPriceCop;
 }
 
-/// Resuelve alta rápida para una presentación concreta (p. ej. escáner / barcode).
+/// Resuelve alta rápida para una presentación concreta (p. ej. escáner / barcode / atajo).
 ///
 /// No exige una sola presentación vendible: [presentationId] identifica la fila.
-/// En modo dual retorna `null` (el sheet debe pedir temperatura).
+/// En modo dual retorna `null` salvo que [knownTemperature] venga del atajo o historial.
 QuickSaleLineAdd? resolveQuickSaleLineAddForPresentation({
   required ProductModel product,
   required String presentationId,
   required Temperature selectedOnSalesGrid,
+  Temperature? knownTemperature,
 }) {
   if (!isConfigurableSaleProduct(product)) return null;
-  if (saleLineNeedsTemperatureStep(product)) return null;
+  if (saleLineNeedsTemperatureStep(product) && knownTemperature == null) {
+    return null;
+  }
 
-  final temp = temperatureForQuickSaleAdd(
-    product: product,
-    selectedOnSalesGrid: selectedOnSalesGrid,
-  );
+  final temp = knownTemperature ??
+      temperatureForQuickSaleAdd(
+        product: product,
+        selectedOnSalesGrid: selectedOnSalesGrid,
+      );
   final pick = salePresentationPickById(
     product: product,
     temperature: temp,
