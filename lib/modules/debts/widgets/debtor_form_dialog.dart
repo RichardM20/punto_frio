@@ -97,6 +97,7 @@ class _DebtorFormDialogState extends State<DebtorFormDialog> {
     );
     if (id != null && mounted) {
       createController.selectedDebtorId.value = id;
+      createController.resetDebtorSearch();
       Navigator.pop(context, true);
     }
   }

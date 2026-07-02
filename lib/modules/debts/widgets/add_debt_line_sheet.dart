@@ -130,6 +130,25 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     setState(() => _step = _DebtLineSheetStep.temperature);
   }
 
+  void _decreaseQty() {
+    setState(() => bumpQuantityController(_qtyController, -1));
+  }
+
+  void _increaseQty() {
+    setState(() => bumpQuantityController(_qtyController, 1));
+  }
+
+  void _onQtyChanged(String value) {
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null && parsed >= 1) {
+      setState(() => _qtyController.text = '$parsed');
+    }
+  }
+
+  void _onQtyEditingComplete() {
+    setState(() => normalizeQuantityController(_qtyController));
+  }
+
   void _confirm() {
     final pick = _pick;
     final temp = _temperature;
@@ -285,11 +304,13 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
                   ),
                 ),
               const SizedBox(height: 12),
-              CustomTextField(
+              LabeledQuantityStepper(
                 controller: _qtyController,
-                labelText: 'CANTIDAD',
-                isNumber: true,
-                validator: (_) => null,
+                unitSuffix: presentationQuantitySuffix(_pick?.name),
+                onDecrease: _decreaseQty,
+                onIncrease: _increaseQty,
+                onQuantityChanged: _onQtyChanged,
+                onEditingComplete: _onQtyEditingComplete,
               ),
               const SizedBox(height: 12),
               PriceInputField(

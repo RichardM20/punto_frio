@@ -43,6 +43,7 @@ export 'products/configurable_purchase_line_utils.dart';
 export 'products/cart_line_quantity_utils.dart';
 export 'products/presentation_barcode_lookup.dart';
 export 'products/debt_line_display_utils.dart';
+export 'debt/debtor_autocomplete_options.dart';
 export 'sales/sales_history_category_filter.dart';
 export 'sales/sales_history_report_filters.dart';
 export 'sales/sale_history_product_search.dart';

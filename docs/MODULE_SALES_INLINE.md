@@ -16,7 +16,9 @@ Documentación del rediseño de **`SalesPage`**: flujo sin grilla de productos, 
 | Widget | Ruta | Rol |
 |--------|------|-----|
 | `SalesProductLookupField` | `sales_product_lookup_field.dart` | Row buscador + escáner; mensaje «Sin coincidencias» |
-| `SalesProductSearchDropfield` | `sales_product_search_dropfield.dart` | Campo + overlay `RawAutocomplete` (máx. 8 ítems) |
+| `SalesProductSearchDropfield` | `sales_product_search_dropfield.dart` | Wrapper de `SearchAutocompleteDropfield` para productos (máx. 8 ítems) |
+| `SearchAutocompleteDropfield` | `core/widgets/inputs/search_autocomplete_dropfield.dart` | Campo + overlay `RawAutocomplete` reutilizable (ventas, fiados, compras) |
+| `QuantityStepper` | `core/widgets/inputs/quantity_stepper.dart` | Selector [−] cantidad [+] en carrito, fiados y compras |
 | `SalesCartSection` | `sales_cart_section.dart` | `SliverList` de `BuildCartItem` |
 | `SalesCheckoutSection` | `sales_checkout_section.dart` | Pagos, descuento, fecha de negocio |
 | `SalesConfirmBar` | `sales_confirm_bar.dart` | Pie fijo |

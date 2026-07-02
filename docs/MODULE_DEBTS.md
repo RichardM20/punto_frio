@@ -54,6 +54,12 @@ UI: botón **Exportar PDF** / **Descargar PDF** en `DebtorDebtsPage` (solo si ha
 - `test/debtor_update_fake_firestore_test.dart` — `updateDebtor` y sync `debtor_name`.
 - `test/debtor_statement_pdf_test.dart` — generación PDF (`%PDF`).
 
+## UI — crear fiado
+
+- **`CreateDebtDebtorSearchDropfield`**: buscador de deudor con panel desplegable (mismo patrón que ventas), sobre `SearchAutocompleteDropfield` en `core/widgets/inputs/`.
+- **`CreateDebtDebtorBlock`**: fila buscador + botón + para alta rápida de deudor; al seleccionar se muestra tarjeta del deudor elegido con opción de cambiar.
+- **`CreateDebtController`**: `debtorSearchController`, `resetDebtorSearch()`, `selectDebtor()`, `clearSelectedDebtor()`.
+
 ## Índices Firestore (export PDF / listados)
 
 Query fiados abiertos por deudor: `user_id` + `debtor_id` + `status == open`. Si Firestore lo pide, crear índice compuesto en consola.

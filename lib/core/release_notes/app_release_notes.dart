@@ -28,6 +28,16 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.7.1+34',
+      title: 'Novedades en v2.7.1',
+      items: [
+        'Buscador unificado con panel desplegable en ventas, nuevo fiado y líneas de compra: escribe, elige en la lista y el campo se limpia para seguir.',
+        'Selector de cantidad [−] y [+] compartido en el carrito de ventas, líneas de fiado y compras.',
+        'Al crear un fiado buscas al deudor por nombre (como en ventas) en lugar de una lista desplegable; el botón + sigue sirviendo para dar de alta uno nuevo.',
+        'Ayuda in-app ampliada: Cobra diarios, migración de productos, costo por unidad base y promedio ponderado en compras.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.7.0+33',
       title: 'Novedades en v2.7.0',
       items: [

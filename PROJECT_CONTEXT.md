@@ -4,7 +4,7 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** 22 de junio de 2026.
+**Última revisión:** julio de 2026 (v2.7.1+34 — buscador unificado, selector de cantidad compartido, ayuda ampliada).
 
 **Módulo cobra diarios:** [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md) — préstamos con interés **por cuota** sobre capital prestado, plazo = número de cuotas, modos «Por porcentaje» / «Sin porcentaje», desembolso en cuenta, abonos, PDF y alcance por operador. Mockups Stitch: [`docs/stitch_daily_lending/README.md`](docs/stitch_daily_lending/README.md).
 

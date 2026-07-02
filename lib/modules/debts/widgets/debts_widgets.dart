@@ -1,6 +1,7 @@
 export 'debt_detail/debt_detail.dart';
 export 'debt_detail_section_empty.dart';
 export 'create_debt_debtor_block.dart';
+export 'create_debt_debtor_search_dropfield.dart';
 export 'create_debt_limit_reminder_card.dart';
 export 'create_debt_dialogs.dart';
 export 'add_debt_line_sheet.dart';

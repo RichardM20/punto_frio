@@ -11,13 +11,19 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
       children: [
         const CreateDebtSectionTitle(
           title: 'Productos por cobrar',
           subtitle: 'Solo productos configurables con presentación de venta',
           uppercaseTitle: true,
         ),
-        const SizedBox(height: 12),
+        PrimaryButton(
+          label: 'Agregar producto',
+          icon: Icons.add_circle_outline,
+          color: AppDesignColors.primary,
+          onPressed: showCreateDebtAddLineDialog,
+        ),
         Obx(() {
           if (controller.lines.isEmpty) {
             return const CreateDebtEmptyLinesPlaceholder();
@@ -25,11 +31,14 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
           return Container(
             constraints: BoxConstraints(maxHeight: 260),
             decoration: BoxDecoration(
-              color: AppDesignColors.surfaceContainerLow,
+              color: AppDesignColors.surface,
+
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppDesignColors.outlineVariant),
             ),
             clipBehavior: Clip.antiAlias,
             child: ListView(
+              physics: const NeverScrollableScrollPhysics(),
               children: [
                 for (var i = 0; i < controller.lines.length; i++)
                   Padding(
@@ -44,13 +53,6 @@ class CreateDebtLinesBlock extends GetView<CreateDebtController> {
             ),
           );
         }),
-        const SizedBox(height: 16),
-        PrimaryButton(
-          label: 'Agregar producto',
-          icon: Icons.add_circle_outline,
-          color: AppDesignColors.primary,
-          onPressed: showCreateDebtAddLineDialog,
-        ),
       ],
     );
   }

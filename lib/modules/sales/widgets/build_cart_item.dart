@@ -98,7 +98,7 @@ class _BuildCartItemState extends State<BuildCartItem> {
             spacing: 8,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _CartQuantityStepper(
+              QuantityStepper(
                 controller: _qtyController,
                 unitSuffix: suffix,
                 onDecrease: () => _controller.decreaseQuantity(index),
@@ -120,95 +120,6 @@ class _BuildCartItemState extends State<BuildCartItem> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Selector [−] cantidad [+] compacto.
-class _CartQuantityStepper extends StatelessWidget {
-  const _CartQuantityStepper({
-    required this.controller,
-    required this.unitSuffix,
-    required this.onDecrease,
-    required this.onIncrease,
-    required this.onQuantityChanged,
-    required this.onEditingComplete,
-  });
-
-  final TextEditingController controller;
-  final String unitSuffix;
-  final VoidCallback onDecrease;
-  final VoidCallback onIncrease;
-  final void Function(String value) onQuantityChanged;
-  final VoidCallback onEditingComplete;
-
-  static const double _buttonSize = 28;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        _SolidCircleIconButton(
-          size: _buttonSize,
-          backgroundColor: AppDesignColors.error,
-          icon: Icons.remove,
-          onPressed: onDecrease,
-        ),
-        CompactNumericField(
-          controller: controller,
-          width: unitSuffix.isEmpty ? 36 : 56,
-          height: 32,
-          textAlign: TextAlign.center,
-          suffixText: unitSuffix.isEmpty ? null : unitSuffix,
-          borderless: true,
-          onChanged: onQuantityChanged,
-          onEditingComplete: onEditingComplete,
-        ),
-        _SolidCircleIconButton(
-          size: _buttonSize,
-          backgroundColor: AppDesignColors.success,
-          icon: Icons.add,
-          onPressed: onIncrease,
-        ),
-      ],
-    );
-  }
-}
-
-class _SolidCircleIconButton extends StatelessWidget {
-  const _SolidCircleIconButton({
-    required this.size,
-    required this.backgroundColor,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final double size;
-  final Color backgroundColor;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: backgroundColor,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const CircleBorder(),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(
-            icon,
-            color: AppDesignColors.onPrimary,
-            size: size * 0.5,
-          ),
-        ),
       ),
     );
   }

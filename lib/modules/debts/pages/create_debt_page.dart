@@ -12,7 +12,7 @@ class CreateDebtPage extends GetView<CreateDebtController> {
   @override
   Widget build(BuildContext context) {
     final bottomInset =
-        MediaQuery.of(context).padding.bottom + 100; // espacio sobre barra fija
+        MediaQuery.of(context).padding.bottom + 50; // espacio sobre barra fija
 
     return Scaffold(
       backgroundColor: _canvasBackground,
@@ -34,8 +34,7 @@ class CreateDebtPage extends GetView<CreateDebtController> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final wide =
-                      c.maxWidth >= LayoutService.wideLayoutBreakpoint;
+                  final wide = c.maxWidth >= LayoutService.wideLayoutBreakpoint;
                   const formColumn = Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -47,7 +46,7 @@ class CreateDebtPage extends GetView<CreateDebtController> {
                     ],
                   );
                   return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(0, 12, 0, 24 + bottomInset),
+                    padding: EdgeInsets.fromLTRB(0, 12, 0, bottomInset),
                     child: wide
                         ? Align(
                             alignment: Alignment.topCenter,

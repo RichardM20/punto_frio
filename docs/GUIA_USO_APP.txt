@@ -381,8 +381,8 @@ Importante sobre usuarios y negocio compartido:
 
 4.3  Carrito en la misma pantalla
      - Al confirmar la hoja, la línea aparece en el **carrito** debajo del
-       buscador (tarjetas blancas). Puedes aumentar o disminuir cantidades en
-       cada línea.
+       buscador (tarjetas blancas). Puedes aumentar o disminuir cantidades con
+       los botones **−** y **+** de cada línea, o escribiendo el número.
      - Si el carrito está vacío, verás un mensaje para que agregues el primer
        producto con la búsqueda o el escáner.
 
@@ -617,8 +617,10 @@ Importante sobre usuarios y negocio compartido:
        opcional.
 
 9.4  Crear un fiado
-     - Indica un deudor ya registrado o créalo con el mismo formulario de nombre
-       y teléfono (ver 9.3.1 para editarlo después).
+     - Busca al deudor escribiendo su nombre en el campo superior (panel
+       desplegable como en ventas). Al elegirlo el buscador se limpia. Si no
+       existe, pulsa **+** para crearlo con nombre y teléfono (ver 9.3.1 para
+       editarlo después).
      - Agrega líneas de producto: en el campo de producto puedes escribir para
        buscar; la app sugiere coincidencias por nombre. Elige presentación y
        temperatura, cantidad y precio pactado por línea. El total del fiado es la
@@ -769,6 +771,16 @@ Importante sobre usuarios y negocio compartido:
      - Al editar precios en una presentación, el margen estimado se actualiza
        al escribir; la calculadora de stock redistribuye si el total ya no
        coincide con el desglose guardado.
+
+11.9  Mejoras v2.7.1 (julio 2026)
+     - Buscador unificado con panel desplegable en ventas, nuevo fiado y
+       líneas de compra: escribe, elige en la lista y el campo se limpia solo.
+     - Selector de cantidad [−] y [+] compartido en carrito de ventas, líneas
+       de fiado y compras.
+     - Al crear un fiado buscas al deudor por nombre (mismo patrón que ventas);
+       el botón + sigue sirviendo para dar de alta uno nuevo.
+     - Ayuda in-app ampliada: Cobra diarios, migración de productos, costo por
+       unidad base y promedio ponderado en compras.
 
 
 --------------------------------------------------------------------------------

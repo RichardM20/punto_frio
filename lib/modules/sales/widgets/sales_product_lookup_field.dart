@@ -32,7 +32,7 @@ class SalesProductLookupField extends GetView<SalesController> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             spacing: 10,
             children: [
               Expanded(
@@ -47,7 +47,11 @@ class SalesProductLookupField extends GetView<SalesController> {
                   ),
                 ),
               ),
-              if (!kIsWeb) _SalesBarcodeScannerButton(onTap: _scanBarcode),
+              if (!kIsWeb)
+                SearchDropfieldCompanionButton(
+                  icon: Icons.qr_code_scanner,
+                  onPressed: _scanBarcode,
+                ),
             ],
           ),
           Obx(() {
@@ -87,33 +91,6 @@ class SalesProductLookupField extends GetView<SalesController> {
             );
           }),
         ],
-      ),
-    );
-  }
-}
-
-class _SalesBarcodeScannerButton extends StatelessWidget {
-  const _SalesBarcodeScannerButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppDesignColors.primary,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 50,
-          height: 50,
-          child: Icon(
-            Icons.qr_code_scanner,
-            color: AppDesignColors.onPrimary,
-            size: 24,
-          ),
-        ),
       ),
     );
   }

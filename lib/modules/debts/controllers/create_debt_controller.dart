@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -22,6 +23,15 @@ class CreateDebtController extends GetxController {
 
   /// Id del deudor elegido en el formulario.
   final selectedDebtorId = ''.obs;
+
+  /// Campo de búsqueda de deudor (mismo patrón que ventas).
+  final debtorSearchController = TextEditingController();
+
+  /// Texto activo del buscador de deudor.
+  final debtorSearchQuery = ''.obs;
+
+  /// Fuerza recrear el dropfield al limpiar búsqueda.
+  final debtorSearchFieldEpoch = 0.obs;
 
   /// Líneas del borrador antes de confirmar el fiado.
   final lines = <CreateDebtLineInput>[].obs;
@@ -55,7 +65,41 @@ class CreateDebtController extends GetxController {
   @override
   void onClose() {
     _debtorsSub?.cancel();
+    debtorSearchController.dispose();
     super.onClose();
+  }
+
+  /// Actualiza el filtro del buscador de deudor.
+  void updateDebtorSearchQuery(String query) {
+    debtorSearchQuery.value = query.trim();
+  }
+
+  /// Vacía el buscador y reinicia el estado interno del autocomplete.
+  void resetDebtorSearch() {
+    debtorSearchQuery.value = '';
+    debtorSearchController.clear();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debtorSearchFieldEpoch.value++;
+    });
+  }
+
+  /// Selecciona un deudor desde el dropfield y limpia la búsqueda.
+  void selectDebtor(DebtorModel debtor) {
+    selectedDebtorId.value = debtor.id;
+    resetDebtorSearch();
+  }
+
+  /// Quita la selección actual para elegir otro deudor.
+  void clearSelectedDebtor() {
+    selectedDebtorId.value = '';
+    resetDebtorSearch();
+  }
+
+  DebtorModel? debtorById(String id) {
+    for (final debtor in debtors) {
+      if (debtor.id == id) return debtor;
+    }
+    return null;
   }
 
   /// Añade una línea al borrador.
@@ -125,6 +169,7 @@ class CreateDebtController extends GetxController {
 
       selectedDebtorId.value = '';
       lines.clear();
+      resetDebtorSearch();
       return debtId;
     } catch (e, stack) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));

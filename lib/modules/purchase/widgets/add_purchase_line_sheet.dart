@@ -52,6 +52,25 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
 
   bool get _canConfirm => _selected != null && _selectedId != null;
 
+  void _decreaseQty() {
+    setState(() => bumpQuantityController(_qtyController, -1));
+  }
+
+  void _increaseQty() {
+    setState(() => bumpQuantityController(_qtyController, 1));
+  }
+
+  void _onQtyChanged(String value) {
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null && parsed >= 1) {
+      setState(() => _qtyController.text = '$parsed');
+    }
+  }
+
+  void _onQtyEditingComplete() {
+    setState(() => normalizeQuantityController(_qtyController));
+  }
+
   void _confirm() {
     final qty = int.tryParse(_qtyController.text.trim()) ?? 0;
     final cost = extractNumbersOnly(_costController.text) ?? 0;
@@ -144,28 +163,22 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: CustomTextField(
-                                controller: _qtyController,
-                                labelText: 'CANTIDAD',
-                                isNumber: true,
-                                validator: (_) => null,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 2,
-                              child: PriceInputField(
-                                controller: _costController,
-                                labelText: 'COSTO TOTAL (COP)',
-                                hintText: 'Ej: 50000',
-                                validator: (_) => null,
-                              ),
-                            ),
-                          ],
+                        LabeledQuantityStepper(
+                          controller: _qtyController,
+                          unitSuffix: presentationQuantitySuffix(
+                            _selected?.name,
+                          ),
+                          onDecrease: _decreaseQty,
+                          onIncrease: _increaseQty,
+                          onQuantityChanged: _onQtyChanged,
+                          onEditingComplete: _onQtyEditingComplete,
+                        ),
+                        const SizedBox(height: 12),
+                        PriceInputField(
+                          controller: _costController,
+                          labelText: 'COSTO TOTAL (COP)',
+                          hintText: 'Ej: 50000',
+                          validator: (_) => null,
                         ),
                         const SizedBox(height: 12),
                         PrimaryButton(
