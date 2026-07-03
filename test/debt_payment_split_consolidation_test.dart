@@ -31,6 +31,7 @@ void main() {
       expect(result.first.paymentMethod, AccountType.cash.value);
       expect(result.first.amountCop, 568_050);
       expect(() => PaymentSplit.validateForSale(splits: result), returnsNormally);
+      expect(() => validateConsolidatedLedgerSaleSplits(result), returnsNormally);
     });
 
     test('conserva efectivo y banco como dos tramos válidos', () {
@@ -50,6 +51,7 @@ void main() {
         {AccountType.cash.value, AccountType.bank.value},
       );
       expect(() => PaymentSplit.validateForSale(splits: result), returnsNormally);
+      expect(() => validateConsolidatedLedgerSaleSplits(result), returnsNormally);
     });
   });
 }

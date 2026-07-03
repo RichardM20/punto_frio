@@ -140,10 +140,11 @@ class PaymentSplit {
     ];
   }
 
-  /// Valida tramos para **venta**: 1 o 2 ítems, mixto = efectivo + banco.
-  /// No exige que la suma de montos coincida con el total (p. ej. descuento tras cargar pagos).
+  /// Valida tramos para **venta** (POS o ledger consolidado): 1 o 2 ítems;
+  /// si hay dos, deben ser efectivo + banco.
   ///
-  /// Lanza [ValidationFailure] si no cumple reglas de negocio.
+  /// Tramos generados por [consolidateSplitsForSaleLedger] (cierre de fiado) deben
+  /// consolidarse antes de llamar a este método.
   static void validateForSale({required List<PaymentSplit> splits}) {
     _validateCore(splits: splits);
   }
@@ -203,7 +204,7 @@ class PaymentSplit {
       final hasBank = types.contains(AccountType.bank);
       if (!hasCash || !hasBank) {
         throw const ValidationFailure(
-          'En pago mixto debe haber un tramo en efectivo y otro en cuenta bancaria.',
+          'Con dos tramos de pago, uno debe ser efectivo y otro cuenta bancaria.',
         );
       }
     }

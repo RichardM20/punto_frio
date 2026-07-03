@@ -359,4 +359,115 @@ void main() {
       expect(snap.data()!['status'], 'paid');
     }
   });
+
+  test(
+    'varios abonos parciales en efectivo y pago total cierra sin error de tramos',
+    () async {
+      final fake = FakeFirebaseFirestore();
+      await fake
+          .collection(names.collectionNameFinancialAccounts)
+          .doc('cash_pos')
+          .set({
+            'user_id': userId,
+            'name': 'Caja POS',
+            'account_type': 'cash',
+            'current_balance': 0,
+            'is_active': true,
+          });
+      await fake
+          .collection(names.collectionNameFinancialAccounts)
+          .doc('cash_minor')
+          .set({
+            'user_id': userId,
+            'name': 'Caja menor',
+            'account_type': 'cash',
+            'current_balance': 0,
+            'is_active': true,
+          });
+      await fake.collection(names.collectionNameProduct).doc('p1').set({
+        'name': 'Aceite',
+        'stockUnits': 120,
+        'minimumThreshold': 0,
+        'pricing_mode': 'automatic',
+        'base_unit_type': kBaseUnitMililitros,
+        'sale_presentations': [
+          {
+            'id': 'ml',
+            'name': 'Mililitros',
+            'conversion_factor': 1,
+            'price_single_cop': 5000,
+          },
+        ],
+      });
+
+      final svc = DebtFirestoreService(
+        firebaseService: FirebaseService(firestore: fake),
+        stockMovementService: StockMovementService(),
+      );
+
+      final debtorId = await svc.createDebtor(userId: userId, name: 'Cliente D');
+      final product = _configurableDebtProduct(id: 'p1', stockUnits: 120);
+      final debtId = await svc.createDebt(
+        CreateDebtParams(
+          debtorId: debtorId,
+          debtorName: 'Cliente D',
+          lines: [_mlLine(product, qty: 20)],
+        ),
+        userId: userId,
+        userName: 'Tester',
+      );
+
+      PaymentSplit cashSplit(String accountId, String name, int amount) {
+        return PaymentSplit(
+          financialAccountId: accountId,
+          financialAccountName: name,
+          amountCop: amount,
+          paymentMethod: AccountType.cash.value,
+          paymentMethodLabel: AccountType.cash.displayName,
+        );
+      }
+
+      await svc.registerDebtPayment(
+        userId: userId,
+        params: RegisterDebtPaymentParams(
+          debtId: debtId,
+          amountCop: 52_930,
+          split: cashSplit('cash_pos', 'Caja POS', 52_930),
+        ),
+      );
+      await svc.registerDebtPayment(
+        userId: userId,
+        params: RegisterDebtPaymentParams(
+          debtId: debtId,
+          amountCop: 8_320,
+          split: cashSplit('cash_minor', 'Caja menor', 8_320),
+        ),
+      );
+
+      await svc.registerDebtPayment(
+        userId: userId,
+        params: RegisterDebtPaymentParams(
+          debtId: debtId,
+          amountCop: 38_750,
+          split: cashSplit('cash_minor', 'Caja menor', 38_750),
+        ),
+      );
+
+      final debtSnap =
+          await fake.collection(names.collectionNameDebts).doc(debtId).get();
+      expect(debtSnap.data()!['status'], 'paid');
+      expect(debtSnap.data()!['remaining_amount_cop'], 0);
+
+      final sales = await fake.collection(names.collectionNameSales).get();
+      expect(sales.docs, hasLength(1));
+      final splitsSnap = await sales.docs.single.reference
+          .collection(names.collectionNamePaymentSplits)
+          .get();
+      expect(splitsSnap.docs.length, lessThanOrEqualTo(2));
+      final methods = splitsSnap.docs
+          .map((d) => d.data()['payment_method'] as String)
+          .toSet();
+      expect(methods, {AccountType.cash.value});
+    },
+  );
 }

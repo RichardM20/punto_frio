@@ -374,6 +374,10 @@ class CashShiftFirestoreService {
           expectedClosing: expectedClosing,
           countedClosing: params.countedClosing,
         );
+        final arqueoVariances = filterVariancesForArqueoPersist(
+          variances: variances,
+          arqueoAccountIds: arqueoAccountIds,
+        );
         final note = params.notes?.trim() ?? '';
         if (cashShiftCloseRequiresNotes(
           variances: variances,
@@ -481,7 +485,7 @@ class CashShiftFirestoreService {
           'closed_by_name': params.closedByName.trim(),
           'expected_closing': expectedClosing,
           'counted_closing': params.countedClosing,
-          'variances': variances,
+          'variances': arqueoVariances,
           'notes': params.notes?.trim(),
           'updated_at': FieldValue.serverTimestamp(),
         };
