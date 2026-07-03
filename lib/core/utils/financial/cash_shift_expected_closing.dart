@@ -20,6 +20,41 @@ Map<String, int> computeCashShiftVariances({
   };
 }
 
-bool cashShiftVariancesRequireNotes(Map<String, int> variances) {
-  return variances.values.any((v) => v != 0);
+/// Diferencia neta del arqueo de efectivo (solo [arqueoAccountIds] del turno).
+int cashShiftArqueoNetVarianceCop({
+  required Map<String, int> variances,
+  required Set<String> arqueoAccountIds,
+}) {
+  var total = 0;
+  for (final accountId in arqueoAccountIds) {
+    total += variances[accountId] ?? 0;
+  }
+  return total;
+}
+
+/// True si el arqueo de efectivo tiene diferencia neta distinta de cero.
+bool cashShiftArqueoVariancesRequireNotes({
+  required Map<String, int> variances,
+  required Set<String> arqueoAccountIds,
+}) {
+  return cashShiftArqueoNetVarianceCop(
+        variances: variances,
+        arqueoAccountIds: arqueoAccountIds,
+      ) !=
+      0;
+}
+
+/// True si el cierre exige nota (arqueo o conciliación bancaria con diferencia).
+bool cashShiftCloseRequiresNotes({
+  required Map<String, int> variances,
+  required Set<String> arqueoAccountIds,
+  int? bankVarianceCop,
+}) {
+  if (cashShiftArqueoVariancesRequireNotes(
+    variances: variances,
+    arqueoAccountIds: arqueoAccountIds,
+  )) {
+    return true;
+  }
+  return bankVarianceCop != null && bankVarianceCop != 0;
 }

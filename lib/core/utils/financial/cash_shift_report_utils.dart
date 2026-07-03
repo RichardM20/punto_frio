@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/utils/financial/cash_shift_operating_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/financial/cash_shift_model.dart';
 import 'package:punto_frio_donde_angel/data/models/financial/cash_shift_report_data.dart';
 
@@ -6,12 +7,7 @@ bool cashShiftReportIncludesAccountInArqueo({
   required CashShiftModel shift,
   required String accountId,
 }) {
-  if (shift.usesOperatingOpenings) {
-    return shift.operatingCashAccountIds.contains(accountId);
-  }
-  final bankId = shift.bankOperatingAccountId?.trim() ?? '';
-  if (bankId.isNotEmpty && accountId == bankId) return false;
-  return true;
+  return cashShiftArqueoAccountIds(shift).contains(accountId);
 }
 
 /// Arma bloque de conciliación bancaria para preview/PDF.

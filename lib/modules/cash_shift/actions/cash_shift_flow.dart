@@ -14,10 +14,6 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/web/close_shif
 import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/web/modal_cash_shift_movements_web.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/web/modal_open_shift_web.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/web/modal_shift_closed_web.dart';
-import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
-
-const _closeWizardTag = 'close_cash_shift_wizard';
-
 /// Muestra movimientos del turno abierto (ledger actual).
 void openCashShiftMovementsFlow({CashShiftLedgerSummary? ledger}) {
   final summary = ledger ?? CashShiftController.to.openShiftLedger.value;
@@ -76,23 +72,15 @@ Future<void> startCashShiftCloseFlow() async {
   _disposeCloseWizard();
   final shift = shiftCtrl.currentOpenShift.value;
   if (shift == null) return;
-  final Set<String> cashAccountIds;
-  if (shift.usesOperatingOpenings) {
-    cashAccountIds = shift.operatingCashAccountIds;
-  } else {
-    cashAccountIds = {
-      for (final account in FinancialAccountsController.to.accounts)
-        if (account.accountType == AccountType.cash) account.id,
-    };
-  }
+  final arqueoAccountIds = cashShiftArqueoAccountIds(shift);
   Get.put(
     CloseCashShiftWizardController(
       ledger: ledger,
       shift: shift,
-      cashAccountIds: cashAccountIds,
+      cashAccountIds: arqueoAccountIds,
       accountNames: shiftCtrl.accountNamesById(),
     ),
-    tag: _closeWizardTag,
+    tag: CloseCashShiftWizardController.closeWizardTag,
   );
 
   if (kIsWeb) {
@@ -105,37 +93,35 @@ Future<void> startCashShiftCloseFlow() async {
   openCashShiftSheet(const SheetCloseShiftWizard());
 }
 
-CloseCashShiftWizardController get closeCashShiftWizard =>
-    Get.find<CloseCashShiftWizardController>(tag: _closeWizardTag);
-
 void _disposeCloseWizard() {
-  if (Get.isRegistered<CloseCashShiftWizardController>(tag: _closeWizardTag)) {
-    Get.delete<CloseCashShiftWizardController>(tag: _closeWizardTag, force: true);
+  final tag = CloseCashShiftWizardController.closeWizardTag;
+  if (Get.isRegistered<CloseCashShiftWizardController>(tag: tag)) {
+    Get.delete<CloseCashShiftWizardController>(tag: tag, force: true);
   }
 }
 
 /// Paso 1 → paso 2 del wizard.
 void advanceCashShiftCloseToStep2() {
-  closeCashShiftWizard.currentStep.value = 2;
+  CloseCashShiftWizardController.to.currentStep.value = 2;
 }
 
 /// Paso 2 → paso 3 (conciliación banco o confirmación).
 void advanceCashShiftCloseToStep3() {
-  final wizard = closeCashShiftWizard;
+  final wizard = CloseCashShiftWizardController.to;
   if (!wizard.validateStep2()) return;
   wizard.currentStep.value = 3;
 }
 
 /// Paso 3 (banco) → paso 4 confirmación.
 void advanceCashShiftCloseToConfirmation() {
-  final wizard = closeCashShiftWizard;
+  final wizard = CloseCashShiftWizardController.to;
   if (!wizard.validateBankReconciliation()) return;
   wizard.currentStep.value = wizard.confirmationStep;
 }
 
 /// Confirma cierre y muestra sheet/modal de éxito con Reporte Z.
 Future<void> confirmCashShiftClose() async {
-  final wizard = closeCashShiftWizard;
+  final wizard = CloseCashShiftWizardController.to;
   if (!wizard.confirmed.value || wizard.isClosing.value) return;
 
   final shiftBeforeClose = CashShiftController.to.currentOpenShift.value;
@@ -244,7 +230,7 @@ Future<void> openClosedShiftReportFlow(CashShiftModel shift) async {
 
 /// Vuelve al paso anterior del wizard.
 void popCashShiftCloseWizardStep() {
-  final wizard = closeCashShiftWizard;
+  final wizard = CloseCashShiftWizardController.to;
   if (wizard.currentStep.value > 1) {
     wizard.currentStep.value--;
   }

@@ -38,6 +38,31 @@ int totalOperatingOpeningCop(Map<String, int> operatingOpenings) {
   return operatingOpenings.values.fold<int>(0, (sum, value) => sum + value);
 }
 
+/// Cuentas de efectivo a arquear al cierre: las abiertas en el turno, nunca caja mayor.
+///
+/// Modelo operating: claves de [CashShiftModel.operatingOpenings] (cajas menores elegidas).
+/// Legacy: claves de [CashShiftModel.openingBalances].
+Set<String> cashShiftArqueoAccountIds(CashShiftModel shift) {
+  if (shift.usesOperatingOpenings) {
+    return shift.operatingCashAccountIds;
+  }
+  return shift.openingBalances.keys
+      .map((id) => id.trim())
+      .where((id) => id.isNotEmpty)
+      .toSet();
+}
+
+/// Misma regla a partir de mapas del documento Firestore al cerrar.
+Set<String> cashShiftArqueoAccountIdsFromMaps({
+  required Map<String, int> operatingOpenings,
+  required Map<String, int> openingBalances,
+}) {
+  if (operatingOpenings.isNotEmpty) {
+    return operatingOpenings.keys.toSet();
+  }
+  return openingBalances.keys.toSet();
+}
+
 /// Cuentas excluidas del resumen de cierre (caja mayor no opera en el turno).
 Set<String> cashShiftLedgerExcludedAccountIds(CashShiftModel shift) {
   if (!shift.usesOperatingOpenings) return const {};

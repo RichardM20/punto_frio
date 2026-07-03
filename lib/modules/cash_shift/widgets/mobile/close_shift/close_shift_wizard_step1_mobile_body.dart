@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/controllers/cash_shift_controller.dart';
-import 'package:punto_frio_donde_angel/modules/cash_shift/actions/cash_shift_flow.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/controllers/close_cash_shift_wizard_controller.dart';
 
 /// Paso 1 del wizard — cards por cuenta con filas tipadas (Stitch mobile 08).
@@ -165,7 +164,7 @@ class CloseShiftWizardStep1MobileFooterSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wizard = closeCashShiftWizard;
+    final wizard = CloseCashShiftWizardController.to;
     final shift = CashShiftController.to.currentOpenShift.value;
     final ref = CloseShiftWizardDisplayUtils.shiftReferenceLabel(shift?.id);
     final excluded = shift == null
