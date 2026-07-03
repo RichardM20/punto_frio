@@ -532,7 +532,7 @@ class DebtFirestoreService {
         final consolidated = consolidateSplitsForSaleLedger(
           paymentSplitsForLedger,
         );
-        PaymentSplit.validateForSale(splits: consolidated);
+        validateConsolidatedLedgerSaleSplits(consolidated);
 
         final userName = (debtData['user_name'] as String?) ?? '';
 

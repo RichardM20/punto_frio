@@ -44,6 +44,19 @@ bool cashShiftArqueoVariancesRequireNotes({
       0;
 }
 
+/// Mapa de diferencias solo para cuentas arqueadas al persistir el cierre.
+///
+/// Excluye caja mayor y otras cuentas del ledger que no participan en el conteo físico.
+Map<String, int> filterVariancesForArqueoPersist({
+  required Map<String, int> variances,
+  required Set<String> arqueoAccountIds,
+}) {
+  return {
+    for (final accountId in arqueoAccountIds)
+      accountId: variances[accountId] ?? 0,
+  };
+}
+
 /// True si el cierre exige nota (arqueo o conciliación bancaria con diferencia).
 bool cashShiftCloseRequiresNotes({
   required Map<String, int> variances,

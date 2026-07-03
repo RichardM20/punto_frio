@@ -67,3 +67,8 @@ List<PaymentSplit> _consolidateByPaymentMethod(List<PaymentSplit> splits) {
   });
   return out;
 }
+
+/// Valida tramos ya consolidados para la venta ledger de cierre de fiado.
+void validateConsolidatedLedgerSaleSplits(List<PaymentSplit> splits) {
+  PaymentSplit.validateForSale(splits: splits);
+}

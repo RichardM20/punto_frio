@@ -52,4 +52,15 @@ void main() {
       );
     });
   });
+
+  group('filterVariancesForArqueoPersist', () {
+    test('solo persiste cuentas del arqueo', () {
+      final filtered = filterVariancesForArqueoPersist(
+        variances: const {'minor': 0, 'main': 195_000, 'bank1': 0},
+        arqueoAccountIds: {'minor'},
+      );
+      expect(filtered, {'minor': 0});
+      expect(filtered.containsKey('main'), isFalse);
+    });
+  });
 }
