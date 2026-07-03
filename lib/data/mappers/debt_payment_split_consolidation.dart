@@ -1,10 +1,12 @@
+import 'package:punto_frio_donde_angel/data/models/financial/account_type.dart';
 import 'package:punto_frio_donde_angel/data/models/general/payment_split.dart';
 
-/// Fusiona tramos por cuenta + método hasta como máximo **dos** filas para cumplir
-/// [PaymentSplit.validateForSale] al generar el documento de venta de cierre de deuda.
+/// Fusiona tramos por cuenta + método y luego por **tipo de método** (efectivo / banco)
+/// para cumplir [PaymentSplit.validateForSale] al generar la venta ledger de cierre de deuda.
 ///
-/// Si hay más de dos combinaciones distintas, se combinan los de menor monto sucesivamente
-/// hasta quedar dos (misma semántica de montos totales conservada).
+/// Un fiado puede tener muchos abonos parciales en la misma forma de pago (incluso en
+/// cuentas distintas); la venta de cierre es solo registro contable (sin nueva acreditación),
+/// por lo que basta con como máximo un tramo por método.
 List<PaymentSplit> consolidateSplitsForSaleLedger(List<PaymentSplit> parts) {
   if (parts.isEmpty) return const [];
 
@@ -24,23 +26,44 @@ List<PaymentSplit> consolidateSplitsForSaleLedger(List<PaymentSplit> parts) {
     );
   }
 
-  var out = merged.values.toList();
-  if (out.length <= 2) return out;
+  return _consolidateByPaymentMethod(merged.values.toList());
+}
 
-  out.sort((a, b) => b.amountCop.compareTo(a.amountCop));
-  // [PaymentSplit.validateForSale] admite como máximo 2 tramos: ir fusionando los de menor monto.
-  while (out.length > 2) {
-    final a = out[out.length - 2];
-    final b = out[out.length - 1];
-    final combined = PaymentSplit(
-      financialAccountId: a.financialAccountId,
-      financialAccountName: a.financialAccountName,
-      amountCop: a.amountCop + b.amountCop,
-      paymentMethod: a.paymentMethod,
-      paymentMethodLabel: a.paymentMethodLabel,
-    );
-    out = [...out.take(out.length - 2), combined];
-    out.sort((x, y) => y.amountCop.compareTo(x.amountCop));
+List<PaymentSplit> _consolidateByPaymentMethod(List<PaymentSplit> splits) {
+  if (splits.length <= 1) return splits;
+
+  final byMethod = <String, List<PaymentSplit>>{};
+  for (final split in splits) {
+    byMethod.putIfAbsent(split.paymentMethod, () => []).add(split);
   }
+
+  final out = <PaymentSplit>[];
+  for (final group in byMethod.values) {
+    if (group.length == 1) {
+      out.add(group.first);
+      continue;
+    }
+    group.sort((a, b) => b.amountCop.compareTo(a.amountCop));
+    final primary = group.first;
+    final total = group.fold<int>(0, (sum, s) => sum + s.amountCop);
+    out.add(
+      PaymentSplit(
+        financialAccountId: primary.financialAccountId,
+        financialAccountName: primary.financialAccountName,
+        amountCop: total,
+        paymentMethod: primary.paymentMethod,
+        paymentMethodLabel: primary.paymentMethodLabel,
+      ),
+    );
+  }
+
+  out.sort((a, b) {
+    final typeA = AccountType.fromValue(a.paymentMethod);
+    final typeB = AccountType.fromValue(b.paymentMethod);
+    if (typeA != typeB) {
+      return typeA == AccountType.cash ? -1 : 1;
+    }
+    return b.amountCop.compareTo(a.amountCop);
+  });
   return out;
 }
