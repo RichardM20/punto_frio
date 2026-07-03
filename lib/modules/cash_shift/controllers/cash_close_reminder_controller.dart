@@ -8,6 +8,9 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/controllers/cash_shift
 
 /// Preferencias del recordatorio de cierre y sincronización con notificaciones locales.
 class CashCloseReminderController extends GetxController {
+  static CashCloseReminderController get to =>
+      Get.find<CashCloseReminderController>();
+
   CashCloseReminderController({
     required UserProfileRepository userProfileRepository,
     required UserSessionStorageService userSessionStorage,
@@ -15,9 +18,6 @@ class CashCloseReminderController extends GetxController {
   }) : _userProfileRepository = userProfileRepository,
        _userSessionStorage = userSessionStorage,
        _reminderService = reminderService ?? CashCloseReminderService.instance;
-
-  static CashCloseReminderController get to =>
-      Get.find<CashCloseReminderController>();
 
   final UserProfileRepository _userProfileRepository;
   final UserSessionStorageService _userSessionStorage;

@@ -16,7 +16,7 @@ class SheetCloseShiftWizard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wizard = closeCashShiftWizard;
+    final wizard = CloseCashShiftWizardController.to;
     final maxH = MediaQuery.sizeOf(context).height * 0.9;
 
     return Obx(() {

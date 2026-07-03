@@ -5,6 +5,11 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Estado compartido del wizard de cierre (pasos 1–3 o 1–4 con banco).
 class CloseCashShiftWizardController extends GetxController {
+  static const closeWizardTag = 'close_cash_shift_wizard';
+
+  static CloseCashShiftWizardController get to =>
+      Get.find<CloseCashShiftWizardController>(tag: closeWizardTag);
+
   CloseCashShiftWizardController({
     required this.ledger,
     required this.shift,
@@ -40,7 +45,7 @@ class CloseCashShiftWizardController extends GetxController {
     return ['Resumen', 'Arqueo', 'Confirmación'];
   }
 
-  /// Cuentas de efectivo con arqueo físico (excluye bancos).
+  /// Cuentas de efectivo con arqueo físico (menores abiertas en el turno; no caja mayor).
   List<CashShiftAccountLedger> get arqueoAccountLedgers =>
       ledger.accountLedgers
           .where((account) => _cashAccountIds.contains(account.accountId))
@@ -120,8 +125,7 @@ class CloseCashShiftWizardController extends GetxController {
 
   int get bankVarianceCop => bankClosingBalanceCop - bankExpectedClosingCop;
 
-  bool get cashVariancesRequireNotes =>
-      cashShiftVariancesRequireNotes(varianceMap());
+  bool get cashVariancesRequireNotes => totalVarianceCop != 0;
 
   bool get bankVariancesRequireNotes => hasBankReconciliation && bankVarianceCop != 0;
 

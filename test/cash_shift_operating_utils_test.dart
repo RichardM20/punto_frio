@@ -48,4 +48,22 @@ void main() {
       expect(minors.first.id, 'pos');
     });
   });
+
+  group('cashShiftArqueoAccountIds', () {
+    test('operating devuelve solo menores abiertas en el turno', () {
+      final ids = cashShiftArqueoAccountIdsFromMaps(
+        operatingOpenings: const {'minor1': 30_000},
+        openingBalances: const {'main': 100_000},
+      );
+      expect(ids, {'minor1'});
+    });
+
+    test('legacy devuelve cuentas de opening_balances', () {
+      final ids = cashShiftArqueoAccountIdsFromMaps(
+        operatingOpenings: const {},
+        openingBalances: const {'main': 50_000},
+      );
+      expect(ids, {'main'});
+    });
+  });
 }

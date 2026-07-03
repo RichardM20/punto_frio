@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/cash_shift/actions/cash_shift_flow.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/controllers/close_cash_shift_wizard_controller.dart';
 
 /// Paso 2 del wizard — arqueo por cuenta en cards (Stitch mobile 09).
@@ -102,14 +101,14 @@ class _CloseShiftWizardStep2MobileFooterSummaryState
   @override
   void initState() {
     super.initState();
-    for (final controller in closeCashShiftWizard.countedControllers.values) {
+    for (final controller in CloseCashShiftWizardController.to.countedControllers.values) {
       controller.addListener(_refresh);
     }
   }
 
   @override
   void dispose() {
-    for (final controller in closeCashShiftWizard.countedControllers.values) {
+    for (final controller in CloseCashShiftWizardController.to.countedControllers.values) {
       controller.removeListener(_refresh);
     }
     super.dispose();
@@ -119,7 +118,7 @@ class _CloseShiftWizardStep2MobileFooterSummaryState
 
   @override
   Widget build(BuildContext context) {
-    final wizard = closeCashShiftWizard;
+    final wizard = CloseCashShiftWizardController.to;
     final totalVariance = wizard.totalVarianceCop;
     final varianceColor = totalVariance == 0
         ? AppDesignColors.onSurface

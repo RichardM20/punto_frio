@@ -344,6 +344,45 @@ void main() {
       );
     });
 
+    test(
+      'closeShift operating no exige nota si arqueo cuadrado aunque ledger incluya caja mayor',
+      () async {
+        final ctx = await createContext();
+        await _seedMinorAccount(ctx.firestore);
+
+        final shiftId = await ctx.service.openShift(
+          OpenCashShiftParams(
+            userId: userId,
+            openedBy: operatorId,
+            openedByName: 'Dueño',
+            mainAccountId: mainAccountId,
+            operatingOpenings: {'acc_minor': 30_000},
+          ),
+        );
+
+        await ctx.service.closeShift(
+          CloseCashShiftParams(
+            userId: userId,
+            shiftId: shiftId,
+            closedBy: operatorId,
+            closedByName: 'Dueño',
+            countedClosing: {'acc_minor': 30_000},
+            expectedClosing: {
+              'acc_minor': 30_000,
+              mainAccountId: -30_000,
+            },
+          ),
+        );
+
+        final doc = await ctx.firestore
+            .collection(names.collectionNameCashShifts)
+            .doc(shiftId)
+            .get();
+        expect(doc.data()!['status'], CashShiftStatus.closed.value);
+        expect(doc.data()!['notes'], isNull);
+      },
+    );
+
     test('closeShift operating consolida contado de menor a mayor', () async {
       final ctx = await createContext();
       await _seedMinorAccount(ctx.firestore);

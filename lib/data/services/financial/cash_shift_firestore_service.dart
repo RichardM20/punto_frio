@@ -358,6 +358,13 @@ class CashShiftFirestoreService {
         final openingBalances = CashShiftModel.copMapFromFirestore(
           data['opening_balances'],
         );
+        final operatingOpenings = CashShiftModel.copMapFromFirestore(
+          data['operating_openings'],
+        );
+        final arqueoAccountIds = cashShiftArqueoAccountIdsFromMaps(
+          operatingOpenings: operatingOpenings,
+          openingBalances: openingBalances,
+        );
         final expectedClosing = params.expectedClosing.isNotEmpty
             ? Map<String, int>.from(params.expectedClosing)
             : computeCashShiftExpectedClosing(
@@ -368,8 +375,11 @@ class CashShiftFirestoreService {
           countedClosing: params.countedClosing,
         );
         final note = params.notes?.trim() ?? '';
-        if (cashShiftVariancesRequireNotes(variances) ||
-            (params.bankVarianceCop != null && params.bankVarianceCop != 0)) {
+        if (cashShiftCloseRequiresNotes(
+          variances: variances,
+          arqueoAccountIds: arqueoAccountIds,
+          bankVarianceCop: params.bankVarianceCop,
+        )) {
           if (note.isEmpty) {
             throw const ValidationFailure(
               'Indica una nota explicando la diferencia de caja.',
@@ -392,9 +402,6 @@ class CashShiftFirestoreService {
           );
         }
 
-        final operatingOpenings = CashShiftModel.copMapFromFirestore(
-          data['operating_openings'],
-        );
         final mainAccountId = (data['main_account_id'] as String?)?.trim() ?? '';
         final performedBy = params.closedByName.trim();
 
