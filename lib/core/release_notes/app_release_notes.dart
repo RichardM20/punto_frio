@@ -28,6 +28,15 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.7.2+35',
+      title: 'Novedades en v2.7.2',
+      items: [
+        'Al entrar a la app, si tienes turno abierto y ya pasó la hora del recordatorio de cierre, verás un aviso para ir directo a Cierre de caja (dueño).',
+        'Inventario: accesos rápidos agrupados en «Acciones rápidas» y «Otras acciones» según tu rol; mismo acceso a Deudores, cierre, semana, productos, proveedores, gastos y cobra diario.',
+        'Panel de cuentas en Inventario más compacto para dejar más espacio a los accesos del negocio.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.7.1+34',
       title: 'Novedades en v2.7.1',
       items: [

@@ -11,6 +11,9 @@ import '../../financial/controllers/financial_accounts_controller.dart';
 /// Persistencia vía [FinancialRepository.transferBalance] → transacción atómica
 /// en [FinancialFirestoreService.transferBalance] (saldos + documento `balance_transfers`).
 class BalanceTransferController extends GetxController {
+  static BalanceTransferController get to =>
+      Get.find<BalanceTransferController>();
+
   BalanceTransferController({required FinancialRepository repository})
     : _repository = repository;
 

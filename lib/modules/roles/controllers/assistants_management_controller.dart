@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Lista y edición de caja menor asignada por ayudante.
 class AssistantsManagementController extends GetxController {
+  static AssistantsManagementController get to =>
+      Get.find<AssistantsManagementController>();
+
   AssistantsManagementController({
     required UserProfileRepository userProfileRepository,
     required UserSessionStorageService userSessionStorage,

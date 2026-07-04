@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Estado del historial de transferencias internas entre cuentas.
 class BalanceTransferHistoryController extends GetxController {
+  static BalanceTransferHistoryController get to =>
+      Get.find<BalanceTransferHistoryController>();
+
   BalanceTransferHistoryController({required FinancialRepository repository})
     : _repository = repository;
 

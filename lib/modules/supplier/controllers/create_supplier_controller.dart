@@ -5,6 +5,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Controlador para registrar un proveedor nuevo.
 class CreateSupplierController extends GetxController {
+  static CreateSupplierController get to =>
+      Get.find<CreateSupplierController>();
+
   /// Crea el controlador con repositorio de proveedores.
   CreateSupplierController({required OperationalExpenseRepository repository})
     : _repository = repository;

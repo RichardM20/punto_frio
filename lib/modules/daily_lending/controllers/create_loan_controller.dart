@@ -6,6 +6,8 @@ import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_a
 
 /// Formulario de creación de préstamo con preview en vivo.
 class CreateLoanController extends GetxController {
+  static CreateLoanController get to => Get.find<CreateLoanController>();
+
   CreateLoanController({
     required this.borrowerId,
     required DailyLendingRepository repository,

@@ -6,6 +6,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Préstamos de un deudor específico.
 class BorrowerLoansController extends GetxController {
+  static BorrowerLoansController get to =>
+      Get.find<BorrowerLoansController>();
+
   BorrowerLoansController({
     required this.borrowerId,
     required DailyLendingRepository repository,

@@ -22,7 +22,7 @@ class _CreateAssistantPageState extends State<CreateAssistantPage> {
   @override
   void initState() {
     super.initState();
-    controller = Get.find<CreateAssistantController>();
+    controller = CreateAssistantController.to;
     nameController = TextEditingController();
     emailController = TextEditingController();
     passwordController = TextEditingController();

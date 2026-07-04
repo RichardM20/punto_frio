@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:punto_frio_donde_angel/core/auth/app_permission.dart';
 import 'package:punto_frio_donde_angel/core/auth/app_role.dart';
 import 'package:punto_frio_donde_angel/core/auth/role_capabilities.dart';
 import 'package:punto_frio_donde_angel/core/utils/help/help_article_search.dart';
@@ -6,7 +7,10 @@ import 'package:punto_frio_donde_angel/modules/help/data/help_article.dart';
 import 'package:punto_frio_donde_angel/modules/help/data/help_catalog.dart';
 
 void main() {
-  const ownerCaps = RoleCapabilities(AppRole.owner);
+  final ownerCaps = RoleCapabilities(
+    AppRole.owner,
+    grantedPermissions: AppPermission.fullPermissions(),
+  );
   const assistantCaps = RoleCapabilities(AppRole.assistant);
 
   group('filterHelpArticles', () {

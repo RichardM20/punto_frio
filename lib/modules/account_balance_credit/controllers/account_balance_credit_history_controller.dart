@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Historial de ingresos de saldo registrados en `account_balance_credits`.
 class AccountBalanceCreditHistoryController extends GetxController {
+  static AccountBalanceCreditHistoryController get to =>
+      Get.find<AccountBalanceCreditHistoryController>();
+
   AccountBalanceCreditHistoryController({required FinancialRepository repository})
     : _repository = repository;
 

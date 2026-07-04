@@ -11,6 +11,9 @@ import '../../financial/controllers/financial_accounts_controller.dart';
 /// Persistencia vía [FinancialRepository.creditAccountBalance] → transacción en
 /// [FinancialFirestoreService.creditAccountBalance] (saldos + `account_balance_credits`).
 class AccountBalanceCreditController extends GetxController {
+  static AccountBalanceCreditController get to =>
+      Get.find<AccountBalanceCreditController>();
+
   AccountBalanceCreditController({required FinancialRepository repository})
     : _repository = repository;
 

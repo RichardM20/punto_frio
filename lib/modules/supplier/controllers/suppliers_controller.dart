@@ -6,6 +6,8 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Controlador del listado de proveedores y su saldo total adeudado.
 class SuppliersController extends GetxController {
+  static SuppliersController get to => Get.find<SuppliersController>();
+
   /// Crea el controlador con su repositorio.
   SuppliersController({required OperationalExpenseRepository repository})
     : _repository = repository;

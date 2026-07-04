@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/utils/sales/sales_shortcut_ranking_utils.dart';
-import 'package:punto_frio_donde_angel/core/utils/products/configurable_sale_line_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/general/temperature.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
