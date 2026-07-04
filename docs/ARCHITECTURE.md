@@ -243,6 +243,7 @@ Ambos comparten **`FinancialRepository`** / **`FinancialFirestoreService`**, bin
 - Servicios Firestore: `*FirestoreService`.
 - Repositorios: `*Repository`.
 - Controladores: `*Controller`.
+- **Acceso GetX en controllers:** cada `*Controller` expone `static XController get to => Get.find<XController>();` (o con `tag` si el binding es efímero, p. ej. wizard de cierre). En UI: **`GetView<T>`** (`controller`) o **`T.to`** en sheets/actions/StatefulWidget; no usar `Get.find<FooController>()` fuera del getter `to`.
 - Modelos: `*Model`.
 - Nombres de colección centralizados en `firebase_service.dart` (getters); prefijo `pruebas_` solo en entorno **developer** — [`FIREBASE_AND_FLAVORS.md`](FIREBASE_AND_FLAVORS.md).
 - Rutas: `Routes.*` en `app_pages.dart`.

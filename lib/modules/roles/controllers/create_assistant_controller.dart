@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Alta de cuenta ayudante por el dueño.
 class CreateAssistantController extends GetxController {
+  static CreateAssistantController get to =>
+      Get.find<CreateAssistantController>();
+
   CreateAssistantController({required AuthRepository authRepository})
     : _authRepository = authRepository;
 

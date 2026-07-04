@@ -30,8 +30,12 @@ class CashCloseReminderController extends GetxController {
   final RxBool isSaving = false.obs;
 
   Worker? _openShiftWorker;
+  bool _preferencesLoaded = false;
+  Future<void>? _loadPreferencesFuture;
 
   bool get isOwner => _userSessionStorage.role == AppRole.owner;
+
+  bool get preferencesLoaded => _preferencesLoaded;
 
   String get ownerUid => _userSessionStorage.userId.trim();
 
@@ -42,7 +46,7 @@ class CashCloseReminderController extends GetxController {
   void onInit() {
     super.onInit();
     if (isOwner) {
-      unawaited(loadPreferences());
+      unawaited(ensurePreferencesLoaded());
     }
     _bindOpenShiftSync();
   }
@@ -61,6 +65,13 @@ class CashCloseReminderController extends GetxController {
     );
   }
 
+  /// Espera la carga de prefs del dueño (p. ej. antes del gate del home).
+  Future<void> ensurePreferencesLoaded() async {
+    if (!isOwner || _preferencesLoaded) return;
+    _loadPreferencesFuture ??= loadPreferences();
+    await _loadPreferencesFuture;
+  }
+
   /// Carga preferencias del dueño desde Firestore.
   Future<void> loadPreferences() async {
     if (!isOwner) return;
@@ -73,6 +84,7 @@ class CashCloseReminderController extends GetxController {
     } catch (e) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
     } finally {
+      _preferencesLoaded = true;
       isLoading.value = false;
     }
   }

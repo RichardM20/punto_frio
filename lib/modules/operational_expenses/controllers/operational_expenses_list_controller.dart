@@ -5,6 +5,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Listado de gastos operativos con filtro Día / Semana / Mes.
 class OperationalExpensesListController extends GetxController {
+  static OperationalExpensesListController get to =>
+      Get.find<OperationalExpensesListController>();
+
   /// Crea el controlador con repositorio de gastos y proveedores.
   OperationalExpensesListController({
     required OperationalExpenseRepository repository,

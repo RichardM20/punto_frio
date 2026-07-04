@@ -16,7 +16,7 @@ class ProductsPage extends StatefulWidget {
 class _ProductsPageState extends State<ProductsPage> {
   bool _exportingPdf = false;
 
-  InventoryController get controller => Get.find<InventoryController>();
+  final controller = InventoryController.to;
 
   Future<void> _onExportPdf() async {
     if (_exportingPdf) return;

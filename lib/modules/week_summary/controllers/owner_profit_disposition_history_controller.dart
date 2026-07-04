@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Historial de retiros y decisiones de reinversión del dueño.
 class OwnerProfitDispositionHistoryController extends GetxController {
+  static OwnerProfitDispositionHistoryController get to =>
+      Get.find<OwnerProfitDispositionHistoryController>();
+
   OwnerProfitDispositionHistoryController({
     required FinancialRepository repository,
   }) : _repository = repository;

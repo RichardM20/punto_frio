@@ -13,6 +13,8 @@ enum DebtListFilter { all, open, paid }
 /// Listado global de fiados (stream). La pantalla principal solo lista **con saldo**;
 /// el filtro Con saldo / Pagados / Todos está en la pantalla por deudor.
 class DebtsController extends GetxController {
+  static DebtsController get to => Get.find<DebtsController>();
+
   /// Crea el controlador con el repositorio de deudas.
   DebtsController({required DebtRepository repository})
     : _repository = repository;

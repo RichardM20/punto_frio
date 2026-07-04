@@ -8,6 +8,8 @@ import 'package:punto_frio_donde_angel/modules/help/data/help_catalog.dart';
 
 /// Estado de búsqueda y listado filtrado de artículos de ayuda.
 class HelpController extends GetxController {
+  static HelpController get to => Get.find<HelpController>();
+
   final TextEditingController searchController = TextEditingController();
 
   final RxList<HelpArticle> filtered = <HelpArticle>[].obs;

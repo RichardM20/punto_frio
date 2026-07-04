@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/core/release_notes/app_release_notes.dart
 
 /// Historial de novedades desde el catálogo embebido [AppReleaseNotes].
 class ReleaseNotesHistoryController extends GetxController {
+  static ReleaseNotesHistoryController get to =>
+      Get.find<ReleaseNotesHistoryController>();
+
   ReleaseNotesHistoryController({Future<String> Function()? versionKeyProvider})
       : _versionKeyProvider = versionKeyProvider ?? AppVersionUtils.getVersionKey;
 

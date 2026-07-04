@@ -7,6 +7,9 @@ import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_a
 
 /// Formulario de retiro de ganancia del dueño (Recaudar).
 class RecordOwnerProfitWithdrawalController extends GetxController {
+  static RecordOwnerProfitWithdrawalController get to =>
+      Get.find<RecordOwnerProfitWithdrawalController>();
+
   RecordOwnerProfitWithdrawalController({
     required FinancialRepository repository,
     required this.calendarMonthKey,

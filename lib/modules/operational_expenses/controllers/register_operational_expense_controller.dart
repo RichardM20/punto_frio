@@ -10,6 +10,9 @@ import 'package:punto_frio_donde_angel/modules/financial/financial.dart';
 /// Persistencia vía [OperationalExpenseRepository.registerOperationalExpense] →
 /// [OperationalExpenseFirestoreService.registerOperationalExpense].
 class RegisterOperationalExpenseController extends GetxController {
+  static RegisterOperationalExpenseController get to =>
+      Get.find<RegisterOperationalExpenseController>();
+
   /// Crea el formulario con repositorio inyectado.
   RegisterOperationalExpenseController({
     required OperationalExpenseRepository repository,

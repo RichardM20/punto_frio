@@ -32,28 +32,26 @@ class FinancialAccountsSection extends StatelessWidget {
               vertical: 10,
             ),
             child: Column(
-              spacing: 8,
               crossAxisAlignment: CrossAxisAlignment.stretch,
 
               children: [
+                /// Título y acciones de creación de cuentas
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       child: Row(
+                        spacing: 8,
                         children: [
                           Icon(
                             Icons.account_balance_wallet,
                             color: AppDesignColors.primary,
                           ),
-                          const SizedBox(width: 8),
                           Text(
                             'Cuentas',
                             style: AppDesignTextStyles.boldInter16(
                               AppDesignColors.primaryDark,
-                            ).copyWith(
-                              fontSize: rawW >= 600 ? 17 : 16,
-                            ),
+                            ).copyWith(fontSize: rawW >= 600 ? 17 : 16),
                           ),
                         ],
                       ),
@@ -67,6 +65,7 @@ class FinancialAccountsSection extends StatelessWidget {
                   ],
                 ),
 
+                /// Total en cuentas
                 Obx(() {
                   final total = fin.totalBalanceAcrossAccounts;
                   return Padding(
@@ -84,15 +83,15 @@ class FinancialAccountsSection extends StatelessWidget {
                             'Total en cuentas: ${total.toCOP}',
                             style: AppDesignTextStyles.semiboldInter14(
                               AppDesignColors.primaryDark,
-                            ).copyWith(
-                              fontSize: rawW >= 600 ? 15 : 13,
-                            ),
+                            ).copyWith(fontSize: rawW >= 600 ? 15 : 13),
                           ),
                         ),
                       ],
                     ),
                   );
                 }),
+
+                /// Lista de cuentas
                 Obx(() {
                   if (fin.accounts.isEmpty) {
                     return SizedBox(
@@ -106,9 +105,7 @@ class FinancialAccountsSection extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: AppDesignTextStyles.regularInter12(
                               AppDesignColors.onSurfaceMuted,
-                            ).copyWith(
-                              fontSize: rawW >= 600 ? 13 : 12,
-                            ),
+                            ).copyWith(fontSize: rawW >= 600 ? 13 : 12),
                           ),
                         ),
                       ),
@@ -116,7 +113,7 @@ class FinancialAccountsSection extends StatelessWidget {
                   }
 
                   return SizedBox(
-                    height: 172,
+                    height: 160,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

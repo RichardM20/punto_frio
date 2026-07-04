@@ -12,6 +12,9 @@ import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 /// Persistencia: [saveProduct] → [ProductRepository.saveProduct] (Firestore).
 /// Reglas de reinicio del borrador: `docs/modulo_productos/MODULE_SPEC.md`.
 class ProductConfigureController extends GetxController {
+  static ProductConfigureController get to =>
+      Get.find<ProductConfigureController>();
+
   ProductConfigureController({
     required ProductRepository productRepository,
     this.productId,
@@ -31,9 +34,6 @@ class ProductConfigureController extends GetxController {
 
   /// `true` mientras se carga el producto para edición.
   final RxBool isLoadingProduct = false.obs;
-
-  /// Acceso al controlador ya inyectado en la ruta actual.
-  static ProductConfigureController get to => Get.find();
 
   // —— Controllers y focus (Flutter) ——
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 
@@ -20,50 +21,49 @@ class InventoryQuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        constraints: BoxConstraints(
-          minWidth: minTileSize,
-          minHeight: minTileSize,
-        ),
-        decoration: BoxDecoration(
-          color: AppDesignColors.surface,
+    final sizeMinTitle = kIsWeb ? 130.0 : minTileSize;
+    final sizeWidthTitle = kIsWeb ? 130.0 : 110.0;
+    final sizeIcon = kIsWeb ? 50.0 : 30.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        InkWell(
           borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesignColors.outlineVariant,
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            constraints: BoxConstraints(
+              minWidth: sizeMinTitle,
+              minHeight: sizeMinTitle,
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          spacing: 4,
-          children: [
-            Icon(icon, size: 48, color: AppDesignColors.primary),
-            SizedBox(
-              width: 110,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesignTextStyles.regularInter16(
-                    AppDesignColors.onSurfaceStrong,
-                  ),
+            decoration: BoxDecoration(
+              color: AppDesignColors.surface,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: AppDesignColors.outlineVariant,
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
-              ),
+              ],
             ),
-          ],
+            child: Icon(icon, size: sizeIcon, color: AppDesignColors.primary),
+          ),
         ),
-      ),
+        SizedBox(
+          width: sizeWidthTitle,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppDesignTextStyles.regularInter13(
+              AppDesignColors.onSurfaceStrong,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

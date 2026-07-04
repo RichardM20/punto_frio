@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/borrower_loans_controller.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_loans/loans_empty_state.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/borrower_loans/loan_list_item_card.dart';
@@ -10,11 +9,7 @@ import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/shared/dail
 
 /// Historial de préstamos del deudor: tarjetas (mobile) o tabla (web).
 class LoansList extends GetView<BorrowerLoansController> {
-  const LoansList({
-    super.key,
-    required this.compact,
-    this.onCreateLoan,
-  });
+  const LoansList({super.key, required this.compact, this.onCreateLoan});
 
   final bool compact;
   final VoidCallback? onCreateLoan;
@@ -65,8 +60,12 @@ class LoansList extends GetView<BorrowerLoansController> {
                   Get.toNamed(Routes.dailyLoanDetailPath(loan.id)),
               cells: [
                 DataCell(Text(loan.principalCop.toCOP)),
-                DataCell(Text('${loan.interestRatePercent.toStringAsFixed(0)}%')),
-                DataCell(DailyLoanStatusChip(status: loan.status, compact: true)),
+                DataCell(
+                  Text('${loan.interestRatePercent.toStringAsFixed(0)}%'),
+                ),
+                DataCell(
+                  DailyLoanStatusChip(status: loan.status, compact: true),
+                ),
                 DataCell(
                   Text(
                     loan.remainingAmountCop.toCOP,

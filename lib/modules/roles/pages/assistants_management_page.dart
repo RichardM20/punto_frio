@@ -16,8 +16,7 @@ class AssistantsManagementPage extends StatefulWidget {
 }
 
 class _AssistantsManagementPageState extends State<AssistantsManagementPage> {
-  AssistantsManagementController get controller =>
-      Get.find<AssistantsManagementController>();
+  final controller = AssistantsManagementController.to;
 
   /// Acordeón: solo un ayudante expandido; `null` = todos cerrados.
   String? _expandedAssistantUid;

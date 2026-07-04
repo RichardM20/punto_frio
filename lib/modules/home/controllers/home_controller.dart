@@ -38,7 +38,7 @@ class HomeController extends GetxController {
   void _scheduleCashShiftReminderNavigation() {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       CashCloseReminderService.instance.consumePendingNavigation();
-      unawaited(showOverdueCashShiftDialogIfNeeded());
+      unawaited(showCashShiftCloseGateDialogIfNeeded());
     });
   }
 

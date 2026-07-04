@@ -6,6 +6,8 @@ import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Listado de deudores y préstamos activos de cobra diarios.
 class DailyLendingController extends GetxController {
+  static DailyLendingController get to => Get.find<DailyLendingController>();
+
   DailyLendingController({required DailyLendingRepository repository})
     : _repository = repository;
 

@@ -42,7 +42,7 @@ class _RegisterDebtorFullPaymentSheetState
       return;
     }
 
-    final debtsController = Get.find<DebtsController>();
+    final debtsController = DebtsController.to;
     if (debtsController.isSubmittingDebtorFullPayment.value) return;
 
     Get.back<void>();
@@ -110,7 +110,7 @@ class _RegisterDebtorFullPaymentSheetState
       ),
       footer: Obx(() {
         final loading =
-            Get.find<DebtsController>().isSubmittingDebtorFullPayment.value;
+            DebtsController.to.isSubmittingDebtorFullPayment.value;
         return PrimaryButton(
           isLoading: loading,
           label: 'Confirmar pago',

@@ -5,18 +5,7 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/debts/actions/open_register_debtor_full_payment_sheet.dart';
 import 'package:punto_frio_donde_angel/modules/debts/debts.dart';
-
-final _debtorListFilters = [
-  _DebtorFilterChipDef(label: 'Con saldo', value: DebtListFilter.open),
-  _DebtorFilterChipDef(label: 'Pagados', value: DebtListFilter.paid),
-  _DebtorFilterChipDef(label: 'Todos', value: DebtListFilter.all),
-];
-
-class _DebtorFilterChipDef {
-  const _DebtorFilterChipDef({required this.label, required this.value});
-  final String label;
-  final DebtListFilter value;
-}
+import 'package:punto_frio_donde_angel/modules/debts/utils/debtor_debts_page_display.dart';
 
 /// Lista los documentos de fiado de un deudor; filtro **Con saldo / Pagados / Todos** solo aquí.
 class DebtorDebtsPage extends StatefulWidget {
@@ -41,7 +30,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
   Future<void> _exportPdf() async {
     if (_exportingPdf || _debtorId.isEmpty) return;
 
-    final debtsController = Get.find<DebtsController>();
+    final debtsController = DebtsController.to;
     final hasOpen = debtsController.debtList.any(
       (d) => d.debtorId == _debtorId && d.status == DebtStatus.open,
     );
@@ -100,7 +89,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final debtsController = Get.find<DebtsController>();
+    final debtsController = DebtsController.to;
 
     return Scaffold(
       appBar: AppBar(
@@ -126,7 +115,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
                   itemBuilder: (context, index) {
-                    final def = _debtorListFilters[index];
+                    final def = debtorDebtsPageFilters[index];
                     final isSelected = selectedFilter == def.value;
                     return GestureDetector(
                       onTap: () => _filterRx.value = def.value,
@@ -168,7 +157,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                     );
                   },
                   separatorBuilder: (_, _) => const SizedBox(width: 10),
-                  itemCount: _debtorListFilters.length,
+                  itemCount: debtorDebtsPageFilters.length,
                 ),
               );
             }),
@@ -207,7 +196,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   Expanded(
                     child: Obx(
                       () => Text(
-                        _sectionTitle(_filterRx.value),
+                        debtorDebtsSectionTitle(_filterRx.value),
                         style: AppDesignTextStyles.regularInter16(
                           AppDesignColors.onSurface,
                         ),
@@ -232,7 +221,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   );
                 }
                 if (filtered.isEmpty) {
-                  return Center(child: Text(_emptyMessage(filter)));
+                  return Center(child: Text(debtorDebtsEmptyMessage(filter)));
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.only(bottom: 24),
@@ -253,27 +242,5 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
         ),
       ),
     );
-  }
-}
-
-String _sectionTitle(DebtListFilter f) {
-  switch (f) {
-    case DebtListFilter.open:
-      return 'Cuentas por cobrar con saldo';
-    case DebtListFilter.paid:
-      return 'Cuentas por cobrar pagadas';
-    case DebtListFilter.all:
-      return 'Todas las cuentas por cobrar';
-  }
-}
-
-String _emptyMessage(DebtListFilter f) {
-  switch (f) {
-    case DebtListFilter.open:
-      return 'Ninguna cuenta por cobrar con saldo.';
-    case DebtListFilter.paid:
-      return 'Ninguna cuenta por cobrar pagada.';
-    case DebtListFilter.all:
-      return 'Sin resultados.';
   }
 }
