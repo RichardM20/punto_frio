@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -21,7 +20,7 @@ class DailyLendingPage extends GetView<DailyLendingController> {
   Widget build(BuildContext context) {
     return CustomScaffold(
       title: 'Cobra diarios',
-      actions: kIsWeb
+      actions: PlatformLayout.isDesktopLayout
           ? [
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -42,7 +41,7 @@ class DailyLendingPage extends GetView<DailyLendingController> {
           : null,
       bodyMobile: const DailyLendingBodyMobile(),
       bodyWeb: const DailyLendingBodyWeb(),
-      floatingActionButton: kIsWeb
+      floatingActionButton: PlatformLayout.isDesktopLayout
           ? null
           : FloatingActionButton.extended(
               onPressed: _openNewBorrower,

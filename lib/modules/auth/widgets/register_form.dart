@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -29,7 +28,9 @@ class RegisterForm extends StatelessWidget {
     final auth = AuthController.to;
 
     return ResponsiveScrollableForm(
-      alignment: kIsWeb ? Alignment.center : Alignment.topCenter,
+      alignment: PlatformLayout.isDesktopLayout
+          ? Alignment.center
+          : Alignment.topCenter,
       narrowColumnMaxWidth: LayoutService.authFormMaxWidth,
       verticalPadding: 16,
       child: Column(

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -49,7 +48,7 @@ class BorrowerContactActions extends StatelessWidget {
     ];
 
     if (expandOnRow && children.isNotEmpty) {
-      if (kIsWeb) {
+      if (PlatformLayout.isDesktopLayout) {
         return Row(spacing: 8, children: children);
       }
       return Row(
@@ -71,7 +70,7 @@ class BorrowerContactActions extends StatelessWidget {
     required VoidCallback onPressed,
     bool compactOnWeb = false,
   }) {
-    final useCompactWeb = compactOnWeb && kIsWeb;
+    final useCompactWeb = compactOnWeb && PlatformLayout.isDesktopLayout;
     return OutlinedPrimaryButton(
       width: buttonWidth,
       height: useCompactWeb ? webMapsButtonHeight : buttonHeight,

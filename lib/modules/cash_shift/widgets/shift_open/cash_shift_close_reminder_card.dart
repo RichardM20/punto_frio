@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -45,8 +44,8 @@ class CashShiftCloseReminderCard extends StatelessWidget {
               iconColor: AppDesignColors.primary,
               iconCircleColor: AppDesignColors.primaryExtraLight,
               title: 'Aviso diario',
-              subtitle: kIsWeb
-                  ? 'En web verás un banner en inventario a la hora indicada.'
+              subtitle: PlatformLayout.isDesktopLayout
+                  ? 'Verás un banner en inventario a la hora indicada.'
                   : 'Notificación en el celular si el turno sigue abierto.',
               value: isEnabled,
               onChanged: isLoading || isSaving

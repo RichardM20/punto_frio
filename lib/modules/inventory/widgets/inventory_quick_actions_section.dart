@@ -62,8 +62,12 @@ class InventoryQuickActionsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final isWebWide = MediaQuery.of(context).size.width >= 700;
     final tileSize = isWebWide ? 130.0 : 70.0;
-    final tileWidth = kIsWeb ? 140.0 : 80.0;
-    final tileHeight = kIsWeb ? 170.0 : 130.0;
+    final tileWidth = PlatformLayout.isDesktopLayout && isWebWide
+        ? 140.0
+        : 80.0;
+    final tileHeight = PlatformLayout.isDesktopLayout && isWebWide
+        ? 170.0
+        : 130.0;
     return SizedBox(
       height: tileHeight,
       child: Scrollbar(

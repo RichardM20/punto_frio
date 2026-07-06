@@ -48,6 +48,17 @@ class LayoutService {
   /// A partir de este ancho se considera vista “ancha” (tablet / escritorio): p. ej. centrar formularios.
   static const double wideLayoutBreakpoint = 640;
 
+  /// Ancho mínimo de ventana en macOS / Windows / Linux (impide tamaño móvil).
+  static const double desktopMinWindowWidth = 900;
+
+  /// Alto mínimo de ventana en macOS / Windows / Linux.
+  static const double desktopMinWindowHeight = 640;
+
+  /// Tamaño inicial recomendado al abrir la app en escritorio nativo.
+  static const double desktopDefaultWindowWidth = 1280;
+
+  static const double desktopDefaultWindowHeight = 720;
+
   /// Márgenes horizontales de «Semana a semana» en web (contenido casi a ancho completo).
   static double weekSummaryWebHorizontalPadding(double viewportWidth) {
     if (viewportWidth >= 1400) return 48;

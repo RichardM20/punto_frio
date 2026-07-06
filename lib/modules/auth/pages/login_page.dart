@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -45,7 +44,9 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ResponsiveScrollableForm(
-        alignment: kIsWeb ? Alignment.center : Alignment.topCenter,
+        alignment: PlatformLayout.isDesktopLayout
+            ? Alignment.center
+            : Alignment.topCenter,
         narrowColumnMaxWidth: LayoutService.authFormMaxWidth,
         verticalPadding: 24,
         child: Column(

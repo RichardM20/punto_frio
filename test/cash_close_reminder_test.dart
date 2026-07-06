@@ -62,6 +62,30 @@ void main() {
     });
   });
 
+  group('normalizeCashCloseReminderTime', () {
+    test('corrige medianoche legacy a 23:59', () {
+      expect(
+        normalizeCashCloseReminderTime(hour: 0, minute: 0),
+        (23, 59),
+      );
+    });
+
+    test('conserva otras horas de la madrugada', () {
+      expect(
+        normalizeCashCloseReminderTime(hour: 0, minute: 30),
+        (0, 30),
+      );
+    });
+  });
+
+  group('isCashCloseReminderMidnight', () {
+    test('detecta solo 00:00', () {
+      expect(isCashCloseReminderMidnight(hour: 0, minute: 0), isTrue);
+      expect(isCashCloseReminderMidnight(hour: 0, minute: 1), isFalse);
+      expect(isCashCloseReminderMidnight(hour: 23, minute: 59), isFalse);
+    });
+  });
+
   group('UserProfileModel cash close reminder', () {
     test('usa defaults cuando faltan campos', () {
       final profile = UserProfileModel.fromFirestore(

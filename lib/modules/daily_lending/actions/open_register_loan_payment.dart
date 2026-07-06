@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dart';
@@ -74,7 +73,7 @@ Future<void> openRegisterLoanPayment() async {
 }
 
 void _openRegisterLoanPaymentSheetOrModal() {
-  if (kIsWeb) {
+  if (PlatformLayout.isDesktopLayout) {
     Get.dialog<void>(
       const Dialog(
         backgroundColor: Colors.transparent,

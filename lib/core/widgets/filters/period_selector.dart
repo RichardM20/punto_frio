@@ -1,9 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
-import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
-import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
-import 'package:punto_frio_donde_angel/core/utils/pickers/calendar_day_filter_picker.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Selector de periodo con diseño "pill" + navegación de rango.
@@ -182,7 +178,9 @@ class _PeriodSelectorState extends State<PeriodSelector> {
       _getRangeFromDate(DateTime.now(), _selectedPeriod).start,
     );
     return Container(
-      constraints: BoxConstraints(maxWidth: kIsWeb ? 360 : double.infinity),
+      constraints: BoxConstraints(
+        maxWidth: PlatformLayout.isDesktopLayout ? 360 : double.infinity,
+      ),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppDesignColors.surface,
@@ -298,14 +296,17 @@ class _PeriodSelectorState extends State<PeriodSelector> {
         ),
         child: Text(
           label,
-          style: (isSelected
-                  ? AppDesignTextStyles.semiboldInter14(
-                      AppDesignColors.onPrimary,
-                    )
-                  : AppDesignTextStyles.regularInter14(
-                      AppDesignColors.onSurfaceVariant,
-                    ))
-              .copyWith(fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500),
+          style:
+              (isSelected
+                      ? AppDesignTextStyles.semiboldInter14(
+                          AppDesignColors.onPrimary,
+                        )
+                      : AppDesignTextStyles.regularInter14(
+                          AppDesignColors.onSurfaceVariant,
+                        ))
+                  .copyWith(
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  ),
         ),
       ),
     );

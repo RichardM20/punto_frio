@@ -22,7 +22,6 @@ class AccountBalanceCreditController extends GetxController {
   final Rxn<FinancialAccountModel> account = Rxn<FinancialAccountModel>();
 
   final TextEditingController amountController = TextEditingController();
-  final TextEditingController performedByController = TextEditingController();
   final TextEditingController noteController = TextEditingController();
 
   final RxBool isSubmitting = false.obs;
@@ -54,23 +53,7 @@ class AccountBalanceCreditController extends GetxController {
       return;
     }
 
-    final performedBy = performedByController.text.trim();
-    if (performedBy.isEmpty) {
-      CustomSnackbar.showFailure(
-        const ValidationFailure(
-          'Indica el nombre de quien registra el ingreso.',
-        ),
-      );
-      return;
-    }
-    if (performedBy.length > kBalanceTransferPerformedByNameMaxLength) {
-      CustomSnackbar.showFailure(
-        ValidationFailure(
-          'El nombre no puede superar $kBalanceTransferPerformedByNameMaxLength caracteres.',
-        ),
-      );
-      return;
-    }
+    final performedBy = _sessionPerformedByName;
 
     final note = noteController.text.trim();
     if (note.isEmpty) {
@@ -124,10 +107,14 @@ class AccountBalanceCreditController extends GetxController {
     }
   }
 
+  String get _sessionPerformedByName {
+    final name = UserSessionStorageService.instance.userName.trim();
+    return name.isEmpty ? 'Operador' : name;
+  }
+
   @override
   void onClose() {
     amountController.dispose();
-    performedByController.dispose();
     noteController.dispose();
     super.onClose();
   }

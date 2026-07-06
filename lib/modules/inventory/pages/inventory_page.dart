@@ -11,6 +11,8 @@ class InventoryPage extends GetView<InventoryController> {
     return Obx(() {
       AuthorizationService.instance.sessionRevision.value;
       final caps = AuthorizationService.instance.capabilities;
+      final hasOpenCashShift =
+          CashShiftController.to.currentOpenShift.value != null;
 
       return Scaffold(
         appBar: AppBar(
@@ -47,7 +49,10 @@ class InventoryPage extends GetView<InventoryController> {
                   children: [
                     InventoryQuickActionsGroup(
                       title: 'Acciones rápidas',
-                      actions: inventoryHomePrimaryQuickActions(caps),
+                      actions: inventoryHomePrimaryQuickActions(
+                        caps,
+                        hasOpenCashShift: hasOpenCashShift,
+                      ),
                     ),
                     InventoryQuickActionsGroup(
                       title: 'Otras acciones',

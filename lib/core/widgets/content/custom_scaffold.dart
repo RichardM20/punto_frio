@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -23,7 +22,7 @@ class CustomScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   @override
   Widget build(BuildContext context) {
-    final horizontalPadding = kIsWeb ? 140.0 : 16.0;
+    final horizontalPadding = PlatformLayout.isDesktopLayout ? 140.0 : 16.0;
     final topPadding = 16.0;
 
     return Scaffold(
@@ -44,11 +43,12 @@ class CustomScaffold extends StatelessWidget {
           horizontalPadding,
           topPadding,
           horizontalPadding,
-          kIsWeb ? 0 : 16,
+          PlatformLayout.isDesktopLayout ? 0 : 16,
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            return kIsWeb && constraints.maxWidth > 600
+            return PlatformLayout.isDesktopLayout &&
+                    constraints.maxWidth > LayoutService.formColumnMaxWidth
                 ? SizedBox(
                     width: double.infinity,
                     height: double.infinity,
