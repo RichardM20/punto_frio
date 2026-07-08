@@ -28,6 +28,9 @@ class SaleModel {
   /// Tramos resumidos en el documento padre (legacy o primer tramo); vacío si solo subcolección.
   final List<PaymentSplit> parentPaymentSplits;
 
+  /// Costo de mercancía al registrar la venta (COP). `null` = documento legacy sin campo.
+  final int? totalCostCop;
+
   /// Crea la entidad de venta con sus datos agregados.
   SaleModel({
     required this.id,
@@ -43,6 +46,7 @@ class SaleModel {
     this.defersPaymentSplitDetail = false,
     this.userName = '',
     this.parentPaymentSplits = const [],
+    this.totalCostCop,
   });
 
   /// Construye una venta desde un documento de Firestore serializado.
@@ -80,6 +84,9 @@ class SaleModel {
       defersPaymentSplitDetail: defers,
       userName: (data['user_name'] as String? ?? '').trim(),
       parentPaymentSplits: splits,
+      totalCostCop: data.containsKey('total_cost_cop')
+          ? (data['total_cost_cop'] as num?)?.toInt() ?? 0
+          : null,
     );
   }
 }

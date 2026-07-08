@@ -26,6 +26,7 @@ class SaveSaleParams {
     required this.paymentSplits,
     this.saleRecordedAt,
     this.shiftId,
+    this.totalCostCop,
   });
 
   final List<CartItemModel> items;
@@ -43,4 +44,8 @@ class SaveSaleParams {
 
   /// Turno de caja abierto al registrar la venta (`cash_shifts` id).
   final String? shiftId;
+
+  /// CMV congelado (p. ej. liquidación de fiado desde `debts.total_cost_cop`).
+  /// Si es null, se calcula desde [items] al persistir.
+  final int? totalCostCop;
 }

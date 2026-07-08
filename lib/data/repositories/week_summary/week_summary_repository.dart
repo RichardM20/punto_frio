@@ -2,6 +2,7 @@ import 'package:punto_frio_donde_angel/data/models/debt/debt_model.dart';
 import 'package:punto_frio_donde_angel/data/models/financial/financial_account_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/operational_expenses/operational_expense_model.dart';
+import 'package:punto_frio_donde_angel/data/models/sales/sale_detail_model.dart';
 import 'package:punto_frio_donde_angel/data/models/sales/sales_models.dart';
 import 'package:punto_frio_donde_angel/data/models/supplier/supplier_model.dart';
 import 'package:punto_frio_donde_angel/data/models/week_summary/week_summary_snapshot.dart';
@@ -15,7 +16,8 @@ import 'package:punto_frio_donde_angel/data/services/week_summary/week_summary_c
 /// Orquesta lecturas para el resumen «Semana a semana» (ventas, CMV, gastos, fiados, cuentas).
 ///
 /// No expone Firestore a la UI: compone [WeekSummarySnapshot] vía [WeekSummaryComposer].
-/// CMV usa **costo vigente** del catálogo ([ProductModel.costPerUnitFromBox]), no costo histórico.
+/// CMV usa `total_cost_cop` de cada venta cuando existe; ventas legacy sin el campo
+/// recalculan con costo vigente del catálogo.
 class WeekSummaryRepository {
   WeekSummaryRepository({
     required SalesRepository salesRepository,
@@ -71,16 +73,20 @@ class WeekSummaryRepository {
 
     final productsById = {for (final p in products) p.id: p};
 
-    final detailLists = await Future.wait(
-      sales.map((s) => _salesRepository.getSaleDetails(s.id)),
-    );
-    final allDetails = detailLists.expand((e) => e).toList();
+    final legacySales =
+        sales.where((sale) => sale.totalCostCop == null).toList();
+    final legacyDetailLists = legacySales.isEmpty
+        ? const <List<SaleDetailModel>>[]
+        : await Future.wait(
+            legacySales.map((s) => _salesRepository.getSaleDetails(s.id)),
+          );
+    final legacySaleDetails = legacyDetailLists.expand((e) => e).toList();
 
     return WeekSummaryComposer.compose(
       rangeStart: startInclusive,
       rangeEndExclusive: endExclusive,
       sales: sales,
-      allSaleDetails: allDetails,
+      legacySaleDetails: legacySaleDetails,
       productsById: productsById,
       operationalExpenses: expenses,
       suppliers: suppliers,

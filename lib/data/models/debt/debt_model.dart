@@ -19,6 +19,7 @@ class DebtModel {
     required this.lineDocumentIds,
     required this.paymentDocumentIds,
     required this.linesCount,
+    this.totalCostCop = 0,
   });
 
   final String id;
@@ -35,6 +36,9 @@ class DebtModel {
   final List<String> lineDocumentIds;
   final List<String> paymentDocumentIds;
   final int linesCount;
+
+  /// CMV congelado al crear o ampliar el fiado (COP).
+  final int totalCostCop;
 
   /// Mapa Firestore + [id] del path.
   ///
@@ -63,6 +67,7 @@ class DebtModel {
           ? payIds.map((e) => e.toString()).toList()
           : const [],
       linesCount: (m['lines_count'] as num?)?.toInt() ?? 0,
+      totalCostCop: (m['total_cost_cop'] as num?)?.toInt() ?? 0,
     );
   }
 }

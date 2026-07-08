@@ -31,7 +31,28 @@ repartoSugeridoFromMargenNeto(int margenNetoCop) {
   return (gananciaDuenoCop: ganancia, inversionSugeridaCop: inversion);
 }
 
-/// CMV del periodo: suma `units_deducted × costo_unitario` con [ProductModel.costPerUnitFromBox].
+/// CMV del periodo: costo guardado en cabeceras de venta + fallback legacy por detalle.
+///
+/// Ventas con [SaleModel.totalCostCop] no null usan el valor persistido al registrar.
+/// Las demás usan [computeCmvCopFromSaleDetails] con catálogo actual.
+int totalCmvCopForPeriod({
+  required List<SaleModel> sales,
+  required List<SaleDetailModel> legacySaleDetails,
+  required Map<String, ProductModel> productsById,
+}) {
+  var sum = 0;
+  for (final sale in sales) {
+    if (sale.totalCostCop != null) {
+      sum += sale.totalCostCop!;
+    }
+  }
+  if (legacySaleDetails.isNotEmpty) {
+    sum += computeCmvCopFromSaleDetails(legacySaleDetails, productsById);
+  }
+  return sum;
+}
+
+/// CMV legacy: suma `units_deducted × costo_unitario` con [ProductModel.costPerUnitFromBox].
 ///
 /// Costo **según producto actual** en catálogo (no histórico al momento de la venta).
 /// Líneas cuyo [SaleDetailModel.productId] no está en [productsById] se omiten (costo 0).

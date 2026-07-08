@@ -15,14 +15,14 @@ class WeekSummaryComposer {
 
   /// Construye el snapshot y la lista de fiados abiertos con saldo (más antiguos primero).
   ///
-  /// [allSaleDetails] debe corresponder solo a ventas en [sales] (p. ej. detalles
-  /// cargados por `saleId` de esa lista). Si se mezclan líneas de otras ventas,
+  /// [legacySaleDetails] debe corresponder solo a ventas en [sales] sin `total_cost_cop`
+  /// (documentos legacy). Si se mezclan líneas de ventas con costo guardado,
   /// el CMV dejará de alinearse con [totalVentasCop].
   static WeekSummarySnapshot compose({
     required DateTime rangeStart,
     required DateTime rangeEndExclusive,
     required List<SaleModel> sales,
-    required List<SaleDetailModel> allSaleDetails,
+    required List<SaleDetailModel> legacySaleDetails,
     required Map<String, ProductModel> productsById,
     required List<OperationalExpenseModel> operationalExpenses,
     required List<SupplierModel> suppliers,
@@ -30,7 +30,11 @@ class WeekSummaryComposer {
     required List<FinancialAccountModel> activeAccounts,
   }) {
     final totalVentas = totalVentasCopFromSales(sales);
-    final cmv = computeCmvCopFromSaleDetails(allSaleDetails, productsById);
+    final cmv = totalCmvCopForPeriod(
+      sales: sales,
+      legacySaleDetails: legacySaleDetails,
+      productsById: productsById,
+    );
     final margenBruto = totalVentas - cmv;
     final gastos = operationalExpenses.fold<int>(
       0,

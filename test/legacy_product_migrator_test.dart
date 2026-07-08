@@ -312,6 +312,6 @@ Map<String, dynamic> _legacyDoc({
     'targetMarginPercentAmbient': 30,
     'targetMarginPercentCold': 35,
     'prices': prices,
-    if (extras != null) ...extras,
+    ...?extras,
   };
 }

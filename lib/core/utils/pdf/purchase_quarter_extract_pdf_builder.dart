@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
+import 'package:punto_frio_donde_angel/core/utils/pdf/pdf_multi_page_limits.dart';
 import 'package:punto_frio_donde_angel/core/utils/periods/quarter_period_range_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/purchase/purchase_quarter_extract_data.dart';
 
@@ -24,6 +25,7 @@ class PurchaseQuarterExtractPdfBuilder {
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
+        maxPages: pdfMultiPageMaxPagesForTableRows(data.transactionRows.length),
         pageFormat: PdfPageFormat.letter,
         margin: const pw.EdgeInsets.all(32),
         build: (context) => [
@@ -31,9 +33,9 @@ class PurchaseQuarterExtractPdfBuilder {
           pw.SizedBox(height: 16),
           _buildSummary(data),
           pw.SizedBox(height: 16),
-          _buildTransactionsSection(data),
-          pw.SizedBox(height: 16),
-          _buildProductsSection(data),
+          _buildTransactionsTitle(),
+          pw.SizedBox(height: 8),
+          _buildTransactionsTable(data),
           pw.SizedBox(height: 24),
           pw.Text(
             'Generado desde Inventary Beer App - '
@@ -111,116 +113,53 @@ class PurchaseQuarterExtractPdfBuilder {
     );
   }
 
-  pw.Widget _buildTransactionsSection(PurchaseQuarterExtractData data) {
-    if (data.transactionRows.isEmpty) {
-      return _sectionBox(
-        title: 'Detalle de compras',
-        children: [
-          pw.Text(
-            'Sin compras en el periodo.',
-            style: const pw.TextStyle(fontSize: 10),
-          ),
-        ],
-      );
-    }
-
-    return _sectionBox(
-      title: 'Detalle de compras',
-      children: [
-        pw.Table(
-          border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-          columnWidths: {
-            0: const pw.FlexColumnWidth(1.4),
-            1: const pw.FlexColumnWidth(2.2),
-            2: const pw.FlexColumnWidth(0.7),
-            3: const pw.FlexColumnWidth(1.2),
-          },
-          children: [
-            pw.TableRow(
-              decoration: pw.BoxDecoration(
-                color: _PurchaseQuarterExtractPdfPalette.tableHeader,
-              ),
-              children: [
-                _headerCell('Fecha'),
-                _headerCell('Proveedor'),
-                _headerCell('Items'),
-                _headerCell('Total'),
-              ],
-            ),
-            ...data.transactionRows.map(
-              (row) => pw.TableRow(
-                children: [
-                  _cell(formatShortDateTime(row.purchasedAt)),
-                  _cell(row.supplierName),
-                  _cell('${row.itemsCount}'),
-                  _amountCell(_cop(row.totalCostCop)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
+  pw.Widget _buildTransactionsTitle() {
+    return pw.Text(
+      'Detalle de compras',
+      style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
     );
   }
 
-  pw.Widget _buildProductsSection(PurchaseQuarterExtractData data) {
-    if (data.productRows.isEmpty) {
-      return _sectionBox(
-        title: 'Productos comprados',
-        children: [
-          pw.Text(
-            'Sin movimientos en el periodo.',
-            style: const pw.TextStyle(fontSize: 10),
-          ),
-        ],
+  pw.Widget _buildTransactionsTable(PurchaseQuarterExtractData data) {
+    if (data.transactionRows.isEmpty) {
+      return pw.Text(
+        'Sin compras en el periodo.',
+        style: const pw.TextStyle(fontSize: 10),
       );
     }
 
-    return _sectionBox(
-      title: 'Productos comprados',
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+      columnWidths: {
+        0: const pw.FlexColumnWidth(1.2),
+        1: const pw.FlexColumnWidth(1.6),
+        2: const pw.FlexColumnWidth(2.4),
+        3: const pw.FlexColumnWidth(0.6),
+        4: const pw.FlexColumnWidth(1.0),
+      },
       children: [
-        pw.Table(
-          border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-          columnWidths: {
-            0: const pw.FlexColumnWidth(2.5),
-            1: const pw.FlexColumnWidth(1.5),
-            2: const pw.FlexColumnWidth(0.8),
-            3: const pw.FlexColumnWidth(1.2),
-          },
-          children: [
-            pw.TableRow(
-              decoration: pw.BoxDecoration(
-                color: _PurchaseQuarterExtractPdfPalette.tableHeader,
-              ),
+        pw.TableRow(
+          decoration: pw.BoxDecoration(
+            color: _PurchaseQuarterExtractPdfPalette.tableHeader,
+          ),
               children: [
-                _headerCell('Producto'),
-                _headerCell('Presentacion'),
-                _headerCell('Cant.'),
-                _headerCell('Costo total'),
+                _headerCell('Fecha'),
+                _headerCell('Proveedor'),
+                _headerCell('Productos'),
+                _headerCell('Items'),
+                _headerCell('Total'),
               ],
-            ),
-            ...data.productRows.map(
-              (row) => pw.TableRow(
-                children: [
-                  _cell(row.productName),
-                  _cell(row.presentationLabel),
-                  _cell('${row.quantity}'),
-                  _amountCell(_cop(row.costoCop)),
-                ],
-              ),
-            ),
-            pw.TableRow(
-              decoration: pw.BoxDecoration(
-                color: _PurchaseQuarterExtractPdfPalette.totalRow,
-              ),
-              children: [
-                _cell('Total', header: true),
-                _cell('', header: true),
-                _cell('', header: true),
-                _amountCell(_cop(data.totalCompradoCop), bold: true),
-              ],
-            ),
-          ],
+        ),
+        ...data.transactionRows.map(
+          (row) => pw.TableRow(
+            children: [
+              _cell(formatShortDateTime(row.purchasedAt)),
+              _cell(row.supplierName),
+              _cell(row.productsDescription),
+              _cell('${row.itemsCount}'),
+              _amountCell(_cop(row.totalCostCop)),
+            ],
+          ),
         ),
       ],
     );

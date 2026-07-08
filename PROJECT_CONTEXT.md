@@ -4,13 +4,13 @@
 
 **Normativa de ingeniería** (capas, carpetas incl. `lib/data/mappers/`, checklist de módulos, convenciones `.toCOP` / `fromFirestore`, límites por archivo, `///`): **solo** en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Este archivo **no** repite esas reglas para evitar divergencias.
 
-**Última revisión:** julio de 2026 (v2.7.2+35 — aviso de cierre al entrar al home, accesos rápidos en Inventario, patrón `Controller.to` en todos los módulos).
+**Última revisión:** julio de 2026 (v2.8.1+37 — CMV histórico en ventas/fiados y Semana a semana, PDFs en segundo plano y extractos trimestrales estables).
 
 **Módulo cobra diarios:** [`docs/MODULE_DAILY_LENDING.md`](docs/MODULE_DAILY_LENDING.md) — préstamos con interés **por cuota** sobre capital prestado, plazo = número de cuotas, modos «Por porcentaje» / «Sin porcentaje», desembolso en cuenta, abonos, PDF y alcance por operador. Mockups Stitch: [`docs/stitch_daily_lending/README.md`](docs/stitch_daily_lending/README.md).
 
 **Módulo cierre de caja:** [`docs/MODULE_CASH_SHIFT.md`](docs/MODULE_CASH_SHIFT.md) — turno diario, caja mayor/menor, conciliación banco, Reporte Z y reglas de calendario.
 
-**Extractos trimestrales (PDF ventas/compras):** [`docs/MODULE_QUARTER_EXTRACTS.md`](docs/MODULE_QUARTER_EXTRACTS.md) — hub desde Inventario → Extractos; trimestre calendario T1–T4; CMV ventas con costo vigente del catálogo.
+**Extractos trimestrales (PDF ventas/compras):** [`docs/MODULE_QUARTER_EXTRACTS.md`](docs/MODULE_QUARTER_EXTRACTS.md) — hub desde Inventario → Extractos; trimestre calendario T1–T4; solo cabeceras de venta/compra (sin subcolección `details`).
 
 **Roles (dueño / ayudante):** [`docs/ROLES_AND_PERMISSIONS.md`](docs/ROLES_AND_PERMISSIONS.md) — matriz, rutas protegidas y reglas Firestore sugeridas en [`docs/firestore_rules_roles.md`](docs/firestore_rules_roles.md).
 
@@ -117,7 +117,7 @@ Aplicación de gestión para un negocio de bebidas:
 - **Inventario** (`InventoryPage`): icono **Ayuda** (`Routes.HELP`); panel **Cuentas** (saldos, transferencias, historial, nueva cuenta); **`InventoryQuickActionsGroup`** con catálogo en **`inventory_home_quick_actions.dart`** — **Acciones rápidas** (Deudores, cierre, semana, producto) y **Otras acciones** (proveedores, gastos, extractos trimestrales, ayudantes, cobra diario) según permisos; navegación a **`DebtsPage`**, **`Routes.SUPPLIERS`**, **`Routes.OPERATIONAL_EXPENSES`**, **`Routes.WEEK_SUMMARY`**, **`Routes.QUARTER_EXTRACTS`**, etc. (resumen por periodo, disposición mensual del dueño e historial; ver [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md) y [`docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](docs/sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md)). **Extractos trimestrales:** [`docs/MODULE_QUARTER_EXTRACTS.md`](docs/MODULE_QUARTER_EXTRACTS.md). **Productos** (`ProductsPage`): grid de `CardInventoryProduct`, filtro por nombre; **export PDF** de lista de precios de venta al cliente (todos los productos del inventario, presentación × fría/caliente/precio único; sin costos ni stock) vía **`exportProductSalePricesPdf`** + **`ProductSalePricesPdfBuilder`** (misma entrega web/móvil que fiados: **`deliverPdfBytes`**); FAB **Añadir producto** → **`openConfigureProductPage`** (flujo principal); tap en tarjeta: configurable → editar configurable, legacy → **`ProductFormPage`**.
 - Venta: dropfield de producto o escáner (móvil) → **`AddSaleLineSheet`** → carrito y checkout **inline** en **`SalesPage`** (**`SalesCartSection`** + **`SalesCheckoutSection`** + pie **`SalesConfirmBar`**); **uno o dos métodos de pago**, descuento → persistencia (`SaveSaleParams` con `List<PaymentSplit>`) y descuento de stock + acreditación en **una o dos cuentas** en **una transacción**.
 - Compra: ítems con costo → **uno o dos tramos de pago** → registro (`RegisterPurchaseParams` con `payment_splits`), suma de stock y débito en **una transacción** (rechazo si saldo insuficiente **en la cuenta de cada tramo**).
-- Historial de ventas: pantalla **`HistoryPage`** con **`PeriodSelector`** (Día / Semana / Mes) + filtros en **`CustomFiltersSheet`** (periodo, categoría, **tipo de cuenta**, **ayudante** si dueño) + total del periodo en **`HistoryDailySummaryBanner`**, estado **`HistoryController.selectedRange`**, **`loadSalesForRange`**, pull-to-refresh, detalle en pantalla dedicada (`SaleDetailPage`). `SaleModel` incluye `userName`, tramos resumidos en padre (`parentPaymentSplits`), `defersPaymentSplitDetail` si el mixto está solo en subcolección, y compatibilidad con array legacy.
+- Historial de ventas: pantalla **`HistoryPage`** con **`PeriodSelector`** (Día / Semana / Mes) + filtros en **`CustomFiltersSheet`** (periodo, categoría, **tipo de cuenta**, **ayudante** si dueño) + total del periodo en **`HistoryDailySummaryBanner`**, estado **`HistoryController.selectedRange`**, **`loadSalesForRange`**, pull-to-refresh, detalle en pantalla dedicada (`SaleDetailPage`). `SaleModel` incluye `userName`, `totalCostCop` (CMV histórico; null en documentos legacy), tramos resumidos en padre (`parentPaymentSplits`), `defersPaymentSplitDetail` si el mixto está solo en subcolección, y compatibilidad con array legacy.
 - Historial de compras: pantalla **`PurchaseHistoryPage`**, mismo patrón de periodo en **`SummaryBanner`** (**`PurchaseHistoryController.selectedRange`**, **`loadPurchasesForRange`**); **`PurchaseDetailSheet`** (mismo shell que ventas) carga **Pago** con `getPurchasePaymentSplits` + fallback de `PurchaseModel`; líneas con **`PurchaseDetailModel.historyDetailMetaLine`**. **`PurchaseHistoryController.clearDetails()`** al cerrar. Repositorio: `getPurchases` (por rango), `getPurchaseDetails`, `getPurchasePaymentSplits`.
 - **Lectura masiva compras/ventas por rango:** queries con `user_id`, `where` en `date` (**[inicio, fin)**) + `orderBy` en `date` pueden requerir **índice compuesto** en consola Firebase.
 
@@ -221,7 +221,7 @@ lib/
 
 - Carrito, presentación/temperatura, descuento global, **lista de tramos de cobro** (modal «Agregar método de pago», máx. 2, mixto efectivo+banco), persistencia transaccional (stock + una o dos cuentas + documento + detalles).
 - **`PaymentSplit`:** DTO inmutable de tramo; validación 1–2 tramos; **venta:** `validateForSale` sin exigir suma = total; **compra:** `validateForPurchase` exige suma = costo.
-- **`SaveSaleParams`:** ítems, montos, usuario, **`paymentSplits`** (lista 1–2); opcional **`saleRecordedAt`** para fijar `sales.date` (p. ej. liquidación de fiado = fecha de creación de la deuda); si es null, usa marca del servidor al persistir (`sale_firestore_transaction_writes.dart`).
+- **`SaveSaleParams`:** ítems, montos, usuario, **`paymentSplits`** (lista 1–2); opcional **`saleRecordedAt`** para fijar `sales.date` (p. ej. liquidación de fiado = fecha de creación de la deuda); opcional **`totalCostCop`** para CMV congelado (liquidación desde `debts.total_cost_cop`); si es null, se calcula al persistir (`sale_cost_utils.dart` → `sale_firestore_transaction_writes.dart`).
 - Historial: **`HistoryController`** (`selectedRange`, **`loadSalesForRange`**, `loadSalesForDay` por compatibilidad, `refreshCurrentDay`, detalle **`loadDetails(SaleModel)`** → `paymentSplits` + líneas, **`clearDetails()`**); **`HistoryPage`** con **`PeriodSelector`** en banner, lista (**`HistorySaleCard`**: simple / mixto / *ver detalle* si `defersPaymentSplitDetail` / anomalía si &gt;2 tramos en array antiguo) y **`DetailSaleModal`** (shell redondeado, **`DetailPaymentSplitsList`**, **`SaleDetailModel.historyDetailMetaLine`** en chips).
 - Carrito de venta: ítems con **`BuildCartItem`** en **`SalesCartSection`** (entrada animada). **`AddSaleLineSheet`** (hoja con tarjetas, **`openAddSaleLineSheet`** desde búsqueda/escáner) — paso temperatura («Al clima» + **Continuar** / **Cancelar**), paso presentación con precios (**`c/u`** vs **`total`**), chevron en caja y **Confirmar**; opción **Cambiar temperatura** y cierre (**X**). Widget legacy **`ListProducts`** permanece en repo pero ya no se usa en **`SalesPage`**.
 
@@ -273,7 +273,8 @@ lib/
 - **Export PDF estado de cuenta (fiados abiertos):** botón en **`DebtorDebtsPage`** → **`DebtRepository.buildOpenDebtorStatement`** + **`DebtorStatementPdfBuilder`**; móvil comparte vía **`SharePlus`** (`share_plus`); **web** descarga automática (`platform/pdf/debtor_statement_pdf_delivery_web.dart`, `package:web`). Tests: `test/debtor_statement_pdf_test.dart`. Detalle: [`docs/MODULE_DEBTS.md`](docs/MODULE_DEBTS.md).
 - **Abono:** **`RegisterDebtPaymentSheet`** — pie **Pagar total** | **Registrar**; **`PaymentMethodAccountSelector`**.
 - **Pagar todo (deudor):** botón en **`DebtorDebtsPage`** → **`RegisterDebtorFullPaymentSheet`**; liquida todos los fiados abiertos visibles con una cuenta; modal de carga (`CustomLoadingDialog`) al confirmar.
-- **Liquidación:** venta ledger sin segundo descuento de stock; **`SaveSaleParams.saleRecordedAt`** con fecha de **creación del fiado** para el campo `sales.date` cuando liquida (histórico alineado al día del fiado).
+- **Liquidación:** venta ledger sin segundo descuento de stock; **`SaveSaleParams.saleRecordedAt`** con fecha de **creación del fiado** para el campo `sales.date` cuando liquida (histórico alineado al día del fiado); **`SaveSaleParams.totalCostCop`** desde **`debts.total_cost_cop`** (CMV congelado al crear/ampliar el fiado).
+- **Cabecera fiado:** `debts.total_cost_cop` se incrementa en `createDebt` y `appendLinesToOpenDebt` (`sale_cost_utils.dart`).
 - **Confirmación anti-error (alta):** modal previo a `createDebt` con impacto en stock.
 - **Tests:** `test/debt_flow_fake_firestore_test.dart`, `test/debtor_update_fake_firestore_test.dart`.
 - **Pendiente típico:** reglas/índices Firestore en consola si faltan; evolutivos (anulación de fiado, etc.) en backlog.
@@ -282,7 +283,7 @@ lib/
 
 - **Doc de módulo:** [`docs/MODULE_WEEK_SUMMARY.md`](docs/MODULE_WEEK_SUMMARY.md) (UI, rutas, Firestore, capas, tests, limitaciones).
 - **Entrada:** **Inventario** → **Semana a semana** (`Routes.WEEK_SUMMARY`); historial de disposiciones (`Routes.OWNER_PROFIT_DISPOSITION_HISTORY`) desde la misma pantalla.
-- **Datos:** composición en **`WeekSummaryComposer`** + **`week_summary_math`**; persistencia disposiciones en **`FinancialFirestoreService`** / **`FinancialRepository`** (colecciones `owner_profit_*`). Sin Firebase en controllers.
+- **Datos:** composición en **`WeekSummaryComposer`** + **`week_summary_math`**; CMV desde `sales.total_cost_cop` (histórico) con fallback legacy por detalle; persistencia disposiciones en **`FinancialFirestoreService`** / **`FinancialRepository`** (colecciones `owner_profit_*`). Sin Firebase en controllers.
 - **Tests:** `test/week_summary_math_and_composer_test.dart`, `test/owner_profit_disposition_fake_firestore_test.dart`.
 
 ### Extractos trimestrales (`quarter_extracts/`)
@@ -291,7 +292,8 @@ lib/
 - **Entrada:** **Inventario** → **Otras acciones** → **Extractos** (`Routes.QUARTER_EXTRACTS`).
 - **Flujo:** hub con **Extracto de ventas** / **Extracto de compras** → selector trimestre calendario (sheet o diálogo según ancho) → `CustomLoadingDialog` → PDF vía **`deliverPdfBytes`**.
 - **Capas:** `QuarterExtractsController` → repos de extracto (inyectados en binding con `fenix: true`) → repos de ventas/compras.
-- **Ventas:** solo total vendido y detalle por línea (fecha, producto, precio); sin costos ni márgenes.
+- **Ventas:** total vendido y detalle por transacción (fecha, descripción, ítems, total); sin líneas de producto ni costos.
+- **Compras:** total comprado y detalle por transacción (fecha, proveedor, productos vía `description`, ítems, total); sin subcolección `details`.
 - **Tests:** `test/quarter_period_range_utils_test.dart`, `test/sales_quarter_extract_math_test.dart`, `test/purchase_quarter_extract_math_test.dart`, `test/sales_quarter_extract_pdf_test.dart`, `test/purchase_quarter_extract_pdf_test.dart`.
 
 ### Cierre de caja (`cash_shift/`)

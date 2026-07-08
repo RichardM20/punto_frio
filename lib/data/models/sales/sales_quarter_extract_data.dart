@@ -1,23 +1,18 @@
 import 'package:punto_frio_donde_angel/core/utils/periods/quarter_period_range_utils.dart';
 
-/// Línea de venta incluida en el extracto trimestral.
-class SalesQuarterExtractLineRow {
-  const SalesQuarterExtractLineRow({
+/// Venta individual incluida en el extracto trimestral.
+class SalesQuarterExtractTransactionRow {
+  const SalesQuarterExtractTransactionRow({
     required this.soldAt,
-    required this.productName,
-    required this.presentationLabel,
-    required this.quantity,
-    required this.subtotalCop,
+    required this.description,
+    required this.itemsCount,
+    required this.totalCop,
   });
 
   final DateTime soldAt;
-  final String productName;
-  final String presentationLabel;
-  final int quantity;
-  final int subtotalCop;
-
-  int get unitPriceCop =>
-      quantity > 0 ? (subtotalCop / quantity).round() : subtotalCop;
+  final String description;
+  final int itemsCount;
+  final int totalCop;
 }
 
 /// DTO para PDF de extracto trimestral de ventas.
@@ -28,7 +23,7 @@ class SalesQuarterExtractData {
     required this.businessDisplayName,
     required this.totalVentasCop,
     required this.transactionCount,
-    required this.lineRows,
+    required this.transactionRows,
   });
 
   final QuarterPeriod quarter;
@@ -36,5 +31,5 @@ class SalesQuarterExtractData {
   final String businessDisplayName;
   final int totalVentasCop;
   final int transactionCount;
-  final List<SalesQuarterExtractLineRow> lineRows;
+  final List<SalesQuarterExtractTransactionRow> transactionRows;
 }

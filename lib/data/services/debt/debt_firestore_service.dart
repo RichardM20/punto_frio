@@ -198,6 +198,7 @@ class DebtFirestoreService {
         0,
         (a, b) => a + b.lineTotalCop,
       );
+      final totalCostCop = totalDebtCostCopFromLines(params.lines);
 
       return await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
@@ -254,6 +255,7 @@ class DebtFirestoreService {
           'total_amount_cop': totalAmount,
           'paid_amount_cop': 0,
           'remaining_amount_cop': totalAmount,
+          'total_cost_cop': totalCostCop,
           'created_at': FieldValue.serverTimestamp(),
           'closed_at': null,
           'sale_id': null,
@@ -307,6 +309,7 @@ class DebtFirestoreService {
         cartItems,
       );
       final deltaTotal = lines.fold<int>(0, (a, b) => a + b.lineTotalCop);
+      final deltaCostCop = totalDebtCostCopFromLines(lines);
 
       await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
@@ -377,6 +380,7 @@ class DebtFirestoreService {
         transaction.update(debtRef, {
           'total_amount_cop': FieldValue.increment(deltaTotal),
           'remaining_amount_cop': FieldValue.increment(deltaTotal),
+          'total_cost_cop': FieldValue.increment(deltaCostCop),
           'lines_count': prevCount + lines.length,
           'line_document_ids': FieldValue.arrayUnion(newIds),
           'updated_at': FieldValue.serverTimestamp(),
@@ -555,6 +559,7 @@ class DebtFirestoreService {
         final saleRecordedAt = dateTimeFromFirestoreField(
           debtData['created_at'],
         );
+        final frozenCostCop = (debtData['total_cost_cop'] as num?)?.toInt() ?? 0;
         final saleParams = SaveSaleParams(
           items: saleItems,
           subtotalBeforeDiscount: total,
@@ -564,6 +569,7 @@ class DebtFirestoreService {
           userName: userName,
           paymentSplits: consolidated,
           saleRecordedAt: saleRecordedAt,
+          totalCostCop: frozenCostCop,
         );
 
         SaleFirestoreTransactionWrites.writeSaleDocumentsInTransaction(

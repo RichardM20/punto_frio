@@ -49,7 +49,7 @@ sequenceDiagram
 
 ## Catálogo actual (julio 2026)
 
-Entradas en `app_release_notes.dart`: `2.7.1+34`, `2.7.0+33`, `2.6.1+32`, `2.6.0+31`, `2.5.1+30`, `2.5.0+29`, `2.4.1+28`, `2.4.0+27`, `2.3.0+26`, `2.2.1+25`, `2.1.1+23`, `2.0.0+20`. Solo la clave que coincide con `pubspec.yaml` dispara el modal.
+Entradas en `app_release_notes.dart`: `2.8.1+37`, `2.8.0+36`, `2.7.2+35`, `2.7.1+34`, `2.7.0+33`, `2.6.1+32`, `2.6.0+31`, `2.5.1+30`, `2.5.0+29`, `2.4.1+28`, `2.4.0+27`, `2.3.0+26`, `2.2.1+25`, `2.1.1+23`, `2.0.0+20`. Solo la clave que coincide con `pubspec.yaml` dispara el modal.
 
 ## Eliminado (junio 2026)
 

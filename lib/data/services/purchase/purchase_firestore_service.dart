@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
+import 'package:punto_frio_donde_angel/core/utils/sales/sale_description_display.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
 /// Registro de compras/surtido: stock, documento de compra y egreso de una o dos cuentas.
@@ -137,9 +138,7 @@ class PurchaseFirestoreService {
           'payment_mode': params.paymentSplits.length == 1 ? 'single' : 'split',
           'date': FieldValue.serverTimestamp(),
           'items_count': items.length,
-          'description': items
-              .map((e) => '${e.quantity}x ${e.product.name}')
-              .join(', '),
+          'description': items.map(saleHistoryDescriptionSegment).join(', '),
           'supplier_id': supplierId,
           'supplier_name': supplierName,
           ...firestoreShiftIdFields(params.shiftId),

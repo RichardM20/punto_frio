@@ -12,7 +12,7 @@ class SalesQuarterExtractRepository {
   final SalesRepository _salesRepository;
   final UserSessionStorageService _userSessionStorage;
 
-  /// Carga ventas y detalles del trimestre **[start, end)** y compone el DTO.
+  /// Carga cabeceras de venta del trimestre **[start, end)** y compone el DTO.
   Future<SalesQuarterExtractData> buildForQuarter(QuarterPeriod quarter) async {
     final (start, end) = quarterRangeForPeriod(quarter);
     final generatedAt = DateTime.now();
@@ -22,16 +22,11 @@ class SalesQuarterExtractRepository {
       endExclusive: end,
     );
 
-    final detailsBySale = await Future.wait(
-      sales.map((s) => _salesRepository.getSaleDetails(s.id)),
-    );
-
     return composeSalesQuarterExtractData(
       quarter: quarter,
       generatedAt: generatedAt,
       businessDisplayName: _userSessionStorage.userName,
       sales: sales,
-      detailsBySale: detailsBySale,
     );
   }
 }

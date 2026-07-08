@@ -1,6 +1,8 @@
 # Módulo «Semana a semana» (`week_summary/`)
 
-Documentación de producto y de implementación del resumen operativo y de la **disposición mensual** de la ganancia sugerida del dueño. Normas técnicas generales: [`ARCHITECTURE.md`](ARCHITECTURE.md). Contexto y backlog global: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Roadmap de diseño original: [`sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md).
+**Última actualización:** julio 2026 (v2.8.1+37).
+
+Documentación de producto y de implementación del resumen operativo y de la **disposición mensual** de la ganancia sugerida del dueño. Normas técnicas generales: [`ARCHITECTURE.md`](ARCHITECTURE.md). Contexto y backlog global: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Roadmap de diseño original: [`sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md). Normas técnicas generales: [`ARCHITECTURE.md`](ARCHITECTURE.md). Contexto y backlog global: [`PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md). Roadmap de diseño original: [`sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md`](sem_to_sem_docs/ROADMAP_SEMANA_SEMANA.md).
 
 **Guía para el usuario final (no técnica):** [`GUIA_USO_APP.txt`](GUIA_USO_APP.txt), sección **3.4.1**.
 
@@ -12,7 +14,7 @@ Una pantalla que, con el **mismo tipo de filtro de periodo** que historial de ve
 
 - ingresos por ventas en el periodo;
 - obligaciones y cartera (snapshot donde aplica);
-- rentabilidad aproximada (CMV con costo **vigente** del catálogo, márgenes, gastos operativos del periodo);
+- rentabilidad aproximada (CMV con costo **histórico** en ventas nuevas — `sales.total_cost_cop`; fallback catálogo actual en ventas legacy, márgenes, gastos operativos del periodo);
 - **reparto sugerido** **75 %** reinversión / **25 %** ganancia neta del dueño sobre el margen neto repartible (constantes en `week_summary_math.dart`: `kWeekSummaryReinversionSharePercent`, `kWeekSummaryOwnerSharePercent`);
 - acciones **Recaudar** y **Reinvertir** cuando el filtro es **mes completo**, más **historial** de retiros y decisiones.
 
@@ -45,7 +47,7 @@ Bindings: `WeekSummaryBinding`, `OwnerProfitDispositionHistoryBinding` en `lib/c
 Orden de KPIs (copys en `utils/week_summary_metric_definitions.dart`):
 
 1. **Cuánto vendí** — ventas del periodo.
-2. **Costo de lo vendido (CMV)** — catálogo actual.
+2. **Costo de lo vendido (CMV)** — `total_cost_cop` guardado al registrar cada venta; ventas antiguas sin el campo usan catálogo actual.
 3. **Cuánto me deben** — fiados abiertos (solo monto; detalle en Deudores).
 4. **Cuánto debo** — deuda a proveedores (snapshot).
 5. **Cuánto dinero tengo** — saldos en cuentas activas.
@@ -140,7 +142,7 @@ Definidos en **`lib/data/services/week_summary/week_summary_math.dart`**:
 
 ## Limitaciones y evolutivos (referencia)
 
-- **CMV** y márgenes usan **costo unitario actual** del producto, no costo histórico al momento de cada venta (documentado en UI).
+- **CMV:** ventas con `sales.total_cost_cop` usan el costo congelado al registrar; fiados guardan `debts.total_cost_cop` y lo pasan a la venta ledger al liquidar. Ventas legacy sin el campo recalculan con costo unitario **actual** del catálogo (documentado en UI). Sin migración masiva de histórico.
 - **Recaudar / Reinvertir** solo con **Mes** seleccionado en el selector.
 - **Anulación** de retiros o de decisiones de reinversión, proporciones editables, topes por liquidez: fuera del MVP; ver roadmap en `ROADMAP_SEMANA_SEMANA.md`.
 

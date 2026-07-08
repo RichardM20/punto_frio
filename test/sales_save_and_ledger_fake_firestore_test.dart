@@ -27,6 +27,7 @@ void main() {
         ),
       ],
       prices: const {'unit_fria': 3000},
+      costPerBaseUnitCop: 800,
     );
   }
 
@@ -58,6 +59,7 @@ void main() {
       'stockUnits': 100,
       'minimumThreshold': 0,
       'prices': {'unit_fria': 3000},
+      'cost_per_base_unit_cop': 800,
     });
     final firebaseService = FirebaseService(firestore: fake);
     final sales = SalesFirestoreService(
@@ -113,6 +115,7 @@ void main() {
       final saleDoc = sales.docs.single.data();
       expect(saleDoc['description'], contains('und'));
       expect(saleDoc['description'], contains('Cerveza Test'));
+      expect(saleDoc['total_cost_cop'], 800);
     });
 
     test('recordSaleLedgerOnly no descuenta stock ni toca cuenta', () async {

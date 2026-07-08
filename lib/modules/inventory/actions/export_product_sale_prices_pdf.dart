@@ -47,40 +47,53 @@ Future<void> exportProductSalePricesPdf() async {
     return;
   }
 
-  final generatedAt = DateTime.now();
-  final businessName =
-      UserSessionStorageService.instance.userName.trim();
-  final data = buildProductSalePricesCatalogData(
-    products: controller.products,
-    businessDisplayName: businessName,
-    generatedAt: generatedAt,
+  showBlockingLoadingDialog(
+    title: 'Generando catálogo…',
+    subtitle: 'Preparando lista de precios de venta.',
   );
-
-  if (data.sections.isEmpty) {
-    CustomSnackbar.showFailure(
-      const ValidationFailure(
-        'No hay productos con stock mayor a 1 y precios de venta configurados.',
+  try {
+    final generatedAt = DateTime.now();
+    final businessName =
+        UserSessionStorageService.instance.userName.trim();
+    final productsSnapshot = List<ProductModel>.from(controller.products);
+    final data = await runHeavyWorkOffUi(
+      () async => buildProductSalePricesCatalogData(
+        products: productsSnapshot,
+        businessDisplayName: businessName,
+        generatedAt: generatedAt,
       ),
     );
-    return;
+
+    if (data.sections.isEmpty) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure(
+          'No hay productos con stock mayor a 1 y precios de venta configurados.',
+        ),
+      );
+      return;
+    }
+
+    final bytes = await runPdfGenerationOffUi(
+      () => const ProductSalePricesPdfBuilder().build(data),
+    );
+    final fileName = productSalePricesPdfFileName(generatedAt: generatedAt);
+    final shareLabel = businessName.isEmpty
+        ? 'Lista de precios de venta'
+        : 'Lista de precios de venta — $businessName';
+
+    await deliverPdfBytes(
+      bytes: bytes,
+      fileName: fileName,
+      shareText: kIsWeb ? null : shareLabel,
+    );
+
+    CustomSnackbar.showSuccess(
+      title: kIsWeb ? 'PDF descargado' : 'PDF listo',
+      message: kIsWeb
+          ? 'Revisa la carpeta de descargas de tu navegador.'
+          : 'Elige WhatsApp u otra app para enviar el archivo.',
+    );
+  } finally {
+    dismissBlockingLoadingDialog();
   }
-
-  final bytes = await const ProductSalePricesPdfBuilder().build(data);
-  final fileName = productSalePricesPdfFileName(generatedAt: generatedAt);
-  final shareLabel = businessName.isEmpty
-      ? 'Lista de precios de venta'
-      : 'Lista de precios de venta — $businessName';
-
-  await deliverPdfBytes(
-    bytes: bytes,
-    fileName: fileName,
-    shareText: kIsWeb ? null : shareLabel,
-  );
-
-  CustomSnackbar.showSuccess(
-    title: kIsWeb ? 'PDF descargado' : 'PDF listo',
-    message: kIsWeb
-        ? 'Revisa la carpeta de descargas de tu navegador.'
-        : 'Elige WhatsApp u otra app para enviar el archivo.',
-  );
 }
