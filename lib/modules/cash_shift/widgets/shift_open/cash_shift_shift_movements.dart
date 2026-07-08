@@ -39,10 +39,7 @@ abstract final class CashShiftMovementDisplayUtils {
 
 /// Estado vacío cuando no hay movimientos en el turno.
 class CashShiftShiftMovementsEmpty extends StatelessWidget {
-  const CashShiftShiftMovementsEmpty({
-    super.key,
-    this.compact = false,
-  });
+  const CashShiftShiftMovementsEmpty({super.key, this.compact = false});
 
   final bool compact;
 
@@ -154,6 +151,7 @@ class _MovementTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
+        spacing: 4,
         children: [
           Expanded(
             child: Column(
@@ -174,10 +172,7 @@ class _MovementTile extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            amount,
-            style: AppDesignTextStyles.boldInter14(amountColor),
-          ),
+          Text(amount, style: AppDesignTextStyles.boldInter14(amountColor)),
         ],
       ),
     );
@@ -186,10 +181,7 @@ class _MovementTile extends StatelessWidget {
 
 /// Cuerpo scrolleable de movimientos del turno (sheet/modal).
 class CashShiftShiftMovementsBody extends StatelessWidget {
-  const CashShiftShiftMovementsBody({
-    super.key,
-    required this.ledger,
-  });
+  const CashShiftShiftMovementsBody({super.key, required this.ledger});
 
   final CashShiftLedgerSummary? ledger;
 

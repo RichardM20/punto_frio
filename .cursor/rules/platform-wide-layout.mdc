@@ -1,0 +1,85 @@
+---
+description: Layout ancho web vs mobile — PlatformLayout.usesWideLayout (no solo isDesktopLayout)
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/content/custom_scaffold.dart
+  - lib/core/utils/platform/platform_layout.dart
+alwaysApply: false
+---
+
+# Layout ancho (web escritorio) vs mobile
+
+En **vistas y flujos UI** (páginas, `CustomScaffold`, modal vs sheet), **no** uses solo `PlatformLayout.isDesktopLayout` para elegir layout web o mobile.
+
+`isDesktopLayout` es `true` en **cualquier navegador** (`kIsWeb`), incluso en teléfono.
+
+## Regla
+
+Usar **`PlatformLayout.usesWideLayout*`** (`lib/core/utils/platform/platform_layout.dart`):
+
+| Situación | API |
+|-----------|-----|
+| Dentro de `build(BuildContext context)` | `PlatformLayout.usesWideLayoutForContext(context)` |
+| `LayoutBuilder` / ancho del padre | `PlatformLayout.usesWideLayout(constraints.maxWidth)` |
+| Acción/flujo sin `context` (GetX) | `PlatformLayout.usesWideLayoutForCurrentView` |
+
+Condición: `isDesktopLayout` **y** `ancho > LayoutService.formColumnMaxWidth` (700 px).
+
+## Cuándo aplica
+
+- Elegir `bodyWeb` vs `bodyMobile` (ver también `CustomScaffold`)
+- Modal (`Get.dialog`) vs bottom sheet (`Get.bottomSheet`)
+- AppBar actions vs `FloatingActionButton`
+- Variantes compactas solo en escritorio ancho
+
+## Cuándo NO sustituir `isDesktopLayout`
+
+- Descarga PDF en web, APIs del navegador, `kIsWeb` para comportamiento de plataforma
+- `PlatformLayout.isNativeDesktop` (macOS/Windows/Linux sin browser)
+
+## Ejemplos
+
+```dart
+// ❌ Web en teléfono abre modal web
+if (PlatformLayout.isDesktopLayout) {
+  Get.dialog(const ModalFooWeb());
+} else {
+  openSheetFooMobile();
+}
+
+// ✅
+if (PlatformLayout.usesWideLayoutForCurrentView) {
+  Get.dialog(const ModalFooWeb());
+} else {
+  openSheetFooMobile();
+}
+```
+
+```dart
+// ❌
+actions: PlatformLayout.isDesktopLayout ? [webButton] : null,
+
+// ✅
+@override
+Widget build(BuildContext context) {
+  final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
+  return CustomScaffold(
+    actions: usesWideLayout ? [webButton] : null,
+    floatingActionButton: usesWideLayout ? null : fab,
+    bodyMobile: const FooBodyMobile(),
+    bodyWeb: const FooBodyWeb(),
+  );
+}
+```
+
+## Referencias en el repo
+
+- `lib/core/widgets/content/custom_scaffold.dart`
+- `lib/modules/cash_shift/actions/cash_shift_flow.dart`
+- `lib/modules/daily_lending/actions/open_register_loan_payment.dart`
+
+## Checklist al cerrar UI mobile/web
+
+- [ ] Sin `isDesktopLayout` para modal/sheet, FAB vs AppBar o body web/mobile
+- [ ] Probado en viewport ~360 px (web móvil) y ≥1280 px
+- [ ] `CustomScaffold` usa `usesWideLayout(constraints.maxWidth)` si se toca

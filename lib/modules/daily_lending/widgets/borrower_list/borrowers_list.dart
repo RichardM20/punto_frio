@@ -62,10 +62,19 @@ class BorrowersList extends GetView<DailyLendingController> {
               AppDesignColors.onSurfaceVariant,
             ).copyWith(letterSpacing: 0.4),
             columns: const [
-              DataColumn(label: Text('DEUDOR')),
-              DataColumn(label: Text('TELÉFONO')),
-              DataColumn(label: Text('DIRECCIÓN')),
-              DataColumn(label: Text('POR COBRAR')),
+              DataColumn(label: Text('DEUDOR'), columnWidth: FlexColumnWidth()),
+              DataColumn(
+                label: Text('TELÉFONO'),
+                columnWidth: FlexColumnWidth(),
+              ),
+              DataColumn(
+                label: Text('DIRECCIÓN'),
+                columnWidth: FlexColumnWidth(),
+              ),
+              DataColumn(
+                label: Text('POR COBRAR'),
+                columnWidth: FlexColumnWidth(),
+              ),
             ],
             rows: list.map((borrower) {
               final pending = controller.activeRemainingForBorrower(
@@ -77,9 +86,9 @@ class BorrowersList extends GetView<DailyLendingController> {
                 cells: [
                   DataCell(
                     Row(
+                      spacing: 8,
                       children: [
                         BorrowerInitialsAvatar(fullName: borrower.fullName),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             borrower.fullName,

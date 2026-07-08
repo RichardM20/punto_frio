@@ -19,10 +19,14 @@ class RoundedDraggableSheetShell extends StatelessWidget {
     this.horizontalMargin = 10,
     this.topRadius = 22,
     this.bottomRadius = 16,
+    this.maxWidth,
   });
 
   /// Altura máxima del sheet (p. ej. fracción de la pantalla).
   final double maxHeight;
+
+  /// Ancho máximo en vista ancha; el sheet queda centrado horizontalmente.
+  final double? maxWidth;
 
   /// Texto del encabezado fijo bajo la barrita de arrastre.
   final String title;
@@ -45,61 +49,68 @@ class RoundedDraggableSheetShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = backgroundColor ?? AppDesignColors.surface;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(horizontalMargin, 0, horizontalMargin, 10),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Material(
-            color: Colors.transparent,
-            child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(topRadius),
-                bottom: Radius.circular(bottomRadius),
-              ),
-              child: ColoredBox(
-                color: surface,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SheetDragHandle(color: AppDesignColors.outlineVariant),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: AppDesignTextStyles.semiboldInter20(),
-                            ),
-                          ),
-                          ?titleTrailing,
-                        ],
+    final sheet = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: maxHeight,
+        maxWidth: maxWidth ?? double.infinity,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(topRadius),
+            bottom: Radius.circular(bottomRadius),
+          ),
+          child: ColoredBox(
+            color: surface,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SheetDragHandle(color: AppDesignColors.outlineVariant),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: AppDesignTextStyles.semiboldInter20(),
+                        ),
                       ),
-                    ),
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: AppDesignColors.dividerAlpha35,
-                    ),
-                    Expanded(child: body),
-                    if (footer != null) ...[
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: AppDesignColors.dividerAlpha35,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                        child: Center(child: footer!),
-                      ),
+                      ?titleTrailing,
                     ],
-                  ],
+                  ),
                 ),
-              ),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppDesignColors.dividerAlpha35,
+                ),
+                Expanded(child: body),
+                if (footer != null) ...[
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppDesignColors.dividerAlpha35,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                    child: Center(child: footer!),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
+      ),
+    );
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(horizontalMargin, 0, horizontalMargin, 10),
+        child: maxWidth != null
+            ? Align(alignment: Alignment.bottomCenter, child: sheet)
+            : sheet,
       ),
     );
   }

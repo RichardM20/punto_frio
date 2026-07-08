@@ -18,9 +18,10 @@ class DailyLendingPage extends GetView<DailyLendingController> {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return CustomScaffold(
       title: 'Cobra diarios',
-      actions: PlatformLayout.isDesktopLayout
+      actions: usesWideLayout
           ? [
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -41,7 +42,7 @@ class DailyLendingPage extends GetView<DailyLendingController> {
           : null,
       bodyMobile: const DailyLendingBodyMobile(),
       bodyWeb: const DailyLendingBodyWeb(),
-      floatingActionButton: PlatformLayout.isDesktopLayout
+      floatingActionButton: usesWideLayout
           ? null
           : FloatingActionButton.extended(
               onPressed: _openNewBorrower,

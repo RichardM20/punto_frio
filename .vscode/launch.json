@@ -2,7 +2,8 @@
   // APP_FLAVOR: define si Firestore usa prefijo pruebas_* (developer) o no (prod).
   // Debe coincidir con --flavor en cada configuración (ver docs/FIREBASE_AND_FLAVORS.md).
   //
-  // Web: --flavor no cambia bundle; Firebase web es una sola app en firebase_options (web).
+  // macOS requiere --flavor (esquemas prod / developer), igual que iOS/Android.
+  // En Cursor/VS Code: elegir "Flutter (developer)" o "Flutter (prod)" (o las variantes macOS).
   //
   // --- Comandos completos: APK (Android) y web ---
   // APK release (por defecto release), salida bajo build/app/outputs/flutter-apk/:
@@ -116,6 +117,30 @@
         "--flavor",
         "developer",
         "--dart-define=APP_FLAVOR=developer"
+      ]
+    },
+    {
+      "name": "Flutter macOS (developer)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "macos",
+      "toolArgs": [
+        "--flavor",
+        "developer",
+        "--dart-define=APP_FLAVOR=developer"
+      ]
+    },
+    {
+      "name": "Flutter macOS (prod)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "macos",
+      "toolArgs": [
+        "--flavor",
+        "prod",
+        "--dart-define=APP_FLAVOR=prod"
       ]
     },
     {

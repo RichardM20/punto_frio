@@ -37,7 +37,7 @@ class LayoutService {
   /// Ancho máximo de una columna de formulario (compra, ingreso de saldo, etc.) en vista ancha.
   ///
   /// Evita campos y desplegables demasiado anchos en escritorio; en móvil se usa todo el ancho útil.
-  static const double formColumnMaxWidth = 600;
+  static const double formColumnMaxWidth = 700;
 
   /// Columna de login / registro (más estrecha que formularios de negocio).
   static const double authFormMaxWidth = 450;
@@ -49,7 +49,7 @@ class LayoutService {
   static const double wideLayoutBreakpoint = 640;
 
   /// Ancho mínimo de ventana en macOS / Windows / Linux (impide tamaño móvil).
-  static const double desktopMinWindowWidth = 900;
+  static const double desktopMinWindowWidth = 920;
 
   /// Alto mínimo de ventana en macOS / Windows / Linux.
   static const double desktopMinWindowHeight = 640;
@@ -125,6 +125,10 @@ class LayoutService {
   /// para que el diálogo no llegue a los bordes en pantallas estrechas.
   static double dialogMaxW(BuildContext context) =>
       math.min(440.0, screenW(context) - 48);
+
+  /// Ancho máximo de bottom sheets en vista ancha (escritorio / tablet).
+  static double bottomSheetMaxW(BuildContext context) =>
+      math.min(520.0, screenW(context) - 48);
 
   /// Mitad del espacio horizontal sobrante cuando el diálogo ocupa [dialogMaxW].
   ///

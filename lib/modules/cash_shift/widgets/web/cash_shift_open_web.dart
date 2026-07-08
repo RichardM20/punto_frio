@@ -58,76 +58,75 @@ class CashShiftOpenWeb extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 24,
               children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CashShiftOpenStatusBanner(
-                      text: openedBannerText,
-                      isOverdue: isOverdue,
-                    ),
-                    const SizedBox(height: 20),
-                    CashShiftOpenMainAccountCard(
-                      style: CashShiftOpenMainAccountCardStyle.web,
-                      mainAccountName: mainAccountName,
-                      mainAccountBalanceCop: mainAccountBalanceCop,
-                      openedByName: openedByName,
-                      salesTotalCop: salesTotalCop,
-                      expensesTotalCop: expensesTotalCop,
-                      netTotalCop: netTotalCop,
-                    ),
-                    if (bankAccountName != null &&
-                        bankOpeningBalanceCop != null) ...[
-                      const SizedBox(height: 16),
-                      CashShiftOpenBankAccountCard(
-                        bankAccountName: bankAccountName!,
-                        openingBalanceCop: bankOpeningBalanceCop!,
-                        expectedClosingCop: bankExpectedClosingCop,
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CashShiftOpenStatusBanner(
+                        text: openedBannerText,
+                        isOverdue: isOverdue,
                       ),
-                    ],
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Cerrar caja',
-                            icon: Icons.lock_outline,
-                            onPressed: isCloseLoading ? null : onClosePressed,
-                            isLoading: isCloseLoading,
-                            height: 48,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedPrimaryButton(
-                            label: 'Ver movimientos del turno',
-                            icon: Icons.receipt_long,
-                            onPressed: onViewMovementsPressed,
-                            height: 48,
-                          ),
+                      CashShiftOpenMainAccountCard(
+                        style: CashShiftOpenMainAccountCardStyle.web,
+                        mainAccountName: mainAccountName,
+                        mainAccountBalanceCop: mainAccountBalanceCop,
+                        openedByName: openedByName,
+                        salesTotalCop: salesTotalCop,
+                        expensesTotalCop: expensesTotalCop,
+                        netTotalCop: netTotalCop,
+                      ),
+                      if (bankAccountName != null &&
+                          bankOpeningBalanceCop != null) ...[
+                        CashShiftOpenBankAccountCard(
+                          bankAccountName: bankAccountName!,
+                          openingBalanceCop: bankOpeningBalanceCop!,
+                          expectedClosingCop: bankExpectedClosingCop,
                         ),
                       ],
-                    ),
-                  ],
+
+                      Row(
+                        spacing: 12,
+                        children: [
+                          Expanded(
+                            child: PrimaryButton(
+                              label: 'Cerrar caja',
+                              icon: Icons.lock_outline,
+                              onPressed: isCloseLoading ? null : onClosePressed,
+                              isLoading: isCloseLoading,
+                              height: 48,
+                            ),
+                          ),
+                          Expanded(
+                            child: OutlinedPrimaryButton(
+                              label: 'Ver movimientos del turno',
+                              icon: Icons.receipt_long,
+                              onPressed: onViewMovementsPressed,
+                              height: 48,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const CashShiftCloseReminderCard(),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                flex: 1,
-                child: Column(
-                  spacing: 20,
-                  children: [
-                    CashShiftRecentClosedPanel(closedShifts: closedShifts),
-                    const CashShiftCloseReminderCard(),
-                    CashShiftShiftMovementsPanel(ledger: ledger),
-                  ],
+                Expanded(
+                  flex: 1,
+                  child: Column(
+                    spacing: 20,
+                    children: [
+                      CashShiftRecentClosedPanel(closedShifts: closedShifts),
+                      CashShiftShiftMovementsPanel(ledger: ledger),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }

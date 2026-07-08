@@ -71,10 +71,13 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: widget.elevation,
+      elevation: !_expanded ? 0 : widget.elevation,
       shadowColor: Colors.black.withValues(alpha: 0.08),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(widget.borderRadius),
+        side: !_expanded
+            ? BorderSide.none
+            : BorderSide(color: AppDesignColors.divider, width: 1.5),
       ),
       color: AppDesignColors.surface,
       clipBehavior: Clip.antiAlias,
@@ -97,13 +100,13 @@ class _ExpandableSectionCardState extends State<ExpandableSectionCard> {
                           vertical: 8,
                         ),
                         child: Row(
+                          spacing: 10,
                           children: [
                             Icon(
                               widget.icon,
                               size: 22,
                               color: AppDesignColors.primary,
                             ),
-                            const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

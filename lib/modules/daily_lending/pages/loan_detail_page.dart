@@ -11,10 +11,11 @@ class LoanDetailPage extends GetView<LoanDetailController> {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return CustomScaffold(
       title: 'Detalle del préstamo',
       actions: [
-        if (PlatformLayout.isDesktopLayout)
+        if (usesWideLayout)
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Center(

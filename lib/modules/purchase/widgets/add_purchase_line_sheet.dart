@@ -4,11 +4,24 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/controllers/purchase_controller.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/widgets/add_purchase_line/configurable_purchase_presentation_body.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/widgets/add_purchase_line/purchase_line_quantity_cost_row.dart';
 
 /// Abre el sheet de surtido (configurable y legacy usan el mismo modal).
-void openAddPurchaseLineSheet(ProductModel product) {
+void openAddPurchaseLineSheet(
+  ProductModel product, {
+  int? editCartIndex,
+  int? initialQuantity,
+  int? initialCostCop,
+  String? initialPresentationId,
+}) {
   Get.bottomSheet<void>(
-    AddPurchaseLineSheet(product: product),
+    AddPurchaseLineSheet(
+      product: product,
+      editCartIndex: editCartIndex,
+      initialQuantity: initialQuantity,
+      initialCostCop: initialCostCop,
+      initialPresentationId: initialPresentationId,
+    ),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     enableDrag: true,
@@ -17,9 +30,20 @@ void openAddPurchaseLineSheet(ProductModel product) {
 
 /// Sheet para surtir: presentación configurable o legacy + cantidad + costo.
 class AddPurchaseLineSheet extends StatefulWidget {
-  const AddPurchaseLineSheet({super.key, required this.product});
+  const AddPurchaseLineSheet({
+    super.key,
+    required this.product,
+    this.editCartIndex,
+    this.initialQuantity,
+    this.initialCostCop,
+    this.initialPresentationId,
+  });
 
   final ProductModel product;
+  final int? editCartIndex;
+  final int? initialQuantity;
+  final int? initialCostCop;
+  final String? initialPresentationId;
 
   @override
   State<AddPurchaseLineSheet> createState() => _AddPurchaseLineSheetState();
@@ -36,10 +60,30 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
   @override
   void initState() {
     super.initState();
-    final sole = solePurchasePresentationPick(widget.product);
-    if (sole != null) {
-      _selected = sole;
-      _selectedId = sole.id;
+    final editQty = widget.initialQuantity;
+    if (editQty != null && editQty > 0) {
+      _qtyController.text = '$editQty';
+    }
+    final editCost = widget.initialCostCop;
+    if (editCost != null && editCost > 0) {
+      _costController.text = editCost.toString();
+    }
+    final initialId = widget.initialPresentationId?.trim();
+    if (initialId != null && initialId.isNotEmpty) {
+      for (final pick in purchasePresentationPicks(widget.product)) {
+        if (pick.id == initialId) {
+          _selected = pick;
+          _selectedId = pick.id;
+          break;
+        }
+      }
+    }
+    if (_selected == null) {
+      final sole = solePurchasePresentationPick(widget.product);
+      if (sole != null) {
+        _selected = sole;
+        _selectedId = sole.id;
+      }
     }
   }
 
@@ -60,15 +104,8 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
     setState(() => bumpQuantityController(_qtyController, 1));
   }
 
-  void _onQtyChanged(String value) {
-    final parsed = int.tryParse(value.trim());
-    if (parsed != null && parsed >= 1) {
-      setState(() => _qtyController.text = '$parsed');
-    }
-  }
-
   void _onQtyEditingComplete() {
-    setState(() => normalizeQuantityController(_qtyController));
+    normalizeQuantityController(_qtyController);
   }
 
   void _confirm() {
@@ -84,14 +121,31 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
 
     final pick = _selected;
     if (pick == null) return;
-    _purchase.addConfigurableProductToPurchase(
+
+    final line = CartItemModel(
       product: widget.product,
+      unitType: UnitType.unit,
+      temperature: Temperature.ambient,
+      quantity: qty,
+      cost: cost,
       salePresentationId: pick.id,
       presentationDisplayName: pick.name,
       presentationConversionFactor: pick.conversionFactor,
-      quantity: qty,
-      costCop: cost,
     );
+
+    final editIndex = widget.editCartIndex;
+    if (editIndex != null) {
+      _purchase.updatePurchaseLineAt(editIndex, line);
+    } else {
+      _purchase.addConfigurableProductToPurchase(
+        product: widget.product,
+        salePresentationId: pick.id,
+        presentationDisplayName: pick.name,
+        presentationConversionFactor: pick.conversionFactor,
+        quantity: qty,
+        costCop: cost,
+      );
+    }
     Get.back<void>();
   }
 
@@ -99,13 +153,21 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
+    final isEdit = widget.editCartIndex != null;
+    final usesWide = PlatformLayout.usesWideLayoutForContext(context);
+    final sheetMaxW = usesWide ? LayoutService.bottomSheetMaxW(context) : null;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxH),
-          child: ClipRRect(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: maxH,
+              maxWidth: sheetMaxW ?? double.infinity,
+            ),
+            child: ClipRRect(
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(16),
               bottom: Radius.circular(16),
@@ -125,7 +187,7 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Surtir producto',
+                                isEdit ? 'Editar línea' : 'Surtir producto',
                                 style: AppDesignTextStyles.extraBoldInter18(),
                               ),
                               const SizedBox(height: 4),
@@ -163,27 +225,30 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        LabeledQuantityStepper(
-                          controller: _qtyController,
-                          unitSuffix: presentationQuantitySuffix(
-                            _selected?.name,
+                        PurchaseLineQuantityCostRow(
+                          quantityStepper: LabeledQuantityStepper(
+                            controller: _qtyController,
+                            unitSuffix: presentationQuantitySuffix(
+                              _selected?.name,
+                            ),
+                            onDecrease: _decreaseQty,
+                            onIncrease: _increaseQty,
+                            onQuantityChanged: (_) {},
+                            onEditingComplete: _onQtyEditingComplete,
                           ),
-                          onDecrease: _decreaseQty,
-                          onIncrease: _increaseQty,
-                          onQuantityChanged: _onQtyChanged,
-                          onEditingComplete: _onQtyEditingComplete,
-                        ),
-                        const SizedBox(height: 12),
-                        PriceInputField(
-                          controller: _costController,
-                          labelText: 'COSTO TOTAL (COP)',
-                          hintText: 'Ej: 50000',
-                          validator: (_) => null,
+                          costField: PriceInputField(
+                            controller: _costController,
+                            labelText: 'COSTO TOTAL (COP)',
+                            hintText: 'Ej: 50000',
+                            validator: (_) => null,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         PrimaryButton(
-                          label: 'Agregar al carrito',
-                          icon: Icons.add_shopping_cart,
+                          label: isEdit
+                              ? 'Guardar cambios'
+                              : 'Agregar al carrito',
+                          icon: isEdit ? Icons.check : Icons.add_shopping_cart,
                           color: AppDesignColors.primary,
                           onPressed: _canConfirm ? _confirm : null,
                         ),
@@ -195,6 +260,7 @@ class _AddPurchaseLineSheetState extends State<AddPurchaseLineSheet> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

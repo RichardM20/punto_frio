@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart' show Color;
 import 'package:pdf/pdf.dart';
-import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
-import 'package:punto_frio_donde_angel/core/utils/products/product_sale_price_rows.dart';
+import 'package:punto_frio_donde_angel/core/utils/products/product_sale_prices_catalog_table.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_sale_prices_catalog_data.dart';
 
@@ -18,12 +18,9 @@ abstract final class _PdfPalette {
   static final secondary = _c(AppDesignColors.secondary);
   static final onPrimary = _c(AppDesignColors.onPrimary);
   static final background = _c(AppDesignColors.background);
-  static final surface = _c(AppDesignColors.surface);
   static final primaryExtraLight = _c(AppDesignColors.primaryExtraLight);
   static final onSurface = _c(AppDesignColors.onSurface);
   static final onSurfaceVariant = _c(AppDesignColors.onSurfaceVariant);
-  static final divider = _c(AppDesignColors.divider);
-  static final outlineVariant = _c(AppDesignColors.outlineVariant);
 }
 
 /// Genera bytes PDF de la lista de precios de venta al cliente final.
@@ -58,7 +55,7 @@ class ProductSalePricesPdfBuilder {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
-                ..._buildProductSections(data),
+                _buildCatalogTable(data),
                 pw.SizedBox(height: 20),
                 pw.Center(
                   child: pw.Text(
@@ -151,166 +148,124 @@ class ProductSalePricesPdfBuilder {
     );
   }
 
-  List<pw.Widget> _buildProductSections(ProductSalePricesCatalogData data) {
+  pw.Widget _buildCatalogTable(ProductSalePricesCatalogData data) {
     if (data.sections.isEmpty) {
-      return [_emptyStateCard('No hay precios de venta configurados.')];
+      return pw.Text(
+        'No hay precios de venta configurados.',
+        style: pw.TextStyle(fontSize: 11, color: _PdfPalette.onSurfaceVariant),
+      );
     }
 
-    return data.sections.map((section) => _productCard(section)).toList();
-  }
+    final columns = resolveCatalogTableColumns(data.sections);
+    final rows = flattenCatalogSections(data.sections);
+    final columnWidths = _buildColumnWidths(columns);
 
-  pw.Widget _emptyStateCard(String message) {
-    return pw.Container(
-      decoration: _cardDecoration(),
-      padding: const pw.EdgeInsets.all(20),
-      child: pw.Text(
-        message,
-        style: pw.TextStyle(fontSize: 11, color: _PdfPalette.onSurfaceVariant),
-      ),
-    );
-  }
-
-  pw.Widget _productCard(ProductSalePricesSection section) {
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 14),
-      decoration: _cardDecoration(),
-      padding: const pw.EdgeInsets.fromLTRB(16, 14, 16, 12),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            section.productName,
-            style: pw.TextStyle(
-              fontSize: 13,
-              fontWeight: pw.FontWeight.bold,
-              color: _PdfPalette.onSurface,
-            ),
-          ),
-          pw.SizedBox(height: 10),
-          _buildPriceTable(section.mode, section.rows),
-        ],
-      ),
-    );
-  }
-
-  pw.BoxDecoration _cardDecoration() {
-    return pw.BoxDecoration(
-      color: _PdfPalette.surface,
-      borderRadius: pw.BorderRadius.circular(8),
-      border: pw.Border.all(color: _PdfPalette.divider, width: 0.8),
-    );
-  }
-
-  pw.Widget _buildPriceTable(
-    ProductPricingUiMode mode,
-    List<PresentationPriceRow> rows,
-  ) {
-    final showSingle = mode == ProductPricingUiMode.single;
-    final showAmbient =
-        mode == ProductPricingUiMode.dual ||
-        mode == ProductPricingUiMode.ambientOnly;
-    final showCold =
-        mode == ProductPricingUiMode.dual ||
-        mode == ProductPricingUiMode.coldOnly;
-
-    final headers = <String>['PRESENTACIÓN'];
-    if (showSingle) headers.add('PRECIO');
-    if (showAmbient) headers.add('CALIENTE');
-    if (showCold) headers.add('FRÍA');
-
-    return pw.Column(
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+      columnWidths: columnWidths,
       children: [
-        _tableHeaderRow(headers),
-        ...rows.asMap().entries.map((entry) {
-          final isLast = entry.key == rows.length - 1;
-          return _dataRow(
-            row: entry.value,
-            showSingle: showSingle,
-            showAmbient: showAmbient,
-            showCold: showCold,
-            showBottomBorder: !isLast,
-          );
-        }),
+        pw.TableRow(
+          decoration: pw.BoxDecoration(color: _PdfPalette.primaryExtraLight),
+          children: _buildHeaderCells(columns),
+        ),
+        ...rows.map((row) => _buildDataRow(row, columns)),
       ],
     );
   }
 
-  pw.Widget _tableHeaderRow(List<String> headers) {
-    return pw.Container(
-      decoration: pw.BoxDecoration(
-        color: _PdfPalette.primaryExtraLight,
-        borderRadius: const pw.BorderRadius.vertical(
-          top: pw.Radius.circular(6),
-        ),
-      ),
-      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: pw.Row(
-        children: [
-          for (var i = 0; i < headers.length; i++)
-            pw.Expanded(
-              flex: i == 0 ? 3 : 2,
-              child: pw.Text(
-                headers[i],
-                style: pw.TextStyle(
-                  fontSize: 8,
-                  fontWeight: pw.FontWeight.bold,
-                  color: _PdfPalette.onSurfaceVariant,
-                  letterSpacing: 0.4,
-                ),
-                textAlign: i == 0 ? pw.TextAlign.left : pw.TextAlign.right,
-              ),
-            ),
-        ],
-      ),
-    );
+  Map<int, pw.TableColumnWidth> _buildColumnWidths(
+    ProductSalePricesCatalogColumns columns,
+  ) {
+    final widths = <int, pw.TableColumnWidth>{
+      0: const pw.FlexColumnWidth(2.5),
+      1: const pw.FlexColumnWidth(1.5),
+    };
+    var index = 2;
+    if (columns.showSingle) {
+      widths[index++] = const pw.FlexColumnWidth(1.2);
+    }
+    if (columns.showAmbient) {
+      widths[index++] = const pw.FlexColumnWidth(1.2);
+    }
+    if (columns.showCold) {
+      widths[index] = const pw.FlexColumnWidth(1.2);
+    }
+    return widths;
   }
 
-  pw.Widget _dataRow({
-    required PresentationPriceRow row,
-    required bool showSingle,
-    required bool showAmbient,
-    required bool showCold,
-    required bool showBottomBorder,
-  }) {
-    final children = <pw.Widget>[
-      pw.Expanded(
-        flex: 3,
-        child: pw.Text(
-          row.name,
-          style: pw.TextStyle(fontSize: 9, color: _PdfPalette.onSurface),
-        ),
-      ),
+  List<pw.Widget> _buildHeaderCells(ProductSalePricesCatalogColumns columns) {
+    final headers = <String>['PRODUCTO', 'PRESENTACIÓN'];
+    if (columns.showSingle) headers.add('PRECIO');
+    if (columns.showAmbient) headers.add('CALIENTE');
+    if (columns.showCold) headers.add('FRÍA');
+    return headers.map(_headerCell).toList();
+  }
+
+  pw.TableRow _buildDataRow(
+    ProductSalePricesCatalogTableRow row,
+    ProductSalePricesCatalogColumns columns,
+  ) {
+    final cells = <pw.Widget>[
+      _cell(row.productName),
+      _cell(row.presentationName),
     ];
-    if (showSingle) {
-      children.add(pw.Expanded(flex: 2, child: _priceCell(row.priceSingle)));
+
+    if (columns.showSingle) {
+      cells.add(
+        _priceCell(
+          row.mode == ProductPricingUiMode.single ? row.prices.priceSingle : 0,
+        ),
+      );
     }
-    if (showAmbient) {
-      children.add(pw.Expanded(flex: 2, child: _priceCell(row.priceAmbient)));
+    if (columns.showAmbient) {
+      cells.add(
+        _priceCell(
+          row.mode == ProductPricingUiMode.ambientOnly ||
+                  row.mode == ProductPricingUiMode.dual
+              ? row.prices.priceAmbient
+              : 0,
+        ),
+      );
     }
-    if (showCold) {
-      children.add(pw.Expanded(flex: 2, child: _priceCell(row.priceCold)));
+    if (columns.showCold) {
+      cells.add(
+        _priceCell(
+          row.mode == ProductPricingUiMode.coldOnly ||
+                  row.mode == ProductPricingUiMode.dual
+              ? row.prices.priceCold
+              : 0,
+        ),
+      );
     }
 
-    return pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: pw.BoxDecoration(
-        border: showBottomBorder
-            ? pw.Border(
-                bottom: pw.BorderSide(
-                  color: _PdfPalette.outlineVariant,
-                  width: 0.35,
-                ),
-              )
-            : null,
-      ),
-      child: pw.Row(children: children),
-    );
+    return pw.TableRow(children: cells);
   }
+
+  pw.Widget _headerCell(String text) => pw.Padding(
+    padding: const pw.EdgeInsets.all(6),
+    child: pw.Text(
+      text,
+      style: pw.TextStyle(
+        fontSize: 8,
+        fontWeight: pw.FontWeight.bold,
+        color: _PdfPalette.onSurfaceVariant,
+        letterSpacing: 0.4,
+      ),
+    ),
+  );
+
+  pw.Widget _cell(String text) => pw.Padding(
+    padding: const pw.EdgeInsets.all(5),
+    child: pw.Text(
+      text,
+      style: pw.TextStyle(fontSize: 9, color: _PdfPalette.onSurface),
+    ),
+  );
 
   pw.Widget _priceCell(int cop) {
     final isEmpty = cop <= 0;
-    return pw.Align(
-      alignment: pw.Alignment.centerRight,
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(5),
       child: pw.Text(
         isEmpty ? '—' : cop.toCOP,
         style: pw.TextStyle(

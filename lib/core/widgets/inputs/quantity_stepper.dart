@@ -13,12 +13,14 @@ void bumpQuantityController(
 }
 
 /// Normaliza el texto de cantidad en [controller] (mín. [min]).
-void normalizeQuantityController(TextEditingController controller, {int min = 1}) {
+void normalizeQuantityController(
+  TextEditingController controller, {
+  int min = 1,
+}) {
   final parsed = int.tryParse(controller.text.trim());
-  if (parsed == null || parsed < min) {
-    controller.text = '$min';
-  } else {
-    controller.text = '$parsed';
+  final normalized = (parsed == null || parsed < min) ? '$min' : '$parsed';
+  if (controller.text != normalized) {
+    controller.text = normalized;
   }
 }
 
@@ -95,6 +97,9 @@ class LabeledQuantityStepper extends StatelessWidget {
     required this.onEditingComplete,
   });
 
+  static const double shellHeightMobile = 56;
+  static const double shellHeightWide = 49;
+
   final TextEditingController controller;
   final String labelText;
   final String unitSuffix;
@@ -105,21 +110,26 @@ class LabeledQuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final usesWide = PlatformLayout.isDesktopLayout;
+    final shellHeight = usesWide ? shellHeightWide : shellHeightMobile;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.end,
+      spacing: 4,
       children: [
         Text(labelText, style: AppDesignTextStyles.semiboldInter12()),
-        const SizedBox(height: 4),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          height: shellHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: AppDesignColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: AppDesignColors.outlineVariant),
           ),
-          alignment: Alignment.center,
+          alignment: Alignment.centerLeft,
           child: QuantityStepper(
             controller: controller,
             unitSuffix: unitSuffix,
@@ -159,11 +169,7 @@ class _SolidCircleIconButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(
-            icon,
-            color: AppDesignColors.onPrimary,
-            size: size * 0.5,
-          ),
+          child: Icon(icon, color: AppDesignColors.onPrimary, size: size * 0.5),
         ),
       ),
     );

@@ -138,15 +138,8 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
     setState(() => bumpQuantityController(_qtyController, 1));
   }
 
-  void _onQtyChanged(String value) {
-    final parsed = int.tryParse(value.trim());
-    if (parsed != null && parsed >= 1) {
-      setState(() => _qtyController.text = '$parsed');
-    }
-  }
-
   void _onQtyEditingComplete() {
-    setState(() => normalizeQuantityController(_qtyController));
+    normalizeQuantityController(_qtyController);
   }
 
   void _confirm() {
@@ -187,7 +180,9 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.sizeOf(context).height * 0.72;
+    final screenH = MediaQuery.sizeOf(context).height;
+    final isDetailsStep = _step == _DebtLineSheetStep.details;
+    final maxH = isDetailsStep ? screenH * 0.46 : screenH * 0.72;
     final name = widget.product.name.capitalizeFirst ?? widget.product.name;
 
     String title;
@@ -213,6 +208,9 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
             child: ColoredBox(
               color: AppDesignColors.surface,
               child: Column(
+                mainAxisSize: isDetailsStep
+                    ? MainAxisSize.min
+                    : MainAxisSize.max,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SheetDragHandle(color: AppDesignColors.outlineVariant),
@@ -221,35 +219,29 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                style: AppDesignTextStyles.extraBoldInter18(
-                                  AppDesignColors.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                name,
-                                style: AppDesignTextStyles.semiboldInter14(
-                                  AppDesignColors.onSurfaceMuted,
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            title,
+                            style: AppDesignTextStyles.extraBoldInter18(
+                              AppDesignColors.onSurface,
+                            ),
                           ),
                         ),
                         if (_step != _DebtLineSheetStep.temperature)
                           IconButton(
                             tooltip: 'Cerrar',
                             onPressed: () => Get.back<void>(),
-                            icon: Icon(Icons.close, color: AppDesignColors.onSurface),
+                            icon: Icon(
+                              Icons.close,
+                              color: AppDesignColors.onSurface,
+                            ),
                           ),
                       ],
                     ),
                   ),
-                  Expanded(child: _buildStepBody()),
+                  if (isDetailsStep)
+                    _buildDetailsStepContent(name)
+                  else
+                    Expanded(child: _buildStepBody()),
                   _buildFooter(),
                 ],
               ),
@@ -291,45 +283,57 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
           },
         );
       case _DebtLineSheetStep.details:
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildDetailsStepContent(String name) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
+            '$name · ${_pick!.name} · ${saleTemperatureLabelForDisplay(product: widget.product, temperature: _temperature!)}',
+            style: AppDesignTextStyles.semiboldInter13(
+              AppDesignColors.onSurfaceMuted,
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
             children: [
-              if (_pick != null)
-                Text(
-                  '${_pick!.name} · ${saleTemperatureLabelForDisplay(product: widget.product, temperature: _temperature!)}',
-                  style: AppDesignTextStyles.semiboldInter13(
-                    AppDesignColors.onSurfaceMuted,
-                  ),
+              Expanded(
+                child: LabeledQuantityStepper(
+                  controller: _qtyController,
+                  unitSuffix: presentationQuantitySuffix(_pick?.name),
+                  onDecrease: _decreaseQty,
+                  onIncrease: _increaseQty,
+                  onQuantityChanged: (_) {},
+                  onEditingComplete: _onQtyEditingComplete,
                 ),
-              const SizedBox(height: 12),
-              LabeledQuantityStepper(
-                controller: _qtyController,
-                unitSuffix: presentationQuantitySuffix(_pick?.name),
-                onDecrease: _decreaseQty,
-                onIncrease: _increaseQty,
-                onQuantityChanged: _onQtyChanged,
-                onEditingComplete: _onQtyEditingComplete,
               ),
-              const SizedBox(height: 12),
-              PriceInputField(
-                controller: _priceController,
-                labelText: 'PRECIO PACTADO (COP)',
-                hintText: 'Ej: 5000',
-                validator: (_) => null,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Precio por unidad de la presentación elegida (puedes ajustarlo al pactar con el cliente).',
-                style: AppDesignTextStyles.regularInter12(
-                  AppDesignColors.onSurfaceVariant,
+              Expanded(
+                child: PriceInputField(
+                  controller: _priceController,
+                  labelText: 'PRECIO PACTADO (COP)',
+                  hintText: 'Ej: 5000',
+                  validator: (_) => null,
                 ),
               ),
             ],
           ),
-        );
-    }
+          Text(
+            'Precio por unidad de la presentación elegida (puedes ajustarlo al pactar con el cliente).',
+            style: AppDesignTextStyles.regularInter12(
+              AppDesignColors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildFooter() {
@@ -356,7 +360,11 @@ class _AddDebtLineSheetState extends State<AddDebtLineSheet> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
         child: TextButton.icon(
           onPressed: _goBackToTemperature,
-          icon: Icon(Icons.arrow_back_rounded, size: 20, color: AppDesignColors.primary),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            size: 20,
+            color: AppDesignColors.primary,
+          ),
           label: Text(
             'Cambiar temperatura',
             style: AppDesignTextStyles.semiboldInter14(AppDesignColors.primary),

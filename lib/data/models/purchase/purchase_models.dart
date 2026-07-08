@@ -23,6 +23,12 @@ class PurchaseModel {
   /// Pago mixto sin lista completa en el padre (tramos en subcolección).
   final bool defersPaymentSplitDetail;
 
+  /// Proveedor asociado (ausente en registros legacy).
+  final String? supplierId;
+
+  /// Nombre denormalizado del proveedor.
+  final String? supplierName;
+
   /// Crea la entidad de compra con datos agregados y auditoría.
   PurchaseModel({
     required this.id,
@@ -35,6 +41,8 @@ class PurchaseModel {
     required this.paymentMode,
     this.hasAnomalousPaymentSplits = false,
     this.defersPaymentSplitDetail = false,
+    this.supplierId,
+    this.supplierName,
   });
 
   /// Construye una compra desde un documento de Firestore (mapa que incluye `id`).
@@ -66,6 +74,8 @@ class PurchaseModel {
       paymentMode: storedMode,
       hasAnomalousPaymentSplits: rawLen > 2,
       defersPaymentSplitDetail: defers,
+      supplierId: data['supplier_id'] as String?,
+      supplierName: data['supplier_name'] as String?,
     );
   }
 }

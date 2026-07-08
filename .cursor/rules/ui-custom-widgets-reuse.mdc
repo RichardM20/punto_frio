@@ -63,6 +63,7 @@ Al añadir una pantalla que forme parte de la navegación de la app (GetX), no d
 Toda pantalla o flujo de UI nuevo debe comportarse bien en **teléfono**, **tablet** y **navegador** (ventanas estrechas y anchas).
 
 - **Ancho del viewport:** usar `LayoutBuilder` (o `MediaQuery.sizeOf`) para decisiones por ancho; no asumir solo móvil.
+- **Web móvil vs escritorio:** para body web/mobile, modal vs sheet o FAB vs AppBar → **`PlatformLayout.usesWideLayout*`** (ver **`.cursor/rules/platform-wide-layout.mdc`**); no basta `PlatformLayout.isDesktopLayout`.
 - **Contenedor global:** acotar el cuerpo con `LayoutService.maxContentWidth` + `Align`/`Center` cuando el contenido sea una columna principal (evita filas interminables en monitores ultra anchos). Preferir widgets en `lib/core/widgets/responsive_layout.dart`: **`ResponsivePageWidth`** (padding 16/24 + tope ancho), **`ResponsiveScrollableForm`** (formularios con columna estrecha en vista ancha), **`ResponsiveMaxWidth`** (solo tope ancho, p. ej. si un hijo ya aplica padding horizontal).
 - **Formularios y listas densas:** en vista ancha (`>= LayoutService.wideLayoutBreakpoint`), limitar la columna de inputs con `LayoutService.formColumnMaxWidth` (o patrón equivalente documentado) y centrarla; en móvil usar todo el ancho útil con padding horizontal según ancho (p. ej. `LayoutService.financialAccountsLayoutForWidth` para `horizontalPadding` 16 vs 24).
 - **Scroll:** envolver en `SingleChildScrollView` / `CustomScrollView` cuando el teclado o contenido puedan desbordar (web y móvil).

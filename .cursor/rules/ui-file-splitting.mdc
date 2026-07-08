@@ -38,6 +38,7 @@ lib/core/
 
 ## Reglas de extracción
 
+0. **No métodos que devuelvan `Widget`** (`_buildHeader`, `_buildBody`, etc.) → ver **`no-widget-builder-methods.mdc`**. Usar clases `StatelessWidget` / `StatefulWidget` en archivos propios.
 1. **1 widget público por archivo.** Los widgets privados auxiliares (`_MiHelper`) son aceptables solo si:
    - Son menores a ~40 líneas, Y
    - Se usan exclusivamente en ese archivo, Y

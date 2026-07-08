@@ -75,5 +75,11 @@ List<InventoryQuickActionItem> inventoryHomeSecondaryQuickActions(
         icon: Icons.savings_outlined,
         onTap: () => Get.toNamed(Routes.DAILY_LENDING),
       ),
+    if (caps.canAccessQuarterExtracts)
+      InventoryQuickActionItem(
+        label: 'Extractos',
+        icon: Icons.summarize_outlined,
+        onTap: () => Get.toNamed(Routes.QUARTER_EXTRACTS),
+      ),
   ];
 }

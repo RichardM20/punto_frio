@@ -73,7 +73,7 @@ Future<void> openRegisterLoanPayment() async {
 }
 
 void _openRegisterLoanPaymentSheetOrModal() {
-  if (PlatformLayout.isDesktopLayout) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     Get.dialog<void>(
       const Dialog(
         backgroundColor: Colors.transparent,

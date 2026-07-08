@@ -1,0 +1,67 @@
+---
+description: Prohibir métodos _build* que devuelven Widget; usar clases StatelessWidget/StatefulWidget
+globs:
+  - lib/modules/**/*.dart
+  - lib/core/widgets/**/*.dart
+alwaysApply: false
+---
+
+# No usar métodos para construir widgets
+
+En archivos de UI (`pages/`, `widgets/`), **no** crear métodos de instancia ni funciones top-level cuyo único propósito sea devolver un `Widget`.
+
+## Prohibido
+
+```dart
+// ❌ Métodos _build* en State/StatelessWidget
+Widget _buildHeader() => AppBar(...);
+Widget _buildBody() => Column(...);
+
+// ❌ Funciones top-level de UI
+Widget buildKpiRow(BuildContext context) => Row(...);
+```
+
+## Obligatorio
+
+Extraer cada bloque reutilizable o sección lógica a una **clase widget** en su propio archivo (o en el mismo archivo solo si cumple límites de `ui-file-splitting.mdc`):
+
+```dart
+// ✅ week_summary_mobile_content.dart
+class WeekSummaryMobileContent extends StatelessWidget {
+  const WeekSummaryMobileContent({super.key, required this.props});
+  final WeekSummaryBodyProps props;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        PeriodSelector(...),
+        Expanded(child: WeekSummaryMobileScrollContent(props: props)),
+      ],
+    );
+  }
+}
+```
+
+## Dónde colocar el widget extraído
+
+| Alcance | Ubicación |
+|---------|-----------|
+| Solo mobile o solo web | `widgets/mobile/` o `widgets/web/` |
+| Mobile + web | `widgets/shared/` |
+| 2+ módulos | `lib/core/widgets/` |
+
+Nombrar archivo = widget principal (`week_summary_mobile_snapshot_content.dart` → `WeekSummaryMobileSnapshotContent`).
+
+## Excepciones permitidas
+
+- `build(BuildContext context)` del propio widget (obligatorio en Flutter).
+- **Builder** callbacks de framework: `LayoutBuilder`, `ListView.builder`, `Obx(() => ...)`, cuando el closure es mínimo y no conviene extraer clase.
+- Helpers en `utils/` que devuelven **datos** (`String`, `List<MetricValue>`), no `Widget`.
+
+## Checklist al crear o revisar UI
+
+- [ ] ¿Hay `Widget _build…()` o `Widget build…()` fuera de `build`? → Extraer a clase.
+- [ ] ¿El `StatelessWidget` supera ~80 líneas en `build`? → Dividir en sub-widgets.
+- [ ] ¿Mobile y web repiten estructura? → `widgets/shared/` + variantes en `mobile/` / `web/`.
+- [ ] Complementar con **`ui-file-splitting.mdc`** y **`module-widgets-subfolders.mdc`**.

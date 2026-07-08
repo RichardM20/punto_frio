@@ -258,8 +258,35 @@ const List<HelpArticle> kHelpArticles = [
     keywords: ['resumen', 'kpi', 'utilidad', 'semana', 'mes', 'recaudar'],
     bodyParagraphs: [
       'Inventario → Semana a semana: KPIs por día, semana o mes.',
+      'Toca el ícono de ayuda en cada métrica para ver qué significa y cómo se calcula.',
       'Incluye snapshot de me deben (fiados abiertos) y acciones de Recaudar o Reinvertir utilidad del mes.',
       'Hay historial de retiros y reinversiones del dueño.',
+    ],
+  ),
+  HelpArticle(
+    id: 'quarter_extracts',
+    title: 'Extractos trimestrales (PDF)',
+    summary:
+        'Exporta ventas o compras de un trimestre calendario ya cerrado en PDF.',
+    category: HelpCategory.quickActions,
+    audience: HelpAudience.accessQuarterExtracts,
+    keywords: [
+      'extracto',
+      'trimestre',
+      'pdf',
+      'ventas',
+      'compras',
+      't1',
+      't2',
+      't3',
+      't4',
+    ],
+    bodyParagraphs: [
+      'Inventario → Otras acciones → Extractos: elige extracto de ventas o de compras.',
+      'Selecciona un trimestre cerrado (T1 ene–mar … T4 oct–dic); el trimestre en curso no aparece hasta que termine.',
+      'Ventas: total del periodo y detalle por línea (fecha, producto, presentación, cantidad y subtotal).',
+      'Compras: total, detalle por compra con proveedor, ítems y montos, más resumen por producto.',
+      'En web descargas el PDF; en celular puedes compartirlo.',
     ],
   ),
   HelpArticle(
@@ -457,8 +484,11 @@ const List<HelpArticle> kHelpArticles = [
     bodyParagraphs: [
       'Busca productos con el mismo panel desplegable que en ventas; al elegir uno abres la hoja de línea.',
       'Agrega productos al carrito con cantidad (selector − / +), presentación y costo de la línea.',
-      'Revisa el resumen antes de confirmar; el stock sube y las cuentas se debitan al guardar.',
+      'En el resumen de compra debes indicar el proveedor (buscador o botón + para crear uno).',
+      'Puedes editar cada línea con el ícono de lápiz o quitarla con la papelera antes de confirmar.',
+      'Revisa métodos de pago y, si aplica, costo y precios al confirmar; el stock sube y las cuentas se debitan al guardar.',
       'La suma de los tramos de pago debe coincidir con el costo total de la compra.',
+      'Al confirmar, el monto se suma a la deuda reconocida con ese proveedor; el egreso de dinero es solo el de las cuentas que elijas.',
     ],
     illustrationAsset: HelpAssets.registerPurchase,
     illustrationCaption:
@@ -488,7 +518,7 @@ const List<HelpArticle> kHelpArticles = [
     keywords: ['historial compras', 'periodo compra'],
     bodyParagraphs: [
       'En Compras abre el historial desde la barra superior.',
-      'Filtra por día, semana o mes como en ventas y abre cada compra para ver líneas y tramos de pago.',
+      'Filtra por día, semana o mes como en ventas y abre cada compra para ver proveedor, líneas y tramos de pago.',
     ],
   ),
 

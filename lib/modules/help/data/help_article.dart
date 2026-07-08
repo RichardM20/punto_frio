@@ -43,6 +43,7 @@ enum HelpAudience {
   createProducts,
   editProducts,
   registerPurchases,
+  accessQuarterExtracts,
 }
 
 /// Artículo de ayuda in-app (catálogo estático).
@@ -91,5 +92,6 @@ bool isHelpArticleVisible(HelpArticle article, RoleCapabilities caps) {
     HelpAudience.createProducts => caps.canCreateProducts,
     HelpAudience.editProducts => caps.canEditProducts,
     HelpAudience.registerPurchases => caps.canRegisterPurchases,
+    HelpAudience.accessQuarterExtracts => caps.canAccessQuarterExtracts,
   };
 }

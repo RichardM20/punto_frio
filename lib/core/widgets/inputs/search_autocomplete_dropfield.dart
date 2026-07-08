@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 
@@ -33,11 +34,7 @@ class SearchDropfieldCompanionButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(
-            icon,
-            color: AppDesignColors.onPrimary,
-            size: iconSize,
-          ),
+          child: Icon(icon, color: AppDesignColors.onPrimary, size: iconSize),
         ),
       ),
     );
@@ -152,7 +149,7 @@ class _SearchAutocompleteDropfieldState<T extends Object>
       prefixIconConstraints: const BoxConstraints(
         minWidth: 40,
         maxWidth: 44,
-        minHeight: 40,
+        minHeight: 50,
       ),
       suffixIcon: hasText
           ? IconButton(
@@ -182,8 +179,7 @@ class _SearchAutocompleteDropfieldState<T extends Object>
     return RawAutocomplete<T>(
       textEditingController: widget.textEditingController,
       focusNode: _focusNode,
-      displayStringForOption:
-          widget.displayStringForOption ?? (_) => '',
+      displayStringForOption: widget.displayStringForOption ?? (_) => '',
       optionsBuilder: widget.optionsBuilder,
       onSelected: _selectOption,
       fieldViewBuilder:

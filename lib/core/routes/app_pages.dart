@@ -43,6 +43,9 @@ abstract class Routes {
   /// Resumen operativo «Semana a semana».
   static const WEEK_SUMMARY = '/week_summary';
 
+  /// Extractos trimestrales (ventas / compras).
+  static const QUARTER_EXTRACTS = '/quarter_extracts';
+
   /// Detalle de una venta del historial; recibe [SaleModel] como argumento.
   static const SALE_DETAIL = '/sale_detail';
 
@@ -251,6 +254,12 @@ abstract class AppPages {
       page: () => const WeekSummaryPage(),
       binding: WeekSummaryBinding(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.QUARTER_EXTRACTS,
+      page: () => const QuarterExtractsPage(),
+      binding: QuarterExtractsBinding(),
+      middlewares: [AuthMiddleware(), quarterExtractsMiddleware],
     ),
     GetPage(
       name: Routes.OWNER_PROFIT_DISPOSITION_HISTORY,

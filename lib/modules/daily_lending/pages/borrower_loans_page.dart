@@ -14,11 +14,12 @@ class BorrowerLoansPage extends GetView<BorrowerLoansController> {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return Obx(
       () => CustomScaffold(
         title: controller.borrower.value?.fullName ?? 'Deudor',
         actions: [
-          if (PlatformLayout.isDesktopLayout)
+          if (usesWideLayout)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Center(
@@ -37,7 +38,7 @@ class BorrowerLoansPage extends GetView<BorrowerLoansController> {
         ],
         bodyMobile: const BorrowerLoansBodyMobile(),
         bodyWeb: const BorrowerLoansBodyWeb(),
-        floatingActionButton: PlatformLayout.isDesktopLayout
+        floatingActionButton: usesWideLayout
             ? null
             : FloatingActionButton.extended(
                 onPressed: _openCreateLoan,

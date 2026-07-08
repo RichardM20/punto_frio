@@ -401,6 +401,33 @@ class OperationalExpensesBinding extends Bindings {
   }
 }
 
+/// Dependencias para [QuarterExtractsPage] (extractos trimestrales PDF).
+class QuarterExtractsBinding extends Bindings {
+  @override
+  void dependencies() {
+    _ensureInventoryDependenciesForQuarterExtracts();
+    Get.lazyPut(
+      () => QuarterExtractsController(
+        salesQuarterExtractRepository: SalesQuarterExtractRepository(
+          salesRepository: Get.find(),
+          userSessionStorage: UserSessionStorageService.instance,
+        ),
+        purchaseQuarterExtractRepository: PurchaseQuarterExtractRepository(
+          purchaseRepository: Get.find(),
+          userSessionStorage: UserSessionStorageService.instance,
+        ),
+      ),
+      fenix: true,
+    );
+  }
+}
+
+void _ensureInventoryDependenciesForQuarterExtracts() {
+  if (!Get.isRegistered<SalesRepository>()) {
+    InventoryBinding().dependencies();
+  }
+}
+
 /// Dependencias para [WeekSummaryPage] (resumen «Semana a semana»).
 class WeekSummaryBinding extends Bindings {
   @override

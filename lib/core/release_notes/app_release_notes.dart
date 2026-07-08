@@ -28,6 +28,18 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.8.0+36',
+      title: 'Novedades en v2.8.0',
+      items: [
+        'Compras: debes elegir un proveedor en el resumen (buscador + botón + para crear uno nuevo). Al confirmar, la deuda con ese proveedor sube y el pago sale solo de las cuentas que indiques.',
+        'Compras: edita cantidad, presentación y costo de cada línea con el ícono de lápiz antes de cargar al inventario.',
+        'Extractos trimestrales (Inventario → Otras acciones → Extractos): PDF de ventas o compras por trimestre calendario cerrado.',
+        'El extracto de compras incluye el nombre del proveedor en el detalle de cada compra del periodo.',
+        'Semana a semana: pantalla renovada en móvil y web, con ayuda al tocar cada métrica.',
+        'Mejoras de tamaño y proporción en web para el resumen de compra y la hoja de surtido.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.7.2+35',
       title: 'Novedades en v2.7.2',
       items: [

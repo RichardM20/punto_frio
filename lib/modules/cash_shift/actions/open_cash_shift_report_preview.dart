@@ -13,7 +13,7 @@ void dismissCashShiftOverlays() {
 
 /// Abre el preview del Reporte Z con layout distinto por plataforma (Stitch 12).
 void openCashShiftReportPreview(CashShiftReportData report) {
-  if (PlatformLayout.isDesktopLayout) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     Get.dialog<void>(
       Builder(
         builder: (dialogContext) {

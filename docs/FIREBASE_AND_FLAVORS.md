@@ -22,7 +22,7 @@ El **nombre del paquete Dart** (`pubspec.yaml` → `name: punto_frio_donde_angel
 ## Flavors (Gradle y Xcode)
 
 - **Android:** `android/app/build.gradle.kts` — dimensión `app`, product flavors `prod` (por defecto) y `developer`. El flavor `developer` define `resValue("string", "app_name", "Inventary Beer App (dev)")` para el launcher; `prod` usa `android/app/src/main/res/values/strings.xml`.
-- **iOS:** esquemas compartidos `prod` y `developer` en `ios/Runner.xcodeproj/xcshareddata/xcschemes/`. Configuraciones de build `Debug-prod`, `Debug-developer`, `Release-*`, `Profile-*`. En configuraciones **\*-developer** del target Runner se definen `INFOPLIST_KEY_CFBundleDisplayName` y `INFOPLIST_KEY_CFBundleName` = `Inventary Beer App (dev)`.
+- **iOS / macOS:** esquemas compartidos `prod` y `developer` en `ios/Runner.xcodeproj/xcshareddata/xcschemes/` y `macos/Runner.xcodeproj/xcshareddata/xcschemes/`. Configuraciones de build `Debug-prod`, `Debug-developer`, `Release-*`, `Profile-*`. En configuraciones **\*-developer** del target Runner se definen `INFOPLIST_KEY_CFBundleDisplayName` y `INFOPLIST_KEY_CFBundleName` = `Inventary Beer App (dev)`.
 - **Podfile:** mapeo de cada configuración Xcode a `:debug` / `:release` para CocoaPods.
 - **Flutter xcconfig por flavor:** `ios/Flutter/Debug-prod.xcconfig`, `Debug-developer.xcconfig`, `Release-*.xcconfig`, `Profile-*.xcconfig` — incluyen el `Pods-Runner.*.xcconfig` correcto y `Generated.xcconfig`.
 
@@ -33,6 +33,8 @@ flutter run --flavor prod -t lib/main.dart
 flutter run --flavor developer -t lib/main.dart
 flutter build apk --flavor prod
 flutter build apk --flavor developer
+flutter build macos --flavor prod -t lib/main.dart
+flutter build macos --flavor developer -t lib/main.dart
 flutter build ios --flavor prod
 flutter build ios --flavor developer
 ```

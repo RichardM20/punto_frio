@@ -35,24 +35,23 @@ Bindings: `WeekSummaryBinding`, `OwnerProfitDispositionHistoryBinding` en `lib/c
 
 ### Pantalla principal (`WeekSummaryPage`)
 
-- **`CustomScrollView`** con **slivers**:
-  - **Cabecera fija (pinned):** selector de periodo (`PeriodSelector`: pastillas Día / Semana / Mes + navegación de rango; en **Día** se puede abrir calendario al tocar el rango). Debajo, si hay datos y se está recargando, **barra de progreso** lineal.
-  - **Texto informativo** (porcentajes sobre ventas del periodo vs snapshot): **hace scroll** y puede desaparecer al bajar.
-  - **Segunda cabecera fija y colapsable:** título **«Resumen»** — al continuar el scroll se **compacta** tipográficamente (`WeekSummaryResumenCollapsingHeaderDelegate` en `widgets/week_summary_sliver_headers.dart`).
-  - **Cuerpo:** `RefreshIndicator` + tarjetas (`WeekSummaryBody`); carga inicial sin snapshot muestra indicador centrado manteniendo la cabecera visible.
-- **`ResponsivePageWidth`** envuelve el scroll (mismo patrón que otras pantallas).
+- **`CustomScaffold`** con `bodyMobile` / `bodyWeb` según `PlatformLayout.usesWideLayout` (sin `ResponsivePageWidth`).
+- **Mobile:** grid de **2 columnas** con cuadros compactos (`WeekSummaryMetricTile`); botón `?` por KPI abre modal (`open_week_summary_metric_help`).
+- **Web:** layout alineado a [`sem_to_sem_docs/WEB/stitch_pos_debtor_dashboard/screen.png`](sem_to_sem_docs/WEB/stitch_pos_debtor_dashboard/screen.png) — cabecera interior, fila de 4 KPIs, fila de rentabilidad + tarjeta acento, reparto en 2 tarjetas grandes, CTAs centrados.
+- `PeriodSelector` (Día / Semana / Mes); barra de progreso al recargar; `RefreshIndicator`; historial en AppBar (web) o FAB (mobile).
 
-### Contenido del resumen (`WeekSummaryBody`)
+### Contenido del resumen
 
-Orden aproximado de bloques (copys en español en widgets):
+Orden de KPIs (copys en `utils/week_summary_metric_definitions.dart`):
 
-1. **Cuánto vendí** — suma de totales finales de ventas en el periodo.
-2. **Cuánto debo** — snapshot: deuda a proveedores (no filtrada por periodo); % contextual sobre ventas del periodo si aplica.
-3. **Cuándo / cuánto me deben** — snapshot: fiados abiertos con saldo; **total = suma de todos** los saldos; en pantalla hasta **3** filas **más antiguas primero**; si hay más, hoja con lista completa y acceso **Ver deudores** → `Routes.DEBTS`.
-4. **Cuánto dinero tengo** — snapshot: suma de saldos en cuentas activas.
-5. Bloque **Rentabilidad del periodo** — CMV (costo según **producto actual**), margen bruto, gastos operativos del rango, margen neto.
-6. Bloque **Reparto sugerido** — **75 %** inversión sugerida, **25 %** ganancia del dueño sugerida (enteros + residuo; ver `lib/data/services/week_summary/week_summary_math.dart`); disclaimers.
-7. Tarjeta **Disposición del dueño** (`WeekSummaryOwnerProfitDispositionCard`) — visible cuando el filtro es **Mes** y aplica la sección mensual: estado del mes (`OwnerProfitDispositionStatus`), **Recaudar**, **Reinvertir**, enlace a historial.
+1. **Cuánto vendí** — ventas del periodo.
+2. **Costo de lo vendido (CMV)** — catálogo actual.
+3. **Cuánto me deben** — fiados abiertos (solo monto; detalle en Deudores).
+4. **Cuánto debo** — deuda a proveedores (snapshot).
+5. **Cuánto dinero tengo** — saldos en cuentas activas.
+6. Bloque **Rentabilidad** — margen bruto, gastos operativos, margen neto.
+7. Bloque **Reparto sugerido** — **75 %** inversión / **25 %** ganancia dueño (`week_summary_math.dart`).
+8. **Disposición del dueño** — visible con filtro Mes y ganancia sugerida > 0: Recaudar, Reinvertir, historial.
 
 ### Recaudar (`record_owner_profit_withdrawal_sheet`)
 
@@ -116,7 +115,7 @@ Nombres efectivos: `collectionNameOwnerProfitWithdrawals`, `collectionNameOwnerP
 |-------|----------|
 | Páginas | `pages/week_summary_page.dart`, `pages/owner_profit_disposition_history_page.dart` |
 | Controladores | `controllers/week_summary_controller.dart`, `controllers/record_owner_profit_withdrawal_controller.dart`, `controllers/owner_profit_disposition_history_controller.dart` |
-| Cuerpo / KPIs | `widgets/week_summary_body.dart`, `week_summary_kpi_card.dart`, `week_summary_section_title.dart` |
+| Cuerpo / KPIs | `widgets/mobile/week_summary_body_mobile.dart`, `widgets/web/week_summary_body_web.dart`, `widgets/shared/week_summary_metric_tile.dart`, `utils/week_summary_metric_definitions.dart` |
 | Fiados en resumen | `widgets/week_summary_me_deben_section.dart`, `week_summary_me_deben_debtors_list.dart`, `week_summary_me_deben_debtors_sheet.dart` |
 | Disposición | `widgets/week_summary_owner_profit_disposition_card.dart`, `owner_profit_*_card.dart`, `record_owner_profit_withdrawal_sheet.dart` |
 | Slivers cabecera | `widgets/week_summary_sliver_headers.dart` |
@@ -135,7 +134,7 @@ Definidos en **`lib/data/services/week_summary/week_summary_math.dart`**:
 | `kWeekSummaryOwnerSharePercent` | **25** | Ganancia neta dueño sugerida: `(base × 25) ~/ 100` |
 | `kWeekSummaryReinversionSharePercent` | **75** | Inversión sugerida: `base − ganancia_dueño` (el resto absorbe el residuo entero) |
 
-`base = max(0, margen_neto_cop)` del periodo filtrado. Función: `repartoSugeridoFromMargenNeto`. Al cambiar estos valores, actualizar también textos en `week_summary_body.dart`, tests en `test/week_summary_math_and_composer_test.dart` y esta documentación.
+`base = max(0, margen_neto_cop)` del periodo filtrado. Función: `repartoSugeridoFromMargenNeto`. Al cambiar estos valores, actualizar también textos en `week_summary_metric_definitions.dart`, tests en `test/week_summary_math_and_composer_test.dart` y esta documentación.
 
 ---
 

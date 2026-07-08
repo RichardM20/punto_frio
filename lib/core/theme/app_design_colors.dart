@@ -106,6 +106,8 @@ abstract final class AppDesignColors {
   /// Error / tendencia negativa / eliminación.
   static const Color error = Color(0xFFE53935);
 
+  static const Color errorLight = Color(0xFFFFEBEE);
+
   /// Texto/íconos sobre [error].
   static const Color onError = Color(0xFFFFFFFF);
 

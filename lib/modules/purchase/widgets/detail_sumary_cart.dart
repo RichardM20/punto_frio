@@ -4,6 +4,9 @@ import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/inventory/inventory.dart';
 import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/actions/open_edit_purchase_line_sheet.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/widgets/review/purchase_review_cart_line_tile.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/widgets/review/purchase_supplier_block.dart';
 
 class DetailSumaryCart extends GetView<PurchaseController> {
   const DetailSumaryCart({super.key});
@@ -35,9 +38,12 @@ class DetailSumaryCart extends GetView<PurchaseController> {
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     final accent = AppDesignColors.primary;
+    final usesWide = PlatformLayout.usesWideLayoutForContext(context);
+    final sheetMaxW = usesWide ? LayoutService.bottomSheetMaxW(context) : null;
 
     return RoundedDraggableSheetShell(
       maxHeight: maxH,
+      maxWidth: sheetMaxW,
       title: 'Resumen de compra',
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -56,38 +62,43 @@ class DetailSumaryCart extends GetView<PurchaseController> {
                     )
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Card(
-                          elevation: 0,
-                          color: AppDesignColors.surfaceContainerLow,
-                          child: ListTile(
-                            title: Text(
-                              controller.purchaseItems[index].product.name,
-                              style: AppDesignTextStyles.boldInter14(),
-                            ),
-                            subtitle: Text(
-                              purchaseCartLineIngressLabel(
-                                controller.purchaseItems[index],
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: AppDesignColors.error,
-                              ),
-                              onPressed: () {
-                                controller.removeItem(index);
-                                if (controller.purchaseItems.isEmpty) {
-                                  Get.back<void>();
-                                }
-                              },
-                            ),
-                          ),
+                        child: PurchaseReviewCartLineTile(
+                          index: index,
+                          item: controller.purchaseItems[index],
+                          onEdit: () => openEditPurchaseLineSheet(index),
+                          onRemove: () {
+                            controller.removeItem(index);
+                            if (controller.purchaseItems.isEmpty) {
+                              Get.back<void>();
+                            }
+                          },
                         ),
                       ),
                   ],
                 ),
               ),
             ),
+          ),
+          const SliverToBoxAdapter(child: Divider(height: 24)),
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+            sliver: SliverToBoxAdapter(child: PurchaseSupplierBlock()),
+          ),
+          SliverToBoxAdapter(
+            child: Obx(() {
+              if (controller.selectedSupplier.value != null) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Text(
+                  'Selecciona un proveedor para continuar.',
+                  style: AppDesignTextStyles.regularInter13(
+                    AppDesignColors.onWarning,
+                  ),
+                ),
+              );
+            }),
           ),
           const SliverToBoxAdapter(child: Divider(height: 24)),
           SliverPadding(
@@ -207,7 +218,7 @@ class DetailSumaryCart extends GetView<PurchaseController> {
           const SizedBox(height: 12),
           Obx(() {
             final busy = controller.isProcessing.value;
-            final ok = controller.purchasePaymentsMatchTotal;
+            final ok = controller.canConfirmPurchase;
             return PrimaryButton(
               label: 'CARGAR AL INVENTARIO',
               icon: Icons.inventory_2_outlined,
