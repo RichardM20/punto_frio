@@ -28,3 +28,8 @@ class PermissionMiddleware extends GetMiddleware {
 PermissionMiddleware get dailyLendingMiddleware => PermissionMiddleware(
   allowedPermissions: const [AppPermission.accessDailyLending],
 );
+
+/// Atajo: extractos trimestrales PDF.
+PermissionMiddleware get quarterExtractsMiddleware => PermissionMiddleware(
+  allowedPermissions: const [AppPermission.accessQuarterExtracts],
+);

@@ -113,6 +113,12 @@ class CashCloseReminderController extends GetxController {
 
   Future<void> setTime({required int newHour, required int newMinute}) async {
     if (!isOwner || isSaving.value) return;
+    if (isCashCloseReminderMidnight(hour: newHour, minute: newMinute)) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure(cashCloseReminderMidnightNotAllowedMessage),
+      );
+      return;
+    }
     final normalized = normalizeCashCloseReminderTime(
       hour: newHour,
       minute: newMinute,
@@ -140,6 +146,15 @@ class CashCloseReminderController extends GetxController {
       confirmText: 'Aceptar',
     );
     if (picked == null) return;
+    if (isCashCloseReminderMidnight(
+      hour: picked.hour,
+      minute: picked.minute,
+    )) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure(cashCloseReminderMidnightNotAllowedMessage),
+      );
+      return;
+    }
     await setTime(newHour: picked.hour, newMinute: picked.minute);
   }
 

@@ -14,7 +14,8 @@ enum AppPermission {
   accessOperationalExpenses('access_operational_expenses'),
   viewWeekSummary('view_week_summary'),
   createAssistants('create_assistants'),
-  accessDailyLending('access_daily_lending');
+  accessDailyLending('access_daily_lending'),
+  accessQuarterExtracts('access_quarter_extracts');
 
   const AppPermission(this.firestoreKey);
 
@@ -35,6 +36,7 @@ enum AppPermission {
     AppPermission.viewWeekSummary => 'Semana a semana',
     AppPermission.createAssistants => 'Gestionar ayudantes',
     AppPermission.accessDailyLending => 'Cobra diarios',
+    AppPermission.accessQuarterExtracts => 'Extractos',
   };
 
   /// Agrupación visual en la UI de permisos del dueño.
@@ -50,7 +52,8 @@ enum AppPermission {
     AppPermission.registerPurchases ||
     AppPermission.accessSuppliers ||
     AppPermission.accessOperationalExpenses ||
-    AppPermission.viewWeekSummary => 'Finanzas',
+    AppPermission.viewWeekSummary ||
+    AppPermission.accessQuarterExtracts => 'Finanzas',
     AppPermission.createAssistants => 'Administración',
   };
 

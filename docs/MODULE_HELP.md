@@ -1,6 +1,6 @@
 # Módulo Ayuda (FAQ in-app)
 
-**Última actualización:** julio 2026 (v2.7.1+34).
+**Última actualización:** julio 2026 (v2.8.0+36).
 
 Pantalla de ayuda integrada: explica funciones de la app (inventario, ventas, fiados, cuentas, etc.) con búsqueda, filtros por módulo e ilustraciones ampliables.
 
@@ -14,7 +14,7 @@ Pantalla de ayuda integrada: explica funciones de la app (inventario, ventas, fi
 
 | Función | Detalle |
 |---------|---------|
-| Catálogo | `kHelpArticles` en `lib/modules/help/data/help_catalog.dart` (~36 artículos, texto alineado a `docs/GUIA_USO_APP.txt`) |
+| Catálogo | `kHelpArticles` en `lib/modules/help/data/help_catalog.dart` (~37 artículos, texto alineado a `docs/GUIA_USO_APP.txt`) |
 | Búsqueda | `filterHelpArticles` — título (+3), keywords (+2), cuerpo (+1); `foldSpanishSearch` |
 | Chips | `HelpCategoryFilterChips` — filtro por `HelpCategory`; combinable con búsqueda |
 | Rol | `HelpAudience` + `isHelpArticleVisible` — el ayudante no ve artículos de dueño (proveedores, compras, cuentas, etc.) |

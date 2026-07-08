@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -19,9 +18,10 @@ class DailyLendingPage extends GetView<DailyLendingController> {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return CustomScaffold(
       title: 'Cobra diarios',
-      actions: kIsWeb
+      actions: usesWideLayout
           ? [
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -42,7 +42,7 @@ class DailyLendingPage extends GetView<DailyLendingController> {
           : null,
       bodyMobile: const DailyLendingBodyMobile(),
       bodyWeb: const DailyLendingBodyWeb(),
-      floatingActionButton: kIsWeb
+      floatingActionButton: usesWideLayout
           ? null
           : FloatingActionButton.extended(
               onPressed: _openNewBorrower,

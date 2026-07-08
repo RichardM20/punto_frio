@@ -19,6 +19,8 @@ class RegisterPurchaseParams {
   const RegisterPurchaseParams({
     required this.items,
     required this.paymentSplits,
+    required this.supplierId,
+    required this.supplierName,
     this.applyWeightedRetailPricesByProductId = const {},
     this.weightedMinCostPerBoxDeltaCopForRetailPrices =
         kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
@@ -26,6 +28,12 @@ class RegisterPurchaseParams {
   });
 
   final List<CartItemModel> items;
+
+  /// Proveedor asociado a la compra (obligatorio en altas nuevas).
+  final String supplierId;
+
+  /// Nombre denormalizado del proveedor en el documento de compra.
+  final String supplierName;
 
   /// Tramos desde los que se debita el costo; saldo validado por cuenta en el servicio.
   final List<PaymentSplit> paymentSplits;

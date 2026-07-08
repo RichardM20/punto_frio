@@ -118,6 +118,14 @@ SEMANA A SEMANA
   Si lo apagas: no ve ese reporte.
   Viene apagado por defecto.
 
+EXTRACTOS TRIMESTRALES
+  Clave en base de datos: access_quarter_extracts
+  ¿Qué controla?
+    • Acceso rápido «Extractos» en Inventario.
+    • Exportar PDF de ventas y compras por trimestre calendario.
+  Si lo apagas: no entra al módulo de extractos ni descarga reportes trimestrales.
+  Viene apagado por defecto.
+
 ────────────────────────────────────────────────────────────────────────────
 ADMINISTRACIÓN
 ────────────────────────────────────────────────────────────────────────────

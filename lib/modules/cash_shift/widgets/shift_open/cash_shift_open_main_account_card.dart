@@ -113,6 +113,7 @@ class CashShiftOpenMainAccountCard extends StatelessWidget {
         ),
         const Divider(height: 24),
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
               child: Column(
@@ -134,7 +135,6 @@ class CashShiftOpenMainAccountCard extends StatelessWidget {
               ),
             ),
             if (salesTotalCop != null && expensesTotalCop != null) ...[
-              const SizedBox(width: 20),
               Expanded(
                 child: Row(
                   children: [
@@ -195,9 +195,7 @@ class CashShiftOpenMainAccountCard extends StatelessWidget {
       ),
       child: Text(
         mainAccountName,
-        style: AppDesignTextStyles.semiboldInter11(
-          AppDesignColors.primaryDark,
-        ),
+        style: AppDesignTextStyles.semiboldInter11(AppDesignColors.primaryDark),
       ),
     );
   }
@@ -211,9 +209,7 @@ class CashShiftOpenMainAccountCard extends StatelessWidget {
       ),
       child: Text(
         'CAJA MAYOR',
-        style: AppDesignTextStyles.semiboldInter11(
-          AppDesignColors.primaryDark,
-        ),
+        style: AppDesignTextStyles.semiboldInter11(AppDesignColors.primaryDark),
       ),
     );
   }
@@ -232,10 +228,7 @@ class CashShiftOpenMainAccountCard extends StatelessWidget {
             AppDesignColors.onSurfaceVariant,
           ),
         ),
-        Text(
-          amount,
-          style: AppDesignTextStyles.boldInter14(color),
-        ),
+        Text(amount, style: AppDesignTextStyles.boldInter14(color)),
       ],
     );
   }

@@ -12,11 +12,13 @@ Antes de escribir o modificar UI en `lib/modules/` o `lib/core/widgets/`:
 
 1. Leer y aplicar **`.cursor/rules/ui-custom-widgets-reuse.mdc`** (checklist, responsive, inputs, botones).
 2. Si hay bloques repetidos mobile/web o en el mismo módulo → **`.cursor/rules/component-dedup-reuse.mdc`** (detectar duplicación y extraer widget compartido).
-3. Si es un **bottom sheet** o archivo `*_sheet.dart`, aplicar también **`.cursor/rules/bottom-sheets.mdc`**.
-4. Si la acción abre modal/sheet **después** de un `await` (Firestore, agregación, etc.) → **`.cursor/rules/async-loading-feedback.mdc`** (diálogo de carga + `isLoading` en botón).
-5. Revisar el barrel **`lib/core/widgets/widgets.dart`** y reutilizar lo existente; no duplicar `TextField`, handles ni layouts de modal a mano.
+3. **No** usar métodos `_build*` que devuelvan `Widget` → **`.cursor/rules/no-widget-builder-methods.mdc`** (extraer clases en `widgets/`).
+4. Si la vista elige layout web vs mobile, modal vs sheet o FAB vs AppBar → **`.cursor/rules/platform-wide-layout.mdc`** (`PlatformLayout.usesWideLayout*`, no solo `isDesktopLayout`).
+5. Si es un **bottom sheet** o archivo `*_sheet.dart`, aplicar también **`.cursor/rules/bottom-sheets.mdc`**.
+6. Si la acción abre modal/sheet **después** de un `await` (Firestore, agregación, etc.) → **`.cursor/rules/async-loading-feedback.mdc`** (diálogo de carga + `isLoading` en botón).
+7. Revisar el barrel **`lib/core/widgets/widgets.dart`** y reutilizar lo existente; no duplicar `TextField`, handles ni layouts de modal a mano.
 
-**Responsive (móvil + web):** `LayoutService`, `ResponsivePageWidth`, `formColumnMaxWidth`, `LayoutBuilder` — detalle en `ui-custom-widgets-reuse.mdc` y `docs/ARCHITECTURE.md` (carpeta `core/`).
+**Responsive (móvil + web):** `LayoutService`, `ResponsivePageWidth`, `formColumnMaxWidth`, `LayoutBuilder`, **`PlatformLayout.usesWideLayout*`** — detalle en `ui-custom-widgets-reuse.mdc`, **`platform-wide-layout.mdc`** y `docs/ARCHITECTURE.md` (carpeta `core/`).
 
 **Bottom sheets (resumen):** `Get.bottomSheet` (`isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`) + contenido en **`RoundedDraggableSheetShell`** (`lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart`): título fijo, `body` scrolleable, pie con **`PrimaryButton`** / **`OutlinedPrimaryButton`**. Referencias: `openRegisterOperationalExpenseSheet`, `showCustomFiltersSheet`, `SalesSummary`, `DetailSaleModal`. **No** usar `showModalBottomSheet`, layout manual de handle/título ni `FilledButton` suelto en el pie.
 

@@ -263,6 +263,23 @@ Importante sobre usuarios y negocio compartido:
        dueño y en **Reinversiones** las decisiones de reinvertir; puedes
        actualizar cada lista deslizando hacia abajo.
 
+3.4.2  Extractos trimestrales (PDF)
+     - En **Inventario**, dentro de **Otras acciones**, está **«Extractos»**.
+       Abre una pantalla con dos opciones: **Extracto de ventas** y **Extracto
+       de compras**.
+     - Al elegir una opción, seleccionas el **trimestre calendario** (T1 ene–mar,
+       T2 abr–jun, T3 jul–sep, T4 oct–dic). Solo aparecen trimestres **ya
+       cerrados** (el trimestre en curso no se ofrece hasta que termine).
+     - La app consulta las transacciones de ese trimestre y genera un **PDF**
+       descargable (web) o para compartir (celular). Verás un aviso de carga
+       mientras se prepara el archivo.
+     - **Ventas:** total vendido y detalle por línea (fecha, producto,
+       presentación, cantidad, precio y subtotal). No incluye costos ni márgenes.
+     - **Compras:** total comprado, detalle por compra (fecha, proveedor, ítems
+       y total) y tabla por producto con cantidades y costos del periodo.
+     - Permiso independiente: **Extractos trimestrales**
+       (`access_quarter_extracts`). Actívalo en Inventario → Gestionar ayudantes.
+
 3.5  Crear o editar un producto (productos configurables)
      - Desde la pestaña **Productos**, toca el botón flotante **Añadir
        producto** para crear uno nuevo, o toca la tarjeta de un producto
@@ -472,10 +489,10 @@ Importante sobre usuarios y negocio compartido:
        «REVISAR ENTRADA». Al pulsarlo se abre una **hoja inferior** (puedes
        arrastrarla desde la rayita de arriba o deslizar hacia abajo para
        cerrarla): título **Resumen de compra**, lista de lo que vas a ingresar,
-       métodos de pago y, si aplica, un bloque azul **Costo y precios al
-       confirmar**.
-     - Arriba de todo en esa hoja puedes quitar líneas del carrito con el ícono
-       de papelera en cada producto.
+       el **proveedor** (obligatorio), métodos de pago y, si aplica, un bloque
+       azul **Costo y precios al confirmar**.
+     - Arriba de todo en esa hoja puedes **editar** cada línea con el ícono de
+       lápiz o quitarla con el de papelera.
      - Abajo de la hoja quedan **fijos** (aunque hagas scroll): el **total de la
        compra**, el botón verde **CARGAR AL INVENTARIO** y **Cerrar** para salir
        sin confirmar (si cierras sin confirmar, el carrito sigue igual que antes).
@@ -503,7 +520,14 @@ Importante sobre usuarios y negocio compartido:
      - Toca el nombre del producto o la flecha para ver un **detalle** con
        números y, cuando aplique, una tabla de precios actuales vs sugeridos.
 
-6.5  Forma de pago de la compra
+6.5  Proveedor de la compra
+     - En el resumen debes **buscar y seleccionar el proveedor** del surtido.
+       Si no existe, usa el botón **+** junto al buscador para crearlo.
+     - Al confirmar, el **monto total** se suma a la deuda reconocida con ese
+       proveedor (módulo Proveedores). El **dinero** sale solo de las cuentas
+       que indiques en los tramos de pago.
+
+6.6  Forma de pago de la compra
      - Igual que en ventas, puedes usar uno o dos tramos (efectivo/banco y
        cuenta).
      - En compras la suma de los montos de los tramos debe coincidir con el
@@ -511,7 +535,7 @@ Importante sobre usuarios y negocio compartido:
      - Igual que en ventas, al agregar tramos puedes usar el restante sugerido
        para completar el total de manera más rápida.
 
-6.6  Confirma la compra. El stock sube y se descuenta el dinero de las cuentas
+6.7  Confirma la compra. El stock sube y se descuenta el dinero de las cuentas
      indicadas (si hay saldo suficiente en cada una).
 
 
@@ -525,9 +549,9 @@ Importante sobre usuarios y negocio compartido:
 7.2  Elige el periodo (día, semana o mes) como en el historial de ventas y
      revisa las compras registradas y el total de ese periodo.
 
-7.3  Abre una compra para ver el detalle en una pantalla dedicada: líneas de
-     producto con la presentación en que se compró, cantidades, costo y cómo
-     se pagó.
+7.3  Abre una compra para ver el detalle en una pantalla dedicada: proveedor,
+     líneas de producto con la presentación en que se compró, cantidades,
+     costo y cómo se pagó.
 
 7.4  Usa el botón de volver para regresar al listado.
 

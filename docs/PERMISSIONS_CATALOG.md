@@ -26,6 +26,7 @@ Referencia de cada clave en Firestore `users/{uid}.permissions` (`true` = conced
 | `view_week_summary` | Semana a semana | Acceso rápido; `Routes.WEEK_SUMMARY` |
 | `create_assistants` | Ayudantes | Crear / gestionar ayudantes |
 | `access_daily_lending` | Cobra diarios | Acceso rápido; rutas `DAILY_LENDING_*` |
+| `access_quarter_extracts` | Extractos trimestrales | Acceso rápido; `Routes.QUARTER_EXTRACTS` |
 
 ---
 
@@ -212,6 +213,22 @@ Referencia de cada clave en Firestore `users/{uid}.permissions` (`true` = conced
 | **Qué habilita** | Acceso rápido «Semana a semana» |
 | **Middleware / rutas** | `ownerOnlyMiddleware` en rutas relacionadas |
 | **Doc módulo** | [`MODULE_WEEK_SUMMARY.md`](MODULE_WEEK_SUMMARY.md) |
+| **Default ayudante** | `false` |
+
+---
+
+### `access_quarter_extracts`
+
+| Campo | Valor |
+|-------|--------|
+| **Enum Dart** | `AppPermission.accessQuarterExtracts` |
+| **Etiqueta UI** | Extractos trimestrales |
+| **Módulo** | Extractos trimestrales PDF (ventas y compras) |
+| **Pantallas** | `QuarterExtractsPage` |
+| **Rutas** | `Routes.QUARTER_EXTRACTS` |
+| **Qué habilita** | Acceso rápido «Extractos»; exportar PDF por trimestre calendario |
+| **Middleware / rutas** | `quarterExtractsMiddleware` (`PermissionMiddleware`) |
+| **Doc módulo** | [`MODULE_QUARTER_EXTRACTS.md`](MODULE_QUARTER_EXTRACTS.md) |
 | **Default ayudante** | `false` |
 
 ---

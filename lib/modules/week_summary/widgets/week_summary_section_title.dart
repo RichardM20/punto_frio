@@ -26,18 +26,20 @@ class WeekSummarySectionTitle extends StatelessWidget {
             spacing: 8,
             children: [
               if (icon != null)
-                ExcludeSemantics(
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: AppDesignColors.onSurfaceVariant,
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppDesignColors.primaryExtraLight,
+                    borderRadius: BorderRadius.circular(8),
                   ),
+                  child: Icon(icon, size: 18, color: AppDesignColors.primary),
                 ),
               Expanded(
                 child: Text(
                   title,
-                  style: AppDesignTextStyles.semiboldInter16(
-                    AppDesignColors.onSurfaceVariant,
+                  style: AppDesignTextStyles.boldManrope18(
+                    AppDesignColors.onSurface,
                   ),
                 ),
               ),
@@ -47,7 +49,7 @@ class WeekSummarySectionTitle extends StatelessWidget {
             Text(
               subtitle!,
               style: AppDesignTextStyles.regularInter12(
-                AppDesignColors.onSurfaceVariant,
+                AppDesignColors.onSurfaceMuted,
               ).copyWith(height: 1.3),
             ),
         ],

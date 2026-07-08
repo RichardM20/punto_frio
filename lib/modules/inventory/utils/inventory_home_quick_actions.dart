@@ -8,8 +8,9 @@ import 'package:punto_frio_donde_angel/modules/roles/navigation/create_assistant
 
 /// Acciones principales del home de inventario según permisos del rol.
 List<InventoryQuickActionItem> inventoryHomePrimaryQuickActions(
-  RoleCapabilities caps,
-) {
+  RoleCapabilities caps, {
+  required bool hasOpenCashShift,
+}) {
   return [
     InventoryQuickActionItem(
       label: 'Deudores',
@@ -18,8 +19,10 @@ List<InventoryQuickActionItem> inventoryHomePrimaryQuickActions(
     ),
     if (caps.canManageCashShift)
       InventoryQuickActionItem(
-        label: 'Cierre de caja',
-        icon: Icons.point_of_sale_outlined,
+        label: hasOpenCashShift ? 'Cerrar caja' : 'Abrir caja',
+        icon: hasOpenCashShift
+            ? Icons.point_of_sale_outlined
+            : Icons.lock_open_outlined,
         onTap: () => Get.toNamed(Routes.CASH_SHIFT),
       ),
     if (caps.canViewWeekSummary)
@@ -71,6 +74,12 @@ List<InventoryQuickActionItem> inventoryHomeSecondaryQuickActions(
         label: 'Cobra diario',
         icon: Icons.savings_outlined,
         onTap: () => Get.toNamed(Routes.DAILY_LENDING),
+      ),
+    if (caps.canAccessQuarterExtracts)
+      InventoryQuickActionItem(
+        label: 'Extractos',
+        icon: Icons.summarize_outlined,
+        onTap: () => Get.toNamed(Routes.QUARTER_EXTRACTS),
       ),
   ];
 }

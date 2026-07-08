@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -17,7 +16,7 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/widgets/web/modal_shif
 /// Muestra movimientos del turno abierto (ledger actual).
 void openCashShiftMovementsFlow({CashShiftLedgerSummary? ledger}) {
   final summary = ledger ?? CashShiftController.to.openShiftLedger.value;
-  if (kIsWeb) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     Get.dialog<void>(
       ModalCashShiftMovementsWeb(ledger: summary),
       barrierDismissible: true,
@@ -34,7 +33,7 @@ void openCashShiftOpenFlow() {
     CustomSnackbar.showFailure(ValidationFailure(blocked));
     return;
   }
-  if (kIsWeb) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     Get.dialog<void>(const ModalOpenShiftWeb(), barrierDismissible: true);
     return;
   }
@@ -83,7 +82,7 @@ Future<void> startCashShiftCloseFlow() async {
     tag: CloseCashShiftWizardController.closeWizardTag,
   );
 
-  if (kIsWeb) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     await Get.dialog<void>(
       const ModalCloseShiftWizard(),
       barrierDismissible: false,
@@ -189,7 +188,7 @@ Future<void> confirmCashShiftClose() async {
 
   _disposeCloseWizard();
   Get.back<void>();
-  if (kIsWeb) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     await Get.dialog<void>(
       ModalShiftClosedWeb(report: report),
       barrierDismissible: true,

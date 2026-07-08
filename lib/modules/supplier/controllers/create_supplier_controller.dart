@@ -19,6 +19,9 @@ class CreateSupplierController extends GetxController {
   final isSubmitting = false.obs;
   final canSubmitDraft = false.obs;
 
+  /// Id del último proveedor creado (para selección en flujos embebidos).
+  String? lastCreatedSupplierId;
+
   @override
   void onInit() {
     super.onInit();
@@ -68,6 +71,7 @@ class CreateSupplierController extends GetxController {
         email: emailController.text.trim(),
       );
       final id = await _repository.createSupplier(params);
+      lastCreatedSupplierId = id;
       _clearForm();
       return id;
     } catch (e, stack) {

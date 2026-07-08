@@ -1,17 +1,25 @@
 import 'dart:typed_data';
 
-import 'package:intl/intl.dart';
+import 'package:flutter/material.dart' show Color;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
+import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/debt_line_display_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/models.dart';
 
+/// Colores PDF alineados con [AppDesignColors] (paquete `pdf` no usa Flutter).
+abstract final class _DebtorStatementPdfPalette {
+  static PdfColor _c(Color color) => PdfColor.fromInt(color.toARGB32());
+
+  static final tableHeader = _c(AppDesignColors.primary);
+  static final totalRow = _c(AppDesignColors.errorLight);
+}
+
 /// Genera bytes PDF del estado de cuenta de fiados abiertos.
 class DebtorStatementPdfBuilder {
   const DebtorStatementPdfBuilder();
-
-  static final _copFormat = NumberFormat('#,###', 'es_CO');
 
   /// Construye el documento PDF.
   Future<Uint8List> build(DebtorStatementData data) async {
@@ -66,76 +74,75 @@ class DebtorStatementPdfBuilder {
     final created = debtor != null
         ? formatShortDateTime(debtor.createdAt)
         : '-';
-    return pw.Container(
-      padding: const pw.EdgeInsets.all(12),
-      decoration: pw.BoxDecoration(
-        border: pw.Border.all(color: PdfColors.grey400),
-        borderRadius: pw.BorderRadius.circular(6),
-      ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            'Deudor',
-            style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.SizedBox(height: 6),
-          pw.Text(
-            data.debtorDisplayName,
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
-          ),
-          if (phone.isNotEmpty) ...[
-            pw.SizedBox(height: 4),
-            pw.Text(
-              'Teléfono: $phone',
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-          ],
-          pw.SizedBox(height: 4),
-          pw.Text(
-            'Registrado: $created',
-            style: const pw.TextStyle(fontSize: 10),
-          ),
-        ],
-      ),
-    );
-  }
-
-  pw.Widget _buildSummaryBlock(DebtorStatementData data) {
-    return pw.Table(
-      border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-      columnWidths: {
-        0: const pw.FlexColumnWidth(2),
-        1: const pw.FlexColumnWidth(1),
-      },
+    return _sectionBox(
+      title: 'Deudor',
       children: [
-        _summaryRow(
-          'Saldo total pendiente',
-          _formatCop(data.totalRemainingCop),
-          bold: true,
+        pw.Text(
+          data.debtorDisplayName,
+          style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
         ),
-        _summaryRow('Total por cobrar (abiertas)', _formatCop(data.totalDebtCop)),
-        _summaryRow('Total abonado (abiertos)', _formatCop(data.totalPaidCop)),
-        _summaryRow('Cuentas por cobrar con saldo', '${data.sections.length}'),
+        if (phone.isNotEmpty) ...[
+          pw.SizedBox(height: 4),
+          pw.Text('Teléfono: $phone', style: const pw.TextStyle(fontSize: 10)),
+        ],
+        pw.SizedBox(height: 4),
+        pw.Text(
+          'Registrado: $created',
+          style: const pw.TextStyle(fontSize: 10),
+        ),
       ],
     );
   }
 
-  pw.TableRow _summaryRow(String label, String value, {bool bold = false}) {
-    final style = pw.TextStyle(
-      fontSize: 10,
-      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-    );
-    return pw.TableRow(
+  pw.Widget _buildSummaryBlock(DebtorStatementData data) {
+    final accountCount = data.sections.length;
+    final accountLabel = accountCount == 1
+        ? '1 cuenta por cobrar con saldo'
+        : '$accountCount cuentas por cobrar con saldo';
+
+    return _sectionBox(
+      title: 'Resumen general',
       children: [
-        pw.Padding(
-          padding: const pw.EdgeInsets.all(6),
-          child: pw.Text(label, style: style),
+        _detailRow('Total de la deuda', _formatCop(data.totalDebtCop)),
+        _detailRow('Total abonado', '- ${_formatCop(data.totalPaidCop)}'),
+        pw.SizedBox(height: 4),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.totalRow,
+          ),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                'Saldo pendiente',
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Text(
+                _formatCop(data.totalRemainingCop),
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ),
-        pw.Padding(
-          padding: const pw.EdgeInsets.all(6),
-          child: pw.Text(value, style: style, textAlign: pw.TextAlign.right),
+        pw.SizedBox(height: 8),
+        pw.Text(
+          'Saldo pendiente = Total de la deuda - Total abonado',
+          style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
         ),
+        if (accountCount > 0) ...[
+          pw.SizedBox(height: 4),
+          pw.Text(
+            accountLabel,
+            style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
+        ],
       ],
     );
   }
@@ -155,46 +162,88 @@ class DebtorStatementPdfBuilder {
     for (final section in data.sections) {
       index++;
       widgets.add(pw.SizedBox(height: 20));
-      widgets.add(_buildSectionHeader(section, index));
-      widgets.add(pw.SizedBox(height: 8));
-      widgets.add(_buildLinesTable(section));
-      widgets.add(pw.SizedBox(height: 10));
-      widgets.add(_buildPaymentsBlock(section));
+      widgets.add(_buildDebtSectionBox(section, index));
     }
     return widgets;
   }
 
-  pw.Widget _buildSectionHeader(DebtStatementSection section, int index) {
+  pw.Widget _buildDebtSectionBox(DebtStatementSection section, int index) {
     final debt = section.debt;
     final ref = debt.id.length > 6
         ? debt.id.substring(debt.id.length - 6)
         : debt.id;
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+
+    return _sectionBox(
+      title: 'Cuenta #$index - ${formatShortDateTime(debt.createdAt)}',
       children: [
         pw.Text(
-          'Cuenta por cobrar #$index - ref ...$ref',
-          style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+          'Ref. ...$ref - Abierta',
+          style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
         ),
-        pw.SizedBox(height: 4),
+        pw.SizedBox(height: 10),
+        _buildDebtAmountsTable(debt),
+        pw.SizedBox(height: 12),
         pw.Text(
-          'Cuenta del ${formatShortDateTime(debt.createdAt)} - Abierta',
-          style: const pw.TextStyle(fontSize: 10),
-        ),
-        pw.Text(
-          'Total: ${_formatCop(debt.totalAmountCop)} - '
-          'Abonado: ${_formatCop(debt.paidAmountCop)} - '
-          'Pendiente: ${_formatCop(debt.remainingAmountCop)}',
+          'Productos fiados',
           style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 6),
+        _buildLinesTable(section),
+        pw.SizedBox(height: 12),
+        pw.Text(
+          'Abonos',
+          style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 6),
+        _buildPaymentsTable(section),
+      ],
+    );
+  }
+
+  pw.Widget _buildDebtAmountsTable(DebtModel debt) {
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+      columnWidths: {
+        0: const pw.FlexColumnWidth(1),
+        1: const pw.FlexColumnWidth(1),
+        2: const pw.FlexColumnWidth(1),
+      },
+      children: [
+        pw.TableRow(
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.tableHeader,
+          ),
+          children: [
+            _tableHeaderCell('Total de la deuda'),
+            _tableHeaderCell('Abonado'),
+            _tableHeaderCell('Pendiente'),
+          ],
+        ),
+        pw.TableRow(
+          children: [
+            _amountCell(_formatCop(debt.totalAmountCop)),
+            _amountCell(_formatCop(debt.paidAmountCop)),
+            _amountCell(_formatCop(debt.remainingAmountCop), bold: true),
+          ],
         ),
       ],
     );
   }
 
   pw.Widget _buildLinesTable(DebtStatementSection section) {
+    final debt = section.debt;
     if (section.lines.isEmpty) {
       return pw.Text('Sin productos.', style: const pw.TextStyle(fontSize: 10));
     }
+
+    final linesSubtotal = section.lines.fold<int>(
+      0,
+      (sum, line) => sum + line.lineTotalCop,
+    );
+    final subtotalCop = debt.totalAmountCop > 0
+        ? debt.totalAmountCop
+        : linesSubtotal;
+
     return pw.Table(
       border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
       columnWidths: {
@@ -206,7 +255,9 @@ class DebtorStatementPdfBuilder {
       },
       children: [
         pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.tableHeader,
+          ),
           children: [
             _cell('Producto', header: true),
             _cell('Detalle', header: true),
@@ -226,64 +277,153 @@ class DebtorStatementPdfBuilder {
             ],
           );
         }),
+        pw.TableRow(
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.totalRow,
+          ),
+          children: [
+            _cell('Subtotal productos'),
+            _cell(''),
+            _cell(''),
+            _cell(_formatCop(subtotalCop)),
+          ],
+        ),
       ],
     );
   }
 
-  pw.Widget _buildPaymentsBlock(DebtStatementSection section) {
+  pw.Widget _buildPaymentsTable(DebtStatementSection section) {
+    final debt = section.debt;
     if (section.payments.isEmpty) {
-      return pw.Text(
-        'Abonos: ninguno registrado.',
-        style: const pw.TextStyle(fontSize: 10),
+      return pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            'Sin abonos registrados.',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          pw.SizedBox(height: 6),
+          _detailRow('Total abonado en esta cuenta', _formatCop(0)),
+        ],
       );
     }
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+      columnWidths: {
+        0: const pw.FlexColumnWidth(2),
+        1: const pw.FlexColumnWidth(3),
+        2: const pw.FlexColumnWidth(1.2),
+      },
       children: [
-        pw.Text(
-          'Abonos',
-          style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+        pw.TableRow(
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.tableHeader,
+          ),
+          children: [
+            _tableHeaderCell('Fecha'),
+            _tableHeaderCell('Cuenta / método'),
+            _tableHeaderCell('Monto'),
+          ],
         ),
-        pw.SizedBox(height: 4),
         ...section.payments.map((p) {
           final account = p.financialAccountName.trim().isNotEmpty
               ? p.financialAccountName
               : p.paymentMethodLabel;
-          return pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 4),
-            child: pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Expanded(
-                  flex: 3,
-                  child: pw.Text(
-                    formatShortDateTime(p.createdAt),
-                    style: const pw.TextStyle(fontSize: 9),
-                  ),
-                ),
-                pw.Expanded(
-                  flex: 4,
-                  child: pw.Text(
-                    '$account - ${p.paymentMethodLabel}',
-                    style: const pw.TextStyle(fontSize: 9),
-                  ),
-                ),
-                pw.Expanded(
-                  flex: 2,
-                  child: pw.Text(
-                    _formatCop(p.amountCop),
-                    style: pw.TextStyle(
-                      fontSize: 9,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                    textAlign: pw.TextAlign.right,
-                  ),
-                ),
-              ],
-            ),
+          final methodSuffix = p.financialAccountName.trim().isNotEmpty
+              ? ' - ${p.paymentMethodLabel}'
+              : '';
+          return pw.TableRow(
+            children: [
+              _cell(formatShortDateTime(p.createdAt)),
+              _cell('$account$methodSuffix'),
+              _amountCell(_formatCop(p.amountCop)),
+            ],
           );
         }),
+        pw.TableRow(
+          decoration: pw.BoxDecoration(
+            color: _DebtorStatementPdfPalette.totalRow,
+          ),
+          children: [
+            _cell('Total abonado en esta cuenta', header: true),
+            _cell('', header: true),
+            _cell(_formatCop(debt.paidAmountCop), header: true),
+          ],
+        ),
       ],
+    );
+  }
+
+  pw.Widget _sectionBox({
+    required String title,
+    required List<pw.Widget> children,
+  }) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(12),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey400),
+        borderRadius: pw.BorderRadius.circular(6),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            title,
+            style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _detailRow(String label, String value, {bool bold = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(label, style: const pw.TextStyle(fontSize: 10)),
+          pw.Text(
+            value,
+            style: pw.TextStyle(
+              fontSize: 10,
+              fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _tableHeaderCell(String text) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(6),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 9,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.white,
+        ),
+        textAlign: pw.TextAlign.center,
+      ),
+    );
+  }
+
+  pw.Widget _amountCell(String text, {bool bold = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(6),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 9,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+        ),
+        textAlign: pw.TextAlign.right,
+      ),
     );
   }
 
@@ -295,12 +435,11 @@ class DebtorStatementPdfBuilder {
         style: pw.TextStyle(
           fontSize: header ? 9 : 8,
           fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+          color: header ? PdfColors.white : null,
         ),
       ),
     );
   }
 
-  String _formatCop(int amount) {
-    return '\$${_copFormat.format(amount).replaceAll(',', '.')}';
-  }
+  String _formatCop(int amount) => amount.toCOP;
 }

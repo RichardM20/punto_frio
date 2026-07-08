@@ -50,6 +50,10 @@ class RoleCapabilities {
   bool get canViewInventory => _has(AppPermission.viewInventory);
 
   bool get canAccessDailyLending => _has(AppPermission.accessDailyLending);
+
+  /// Extractos trimestrales (PDF ventas y compras).
+  bool get canAccessQuarterExtracts =>
+      _has(AppPermission.accessQuarterExtracts);
 }
 
 /// Capacidades según [role] y permisos en sesión.

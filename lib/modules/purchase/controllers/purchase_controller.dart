@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -27,6 +28,13 @@ class PurchaseController extends GetxController {
   final RxMap<String, bool> applyWeightedRetailPricesByProductId =
       <String, bool>{}.obs;
 
+  /// Proveedor obligatorio para confirmar la compra.
+  final Rxn<SupplierModel> selectedSupplier = Rxn<SupplierModel>();
+
+  final supplierSearchController = TextEditingController();
+  final supplierSearchQuery = ''.obs;
+  final supplierSearchFieldEpoch = 0.obs;
+
   /// Suma de tramos igual a [totalPurchaseCost] y al menos un tramo.
   bool get purchasePaymentsMatchTotal {
     if (purchasePaymentSplits.isEmpty) return false;
@@ -34,6 +42,9 @@ class PurchaseController extends GetxController {
     final sum = purchasePaymentSplits.fold<int>(0, (a, s) => a + s.amountCop);
     return sum == totalPurchaseCost;
   }
+
+  bool get canConfirmPurchase =>
+      purchasePaymentsMatchTotal && selectedSupplier.value != null;
 
   /// Quita el tramo de pago en [index] si está en rango.
   void removePurchasePaymentSplit(int index) {
@@ -100,6 +111,33 @@ class PurchaseController extends GetxController {
     purchaseItems.clear();
     purchasePaymentSplits.clear();
     applyWeightedRetailPricesByProductId.clear();
+    clearSelectedSupplier();
+  }
+
+  void updateSupplierSearchQuery(String query) {
+    supplierSearchQuery.value = query.trim();
+  }
+
+  void resetSupplierSearch() {
+    supplierSearchQuery.value = '';
+    supplierSearchController.clear();
+    supplierSearchFieldEpoch.value++;
+  }
+
+  void selectSupplier(SupplierModel supplier) {
+    selectedSupplier.value = supplier;
+    resetSupplierSearch();
+  }
+
+  void clearSelectedSupplier() {
+    selectedSupplier.value = null;
+    resetSupplierSearch();
+  }
+
+  @override
+  void onClose() {
+    supplierSearchController.dispose();
+    super.onClose();
   }
 
   /// Define si, al confirmar, este producto debe persistir precios de venta desde el nuevo costo.
@@ -142,6 +180,14 @@ class PurchaseController extends GetxController {
       minCostDeltaForRetailPrices:
           kWeightedAverageMinCostPerBoxDeltaCopForRetailPrices,
     );
+  }
+
+  /// Reemplaza la línea del carrito en [index].
+  void updatePurchaseLineAt(int index, CartItemModel line) {
+    if (index < 0 || index >= purchaseItems.length) return;
+    purchaseItems[index] = line;
+    purchaseItems.refresh();
+    _pruneRetailApplyMapToCartProductIds();
   }
 
   /// Elimina la línea del carrito en [index].
@@ -202,6 +248,15 @@ class PurchaseController extends GetxController {
       return;
     }
 
+    final supplier = selectedSupplier.value;
+    if (supplier == null) {
+      CustomSnackbar.showError(
+        title: 'Proveedor',
+        message: 'Selecciona el proveedor de esta compra.',
+      );
+      return;
+    }
+
     LoggerService.info(
       'PurchaseController',
       'Confirmando compra de ${purchaseItems.length} items, costo total: $totalPurchaseCost',
@@ -225,6 +280,8 @@ class PurchaseController extends GetxController {
       final result = await _repository.savePurchase(
         purchaseItems.toList(),
         paymentSplits: purchasePaymentSplits.toList(),
+        supplierId: supplier.id,
+        supplierName: supplier.name,
         applyWeightedRetailPricesByProductId: retailFlags,
         shiftId: activeCashShiftIdOrNull(),
       );

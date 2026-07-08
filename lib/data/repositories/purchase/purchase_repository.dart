@@ -25,12 +25,16 @@ class PurchaseRepository {
   Future<RegisterPurchaseResult> savePurchase(
     List<CartItemModel> items, {
     required List<PaymentSplit> paymentSplits,
+    required String supplierId,
+    required String supplierName,
     Map<String, bool> applyWeightedRetailPricesByProductId = const {},
     String? shiftId,
   }) async {
     final params = RegisterPurchaseParams(
       items: items,
       paymentSplits: paymentSplits,
+      supplierId: supplierId,
+      supplierName: supplierName,
       applyWeightedRetailPricesByProductId: applyWeightedRetailPricesByProductId,
       shiftId: shiftId,
     );

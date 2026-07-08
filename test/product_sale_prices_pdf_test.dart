@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/core/utils/pdf/product_sale_prices_pdf_builder.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_sale_price_rows.dart';
+import 'package:punto_frio_donde_angel/core/utils/products/product_sale_prices_catalog_table.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_sale_prices_catalog_data.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
@@ -168,5 +169,78 @@ void main() {
 
     expect(data.sections.length, 1);
     expect(data.sections.first.productName, 'Con stock');
+  });
+
+  test('flattenCatalogSections expands dual product with two presentations', () {
+    const sections = [
+      ProductSalePricesSection(
+        productName: 'Cerveza',
+        mode: ProductPricingUiMode.dual,
+        rows: [
+          PresentationPriceRow(
+            name: 'Unidad',
+            priceAmbient: 5000,
+            priceCold: 5500,
+          ),
+          PresentationPriceRow(
+            name: 'Sixpack',
+            priceAmbient: 28000,
+            priceCold: 30000,
+          ),
+        ],
+      ),
+    ];
+
+    final rows = flattenCatalogSections(sections);
+
+    expect(rows.length, 2);
+    expect(rows[0].productName, 'Cerveza');
+    expect(rows[0].presentationName, 'Unidad');
+    expect(rows[1].presentationName, 'Sixpack');
+    expect(rows.every((r) => r.mode == ProductPricingUiMode.dual), isTrue);
+  });
+
+  test('resolveCatalogTableColumns unions single and dual modes', () {
+    const sections = [
+      ProductSalePricesSection(
+        productName: 'Dual',
+        mode: ProductPricingUiMode.dual,
+        rows: [
+          PresentationPriceRow(
+            name: 'Unidad',
+            priceAmbient: 5000,
+            priceCold: 5500,
+          ),
+        ],
+      ),
+      ProductSalePricesSection(
+        productName: 'Single',
+        mode: ProductPricingUiMode.single,
+        rows: [PresentationPriceRow(name: 'Unidad', priceSingle: 3000)],
+      ),
+    ];
+
+    final columns = resolveCatalogTableColumns(sections);
+
+    expect(columns.showSingle, isTrue);
+    expect(columns.showAmbient, isTrue);
+    expect(columns.showCold, isTrue);
+  });
+
+  test('catalog table rows do not include barcode fields', () {
+    const sections = [
+      ProductSalePricesSection(
+        productName: 'Producto',
+        mode: ProductPricingUiMode.single,
+        rows: [PresentationPriceRow(name: 'Unidad', priceSingle: 2500)],
+      ),
+    ];
+
+    final rows = flattenCatalogSections(sections);
+    final rowJson = rows.first.prices.toString();
+
+    expect(rowJson.contains('barcode'), isFalse);
+    expect(rowJson.contains('codigo'), isFalse);
+    expect(rowJson.contains('código'), isFalse);
   });
 }

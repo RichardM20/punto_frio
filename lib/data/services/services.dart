@@ -15,5 +15,6 @@ export 'financial/financial_firestore_service.dart';
 export 'debt/debt_firestore_service.dart';
 export 'daily_lending/daily_lending_firestore_service.dart';
 export 'operational_expenses/operational_expense_firestore_service.dart';
+export 'operational_expenses/supplier_balance_transaction_helpers.dart';
 export 'week_summary/week_summary_math.dart';
 export 'week_summary/week_summary_composer.dart';

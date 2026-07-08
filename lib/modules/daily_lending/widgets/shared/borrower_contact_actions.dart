@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
@@ -22,6 +21,7 @@ class BorrowerContactActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     if (borrower.phone.isEmpty &&
         !borrower.hasGeoLocation &&
         borrower.address.isEmpty) {
@@ -34,6 +34,7 @@ class BorrowerContactActions extends StatelessWidget {
           label: 'WhatsApp',
           icon: Icons.chat_outlined,
           onPressed: () => openWhatsAppChat(borrower.phone),
+          usesWideLayout: usesWideLayout,
         ),
       if (borrower.hasGeoLocation || borrower.address.isNotEmpty)
         _actionButton(
@@ -44,12 +45,12 @@ class BorrowerContactActions extends StatelessWidget {
             longitude: borrower.longitude,
             address: borrower.address,
           ),
-          compactOnWeb: true,
+          usesWideLayout: usesWideLayout,
         ),
     ];
 
     if (expandOnRow && children.isNotEmpty) {
-      if (kIsWeb) {
+      if (usesWideLayout) {
         return Row(spacing: 8, children: children);
       }
       return Row(
@@ -69,9 +70,10 @@ class BorrowerContactActions extends StatelessWidget {
     required String label,
     required IconData icon,
     required VoidCallback onPressed,
+    required bool usesWideLayout,
     bool compactOnWeb = false,
   }) {
-    final useCompactWeb = compactOnWeb && kIsWeb;
+    final useCompactWeb = compactOnWeb && usesWideLayout;
     return OutlinedPrimaryButton(
       width: buttonWidth,
       height: useCompactWeb ? webMapsButtonHeight : buttonHeight,

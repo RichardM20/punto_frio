@@ -16,6 +16,7 @@ void main() {
       expect(caps.canRegisterPurchases, isTrue);
       expect(caps.canCreateAssistants, isTrue);
       expect(caps.canAccessDailyLending, isTrue);
+      expect(caps.canAccessQuarterExtracts, isTrue);
     });
 
     test('owner without explicit map has no capabilities until session loads', () {
@@ -47,6 +48,17 @@ void main() {
       expect(caps.canOperateSalesAndDebts, isTrue);
       expect(caps.canViewInventory, isTrue);
       expect(caps.canAccessDailyLending, isFalse);
+      expect(caps.canAccessQuarterExtracts, isFalse);
+    });
+
+    test('assistant with access_quarter_extracts permission', () {
+      final caps = RoleCapabilities(
+        AppRole.assistant,
+        grantedPermissions: {AppPermission.accessQuarterExtracts},
+      );
+      expect(caps.canAccessQuarterExtracts, isTrue);
+      expect(caps.canViewWeekSummary, isFalse);
+      expect(caps.canRegisterPurchases, isFalse);
     });
 
     test('owner respects firebase map when a permission is false', () {

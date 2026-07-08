@@ -36,7 +36,9 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
     );
     if (!hasOpen) {
       CustomSnackbar.showFailure(
-        const ValidationFailure('No hay cuentas por cobrar con saldo para exportar.'),
+        const ValidationFailure(
+          'No hay cuentas por cobrar con saldo para exportar.',
+        ),
       );
       return;
     }
@@ -47,16 +49,19 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
       final data = await repo.buildOpenDebtorStatement(_debtorId);
       if (data.sections.isEmpty) {
         CustomSnackbar.showFailure(
-          const ValidationFailure('No hay cuentas por cobrar con saldo para exportar.'),
+          const ValidationFailure(
+            'No hay cuentas por cobrar con saldo para exportar.',
+          ),
         );
         return;
       }
-      final bytes = await const DebtorStatementPdfBuilder().build(data);
+      final bytes = await DebtorStatementPdfBuilder().build(data);
       final fileName = debtorStatementPdfFileName(
         debtorName: data.debtorDisplayName,
         generatedAt: data.generatedAt,
       );
-      final shareText = 'Estado de cuenta por cobrar — ${data.debtorDisplayName}';
+      final shareText =
+          'Estado de cuenta por cobrar — ${data.debtorDisplayName}';
       await deliverDebtorStatementPdf(
         bytes: bytes,
         fileName: fileName,
@@ -183,9 +188,9 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   onPayAll: openDebts.isEmpty
                       ? null
                       : () => openRegisterDebtorFullPaymentSheet(
-                            openDebts: openDebts,
-                            totalAmountCop: pending,
-                          ),
+                          openDebts: openDebts,
+                          totalAmountCop: pending,
+                        ),
                 );
               }),
             ),
@@ -224,7 +229,7 @@ class _DebtorDebtsPageState extends State<DebtorDebtsPage> {
                   return Center(child: Text(debtorDebtsEmptyMessage(filter)));
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 24),
+                  padding: const EdgeInsets.only(bottom: 60),
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemCount: filtered.length,
                   itemBuilder: (context, i) {

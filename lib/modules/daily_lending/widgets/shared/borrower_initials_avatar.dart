@@ -42,7 +42,7 @@ class BorrowerInitialsAvatar extends StatelessWidget {
       backgroundColor: bg.withValues(alpha: 0.12),
       child: Text(
         initialsFromName(fullName),
-        style: AppDesignTextStyles.semiboldInter13(bg),
+        style: AppDesignTextStyles.semiboldInter12(bg),
       ),
     );
   }

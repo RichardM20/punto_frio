@@ -19,6 +19,7 @@ Resumen de claves en Firestore (`users/{uid}.permissions`):
 | `view_week_summary` | Semana a semana |
 | `create_assistants` | Crear y gestionar ayudantes |
 | `access_daily_lending` | Cobra diarios |
+| `access_quarter_extracts` | Extractos trimestrales (PDF) |
 
 El **dueño** tiene todos los permisos en `true` en Firestore; no se editan desde la app (solo consola/admin). Los **ayudantes** reciben defaults legacy si falta el mapa y el dueño puede cambiarlos en gestión de ayudantes.
 

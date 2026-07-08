@@ -43,6 +43,7 @@ class PurchaseDetailPage extends GetView<PurchaseHistoryController> {
               spacing: 24,
               children: [
                 PurchaseDetailTotalHeroCard(purchase: purchase),
+                PurchaseDetailSupplierSection(purchase: purchase),
                 PurchaseDetailPaymentSplitsSection(splits: splits),
                 PurchaseDetailProductsSection(
                   details: details,

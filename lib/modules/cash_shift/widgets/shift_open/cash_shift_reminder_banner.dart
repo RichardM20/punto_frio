@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -40,7 +39,7 @@ class CashShiftReminderBanner extends StatelessWidget {
 
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: kIsWeb ? 24 : 12,
+          horizontal: PlatformLayout.isDesktopLayout ? 24 : 12,
           vertical: 4,
         ),
         child: Material(

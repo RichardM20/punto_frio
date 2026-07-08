@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -14,7 +13,7 @@ void dismissCashShiftOverlays() {
 
 /// Abre el preview del Reporte Z con layout distinto por plataforma (Stitch 12).
 void openCashShiftReportPreview(CashShiftReportData report) {
-  if (kIsWeb) {
+  if (PlatformLayout.usesWideLayoutForCurrentView) {
     Get.dialog<void>(
       Builder(
         builder: (dialogContext) {

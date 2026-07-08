@@ -76,6 +76,14 @@ class PurchaseFirestoreService {
         totalCost: totalCost,
       );
 
+      final supplierId = params.supplierId.trim();
+      final supplierName = params.supplierName.trim();
+      if (supplierId.isEmpty || supplierName.isEmpty) {
+        throw const ValidationFailure(
+          'Selecciona un proveedor para registrar la compra.',
+        );
+      }
+
       final totalsByProduct = _stockMovementService
           .aggregatePurchaseLineTotalsByProduct(items);
       final recalculatedPriceProductNames = <String>[];
@@ -112,6 +120,14 @@ class PurchaseFirestoreService {
           productSnaps[productId] = productSnap;
         }
 
+        final supplierReadable =
+            await SupplierBalanceTransactionHelpers.assertSupplierReadableForUser(
+              transaction: transaction,
+              fs: fs,
+              supplierId: supplierId,
+              userId: userId,
+            );
+
         final purchaseRef = fs.collection(collectionNamePurchases).doc();
         transaction.set(purchaseRef, {
           'id': purchaseRef.id,
@@ -124,8 +140,21 @@ class PurchaseFirestoreService {
           'description': items
               .map((e) => '${e.quantity}x ${e.product.name}')
               .join(', '),
+          'supplier_id': supplierId,
+          'supplier_name': supplierName,
           ...firestoreShiftIdFields(params.shiftId),
         });
+
+        SupplierBalanceTransactionHelpers.applyNewDebtInTransaction(
+          transaction: transaction,
+          supplierRef: supplierReadable.ref,
+          supplierName: supplierReadable.supplierName,
+          userId: userId,
+          amountCop: totalCost,
+          note: 'Compra surtido · ${items.length} ítem${items.length == 1 ? '' : 's'}',
+          shiftId: params.shiftId,
+          purchaseId: purchaseRef.id,
+        );
 
         for (var i = 0; i < params.paymentSplits.length; i++) {
           final splitRef = purchaseRef

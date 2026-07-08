@@ -92,14 +92,6 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
               prefixIcon: Icons.attach_money,
               validator: (_) => null,
             ),
-            const SizedBox(height: 16),
-            CustomTextField(
-              controller: controller.performedByController,
-              labelText: 'Registrado por',
-              hintText: 'Nombre de quien declara el movimiento',
-              icon: Icons.person_outline,
-              maxLength: kBalanceTransferPerformedByNameMaxLength,
-            ),
             const SizedBox(height: 8),
             CustomMultilineTextField(
               controller: controller.noteController,

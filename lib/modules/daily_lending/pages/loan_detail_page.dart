@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
@@ -12,10 +11,11 @@ class LoanDetailPage extends GetView<LoanDetailController> {
 
   @override
   Widget build(BuildContext context) {
+    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return CustomScaffold(
       title: 'Detalle del préstamo',
       actions: [
-        if (kIsWeb)
+        if (usesWideLayout)
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Center(

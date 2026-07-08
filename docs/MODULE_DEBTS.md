@@ -28,7 +28,11 @@ El campo **`debtor_name`** en cada `debts` es una copia al crear el fiado; al **
 ### Export PDF (fiados abiertos)
 
 1. `buildOpenDebtorStatement(debtorId)` — agrega deudor, fiados abiertos, líneas y abonos (`DebtorStatementData`).
-2. `DebtorStatementPdfBuilder` — genera bytes PDF.
+2. `DebtorStatementPdfBuilder` — genera bytes PDF con esta estructura:
+   - **Encabezado:** título, negocio (si aplica), fecha de emisión.
+   - **Deudor:** nombre, teléfono, fecha de registro.
+   - **Resumen general:** total de la deuda, total abonado, **saldo pendiente** (destacado), nota «Saldo pendiente = Total de la deuda - Total abonado» y cantidad de cuentas con saldo.
+   - **Por cada fiado abierto:** caja con fecha, mini tabla (Total de la deuda | Abonado | Pendiente), tabla de productos con subtotal, tabla de abonos con total (o «Sin abonos registrados»).
 3. Entrega por plataforma (`deliverDebtorStatementPdf`):
    - **Móvil/desktop:** `SharePlus` + archivo temporal.
    - **Web:** descarga con `package:web` (Blob + anchor).
