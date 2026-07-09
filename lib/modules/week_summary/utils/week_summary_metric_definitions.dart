@@ -92,8 +92,9 @@ const Map<WeekSummaryMetricId, WeekSummaryMetricDef> kWeekSummaryMetricDefs = {
     icon: Icons.inventory_2_outlined,
     accentColor: AppDesignColors.onSurfaceStrong,
     helpBody:
-        'Es lo que te costó la mercancía que vendiste en el periodo, según los precios de compra '
-        'que tienes hoy en cada producto. Si cambiaste un costo después, el cálculo usa el valor actual.',
+        'Es lo que te costó la mercancía que vendiste en el periodo. '
+        'En ventas nuevas se usa el costo que tenían los productos al momento de registrar la venta. '
+        'Ventas antiguas sin ese dato usan el precio de compra actual del catálogo.',
   ),
   WeekSummaryMetricId.meDeben: WeekSummaryMetricDef(
     id: WeekSummaryMetricId.meDeben,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:punto_frio_donde_angel/core/utils/pdf/pdf_multi_page_limits.dart';
 import 'package:punto_frio_donde_angel/core/utils/pdf/product_sale_prices_pdf_builder.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_sale_price_rows.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_sale_prices_catalog_table.dart';
@@ -242,5 +243,36 @@ void main() {
     expect(rowJson.contains('barcode'), isFalse);
     expect(rowJson.contains('codigo'), isFalse);
     expect(rowJson.contains('código'), isFalse);
+  });
+
+  test('ProductSalePricesPdfBuilder handles large catalogs without page limit error',
+      () async {
+    final rows = List<ProductSalePricesSection>.generate(
+      120,
+      (index) => ProductSalePricesSection(
+        productName: 'Producto $index',
+        mode: ProductPricingUiMode.single,
+        rows: const [
+          PresentationPriceRow(name: 'Unidad', priceSingle: 2500),
+          PresentationPriceRow(name: 'Sixpack', priceSingle: 14000),
+        ],
+      ),
+    );
+
+    final data = ProductSalePricesCatalogData(
+      generatedAt: DateTime(2026, 6, 4, 14, 0),
+      businessDisplayName: 'Mi negocio',
+      sections: rows,
+    );
+
+    final bytes = await const ProductSalePricesPdfBuilder().build(data);
+    expect(bytes.isNotEmpty, isTrue);
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
+
+  test('pdfMultiPageMaxPagesForTableRows scales with row count', () {
+    expect(pdfMultiPageMaxPagesForTableRows(50), 20);
+    expect(pdfMultiPageMaxPagesForTableRows(800), greaterThan(20));
+    expect(pdfMultiPageMaxPagesForTableRows(800), lessThanOrEqualTo(1000));
   });
 }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:punto_frio_donde_angel/core/bindings.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
-import 'package:punto_frio_donde_angel/modules/purchase/controllers/purchase_controller.dart';
+import 'package:punto_frio_donde_angel/modules/purchase/purchase.dart';
 import 'package:punto_frio_donde_angel/modules/supplier/supplier.dart';
 
 /// Abre alta de proveedor desde compra y selecciona el creado en el borrador.

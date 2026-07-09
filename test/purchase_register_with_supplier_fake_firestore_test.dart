@@ -127,6 +127,7 @@ void main() {
       final purchaseData = purchases.docs.single.data();
       expect(purchaseData['supplier_id'], 'sup1');
       expect(purchaseData['supplier_name'], 'Distribuidora Norte');
+      expect(purchaseData['description'], '1 six Agua');
 
       final movements = await ctx.fs
           .collection(names.collectionNameSuppliers)

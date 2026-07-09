@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:punto_frio_donde_angel/core/extensions/currency_extension.dart';
 import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
 import 'package:punto_frio_donde_angel/core/utils/formatters/date_format_utils.dart';
+import 'package:punto_frio_donde_angel/core/utils/pdf/pdf_multi_page_limits.dart';
 import 'package:punto_frio_donde_angel/core/utils/products/product_sale_prices_catalog_table.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_pricing_ui_mode.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_sale_prices_catalog_data.dart';
@@ -33,8 +34,13 @@ class ProductSalePricesPdfBuilder {
   /// Construye el documento PDF.
   Future<Uint8List> build(ProductSalePricesCatalogData data) async {
     final doc = pw.Document();
+    final columns = resolveCatalogTableColumns(data.sections);
+    final rows = flattenCatalogSections(data.sections);
+    final maxPages = pdfMultiPageMaxPagesForTableRows(rows.length);
+
     doc.addPage(
       pw.MultiPage(
+        maxPages: maxPages,
         pageTheme: pw.PageTheme(
           pageFormat: PdfPageFormat.letter,
           margin: pw.EdgeInsets.zero,
@@ -45,30 +51,19 @@ class ProductSalePricesPdfBuilder {
         ),
         build: (context) => [
           _buildHeader(data),
+          pw.SizedBox(height: _bodyTopPadding),
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 16),
+            child: _buildCatalogTable(columns: columns, rows: rows),
+          ),
           pw.Padding(
             padding: const pw.EdgeInsets.fromLTRB(
               _horizontalPadding,
-              _bodyTopPadding,
+              20,
               _horizontalPadding,
               28,
             ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                _buildCatalogTable(data),
-                pw.SizedBox(height: 20),
-                pw.Center(
-                  child: pw.Text(
-                    'Generado desde Inventary Beer App · '
-                    '${formatShortDateTime(data.generatedAt)}',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      color: _PdfPalette.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: _buildFooter(data),
           ),
         ],
       ),
@@ -148,16 +143,27 @@ class ProductSalePricesPdfBuilder {
     );
   }
 
-  pw.Widget _buildCatalogTable(ProductSalePricesCatalogData data) {
-    if (data.sections.isEmpty) {
+  pw.Widget _buildFooter(ProductSalePricesCatalogData data) {
+    return pw.Center(
+      child: pw.Text(
+        'Generado desde Inventary Beer App · '
+        '${formatShortDateTime(data.generatedAt)}',
+        style: pw.TextStyle(fontSize: 8, color: _PdfPalette.onSurfaceVariant),
+      ),
+    );
+  }
+
+  pw.Widget _buildCatalogTable({
+    required ProductSalePricesCatalogColumns columns,
+    required List<ProductSalePricesCatalogTableRow> rows,
+  }) {
+    if (rows.isEmpty) {
       return pw.Text(
         'No hay precios de venta configurados.',
         style: pw.TextStyle(fontSize: 11, color: _PdfPalette.onSurfaceVariant),
       );
     }
 
-    final columns = resolveCatalogTableColumns(data.sections);
-    final rows = flattenCatalogSections(data.sections);
     final columnWidths = _buildColumnWidths(columns);
 
     return pw.Table(

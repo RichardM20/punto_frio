@@ -86,11 +86,68 @@ void main() {
       ];
       expect(computeCmvCopFromSaleDetails(details, {}), 0);
     });
+
+    test('totalCmvCopForPeriod: usa costo guardado y legacy híbrido', () {
+      final product = ProductModel(
+        id: 'p1',
+        name: 'P',
+        stockUnits: 0,
+        minimumThreshold: 0,
+        unitsPerBox: 24,
+        costPerBoxCOP: 24_000,
+        prices: const {'unidad_fria': 2000},
+      );
+      final sales = [
+        _sale(id: 'stored', totalFinal: 10_000, totalCostCop: 1234),
+        _sale(id: 'legacy', totalFinal: 5000),
+      ];
+      final legacyDetails = [
+        _detail(productId: 'p1', unitsDeducted: 2),
+      ];
+      expect(
+        totalCmvCopForPeriod(
+          sales: sales,
+          legacySaleDetails: legacyDetails,
+          productsById: {'p1': product},
+        ),
+        1234 + 2000,
+      );
+    });
   });
 
   group('week_summary_composer', () {
     final rangeStart = DateTime(2026, 5, 1);
     final rangeEnd = DateTime(2026, 5, 8);
+
+    test('pipeline feliz: ventas con costo guardado no usan catálogo', () {
+      final sales = [
+        _sale(id: 's1', totalFinal: 20_000, totalCostCop: 4500),
+      ];
+      final product = ProductModel(
+        id: 'p1',
+        name: 'P',
+        stockUnits: 0,
+        minimumThreshold: 0,
+        unitsPerBox: 24,
+        costPerBoxCOP: 24_000,
+        prices: const {'unidad_fria': 2000},
+      );
+
+      final snap = WeekSummaryComposer.compose(
+        rangeStart: rangeStart,
+        rangeEndExclusive: rangeEnd,
+        sales: sales,
+        legacySaleDetails: const [],
+        productsById: {'p1': product},
+        operationalExpenses: const [],
+        suppliers: const [],
+        debts: const [],
+        activeAccounts: const [],
+      );
+
+      expect(snap.cmvCop, 4500);
+      expect(snap.margenBrutoCop, 15_500);
+    });
 
     test('pipeline feliz: ventas, CMV, márgenes y reparto coherentes', () {
       final sales = [_sale(id: 's1', totalFinal: 20_000)];
@@ -114,7 +171,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: sales,
-        allSaleDetails: details,
+        legacySaleDetails: details,
         productsById: {'p1': product},
         operationalExpenses: expenses,
         suppliers: [
@@ -161,7 +218,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: sales,
-        allSaleDetails: details,
+        legacySaleDetails: details,
         productsById: {'p1': product},
         operationalExpenses: [
           _expense(amountCop: 10_000),
@@ -184,7 +241,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: const [],
-        allSaleDetails: const [],
+        legacySaleDetails: const [],
         productsById: {},
         operationalExpenses: const [],
         suppliers: const [],
@@ -219,7 +276,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: const [],
-        allSaleDetails: const [],
+        legacySaleDetails: const [],
         productsById: {},
         operationalExpenses: const [],
         suppliers: const [],
@@ -243,7 +300,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: const [],
-        allSaleDetails: const [],
+        legacySaleDetails: const [],
         productsById: {},
         operationalExpenses: const [],
         suppliers: const [],
@@ -276,7 +333,7 @@ void main() {
         rangeStart: rangeStart,
         rangeEndExclusive: rangeEnd,
         sales: const [],
-        allSaleDetails: const [],
+        legacySaleDetails: const [],
         productsById: {},
         operationalExpenses: const [],
         suppliers: const [],
@@ -303,7 +360,11 @@ void main() {
   });
 }
 
-SaleModel _sale({required String id, required int totalFinal}) {
+SaleModel _sale({
+  required String id,
+  required int totalFinal,
+  int? totalCostCop,
+}) {
   return SaleModel(
     id: id,
     date: DateTime(2026, 5, 2),
@@ -314,6 +375,7 @@ SaleModel _sale({required String id, required int totalFinal}) {
     totalFinal: totalFinal,
     total: totalFinal,
     paymentMode: 'single',
+    totalCostCop: totalCostCop,
   );
 }
 

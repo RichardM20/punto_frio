@@ -1,5 +1,7 @@
 # Módulo Extractos trimestrales
 
+**Última actualización:** julio 2026 (v2.8.1+37).
+
 Exportación PDF de **ventas** y **compras** por trimestre calendario (T1 ene–mar … T4 oct–dic).
 
 ## Rutas (GetX)
@@ -25,7 +27,7 @@ Ruta protegida con `quarterExtractsMiddleware` (`PermissionMiddleware`).
 
 1. Usuario elige tipo (ventas / compras).
 2. Selector de trimestre: **bottom sheet** (móvil / web estrecho) o **diálogo** (tablet / escritorio ancho) vía `PlatformLayout.usesWideLayout*`. Solo trimestres **cerrados** desde **T1 2026** (`kQuarterExtractEarliestPeriod`).
-3. `CustomLoadingDialog` mientras Firestore + PDF + entrega.
+3. `CustomLoadingDialog` mientras Firestore + PDF + entrega (`runPdfGenerationOffUi` en nativo; cede frame en web).
 4. Descarga web / share móvil con `deliverPdfBytes`.
 
 ## Consultas Firestore (solo lectura)
@@ -33,12 +35,12 @@ Ruta protegida con `quarterExtractsMiddleware` (`PermissionMiddleware`).
 ### Ventas
 
 1. `SalesRepository.getSales(start, end)` — cabeceras del trimestre.
-2. `SalesRepository.getSaleDetails(saleId)` × N — subcolección `details`.
 
 ### Compras
 
-1. `PurchaseRepository.getPurchases(start, end)`.
-2. `PurchaseRepository.getPurchaseDetails(purchaseId)` × N.
+1. `PurchaseRepository.getPurchases(start, end)` — cabeceras del trimestre.
+
+No se consultan subcolecciones `details` (evita N+1 y bloqueos con alto volumen).
 
 No se persiste PDF en Firestore ni Storage.
 
@@ -46,14 +48,13 @@ No se persiste PDF en Firestore ni Storage.
 
 ### Ventas
 
-- Resumen: total vendido, nº ventas y líneas de producto.
-- Tabla detalle: fecha, producto, presentación, cantidad, precio unitario y subtotal por línea.
+- Resumen: total vendido y nº ventas.
+- **Detalle de ventas:** fecha, descripción, ítems y total por transacción.
 
 ### Compras
 
-- Resumen: total comprado, nº compras.
-- **Detalle de compras:** fecha, **proveedor**, ítems y total por transacción.
-- Tabla productos: nombre, presentación, cantidad, costo total.
+- Resumen: total comprado y nº compras.
+- **Detalle de compras:** fecha, proveedor, productos (descripción), ítems y total por transacción.
 
 ## Archivos clave
 
@@ -61,6 +62,8 @@ No se persiste PDF en Firestore ni Storage.
 - `lib/data/repositories/sales/sales_quarter_extract_repository.dart`
 - `lib/data/repositories/purchase/purchase_quarter_extract_repository.dart`
 - `lib/core/utils/periods/quarter_period_range_utils.dart`
+- `lib/core/utils/pdf/pdf_multi_page_limits.dart`
+- `lib/core/utils/pdf/run_pdf_generation_off_ui.dart`
 - `lib/core/utils/pdf/sales_quarter_extract_pdf_builder.dart`
 - `lib/core/utils/pdf/purchase_quarter_extract_pdf_builder.dart`
 

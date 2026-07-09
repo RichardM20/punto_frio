@@ -28,6 +28,16 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.8.1+37',
+      title: 'Novedades en v2.8.1',
+      items: [
+        'Semana a semana: el costo de lo vendido (CMV) usa el costo guardado al registrar cada venta; las ventas antiguas siguen estimándose con el catálogo actual.',
+        'Fiados: al crear o ampliar un fiado se guarda el costo de mercancía; al liquidar, ese costo pasa a la venta del historial.',
+        'Extractos trimestrales: PDF más estable con muchas transacciones y generación en segundo plano para no bloquear la pantalla.',
+        'Catálogo de precios (Productos): aviso de carga mientras se prepara el PDF.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.8.0+36',
       title: 'Novedades en v2.8.0',
       items: [

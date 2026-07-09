@@ -27,11 +27,13 @@ class QuarterExtractsController extends GetxController {
     isExporting.value = true;
     showBlockingLoadingDialog(
       title: 'Generando extracto…',
-      subtitle: 'Consultando ventas del trimestre…',
+      subtitle: 'Consultando ventas del trimestre y generando PDF…',
     );
     try {
       final data = await _salesQuarterExtractRepository.buildForQuarter(quarter);
-      final bytes = await const SalesQuarterExtractPdfBuilder().build(data);
+      final bytes = await runPdfGenerationOffUi(
+        () => const SalesQuarterExtractPdfBuilder().build(data),
+      );
       final fileName = salesQuarterExtractPdfFileName(quarter: quarter);
       final shareText =
           'Extracto de ventas - ${quarterRangeLabel(quarter)}';
@@ -62,12 +64,14 @@ class QuarterExtractsController extends GetxController {
     isExporting.value = true;
     showBlockingLoadingDialog(
       title: 'Generando extracto…',
-      subtitle: 'Consultando compras del trimestre…',
+      subtitle: 'Consultando compras del trimestre y generando PDF…',
     );
     try {
       final data =
           await _purchaseQuarterExtractRepository.buildForQuarter(quarter);
-      final bytes = await const PurchaseQuarterExtractPdfBuilder().build(data);
+      final bytes = await runPdfGenerationOffUi(
+        () => const PurchaseQuarterExtractPdfBuilder().build(data),
+      );
       final fileName = purchaseQuarterExtractPdfFileName(quarter: quarter);
       final shareText =
           'Extracto de compras - ${quarterRangeLabel(quarter)}';

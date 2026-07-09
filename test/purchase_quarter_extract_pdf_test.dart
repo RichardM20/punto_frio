@@ -15,20 +15,37 @@ void main() {
         PurchaseQuarterExtractTransactionRow(
           purchasedAt: DateTime(2026, 2, 10),
           supplierName: 'Distribuidora Norte',
+          productsDescription: '2 six Agua, 1 und Cerveza',
           itemsCount: 2,
           totalCostCop: 80000,
         ),
       ],
-      productRows: [
-        PurchaseQuarterExtractProductRow(
-          productId: 'p1',
-          productName: 'Agua',
-          presentationLabel: 'Sixpack',
-          quantity: 2,
-          unitsAdded: 12,
-          costoCop: 80000,
-        ),
-      ],
+    );
+
+    final bytes = await const PurchaseQuarterExtractPdfBuilder().build(data);
+    expect(bytes, isNotEmpty);
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
+
+  test('PurchaseQuarterExtractPdfBuilder handles many transactions', () async {
+    final rows = List<PurchaseQuarterExtractTransactionRow>.generate(
+      250,
+      (index) => PurchaseQuarterExtractTransactionRow(
+        purchasedAt: DateTime(2026, 2, 1).add(Duration(days: index % 28)),
+        supplierName: 'Proveedor $index',
+        productsDescription: '1 und Producto $index',
+        itemsCount: 2,
+        totalCostCop: 20000 + index,
+      ),
+    );
+
+    final data = PurchaseQuarterExtractData(
+      quarter: QuarterPeriod(year: 2026, quarter: 1),
+      generatedAt: DateTime(2026, 3, 15),
+      businessDisplayName: 'Mi negocio',
+      totalCompradoCop: rows.fold<int>(0, (sum, row) => sum + row.totalCostCop),
+      transactionCount: rows.length,
+      transactionRows: rows,
     );
 
     final bytes = await const PurchaseQuarterExtractPdfBuilder().build(data);

@@ -1,6 +1,6 @@
 # Módulo Ayuda (FAQ in-app)
 
-**Última actualización:** julio 2026 (v2.8.0+36).
+**Última actualización:** julio 2026 (v2.8.1+37).
 
 Pantalla de ayuda integrada: explica funciones de la app (inventario, ventas, fiados, cuentas, etc.) con búsqueda, filtros por módulo e ilustraciones ampliables.
 

@@ -12,7 +12,7 @@ class PurchaseQuarterExtractRepository {
   final PurchaseRepository _purchaseRepository;
   final UserSessionStorageService _userSessionStorage;
 
-  /// Carga compras y detalles del trimestre **[start, end)** y compone el DTO.
+  /// Carga cabeceras de compra del trimestre **[start, end)** y compone el DTO.
   Future<PurchaseQuarterExtractData> buildForQuarter(
     QuarterPeriod quarter,
   ) async {
@@ -24,17 +24,11 @@ class PurchaseQuarterExtractRepository {
       endExclusive: end,
     );
 
-    final detailLists = await Future.wait(
-      purchases.map((p) => _purchaseRepository.getPurchaseDetails(p.id)),
-    );
-    final allDetails = detailLists.expand((e) => e).toList();
-
     return composePurchaseQuarterExtractData(
       quarter: quarter,
       generatedAt: generatedAt,
       businessDisplayName: _userSessionStorage.userName,
       purchases: purchases,
-      allDetails: allDetails,
     );
   }
 }

@@ -20,6 +20,7 @@ ProductModel _configurableDebtProduct({
     pricingMode: 'automatic',
     baseUnitType: kBaseUnitMililitros,
     prices: const {},
+    costPerBaseUnitCop: 100,
     salePresentations: [
       SalePresentationModel(
         id: 'ml',
@@ -74,6 +75,7 @@ void main() {
             'price_single_cop': 5000,
           },
         ],
+        'cost_per_base_unit_cop': 100,
       });
 
       final svc = DebtFirestoreService(
@@ -103,6 +105,12 @@ void main() {
           .doc('p1')
           .get();
       expect((prodAfterDebt.data()!['stockUnits'] as num).toInt(), 9);
+
+      final debtSnapAfterCreate = await fake
+          .collection(names.collectionNameDebts)
+          .doc(debtId)
+          .get();
+      expect(debtSnapAfterCreate.data()!['total_cost_cop'], 100);
 
       final lineSnap = await fake
           .collection(names.collectionNameDebts)
@@ -147,6 +155,7 @@ void main() {
           .get();
       expect(debtSnap.data()!['status'], 'paid');
       expect(debtSnap.data()!['sale_id'], sales.docs.single.id);
+      expect(sales.docs.single.data()['total_cost_cop'], 100);
     },
   );
 
@@ -173,6 +182,7 @@ void main() {
           'price_single_cop': 5000000,
         },
       ],
+      'cost_per_base_unit_cop': 100,
     });
 
     final svc = DebtFirestoreService(
@@ -190,6 +200,7 @@ void main() {
       pricingMode: 'automatic',
       baseUnitType: kBaseUnitMililitros,
       prices: const {},
+      costPerBaseUnitCop: 100,
       salePresentations: [
         SalePresentationModel(
           id: 'ml',
@@ -245,6 +256,7 @@ void main() {
     expect((debtSnap.data()!['paid_amount_cop'] as num).toInt(), 0);
     expect(debtSnap.data()!['status'], 'open');
     expect((debtSnap.data()!['lines_count'] as num).toInt(), 2);
+    expect((debtSnap.data()!['total_cost_cop'] as num).toInt(), 100 + 100_000);
 
     final prodAfter =
         await fake.collection(names.collectionNameProduct).doc('p1').get();
@@ -398,6 +410,7 @@ void main() {
             'price_single_cop': 5000,
           },
         ],
+        'cost_per_base_unit_cop': 100,
       });
 
       final svc = DebtFirestoreService(
