@@ -34,6 +34,7 @@ enum DailyLoanInterestMode {
 enum DailyLoanTermUnit {
   days('days'),
   weeks('weeks'),
+  biweekly('biweekly'),
   months('months');
 
   const DailyLoanTermUnit(this.value);
@@ -42,6 +43,7 @@ enum DailyLoanTermUnit {
   static DailyLoanTermUnit fromString(String? raw) {
     return switch (raw) {
       'weeks' => DailyLoanTermUnit.weeks,
+      'biweekly' => DailyLoanTermUnit.biweekly,
       'months' => DailyLoanTermUnit.months,
       _ => DailyLoanTermUnit.days,
     };

@@ -22,10 +22,10 @@ class InventoryQuickActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isWebWide = MediaQuery.of(context).size.width >= 700;
     final sizeMinTitle = PlatformLayout.isDesktopLayout && isWebWide
-        ? 130.0
+        ? 110.0
         : minTileSize;
     final sizeWidthTitle = PlatformLayout.isDesktopLayout && isWebWide
-        ? 130.0
+        ? 100.0
         : 110.0;
     final sizeIcon = PlatformLayout.isDesktopLayout && isWebWide ? 50.0 : 30.0;
     return Column(

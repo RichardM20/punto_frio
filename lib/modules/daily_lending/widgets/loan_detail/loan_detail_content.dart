@@ -36,15 +36,38 @@ class LoanDetailContent extends GetView<LoanDetailController> {
             const SizedBox(height: 16),
           LoanSummaryCard(loan: loan, compact: compact),
           const SizedBox(height: 16),
-          if (loan.isActive)
-            PrimaryButton(
-              label: compact ? 'Pagar cuota' : '+ Pagar cuota',
-              icon: Icons.payments_outlined,
-              color: AppDesignColors.primary,
-              isLoading: controller.isSubmitting.value,
-              onPressed: controller.isSubmitting.value
-                  ? null
-                  : openRegisterLoanPayment,
+          if (loan.isActive && loan.remainingAmountCop > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: OutlinedPrimaryButton(
+                      height: 45,
+                      label: 'Pagar cuota',
+                      icon: Icons.payments_outlined,
+                      color: AppDesignColors.primary,
+                      isLoading: controller.isSubmitting.value,
+                      onPressed: controller.isSubmitting.value
+                          ? null
+                          : openRegisterLoanPayment,
+                    ),
+                  ),
+                  Expanded(
+                    child: PrimaryButton(
+                      height: 45,
+                      label: 'Pagar préstamo',
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: AppDesignColors.primary,
+                      isLoading: controller.isSubmitting.value,
+                      onPressed: controller.isSubmitting.value
+                          ? null
+                          : openSettleLoanPayment,
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
       );

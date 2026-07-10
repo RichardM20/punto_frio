@@ -33,8 +33,8 @@ Préstamos en efectivo con plan de cuotas, desembolso desde cuenta financiera, a
 
 ### Plazo y cuotas
 
-- Selector **Plazo:** Diario / Semanal / Mensual (`DailyLoanTermUnit`).
-- Un solo campo numérico: **N días / semanas / meses**.
+- Selector **Plazo:** Diario / Semanal / Quincenal / Mensual (`DailyLoanTermUnit`).
+- Un solo campo numérico: **N días / semanas / quincenas / meses**.
 - **Número de cuotas = N** (1 cuota por unidad de plazo). No hay campo aparte de «número de cuotas».
 
 ### Cuenta de desembolso
@@ -59,7 +59,7 @@ Fuente: `lib/core/utils/financial/daily_loan_calculator.dart`.
 
 **Ejemplo:** 500.000 COP, 10 %, 5 meses → 5 cuotas de 100.000 + 50.000 = **150.000** cada una; total a cobrar **750.000**.
 
-Plazo diario/semanal/mensual usa la misma regla de interés por cuota; solo cambian fechas de vencimiento (`termDays`: días = N, semanas = N×7, meses = N×30).
+Plazo diario/semanal/quincenal/mensual usa la misma regla de interés por cuota; solo cambian fechas de vencimiento (`termDays`: días = N, semanas = N×7, quincenas = N×15, meses = N×30).
 
 ### Modo sin porcentaje
 
@@ -84,7 +84,10 @@ Plazo diario/semanal/mensual usa la misma regla de interés por cuota; solo camb
 
 ## PDF
 
-- `DailyLoanStatementPdfBuilder` — estado de cuenta con plan y abonos (`export_daily_loan_statement_pdf.dart`).
+- `DailyLoanStatementPdfBuilder` — estado de cuenta (`export_daily_loan_statement_pdf.dart`).
+- Tabla unificada **Estado de pagos** (reemplaza plan de cuotas y abonos por separado): una fila por cuota con columnas **Fecha cuota**, **Cuota**, **Interés %** (si el préstamo no es modo «Por total»), **Fecha abono** (con hora), **Abono** y **Saldo pendiente** decreciente.
+- Reparto de abonos calculado en `buildDailyLoanStatementScheduleRows` (`daily_loan_statement_schedule_utils.dart`): abonos cronológicos aplicados en orden de cuota; la fecha de abono es la del último pago que afectó esa cuota.
+- Fila final con **Total abonado** y **Saldo pendiente**; nota: `Saldo pendiente = Total del préstamo - abonos acumulados`.
 
 ## UI compartida (inputs)
 
@@ -94,6 +97,8 @@ Plazo diario/semanal/mensual usa la misma regla de interés por cuota; solo camb
 
 - `test/daily_loan_calculator_test.dart` — interés por cuota (ej. 500k / 10 % / 5 cuotas), derivación capital desde total, `splitCopEvenly`.
 - `test/daily_loan_installment_utils_test.dart` — cuota vigente y validación de abonos.
+- `test/daily_loan_statement_schedule_utils_test.dart` — reparto cuota+abono+saldo para PDF.
+- `test/daily_loan_statement_pdf_test.dart` — generación de PDF de estado de cuenta.
 
 ## Diseño Stitch (mockups)
 

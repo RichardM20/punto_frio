@@ -15,28 +15,23 @@ class LoanDetailPage extends GetView<LoanDetailController> {
     return CustomScaffold(
       title: 'Detalle del préstamo',
       actions: [
-        if (usesWideLayout)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Center(
-              child: SizedBox(
-                height: 36,
-                width: 160,
-                child: OutlinedPrimaryButton(
-                  label: 'Exportar PDF',
-                  icon: Icons.picture_as_pdf_outlined,
-                  onPressed: () =>
-                      exportDailyLoanStatementPdf(controller.loanId),
-                ),
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Center(
+            child: SizedBox(
+              height: 36,
+              width: 160,
+              child: OutlinedPrimaryButton(
+                color: AppDesignColors.background,
+                label: usesWideLayout ? 'Exportar PDF' : 'Descargar PDF',
+                icon: usesWideLayout
+                    ? Icons.picture_as_pdf_outlined
+                    : Icons.download_outlined,
+                onPressed: () => exportDailyLoanStatementPdf(controller.loanId),
               ),
             ),
-          )
-        else
-          IconButton(
-            tooltip: 'Exportar PDF',
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => exportDailyLoanStatementPdf(controller.loanId),
           ),
+        ),
       ],
       bodyMobile: const LoanDetailBodyMobile(),
       bodyWeb: const LoanDetailBodyWeb(),

@@ -16,6 +16,7 @@ export 'financial/assistant_operating_cash_utils.dart';
 export 'financial/financial_account_balance_utils.dart';
 export 'financial/daily_loan_calculator.dart';
 export 'financial/daily_loan_installment_utils.dart';
+export 'financial/daily_loan_statement_schedule_utils.dart';
 export 'platform/macos_keyboard_resync.dart';
 export 'platform/platform_layout.dart';
 export 'platform/external_app_launcher.dart';

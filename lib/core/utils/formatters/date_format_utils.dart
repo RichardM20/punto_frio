@@ -7,15 +7,21 @@ String formatHourAmPm(DateTime date) {
 
 /// Hora del recordatorio de cierre (ej. `10:00 p. m.`).
 String formatReminderClockTimeEs({required int hour, required int minute}) {
-  final stamp = DateFormat('hh:mm a', 'es')
-      .format(DateTime(2000, 1, 1, hour, minute))
-      .toLowerCase();
+  final stamp = DateFormat(
+    'hh:mm a',
+    'es',
+  ).format(DateTime(2000, 1, 1, hour, minute)).toLowerCase();
   return stamp.replaceAll(' am', ' a. m.').replaceAll(' pm', ' p. m.');
 }
 
 /// Fecha y hora corta para tarjetas de historial (ej. `13/04/2026 · 08:35 AM`).
 String formatShortDateTime(DateTime date) {
   return DateFormat('dd/MM/yyyy · hh:mm a').format(date);
+}
+
+/// Fecha y hora para PDFs sin locale `es` (ej. `12/01/2026, 03:30 PM`).
+String formatPdfPaymentDateTime(DateTime date) {
+  return DateFormat('dd/MM/yyyy, hh:mm a').format(date);
 }
 
 /// Marca de tiempo compacta para filas de abonos (ej. `20 oct · 09:15 a. m.`).
@@ -73,9 +79,7 @@ const List<String> _kMonthNamesEs = [
 String monthAbbrEs(int month, {bool titleCase = false}) {
   assert(month >= 1 && month <= 12);
   final abbr = _kMonthAbbrEsLower[month - 1];
-  return titleCase
-      ? '${abbr[0].toUpperCase()}${abbr.substring(1)}'
-      : abbr;
+  return titleCase ? '${abbr[0].toUpperCase()}${abbr.substring(1)}' : abbr;
 }
 
 /// Nombre completo del mes en español (ej. `Mayo`).

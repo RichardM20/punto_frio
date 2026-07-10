@@ -31,6 +31,12 @@ List<InventoryQuickActionItem> inventoryHomePrimaryQuickActions(
         icon: Icons.insights_outlined,
         onTap: () => Get.toNamed(Routes.WEEK_SUMMARY),
       ),
+    if (caps.canViewInventoryPeriod)
+      InventoryQuickActionItem(
+        label: 'Arqueo de inventario',
+        icon: Icons.fact_check_outlined,
+        onTap: () => Get.toNamed(Routes.INVENTORY_PERIOD),
+      ),
     if (caps.canCreateProducts)
       InventoryQuickActionItem(
         label: 'Añadir producto',
@@ -80,6 +86,12 @@ List<InventoryQuickActionItem> inventoryHomeSecondaryQuickActions(
         label: 'Extractos',
         icon: Icons.summarize_outlined,
         onTap: () => Get.toNamed(Routes.QUARTER_EXTRACTS),
+      ),
+    if (caps.isOwner)
+      InventoryQuickActionItem(
+        label: 'Configuración',
+        icon: Icons.settings_outlined,
+        onTap: () => Get.toNamed(Routes.BUSINESS_SETTINGS),
       ),
   ];
 }

@@ -43,6 +43,9 @@ abstract class Routes {
   /// Resumen operativo «Semana a semana».
   static const WEEK_SUMMARY = '/week_summary';
 
+  /// Arqueo de inventario por periodo.
+  static const INVENTORY_PERIOD = '/inventory_period';
+
   /// Extractos trimestrales (ventas / compras).
   static const QUARTER_EXTRACTS = '/quarter_extracts';
 
@@ -61,6 +64,9 @@ abstract class Routes {
 
   /// Ayuda in-app (FAQ por función).
   static const HELP = '/help';
+
+  /// Configuración del negocio (nombre en AppBar de Inventario).
+  static const BUSINESS_SETTINGS = '/business_settings';
 
   /// Cierre de caja (turnos y arqueo).
   static const CASH_SHIFT = '/cash_shift';
@@ -256,6 +262,12 @@ abstract class AppPages {
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(
+      name: Routes.INVENTORY_PERIOD,
+      page: () => const InventoryPeriodPage(),
+      binding: InventoryPeriodBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
       name: Routes.QUARTER_EXTRACTS,
       page: () => const QuarterExtractsPage(),
       binding: QuarterExtractsBinding(),
@@ -278,6 +290,12 @@ abstract class AppPages {
       page: () => const HelpPage(),
       binding: HelpBinding(),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.BUSINESS_SETTINGS,
+      page: () => const BusinessSettingsPage(),
+      binding: BusinessSettingsBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
   ];
 }

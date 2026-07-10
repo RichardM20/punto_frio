@@ -39,6 +39,7 @@ class AuthorizationService {
       AppPermission.accessOperationalExpenses =>
         caps.canAccessOperationalExpenses,
       AppPermission.viewWeekSummary => caps.canViewWeekSummary,
+      AppPermission.viewInventoryPeriod => caps.canViewInventoryPeriod,
       AppPermission.createAssistants => caps.canCreateAssistants,
       AppPermission.accessDailyLending => caps.canAccessDailyLending,
       AppPermission.accessQuarterExtracts => caps.canAccessQuarterExtracts,

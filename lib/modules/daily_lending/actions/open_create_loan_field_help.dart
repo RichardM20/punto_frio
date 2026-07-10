@@ -17,7 +17,7 @@ void _openCreateLoanFieldHelp({
   );
 }
 
-/// Ayuda sobre Días / Semanas / Meses en el formulario de nuevo préstamo.
+/// Ayuda sobre Días / Semanas / Quincenas / Meses en el formulario de nuevo préstamo.
 void openCreateLoanTermUnitHelp() {
   _openCreateLoanFieldHelp(
     title: 'Plazo',
@@ -33,6 +33,12 @@ void openCreateLoanTermUnitHelp() {
         body:
             'Indica cuántas semanas dura el préstamo (1 semana = 7 días). '
             'Cada semana es una cuota (4 semanas = 4 cuotas semanales).',
+      ),
+      CreateLoanFieldHelpItem(
+        heading: 'Quincenal',
+        body:
+            'Indica cuántas quincenas dura el préstamo (1 quincena = 15 días). '
+            'Cada quincena es una cuota (4 quincenas = 4 cuotas quincenales).',
       ),
       CreateLoanFieldHelpItem(
         heading: 'Mensual',

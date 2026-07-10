@@ -62,7 +62,7 @@ class InventoryQuickActionsSection extends StatelessWidget {
     final isWebWide = MediaQuery.of(context).size.width >= 700;
     final tileSize = isWebWide ? 130.0 : 70.0;
     final tileWidth = PlatformLayout.isDesktopLayout && isWebWide
-        ? 140.0
+        ? 120.0
         : 80.0;
     final tileHeight = PlatformLayout.isDesktopLayout && isWebWide
         ? 170.0

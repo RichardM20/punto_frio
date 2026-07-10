@@ -18,7 +18,7 @@ Antes de escribir o modificar UI en `lib/modules/` o `lib/core/widgets/`:
 6. Si la acción abre modal/sheet **después** de un `await` (Firestore, agregación, etc.) → **`.cursor/rules/async-loading-feedback.mdc`** (diálogo de carga + `isLoading` en botón).
 7. Revisar el barrel **`lib/core/widgets/widgets.dart`** y reutilizar lo existente; no duplicar `TextField`, handles ni layouts de modal a mano.
 
-**Responsive (móvil + web):** `LayoutService`, `ResponsivePageWidth`, `formColumnMaxWidth`, `LayoutBuilder`, **`PlatformLayout.usesWideLayout*`** — detalle en `ui-custom-widgets-reuse.mdc`, **`platform-wide-layout.mdc`** y `docs/ARCHITECTURE.md` (carpeta `core/`).
+**Responsive (móvil + web):** `CustomScaffold` (`bodyMobile` / `bodyWeb`) para pantallas navegables; **no** `ResponsivePageWidth` ni `ResponsiveScrollableForm` dentro de esos cuerpos. `LayoutService`, `LayoutBuilder`, **`PlatformLayout.usesWideLayout*`** — detalle en `ui-custom-widgets-reuse.mdc`, **`platform-wide-layout.mdc`** y `docs/ARCHITECTURE.md` (carpeta `core/`).
 
 **Bottom sheets (resumen):** `Get.bottomSheet` (`isScrollControlled: true`, `backgroundColor: Colors.transparent`, `enableDrag: true`) + contenido en **`RoundedDraggableSheetShell`** (`lib/core/widgets/sheets/rounded_draggable_sheet_shell.dart`): título fijo, `body` scrolleable, pie con **`PrimaryButton`** / **`OutlinedPrimaryButton`**. Referencias: `openRegisterOperationalExpenseSheet`, `showCustomFiltersSheet`, `SalesSummary`, `DetailSaleModal`. **No** usar `showModalBottomSheet`, layout manual de handle/título ni `FilledButton` suelto en el pie.
 

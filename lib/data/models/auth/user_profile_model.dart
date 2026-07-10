@@ -17,6 +17,7 @@ class UserProfileModel {
     this.cashCloseReminderMinute = 0,
     this.defaultOperatingCashAccountId,
     this.permissions = const {},
+    this.businessDisplayName = '',
   });
 
   final String uid;
@@ -40,6 +41,9 @@ class UserProfileModel {
 
   /// Permisos granulares (`true` = concedido). Dueño: todos en Firestore; ayudante: editables por el dueño.
   final Map<String, bool> permissions;
+
+  /// Nombre del negocio mostrado en el AppBar de Inventario (solo dueño escribe).
+  final String businessDisplayName;
 
   /// `user_id` de documentos operativos (productos, ventas, fiados, etc.).
   String get businessUserId {
@@ -78,6 +82,8 @@ class UserProfileModel {
         data['default_operating_cash_account_id'],
       ),
       permissions: _parsePermissions(data['permissions']),
+      businessDisplayName:
+          (data['business_display_name'] as String? ?? '').trim(),
     );
   }
 

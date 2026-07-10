@@ -16,7 +16,13 @@ class InventoryPage extends GetView<InventoryController> {
 
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Inventario de Cervezas'),
+          title: Obx(
+            () => Text(
+              BusinessBrandingService.instance.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           leading: IconButton(
             icon: const Icon(Icons.help_outline),
             tooltip: 'Ayuda',

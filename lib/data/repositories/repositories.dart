@@ -13,3 +13,4 @@ export 'debt/debt_repository.dart';
 export 'daily_lending/daily_lending_repository.dart';
 export 'operational_expenses/operational_expense_repository.dart';
 export 'week_summary/week_summary_repository.dart';
+export 'inventory_period/inventory_period_repository.dart';

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:punto_frio_donde_angel/core/constants/business_branding_constants.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 
@@ -259,6 +260,56 @@ class UserFirestoreService {
       final saved = await ref.get();
       return UserProfileModel.fromFirestore(
         uid: trimmedAssistant,
+        data: _normalizeTimestamps(saved.data()!),
+      );
+    } catch (e, stack) {
+      if (e is AppFailure) rethrow;
+      throw FailureMapper.fromAny(e, stackTrace: stack);
+    }
+  }
+
+  /// Dueño actualiza el nombre del negocio mostrado en Inventario.
+  Future<UserProfileModel> updateBusinessDisplayName({
+    required String ownerUid,
+    required String businessDisplayName,
+  }) async {
+    final trimmed = ownerUid.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('Usuario no válido');
+    }
+    final normalizedName = businessDisplayName.trim();
+    if (normalizedName.isEmpty) {
+      throw const ValidationFailure('Indica un nombre para el negocio.');
+    }
+    if (normalizedName.length > kMaxBusinessDisplayNameLength) {
+      throw ValidationFailure(
+        'El nombre no puede superar $kMaxBusinessDisplayNameLength caracteres.',
+      );
+    }
+    try {
+      final ref = _usersCol.doc(trimmed);
+      final existing = await ref.get();
+      if (!existing.exists || existing.data() == null) {
+        throw const ValidationFailure('No se encontró el perfil del dueño.');
+      }
+      final current = UserProfileModel.fromFirestore(
+        uid: trimmed,
+        data: _normalizeTimestamps(existing.data()!),
+      );
+      if (current.role != AppRole.owner) {
+        throw const PermissionFailure(
+          'Solo el dueño puede cambiar el nombre del negocio.',
+        );
+      }
+
+      final data = <String, dynamic>{
+        'business_display_name': normalizedName,
+        'updated_at': FieldValue.serverTimestamp(),
+      };
+      await ref.set(data, SetOptions(merge: true));
+      final saved = await ref.get();
+      return UserProfileModel.fromFirestore(
+        uid: trimmed,
         data: _normalizeTimestamps(saved.data()!),
       );
     } catch (e, stack) {

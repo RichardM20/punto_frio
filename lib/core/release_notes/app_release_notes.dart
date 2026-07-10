@@ -31,6 +31,7 @@ class AppReleaseNotes {
       versionKey: '2.8.1+37',
       title: 'Novedades en v2.8.1',
       items: [
+        'Arqueo de inventario (Inventario → acciones rápidas): abre un periodo con conteo inicial, registra compras con normalidad y al cerrar compara con el conteo físico para estimar ventas y utilidad del periodo.',
         'Semana a semana: el costo de lo vendido (CMV) usa el costo guardado al registrar cada venta; las ventas antiguas siguen estimándose con el catálogo actual.',
         'Fiados: al crear o ampliar un fiado se guarda el costo de mercancía; al liquidar, ese costo pasa a la venta del historial.',
         'Extractos trimestrales: PDF más estable con muchas transacciones y generación en segundo plano para no bloquear la pantalla.',

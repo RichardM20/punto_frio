@@ -24,6 +24,8 @@ String _termValueLabel(DailyLoanTermUnit unit) {
   return switch (unit) {
     DailyLoanTermUnit.days => 'Número de días (1 cuota por día)',
     DailyLoanTermUnit.weeks => 'Número de semanas (1 cuota por semana)',
+    DailyLoanTermUnit.biweekly =>
+      'Número de quincenas (1 cuota cada 15 días)',
     DailyLoanTermUnit.months => 'Número de meses (1 cuota por mes)',
   };
 }
@@ -205,19 +207,59 @@ class CreateLoanFormFields extends StatelessWidget {
 
   Widget _termUnitSegmented() {
     return Obx(
-      () => SegmentedButton<DailyLoanTermUnit>(
-        style: _createLoanSegmentStyle(),
-        showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: DailyLoanTermUnit.days, label: Text('Diario')),
-          ButtonSegment(value: DailyLoanTermUnit.weeks, label: Text('Semanal')),
-          ButtonSegment(
-            value: DailyLoanTermUnit.months,
-            label: Text('Mensual'),
-          ),
-        ],
-        selected: {controller.termUnit.value},
-        onSelectionChanged: (s) => controller.termUnit.value = s.first,
+      () => LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 520;
+          final segments = <ButtonSegment<DailyLoanTermUnit>>[
+            const ButtonSegment(
+              value: DailyLoanTermUnit.days,
+              label: Text('Diario'),
+            ),
+            const ButtonSegment(
+              value: DailyLoanTermUnit.weeks,
+              label: Text('Semanal'),
+            ),
+            const ButtonSegment(
+              value: DailyLoanTermUnit.biweekly,
+              label: Text('Quincenal'),
+            ),
+            const ButtonSegment(
+              value: DailyLoanTermUnit.months,
+              label: Text('Mensual'),
+            ),
+          ];
+
+          if (!compact) {
+            return SegmentedButton<DailyLoanTermUnit>(
+              style: _createLoanSegmentStyle(),
+              showSelectedIcon: false,
+              segments: segments,
+              selected: {controller.termUnit.value},
+              onSelectionChanged: (s) => controller.termUnit.value = s.first,
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SegmentedButton<DailyLoanTermUnit>(
+                style: _createLoanSegmentStyle(),
+                showSelectedIcon: false,
+                segments: segments.sublist(0, 2),
+                selected: {controller.termUnit.value},
+                onSelectionChanged: (s) => controller.termUnit.value = s.first,
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<DailyLoanTermUnit>(
+                style: _createLoanSegmentStyle(),
+                showSelectedIcon: false,
+                segments: segments.sublist(2),
+                selected: {controller.termUnit.value},
+                onSelectionChanged: (s) => controller.termUnit.value = s.first,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

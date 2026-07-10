@@ -57,6 +57,32 @@ void main() {
         28,
       );
     });
+
+    test('biweekly converts to days using x15', () {
+      expect(
+        DailyLoanCalculator.termDays(
+          unit: DailyLoanTermUnit.biweekly,
+          termValue: 4,
+        ),
+        60,
+      );
+    });
+
+    test('biweekly schedule spaces installments every 15 days', () {
+      final preview = calculator.buildSchedule(
+        principalCop: 300000,
+        interestRatePercent: 10,
+        termUnit: DailyLoanTermUnit.biweekly,
+        termValue: 2,
+        installmentCount: 2,
+        startDate: DateTime(2026, 1, 1),
+      );
+
+      expect(preview.installments.length, 2);
+      expect(preview.installments[0].dueDate, DateTime(2026, 1, 16));
+      expect(preview.installments[1].dueDate, DateTime(2026, 1, 31));
+      expect(preview.maturityAt, DateTime(2026, 1, 31));
+    });
   });
 
   group('DailyLoanCalculator legacy variable', () {

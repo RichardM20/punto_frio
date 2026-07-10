@@ -4,13 +4,19 @@ import 'package:punto_frio_donde_angel/modules/cash_shift/cash_shift_session.dar
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/actions/confirm_settle_loan_balance.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/actions/register_loan_payment_intent.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/loan_detail_controller.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/register_loan/register_loan_payment_form.dart';
 import 'package:punto_frio_donde_angel/modules/financial/controllers/financial_accounts_controller.dart';
 
 /// Modal web para registrar abono.
 class ModalRegisterLoanPaymentWeb extends StatefulWidget {
-  const ModalRegisterLoanPaymentWeb({super.key});
+  const ModalRegisterLoanPaymentWeb({
+    super.key,
+    this.intent = RegisterLoanPaymentIntent.installment,
+  });
+
+  final RegisterLoanPaymentIntent intent;
 
   @override
   State<ModalRegisterLoanPaymentWeb> createState() =>
@@ -31,7 +37,9 @@ class _ModalRegisterLoanPaymentWebState
     _paymentMethod = AccountType.cash.obs;
     _selectedAccount = Rxn<FinancialAccountModel>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _prefillInstallmentAmount();
+      if (widget.intent == RegisterLoanPaymentIntent.installment) {
+        _prefillInstallmentAmount();
+      }
     });
   }
 
@@ -68,10 +76,12 @@ class _ModalRegisterLoanPaymentWebState
   Future<void> _confirmAndSettleBalance() async {
     final pending = controller.loan.value?.remainingAmountCop ?? 0;
     if (pending <= 0) return;
-    final confirmed = await confirmSettleLoanBalance(
-      remainingAmountCop: pending,
-    );
-    if (!confirmed) return;
+    if (widget.intent == RegisterLoanPaymentIntent.installment) {
+      final confirmed = await confirmSettleLoanBalance(
+        remainingAmountCop: pending,
+      );
+      if (!confirmed) return;
+    }
     await _submit(settleFullBalance: true);
   }
 
@@ -104,7 +114,12 @@ class _ModalRegisterLoanPaymentWebState
       );
       if (ok) {
         Get.back<void>();
-        CustomSnackbar.showSuccess(title: 'Listo', message: 'Abono registrado');
+        CustomSnackbar.showSuccess(
+          title: 'Listo',
+          message: settleFullBalance
+              ? 'Préstamo liquidado'
+              : 'Abono registrado',
+        );
       }
     } catch (e) {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e));
@@ -129,7 +144,9 @@ class _ModalRegisterLoanPaymentWebState
                 children: [
                   Expanded(
                     child: Text(
-                      'Pagar cuota',
+                      widget.intent == RegisterLoanPaymentIntent.settleLoan
+                          ? 'Pagar préstamo'
+                          : 'Pagar cuota',
                       style: AppDesignTextStyles.semiboldInter20(),
                     ),
                   ),
@@ -146,6 +163,7 @@ class _ModalRegisterLoanPaymentWebState
               paymentMethod: _paymentMethod,
               selectedAccount: _selectedAccount,
               onSelectAccount: (a) => _selectedAccount.value = a,
+              intent: widget.intent,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -155,6 +173,7 @@ class _ModalRegisterLoanPaymentWebState
                 onPayInstallment: _payInstallment,
                 onSettleBalance: _confirmAndSettleBalance,
                 onSubmit: _submit,
+                intent: widget.intent,
               ),
             ),
           ],

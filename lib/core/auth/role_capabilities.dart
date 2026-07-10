@@ -31,6 +31,8 @@ class RoleCapabilities {
 
   bool get canViewWeekSummary => _has(AppPermission.viewWeekSummary);
 
+  bool get canViewInventoryPeriod => _has(AppPermission.viewInventoryPeriod);
+
   bool get canManageFinancialAccounts =>
       _has(AppPermission.manageFinancialAccounts);
 
