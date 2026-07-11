@@ -27,7 +27,6 @@ class CustomScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppDesignColors.background,
       appBar: AppBar(
-        leadingWidth: 30,
         title: Text(title),
         leading:
             leading ??

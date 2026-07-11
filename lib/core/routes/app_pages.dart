@@ -46,6 +46,9 @@ abstract class Routes {
   /// Arqueo de inventario por periodo.
   static const INVENTORY_PERIOD = '/inventory_period';
 
+  /// Captura del conteo físico del arqueo (un solo paso).
+  static const INVENTORY_PERIOD_COUNT = '/inventory_period/count';
+
   /// Extractos trimestrales (ventas / compras).
   static const QUARTER_EXTRACTS = '/quarter_extracts';
 
@@ -265,6 +268,11 @@ abstract class AppPages {
       name: Routes.INVENTORY_PERIOD,
       page: () => const InventoryPeriodPage(),
       binding: InventoryPeriodBinding(),
+      middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
+    ),
+    GetPage(
+      name: Routes.INVENTORY_PERIOD_COUNT,
+      page: () => const InventoryPeriodProductCountPage(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(

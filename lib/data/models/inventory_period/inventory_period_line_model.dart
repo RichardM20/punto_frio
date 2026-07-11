@@ -1,5 +1,3 @@
-import 'package:punto_frio_donde_angel/data/models/general/firestore_datetime_field.dart';
-
 /// Línea de arqueo por producto bajo `inventory_periods/{id}/lines/{product_id}`.
 class InventoryPeriodLineModel {
   const InventoryPeriodLineModel({

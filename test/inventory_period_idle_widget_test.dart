@@ -4,7 +4,7 @@ import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/shared/i
 import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/shared/inventory_period_idle_content.dart';
 
 void main() {
-  testWidgets('InventoryPeriodIdleContent muestra CTA iniciar arqueo', (
+  testWidgets('InventoryPeriodIdleContent muestra CTA hacer arqueo', (
     tester,
   ) async {
     var startTapped = false;
@@ -33,8 +33,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Iniciar arqueo'), findsOneWidget);
-    await tester.tap(find.text('Iniciar arqueo'));
+    expect(find.text('Hacer arqueo'), findsOneWidget);
+    await tester.tap(find.text('Hacer arqueo'));
     await tester.pump();
     expect(startTapped, isTrue);
   });

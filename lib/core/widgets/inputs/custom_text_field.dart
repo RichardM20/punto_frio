@@ -255,6 +255,7 @@ class CompactNumericField extends StatelessWidget {
     super.key,
     required this.controller,
     this.width = 80,
+    this.expandWidth = false,
     this.height = 44,
     this.onChanged,
     this.onEditingComplete,
@@ -264,13 +265,16 @@ class CompactNumericField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final double width;
+  final double? width;
   final double height;
   final void Function(String)? onChanged;
   final VoidCallback? onEditingComplete;
   final TextAlign textAlign;
 
   final String? suffixText;
+
+  /// Ocupa todo el ancho del contenedor padre (p. ej. columna de tabla).
+  final bool expandWidth;
 
   /// Sin borde propio (p. ej. cantidad dentro del stepper del carrito).
   final bool borderless;
@@ -284,7 +288,7 @@ class CompactNumericField extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width,
+      width: expandWidth ? double.infinity : width,
       height: height,
       child: TextField(
         controller: controller,

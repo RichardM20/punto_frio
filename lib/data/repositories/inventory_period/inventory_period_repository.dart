@@ -105,6 +105,93 @@ class InventoryPeriodRepository {
     );
   }
 
+  /// Ejecuta un **arqueo instantáneo** (un solo paso).
+  ///
+  /// Toma como base el stock actual de la app (`opening`), lo compara con el
+  /// conteo físico ingresado (`closing`) sin compras intermedias
+  /// (`purchased = 0`), de modo que `inferredSold = enApp − físico` = faltante.
+  /// Persiste el arqueo cerrado y **actualiza `stockUnits` al conteo físico**.
+  Future<InventoryPeriodSnapshot> performInstantCount({
+    required Map<String, int> physicalByProductId,
+  }) async {
+    final products = await _productRepository.fetchProductsOnce();
+    if (products.isEmpty) {
+      throw const ValidationFailure('No hay productos para arquear.');
+    }
+    final productsById = {for (final p in products) p.id: p};
+
+    final openingUnits = {for (final p in products) p.id: p.stockUnits};
+    final closingUnits = <String, int>{};
+    for (final p in products) {
+      final v = physicalByProductId[p.id] ?? p.stockUnits;
+      closingUnits[p.id] = v < 0 ? 0 : v;
+    }
+
+    final lines = InventoryPeriodComposer.composeLines(
+      openingUnitsByProductId: openingUnits,
+      closingUnitsByProductId: closingUnits,
+      purchasedUnitsByProductId: const {},
+      productsById: productsById,
+    );
+
+    final computations = lines
+        .map(
+          (l) => computeInventoryPeriodLine(
+            productId: l.productId,
+            productName: l.productName,
+            openingUnits: l.openingUnits,
+            purchasedUnits: l.purchasedUnits,
+            closingUnits: l.closingUnits,
+            product: productsById[l.productId],
+          ),
+        )
+        .toList();
+
+    final totals = inventoryPeriodTotalsFromLines(
+      lines: computations,
+      periodDiscountCop: 0,
+    );
+
+    final periodId = await _periodService.saveInstantCount(
+      userId: _businessUserId,
+      performedByName: _performedByName,
+      lines: lines,
+      newStockByProductId: closingUnits,
+      totalInferredRevenueCop: totals.totalInferredRevenueCop,
+      totalInferredCmvCop: totals.totalInferredCmvCop,
+      grossMarginCop: totals.grossMarginCop,
+      netMarginCop: totals.netMarginCop,
+      totalInferredSoldUnits: totals.totalInferredSoldUnits,
+      anomalyProductCount: totals.anomalyProductCount,
+    );
+
+    final now = DateTime.now();
+    final header = InventoryPeriodModel(
+      id: periodId,
+      userId: _businessUserId,
+      status: InventoryPeriodStatus.closed,
+      openedByName: _performedByName,
+      openedAt: now,
+      closedAt: now,
+      closedByName: _performedByName,
+      periodDiscountCop: 0,
+      totalInferredRevenueCop: totals.totalInferredRevenueCop,
+      totalInferredCmvCop: totals.totalInferredCmvCop,
+      grossMarginCop: totals.grossMarginCop,
+      netMarginCop: totals.netMarginCop,
+      totalInferredSoldUnits: totals.totalInferredSoldUnits,
+      purchaseCount: 0,
+      purchasesTotalCostCop: 0,
+      daysInPeriod: 1,
+      anomalyProductCount: totals.anomalyProductCount,
+    );
+
+    return InventoryPeriodComposer.composeSnapshot(
+      periodHeader: header,
+      lines: lines,
+    );
+  }
+
   /// Cierra periodo: agrega compras del rango, infiere ventas y persiste resumen.
   Future<InventoryPeriodSnapshot> closePeriod({
     required String periodId,

@@ -5,6 +5,7 @@ import 'package:punto_frio_donde_angel/modules/business_settings/widgets/busines
 import 'package:punto_frio_donde_angel/modules/business_settings/widgets/business_settings_cash_reminder_section.dart';
 import 'package:punto_frio_donde_angel/modules/business_settings/widgets/business_settings_logout_section.dart';
 import 'package:punto_frio_donde_angel/modules/business_settings/widgets/business_settings_save_button.dart';
+import 'package:punto_frio_donde_angel/modules/business_settings/widgets/business_settings_section_card.dart';
 
 /// Cuerpo móvil de [BusinessSettingsPage].
 class BusinessSettingsBodyMobile extends GetView<BusinessSettingsController> {
@@ -21,15 +22,21 @@ class BusinessSettingsBodyMobile extends GetView<BusinessSettingsController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const BusinessSettingsBrandingSection(),
+            const BusinessSettingsSectionCard(
+              child: BusinessSettingsBrandingSection(),
+            ),
             if (controller.isOwner) ...[
-              const SizedBox(height: 28),
-              const BusinessSettingsCashReminderSection(),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
+              const BusinessSettingsSectionCard(
+                child: BusinessSettingsCashReminderSection(),
+              ),
+              const SizedBox(height: 20),
               const BusinessSettingsSaveButton(),
             ],
-            const SizedBox(height: 28),
-            const BusinessSettingsLogoutSection(),
+            const SizedBox(height: 20),
+            const BusinessSettingsSectionCard(
+              child: BusinessSettingsLogoutSection(),
+            ),
           ],
         ),
       );

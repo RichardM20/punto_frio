@@ -75,35 +75,36 @@ const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
   ),
   InventoryPeriodMetricId.unitsSold: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.unitsSold,
-    shortLabel: 'Unidades inferidas',
-    helpTitle: 'Unidades vendidas (inferidas)',
+    shortLabel: 'Unidades faltantes',
+    helpTitle: 'Unidades faltantes',
     helpBody:
-        'Por producto: inicial + compras − final. Solo suma unidades positivas.',
+        'Por producto: lo que la app tenía menos el conteo físico. Solo suma '
+        'las diferencias donde falta stock (posible venta sin registrar o merma).',
     icon: Icons.inventory_2_outlined,
     accentColor: AppDesignColors.primary,
   ),
   InventoryPeriodMetricId.revenue: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.revenue,
-    shortLabel: 'Ingreso estimado',
-    helpTitle: 'Ingreso estimado por conteo',
+    shortLabel: 'Valor faltante (venta)',
+    helpTitle: 'Valor del faltante a precio de venta',
     helpBody:
-        'Unidades inferidas × precio de venta de referencia (unidad base) al cierre.',
+        'Unidades faltantes × precio de venta de referencia (unidad base).',
     icon: Icons.payments_outlined,
     accentColor: AppDesignColors.success,
   ),
   InventoryPeriodMetricId.cmv: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.cmv,
-    shortLabel: 'CMV estimado',
-    helpTitle: 'Costo de lo vendido (estimado)',
-    helpBody: 'Unidades inferidas × costo unitario del catálogo al cierre.',
+    shortLabel: 'Costo del faltante',
+    helpTitle: 'Costo del faltante',
+    helpBody: 'Unidades faltantes × costo unitario del catálogo.',
     icon: Icons.receipt_long_outlined,
     accentColor: AppDesignColors.warning,
   ),
   InventoryPeriodMetricId.grossMargin: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.grossMargin,
-    shortLabel: 'Margen bruto',
-    helpTitle: 'Margen bruto estimado',
-    helpBody: 'Ingreso estimado menos CMV estimado.',
+    shortLabel: 'Margen del faltante',
+    helpTitle: 'Margen del faltante',
+    helpBody: 'Valor de venta del faltante menos su costo.',
     icon: Icons.trending_up_outlined,
     accentColor: AppDesignColors.primary,
   ),
@@ -126,21 +127,12 @@ const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
   ),
 };
 
+/// KPIs económicos del arqueo instantáneo (valor del faltante).
 List<InventoryPeriodMetricValue> inventoryPeriodMetricValuesFromSnapshot(
   InventoryPeriodSnapshot snapshot,
 ) {
   final p = snapshot.period;
   return [
-    InventoryPeriodMetricValue(
-      id: InventoryPeriodMetricId.days,
-      amountCop: p.daysInPeriod,
-      hintText: '${p.daysInPeriod} días',
-    ),
-    InventoryPeriodMetricValue(
-      id: InventoryPeriodMetricId.purchases,
-      amountCop: p.purchasesTotalCostCop,
-      hintText: '${p.purchaseCount} compras',
-    ),
     InventoryPeriodMetricValue(
       id: InventoryPeriodMetricId.unitsSold,
       amountCop: p.totalInferredSoldUnits,
@@ -159,15 +151,6 @@ List<InventoryPeriodMetricValue> inventoryPeriodMetricValuesFromSnapshot(
       id: InventoryPeriodMetricId.grossMargin,
       amountCop: p.grossMarginCop,
       variant: InventoryPeriodMetricTileVariant.highlight,
-    ),
-    InventoryPeriodMetricValue(
-      id: InventoryPeriodMetricId.discount,
-      amountCop: p.periodDiscountCop,
-    ),
-    InventoryPeriodMetricValue(
-      id: InventoryPeriodMetricId.netMargin,
-      amountCop: p.netMarginCop,
-      variant: InventoryPeriodMetricTileVariant.accent,
     ),
   ];
 }

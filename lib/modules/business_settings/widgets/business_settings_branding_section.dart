@@ -19,10 +19,16 @@ class BusinessSettingsBrandingSection extends GetView<BusinessSettingsController
           subtitle: 'Nombre que se muestra en la pantalla principal de Inventario.',
         ),
         const SizedBox(height: 16),
-        CustomTextField(
-          controller: controller.nameController,
-          labelText: 'Nombre en la app',
-          maxLength: kMaxBusinessDisplayNameLength,
+        IgnorePointer(
+          ignoring: !controller.isOwner,
+          child: Opacity(
+            opacity: controller.isOwner ? 1 : 0.72,
+            child: CustomTextField(
+              controller: controller.nameController,
+              labelText: 'Nombre en la app',
+              maxLength: kMaxBusinessDisplayNameLength,
+            ),
+          ),
         ),
         if (!controller.isOwner) ...[
           const SizedBox(height: 8),

@@ -91,7 +91,7 @@ class _StartPanel extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Sin arqueo abierto',
+            'Arqueo de inventario',
             style: AppDesignTextStyles.semiboldInter20(
               AppDesignColors.onSurface,
             ),
@@ -100,8 +100,8 @@ class _StartPanel extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             props.lastClosedLabel ??
-                'Inicia un arqueo para registrar el inventario inicial '
-                    'y compararlo al cierre.',
+                'Cuenta tu inventario físico y compáralo con lo que la app '
+                    'tiene. El stock se actualiza a tu conteo.',
             style: AppDesignTextStyles.regularInter14(
               AppDesignColors.onSurfaceVariant,
             ),
@@ -139,8 +139,8 @@ class _StartPanel extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
             child: PrimaryButton(
-              label: 'Iniciar arqueo',
-              icon: Icons.play_arrow_outlined,
+              label: 'Hacer arqueo',
+              icon: Icons.fact_check_outlined,
               onPressed: props.submitting ? null : props.onStartOpen,
               isLoading: props.submitting,
               height: 48,

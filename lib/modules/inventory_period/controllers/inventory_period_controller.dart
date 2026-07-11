@@ -27,6 +27,12 @@ class InventoryPeriodController extends GetxController {
   final RxInt purchaseCountPreview = 0.obs;
   final RxInt purchasesCostPreviewCop = 0.obs;
 
+  /// `true` tras la primera emisión del stream de periodo abierto.
+  ///
+  /// Permite decidir el arranque automático del arqueo sin condiciones de carrera
+  /// (el valor inicial de [openPeriod] es `null` antes de que Firestore responda).
+  final RxBool openPeriodLoaded = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -39,6 +45,7 @@ class InventoryPeriodController extends GetxController {
     ever(openPeriod, (_) => refreshPurchasePreview());
     _repository.watchOpenPeriod().listen((period) {
       openPeriod.value = period;
+      openPeriodLoaded.value = true;
     });
     _repository.watchClosedPeriods(limit: 15).listen(closedPeriods.assignAll);
     _repository.fetchLastClosedPeriod().then((p) => lastClosedPeriod.value = p);
@@ -99,6 +106,29 @@ class InventoryPeriodController extends GetxController {
       CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
     } finally {
       loading.value = false;
+    }
+  }
+
+  /// Ejecuta un arqueo instantáneo: compara físico vs stock de la app,
+  /// persiste el resumen y actualiza el stock al conteo físico.
+  Future<void> submitInstantCount(Map<String, int> physicalUnits) async {
+    if (submitting.value) return;
+    submitting.value = true;
+    try {
+      final snapshot = await _repository.performInstantCount(
+        physicalByProductId: physicalUnits,
+      );
+      activeSnapshot.value = snapshot;
+      await loadProducts();
+      lastClosedPeriod.value = await _repository.fetchLastClosedPeriod();
+      CustomSnackbar.showSuccess(
+        title: 'Arqueo',
+        message: 'Arqueo guardado. Stock actualizado al conteo físico.',
+      );
+    } catch (e, stack) {
+      CustomSnackbar.showFailure(FailureMapper.fromAny(e, stackTrace: stack));
+    } finally {
+      submitting.value = false;
     }
   }
 

@@ -31,7 +31,7 @@ class InventoryPeriodIdleContent extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Sin arqueo abierto',
+                'Arqueo de inventario',
                 style: AppDesignTextStyles.semiboldInter18(
                   AppDesignColors.onSurface,
                 ),
@@ -39,8 +39,8 @@ class InventoryPeriodIdleContent extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 props.lastClosedLabel ??
-                    'Inicia un arqueo para registrar el inventario inicial '
-                        'y compararlo al cierre.',
+                    'Cuenta tu inventario físico y compáralo con lo que la app '
+                        'tiene. El stock se actualiza a tu conteo.',
                 textAlign: TextAlign.center,
                 style: AppDesignTextStyles.regularInter13(
                   AppDesignColors.onSurfaceVariant,
@@ -48,8 +48,8 @@ class InventoryPeriodIdleContent extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               PrimaryButton(
-                label: 'Iniciar arqueo',
-                icon: Icons.play_arrow_outlined,
+                label: 'Hacer arqueo',
+                icon: Icons.fact_check_outlined,
                 onPressed: props.submitting ? null : props.onStartOpen,
                 isLoading: props.submitting,
               ),

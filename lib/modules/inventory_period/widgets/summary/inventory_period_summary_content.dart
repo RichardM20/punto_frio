@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/utils/inventory_period_metric_definitions.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/shared/inventory_period_body_props.dart';
+import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/summary/inventory_period_differences_section.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/summary/inventory_period_metric_tile.dart';
 
 /// Grid de KPIs del resumen de arqueo cerrado.
@@ -41,6 +42,7 @@ class InventoryPeriodSummaryContent extends StatelessWidget {
             OutlinedPrimaryButton(
               label: 'Volver',
               icon: Icons.arrow_back,
+              fullWidth: false,
               onPressed: props.onBackFromSummary,
             ),
           ],
@@ -54,8 +56,8 @@ class InventoryPeriodSummaryContent extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              '${anomalies.length} producto(s) con conteo anómalo '
-              '(más stock del esperado). Revisa el detalle.',
+              '${anomalies.length} producto(s) con más stock físico que el '
+              'registrado en la app (sobrante). Revisa el detalle.',
               style: AppDesignTextStyles.regularInter13(
                 AppDesignColors.onSurfaceVariant,
               ),
@@ -68,7 +70,7 @@ class InventoryPeriodSummaryContent extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: compact ? 2 : 4,
-            mainAxisExtent: compact ? 148 : 160,
+            mainAxisExtent: compact ? 168 : 172,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
           ),
@@ -82,6 +84,11 @@ class InventoryPeriodSummaryContent extends StatelessWidget {
               compact: compact,
             );
           },
+        ),
+        const SizedBox(height: 20),
+        InventoryPeriodDifferencesSection(
+          lines: snapshot.lines,
+          compact: compact,
         ),
       ],
     );
