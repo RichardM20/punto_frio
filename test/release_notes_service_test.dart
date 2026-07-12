@@ -52,7 +52,7 @@ void main() {
   test('catalogSortedDesc includes all catalog entries newest first', () {
     final notes = AppReleaseNotes.catalogSortedDesc;
     expect(notes.length, greaterThanOrEqualTo(5));
-    expect(notes.first.versionKey, '2.8.1+37');
+    expect(notes.first.versionKey, '2.8.2+38');
     expect(notes.last.versionKey, '2.0.0+20');
     for (var i = 0; i < notes.length - 1; i++) {
       expect(

@@ -45,6 +45,9 @@ class LayoutService {
   /// Listados de historial tipo tarjeta (transferencias, ingresos de saldo).
   static const double historyListMaxWidth = 720;
 
+  /// Tabla de conteo de arqueo en escritorio (producto + stock + unidades).
+  static const double inventoryPeriodCountTableMaxWidth = 820;
+
   /// A partir de este ancho se considera vista “ancha” (tablet / escritorio): p. ej. centrar formularios.
   static const double wideLayoutBreakpoint = 640;
 

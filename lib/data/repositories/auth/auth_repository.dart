@@ -54,6 +54,9 @@ class AuthRepository {
         permissions: withPermissions.permissions,
       );
       AuthorizationService.instance.notifySessionUpdated();
+      await BusinessBrandingService.instance.loadFromOwnerProfile(
+        userProfileRepository: _userProfileRepository,
+      );
       return user;
     } catch (e) {
       rethrow;
@@ -153,6 +156,9 @@ class AuthRepository {
       permissions: withPermissions.permissions,
     );
     AuthorizationService.instance.notifySessionUpdated();
+    await BusinessBrandingService.instance.loadFromOwnerProfile(
+      userProfileRepository: _userProfileRepository,
+    );
   }
 
   String _resolveDisplayName(User user, String fallbackName) {

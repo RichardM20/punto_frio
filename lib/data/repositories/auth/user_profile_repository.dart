@@ -109,6 +109,17 @@ class UserProfileRepository {
     );
   }
 
+  /// Dueño actualiza el nombre del negocio en `users/{ownerUid}`.
+  Future<UserProfileModel> updateBusinessDisplayName({
+    required String ownerUid,
+    required String businessDisplayName,
+  }) {
+    return _userFirestoreService.updateBusinessDisplayName(
+      ownerUid: ownerUid,
+      businessDisplayName: businessDisplayName,
+    );
+  }
+
   /// Persiste preferencias del recordatorio de cierre (solo dueño en su `users/{uid}`).
   Future<UserProfileModel> updateCashCloseReminderSettings({
     required String ownerUid,

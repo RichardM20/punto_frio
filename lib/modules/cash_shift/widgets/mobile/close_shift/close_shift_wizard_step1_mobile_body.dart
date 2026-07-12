@@ -89,8 +89,13 @@ class _AccountSummaryCard extends StatelessWidget {
               row.salesCop,
               valueColor: AppDesignColors.onWarning,
             ),
-          if (row.incomeCop > 0)
-            _movementRow('+ Ingresos', row.incomeCop),
+          if (row.incomeCop != 0)
+            _movementRow(
+              '+ Ingresos',
+              row.incomeCop,
+              valueColor: row.incomeCop < 0 ? AppDesignColors.error : null,
+              signedDisplay: true,
+            ),
           if (row.expensesCop > 0)
             _movementRow(
               '- Gastos',
@@ -133,8 +138,13 @@ class _AccountSummaryCard extends StatelessWidget {
     int amountCop, {
     Color? valueColor,
     bool negativeDisplay = false,
+    bool signedDisplay = false,
   }) {
-    final value = negativeDisplay ? '-${amountCop.toCOP}' : amountCop.toCOP;
+    final value = signedDisplay
+        ? formatSignedMovementCop(amountCop)
+        : negativeDisplay
+        ? '-${amountCop.toCOP}'
+        : amountCop.toCOP;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(

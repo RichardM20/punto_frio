@@ -476,6 +476,51 @@ void main() {
       expect(data['bank_variance_cop'], -2_000);
       expect(data['notes'], 'Comisión bancaria no registrada');
     });
+
+    test(
+      'closeShift acepta esperado bancario negativo con efectivo positivo',
+      () async {
+        final ctx = await createContext();
+        await _seedMinorAccount(ctx.firestore);
+        await _seedBankAccount(ctx.firestore);
+
+        final shiftId = await ctx.service.openShift(
+          OpenCashShiftParams(
+            userId: userId,
+            openedBy: operatorId,
+            openedByName: 'Dueño',
+            mainAccountId: mainAccountId,
+            operatingOpenings: {'acc_minor': 20_000},
+            bankOperatingAccountId: 'bank1',
+            bankOpeningBalanceCop: 150_000,
+          ),
+        );
+
+        // El esperado del banco quedó negativo (más egresos que saldo). El
+        // esperado negativo se espeja en counted_closing, pero el efectivo
+        // físico contado es positivo, así que el cierre no debe rechazarse.
+        await ctx.service.closeShift(
+          CloseCashShiftParams(
+            userId: userId,
+            shiftId: shiftId,
+            closedBy: operatorId,
+            closedByName: 'Dueño',
+            countedClosing: {'acc_minor': 20_000, 'bank1': -30_000},
+            expectedClosing: {'acc_minor': 20_000, 'bank1': -30_000},
+            bankExpectedClosingCop: -30_000,
+            bankClosingBalanceCop: 30_000,
+            bankVarianceCop: 60_000,
+            notes: 'Ajuste de conciliación bancaria',
+          ),
+        );
+
+        final shiftDoc = await ctx.firestore
+            .collection(names.collectionNameCashShifts)
+            .doc(shiftId)
+            .get();
+        expect(shiftDoc.data()!['status'], CashShiftStatus.closed.value);
+      },
+    );
   });
 
   group('isCashShiftOverdue', () {

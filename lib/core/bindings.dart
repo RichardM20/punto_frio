@@ -71,6 +71,10 @@ class MainBindings extends Bindings {
       () => OperationalExpenseFirestoreService(firebaseService: Get.find()),
       fenix: true,
     );
+    Get.lazyPut(
+      () => InventoryPeriodFirestoreService(firebaseService: Get.find()),
+      fenix: true,
+    );
 
     Get.put(
       AuthController(
@@ -453,6 +457,43 @@ class WeekSummaryBinding extends Bindings {
   }
 }
 
+/// Arqueo de inventario por periodo.
+class InventoryPeriodBinding extends Bindings {
+  @override
+  void dependencies() {
+    if (!Get.isRegistered<ProductRepository>()) {
+      Get.lazyPut(
+        () => ProductRepository(
+          productService: Get.find(),
+          userSessionStorage: UserSessionStorageService.instance,
+        ),
+      );
+    }
+    if (!Get.isRegistered<PurchaseRepository>()) {
+      Get.lazyPut(
+        () => PurchaseRepository(
+          purchaseService: Get.find(),
+          userSessionStorage: UserSessionStorageService.instance,
+        ),
+      );
+    }
+    Get.lazyPut(
+      () => InventoryPeriodRepository(
+        periodService: Get.find(),
+        purchaseRepository: Get.find(),
+        productRepository: Get.find(),
+        userSessionStorage: UserSessionStorageService.instance,
+      ),
+    );
+    Get.lazyPut(
+      () => InventoryPeriodController(
+        repository: Get.find(),
+        productRepository: Get.find(),
+      ),
+    );
+  }
+}
+
 /// Historial de retiros / reinversiones del dueño (Semana a semana).
 class OwnerProfitDispositionHistoryBinding extends Bindings {
   @override
@@ -712,5 +753,17 @@ class HelpBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut(HelpController.new);
+  }
+}
+
+/// Dependencias para [BusinessSettingsPage].
+class BusinessSettingsBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut(
+      () => BusinessSettingsController(
+        userProfileRepository: Get.find<UserProfileRepository>(),
+      ),
+    );
   }
 }

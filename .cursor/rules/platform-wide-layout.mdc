@@ -72,6 +72,32 @@ Widget build(BuildContext context) {
 }
 ```
 
+## CustomScaffold — no duplicar contenedores responsive
+
+Si la pantalla usa **`CustomScaffold`** con `bodyMobile` y `bodyWeb`:
+
+- **Prohibido** envolver el contenido en `ResponsivePageWidth`, `ResponsiveScrollableForm` ni `ResponsiveMaxWidth`.
+- `CustomScaffold` ya elige el cuerpo con `PlatformLayout.usesWideLayout` y aplica el padding de escritorio.
+- En `bodyMobile`: `SingleChildScrollView` + `Column` (o el layout propio del módulo) **sin** otro shell responsive.
+- En `bodyWeb`: `LayoutBuilder` / `Row` / columnas según el diseño de escritorio, también **sin** `ResponsivePageWidth` ni `ResponsiveScrollableForm`.
+- Sub-breakpoints dentro de `bodyWeb` (p. ej. panel lateral vs dos columnas) sí usan `LayoutBuilder` con el ancho que entrega el padre.
+
+`ResponsivePageWidth` y `ResponsiveScrollableForm` quedan para pantallas con **`Scaffold` plano** que **no** usan `CustomScaffold` (login, ayuda, historiales con scaffold propio, etc.).
+
+```dart
+// ❌ Doble capa responsive
+return CustomScaffold(
+  bodyMobile: ResponsiveScrollableForm(child: FooBody()),
+  bodyWeb: ResponsivePageWidth(child: FooBodyWeb()),
+);
+
+// ✅ CustomScaffold + cuerpos directos
+return CustomScaffold(
+  bodyMobile: const FooBodyMobile(),
+  bodyWeb: const FooBodyWeb(),
+);
+```
+
 ## Referencias en el repo
 
 - `lib/core/widgets/content/custom_scaffold.dart`
@@ -82,4 +108,4 @@ Widget build(BuildContext context) {
 
 - [ ] Sin `isDesktopLayout` para modal/sheet, FAB vs AppBar o body web/mobile
 - [ ] Probado en viewport ~360 px (web móvil) y ≥1280 px
-- [ ] `CustomScaffold` usa `usesWideLayout(constraints.maxWidth)` si se toca
+- [ ] Sin `ResponsivePageWidth` / `ResponsiveScrollableForm` dentro de `bodyMobile` o `bodyWeb` de `CustomScaffold`

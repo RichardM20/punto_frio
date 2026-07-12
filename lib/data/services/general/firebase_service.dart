@@ -111,6 +111,13 @@ String get collectionNameUsers => _collectionName('users');
 /// Atajos agregados de venta (top semanal y recientes diarios) por usuario.
 String get collectionNameSalesShortcuts => _collectionName('sales_shortcuts');
 
+/// Periodos de arqueo de inventario (`inventory_periods`).
+String get collectionNameInventoryPeriods =>
+    _collectionName('inventory_periods');
+
+/// Líneas por producto bajo [collectionNameInventoryPeriods].
+String get collectionNameInventoryPeriodLines => _collectionName('lines');
+
 /// Infraestructura base: instancia de Firestore y ejecución de transacciones.
 ///
 /// Centraliza el acceso a [FirebaseFirestore] y el envoltorio de

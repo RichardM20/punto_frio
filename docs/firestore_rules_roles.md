@@ -112,7 +112,20 @@ match /financial_accounts/{accountId} {
 
 Campos relevantes en `financial_accounts`: `is_caja_mayor` (bool; máximo una cuenta activa de efectivo por negocio — validado en app).
 
-Campos opcionales de **recordatorio de cierre** en `users/{ownerUid}`: `cash_close_reminder_enabled`, `cash_close_reminder_hour`, `cash_close_reminder_minute` (solo el dueño escribe su perfil). Colección de turnos: [`docs/firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md).
+Campos opcionales de **recordatorio de cierre** en `users/{ownerUid}`: `cash_close_reminder_enabled`, `cash_close_reminder_hour`, `cash_close_reminder_minute` (solo el dueño escribe su perfil).
+
+Campo opcional **`business_display_name`** (string): nombre del negocio mostrado en el AppBar de Inventario. Solo el dueño escribe su propio documento; los ayudantes lo leen del perfil del dueño (`owner_user_id`).
+
+Para que un ayudante pueda leer el nombre del negocio, ampliar la regla `read` de `users`:
+
+```javascript
+allow read: if signedIn() && (
+  request.auth.uid == userId
+  || (isAssistant() && userId == userDoc().data.owner_user_id)
+);
+```
+
+Colección de turnos: [`docs/firestore_rules_cash_shifts.md`](firestore_rules_cash_shifts.md).
 
 ## Ventas, compras, fiados — operación del ayudante
 

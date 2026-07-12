@@ -28,9 +28,19 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.8.2+38',
+      title: 'Novedades en v2.8.2',
+      items: [
+        'Cierre de caja: si el saldo esperado de una cuenta (por ejemplo el banco) queda en negativo, ya puedes cerrar registrando tu efectivo real sin el aviso de «efectivo no puede ser negativo».',
+        'Cierre de caja: las transferencias de saldo entre tus cuentas ya no se cuentan como gasto en el resumen; se reflejan en «Ingresos» como movimiento neto.',
+        'Cierre de caja: textos más claros en el resumen y en la cuenta bancaria del turno (el saldo esperado ahora dice «según movimientos»).',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.8.1+37',
       title: 'Novedades en v2.8.1',
       items: [
+        'Arqueo de inventario (Inventario → acciones rápidas): abre un periodo con conteo inicial, registra compras con normalidad y al cerrar compara con el conteo físico para estimar ventas y utilidad del periodo.',
         'Semana a semana: el costo de lo vendido (CMV) usa el costo guardado al registrar cada venta; las ventas antiguas siguen estimándose con el catálogo actual.',
         'Fiados: al crear o ampliar un fiado se guarda el costo de mercancía; al liquidar, ese costo pasa a la venta del historial.',
         'Extractos trimestrales: PDF más estable con muchas transacciones y generación en segundo plano para no bloquear la pantalla.',

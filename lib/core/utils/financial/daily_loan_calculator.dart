@@ -56,6 +56,7 @@ class DailyLoanCalculator {
     return switch (unit) {
       DailyLoanTermUnit.days => termValue,
       DailyLoanTermUnit.weeks => termValue * 7,
+      DailyLoanTermUnit.biweekly => termValue * 15,
       DailyLoanTermUnit.months => termValue * 30,
     };
   }

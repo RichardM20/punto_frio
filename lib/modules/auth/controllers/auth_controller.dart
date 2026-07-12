@@ -110,6 +110,7 @@ class AuthController extends GetxController {
     await CashCloseReminderService.instance.cancelReminder();
     resetCashShiftOverdueGate();
     await _authRepository.logout();
+    BusinessBrandingService.instance.clear();
     _userSessionStorageService.clear();
     InventoryBinding.clearUserSessionDependencies();
     LoggerService.success('AuthController', 'Sesión cerrada exitosamente');

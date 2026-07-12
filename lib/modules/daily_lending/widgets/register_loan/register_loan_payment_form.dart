@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/actions/register_loan_payment_intent.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/loan_detail_controller.dart';
 
 /// Campos compartidos del formulario de abono (mobile sheet y modal web).
@@ -13,6 +14,7 @@ class RegisterLoanPaymentForm extends StatelessWidget {
     required this.paymentMethod,
     required this.selectedAccount,
     required this.onSelectAccount,
+    this.intent = RegisterLoanPaymentIntent.installment,
   });
 
   final LoanDetailController controller;
@@ -20,6 +22,9 @@ class RegisterLoanPaymentForm extends StatelessWidget {
   final Rx<AccountType> paymentMethod;
   final Rxn<FinancialAccountModel> selectedAccount;
   final void Function(FinancialAccountModel? account) onSelectAccount;
+  final RegisterLoanPaymentIntent intent;
+
+  bool get _isSettleLoan => intent == RegisterLoanPaymentIntent.settleLoan;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,7 @@ class RegisterLoanPaymentForm extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                if (due != null)
+                if (!_isSettleLoan && due != null)
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -64,12 +69,46 @@ class RegisterLoanPaymentForm extends StatelessWidget {
                       ],
                     ),
                   ),
-                Text(
-                  'Saldo pendiente: ${loan.remainingAmountCop.toCOP}',
-                  style: AppDesignTextStyles.regularInter13(
-                    AppDesignColors.success,
+                if (_isSettleLoan)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppDesignColors.primaryExtraLight,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppDesignColors.primarySurface),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          'Total a pagar',
+                          style: AppDesignTextStyles.regularInter13(
+                            AppDesignColors.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          loan.remainingAmountCop.toCOP,
+                          style: AppDesignTextStyles.extraBoldManrope22(
+                            AppDesignColors.primary,
+                          ),
+                        ),
+                        Text(
+                          'Se liquidará el saldo pendiente del préstamo.',
+                          style: AppDesignTextStyles.regularInter13(
+                            AppDesignColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Text(
+                    'Saldo pendiente: ${loan.remainingAmountCop.toCOP}',
+                    style: AppDesignTextStyles.regularInter13(
+                      AppDesignColors.success,
+                    ),
                   ),
-                ),
               ],
             );
           }),
@@ -80,11 +119,12 @@ class RegisterLoanPaymentForm extends StatelessWidget {
             accountDropdownLabel: 'Cuenta de ingreso',
             routingOperation: CashShiftRoutingOperation.inboundCollection,
           ),
-          PriceInputField(
-            controller: amountController,
-            labelText: 'Monto de la cuota (COP)',
-            showCurrencyPrefix: false,
-          ),
+          if (!_isSettleLoan)
+            PriceInputField(
+              controller: amountController,
+              labelText: 'Monto de la cuota (COP)',
+              showCurrencyPrefix: false,
+            ),
         ],
       ),
     );
@@ -100,6 +140,7 @@ class RegisterLoanPaymentFooter extends StatelessWidget {
     required this.onPayInstallment,
     required this.onSettleBalance,
     required this.onSubmit,
+    this.intent = RegisterLoanPaymentIntent.installment,
   });
 
   final LoanDetailController controller;
@@ -107,6 +148,9 @@ class RegisterLoanPaymentFooter extends StatelessWidget {
   final VoidCallback onPayInstallment;
   final VoidCallback onSettleBalance;
   final VoidCallback onSubmit;
+  final RegisterLoanPaymentIntent intent;
+
+  bool get _isSettleLoan => intent == RegisterLoanPaymentIntent.settleLoan;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +163,16 @@ class RegisterLoanPaymentFooter extends StatelessWidget {
           pending > 0 && due != null && due.amountDueCop > 0;
       final canSettle =
           pending > 0 && (due == null || pending > due.amountDueCop);
+
+      if (_isSettleLoan) {
+        return PrimaryButton(
+          isLoading: loading,
+          label: 'Pagar préstamo',
+          icon: Icons.account_balance_wallet_outlined,
+          color: AppDesignColors.primary,
+          onPressed: pending > 0 ? onSettleBalance : null,
+        );
+      }
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,14 +202,6 @@ class RegisterLoanPaymentFooter extends StatelessWidget {
               ),
             ],
           ),
-          if (canPayInstallment)
-            OutlinedPrimaryButton(
-              isLoading: loading,
-              label: 'Registrar otro monto',
-              icon: Icons.edit_outlined,
-              color: AppDesignColors.primary,
-              onPressed: onSubmit,
-            ),
         ],
       );
     });

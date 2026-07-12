@@ -41,11 +41,15 @@ abstract final class CloseShiftLedgerTableUtils {
         isMainAccount: account.accountId == mainAccountId,
         openingCop: _sumLines(account.lines, const {'Apertura'}),
         salesCop: _sumLines(account.lines, const {'+ Ventas'}),
+        // Las transferencias (entrante +, saliente −) se netean aquí en Ingresos:
+        // no son gastos, solo mueven saldo entre cuentas propias. Este neto puede
+        // quedar negativo si en la cuenta salió más de lo que entró.
         incomeCop: _sumLines(
           account.lines,
           const {
             '+ Ingreso de saldo',
             '+ Transferencia entrante',
+            '- Transferencia saliente',
             '+ Abono fiado',
           },
         ),
@@ -55,7 +59,6 @@ abstract final class CloseShiftLedgerTableUtils {
             '- Gasto operativo',
             '- Retiro ganancia dueño',
             '- Pago proveedor',
-            '- Transferencia saliente',
           },
         ).abs(),
         purchasesCop: _sumLines(account.lines, const {'- Compras'}).abs(),

@@ -36,11 +36,12 @@ class PrimaryButton extends StatelessWidget {
     final multiline = displayLabel.contains('\n');
 
     final labelStyle = multiline
-        ? AppDesignTextStyles.boldInter13(AppDesignColors.onPrimary)
-            .copyWith(height: 1.15)
+        ? AppDesignTextStyles.boldInter13(
+            AppDesignColors.onPrimary,
+          ).copyWith(height: 1.15)
         : AppDesignTextStyles.boldInter16(AppDesignColors.onPrimary);
 
-  final labelText = Text(
+    final labelText = Text(
       displayLabel,
       textAlign: icon != null ? TextAlign.center : null,
       maxLines: multiline ? 2 : 1,
@@ -72,26 +73,28 @@ class PrimaryButton extends StatelessWidget {
           );
 
     final button = ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: AppDesignColors.onPrimary,
-          disabledBackgroundColor: AppDesignColors.surfaceContainerLow,
-          disabledForegroundColor: AppDesignColors.outline,
-          elevation: enabled ? 2 : 0,
-          shadowColor: Colors.black.withValues(alpha: 0.12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: multiline
-              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
-              : null,
-        ),
-        child: buttonChild,
-      );
+      onPressed: isLoading ? null : onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: bg,
+        foregroundColor: AppDesignColors.onPrimary,
+        disabledBackgroundColor: AppDesignColors.surfaceContainerLow,
+        disabledForegroundColor: AppDesignColors.outline,
+        elevation: enabled ? 2 : 0,
+        shadowColor: Colors.black.withValues(alpha: 0.12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: multiline
+            ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+            : null,
+      ),
+      child: buttonChild,
+    );
 
     if (fullWidth) {
-      return SizedBox(width: width ?? double.infinity, height: h, child: button);
+      return SizedBox(
+        width: width ?? double.infinity,
+        height: h,
+        child: button,
+      );
     }
     return SizedBox(height: h, child: button);
   }
@@ -106,6 +109,10 @@ class OutlinedPrimaryButton extends StatelessWidget {
   final bool isLoading;
   final double? width;
   final double? height;
+
+  /// Si es `false`, el botón solo ocupa el ancho de su etiqueta (filas / toolbars).
+  final bool fullWidth;
+
   const OutlinedPrimaryButton({
     super.key,
     required this.label,
@@ -115,17 +122,16 @@ class OutlinedPrimaryButton extends StatelessWidget {
     this.isLoading = false,
     this.width,
     this.height,
+    this.fullWidth = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final accent = color ?? AppDesignColors.primary;
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height ?? 55,
-      child: OutlinedButton.icon(
+    final h = height ?? 55;
+    final button = OutlinedButton.icon(
         onPressed: isLoading ? null : onPressed,
-        icon: Icon(icon, size: (height ?? 55) / 2.5),
+        icon: Icon(icon, size: h / 2.5),
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -140,7 +146,11 @@ class OutlinedPrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-      ),
-    );
+      );
+
+    if (fullWidth) {
+      return SizedBox(width: width ?? double.infinity, height: h, child: button);
+    }
+    return SizedBox(width: width, height: h, child: button);
   }
 }

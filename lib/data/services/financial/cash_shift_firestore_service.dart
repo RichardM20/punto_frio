@@ -391,8 +391,12 @@ class CashShiftFirestoreService {
           }
         }
 
-        for (final entry in params.countedClosing.entries) {
-          if (entry.value < 0) {
+        // Solo el efectivo contado físicamente (cuentas arqueadas) no puede ser
+        // negativo. Las cuentas espejadas del ledger (p. ej. banco) guardan el
+        // esperado, que sí puede ser negativo, por lo que no entran aquí.
+        for (final accountId in arqueoAccountIds) {
+          final counted = params.countedClosing[accountId];
+          if (counted != null && counted < 0) {
             throw const ValidationFailure(
               'El efectivo contado no puede ser negativo.',
             );

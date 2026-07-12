@@ -70,7 +70,7 @@ class CreateLoanController extends GetxController {
 
   int get _termValue => int.tryParse(termValueC.text.trim()) ?? 0;
 
-  /// Una cuota por cada unidad de plazo (día, semana o mes).
+  /// Una cuota por cada unidad de plazo (día, semana, quincena o mes).
   int get _installmentCount => _termValue;
 
   double get _interestRatePercent {

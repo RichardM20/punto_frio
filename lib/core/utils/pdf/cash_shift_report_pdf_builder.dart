@@ -303,7 +303,7 @@ class CashShiftReportPdfBuilder {
       title: 'Conciliación bancaria - ${reconciliation.accountName}',
       children: [
         _detailRow('Apertura (app)', _formatCop(reconciliation.openingBalanceCop)),
-        _detailRow('Neto del día (ledger)', _formatCop(reconciliation.netMovementCop)),
+        _detailRow('Neto del día (según movimientos)', _formatCop(reconciliation.netMovementCop)),
         _detailRow('Esperado al cierre', _formatCop(reconciliation.expectedClosingCop)),
         _detailRow('Saldo app al cierre', _formatCop(reconciliation.closingBalanceCop)),
         _detailRow(

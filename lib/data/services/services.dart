@@ -18,3 +18,6 @@ export 'operational_expenses/operational_expense_firestore_service.dart';
 export 'operational_expenses/supplier_balance_transaction_helpers.dart';
 export 'week_summary/week_summary_math.dart';
 export 'week_summary/week_summary_composer.dart';
+export 'inventory_period/inventory_period_math.dart';
+export 'inventory_period/inventory_period_composer.dart';
+export 'inventory_period/inventory_period_firestore_service.dart';

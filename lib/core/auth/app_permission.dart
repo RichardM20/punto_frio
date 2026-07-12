@@ -13,6 +13,7 @@ enum AppPermission {
   accessSuppliers('access_suppliers'),
   accessOperationalExpenses('access_operational_expenses'),
   viewWeekSummary('view_week_summary'),
+  viewInventoryPeriod('view_inventory_period'),
   createAssistants('create_assistants'),
   accessDailyLending('access_daily_lending'),
   accessQuarterExtracts('access_quarter_extracts');
@@ -34,6 +35,7 @@ enum AppPermission {
     AppPermission.accessSuppliers => 'Proveedores',
     AppPermission.accessOperationalExpenses => 'Gastos operativos',
     AppPermission.viewWeekSummary => 'Semana a semana',
+    AppPermission.viewInventoryPeriod => 'Arqueo de inventario',
     AppPermission.createAssistants => 'Gestionar ayudantes',
     AppPermission.accessDailyLending => 'Cobra diarios',
     AppPermission.accessQuarterExtracts => 'Extractos',
@@ -53,6 +55,7 @@ enum AppPermission {
     AppPermission.accessSuppliers ||
     AppPermission.accessOperationalExpenses ||
     AppPermission.viewWeekSummary ||
+    AppPermission.viewInventoryPeriod ||
     AppPermission.accessQuarterExtracts => 'Finanzas',
     AppPermission.createAssistants => 'Administración',
   };
