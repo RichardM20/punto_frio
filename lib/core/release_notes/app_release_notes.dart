@@ -28,6 +28,15 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.8.2+38',
+      title: 'Novedades en v2.8.2',
+      items: [
+        'Cierre de caja: si el saldo esperado de una cuenta (por ejemplo el banco) queda en negativo, ya puedes cerrar registrando tu efectivo real sin el aviso de «efectivo no puede ser negativo».',
+        'Cierre de caja: las transferencias de saldo entre tus cuentas ya no se cuentan como gasto en el resumen; se reflejan en «Ingresos» como movimiento neto.',
+        'Cierre de caja: textos más claros en el resumen y en la cuenta bancaria del turno (el saldo esperado ahora dice «según movimientos»).',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.8.1+37',
       title: 'Novedades en v2.8.1',
       items: [

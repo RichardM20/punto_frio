@@ -163,7 +163,7 @@ class CloseShiftWizardStep1WebBody extends StatelessWidget {
         ),
         DataCell(Text(row.openingCop.toCOP, style: amountStyle)),
         DataCell(Text(row.salesCop.toCOP, style: amountStyle)),
-        DataCell(Text(row.incomeCop.toCOP, style: amountStyle)),
+        DataCell(Text(formatSignedMovementCop(row.incomeCop), style: amountStyle)),
         DataCell(Text(row.expensesCop.toCOP, style: amountStyle)),
         DataCell(Text(row.purchasesCop.toCOP, style: amountStyle)),
         DataCell(

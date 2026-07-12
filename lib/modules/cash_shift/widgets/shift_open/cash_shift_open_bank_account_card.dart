@@ -75,7 +75,7 @@ class CashShiftOpenBankAccountCard extends StatelessWidget {
           if (expectedClosingCop != null) ...[
             const SizedBox(height: 12),
             Text(
-              'Esperado al cierre (ledger)',
+              'Esperado al cierre (según movimientos)',
               style: AppDesignTextStyles.regularInter12(
                 AppDesignColors.onSurfaceVariant,
               ),

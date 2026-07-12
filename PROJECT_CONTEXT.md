@@ -303,6 +303,7 @@ lib/
 - **Entrada:** **Inventario** → **Cierre de caja** (`Routes.CASH_SHIFT`); banner recordatorio; gate turno vencido en home.
 - **Capas:** **`CashShiftController`** → **`CashShiftRepository`** → **`CashShiftFirestoreService`** + **`CashShiftLedgerService`** + **`CashShiftReportComposer`**; sesión en **`cash_shift_session.dart`**; orquestación UI en **`actions/`**.
 - **Web:** `CustomScaffold` con AppBar «Volver»; `openShift` ejecuta queries de calendario fuera de `runTransaction` (limitación Firestore web).
+- **Validación efectivo negativo (fix jul 2026):** en `closeShift` la comprobación «El efectivo contado no puede ser negativo» solo aplica a las cuentas arqueadas físicamente (`arqueoAccountIds`). Las cuentas espejadas del ledger (p. ej. banco) guardan el **esperado**, que puede ser negativo (más egresos que saldo), por lo que no se rechazan aunque el efectivo contado sea positivo.
 - **Tests:** `test/cash_shift_fake_firestore_test.dart`, `test/cash_shift_calendar_rules_test.dart`, `test/cash_shift_account_routing_test.dart`, `test/cash_shift_report_pdf_test.dart`, `test/cash_close_reminder_test.dart`, `test/cash_shift_closed_mobile_widget_test.dart` y utilidades asociadas.
 - **Firestore:** reglas e índices en [`docs/firestore_rules_cash_shifts.md`](docs/firestore_rules_cash_shifts.md) — **desplegar** en consola por entorno.
 

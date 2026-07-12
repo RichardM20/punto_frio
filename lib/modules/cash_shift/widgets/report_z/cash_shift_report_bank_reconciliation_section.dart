@@ -54,7 +54,7 @@ class CashShiftReportBankReconciliationSection extends StatelessWidget {
         ),
         SizedBox(height: compact ? 12 : 16),
         _row('Apertura (app)', reconciliation.openingBalanceCop.toCOP),
-        _row('Neto del día (ledger)', reconciliation.netMovementCop.toCOP),
+        _row('Neto del día (según movimientos)', reconciliation.netMovementCop.toCOP),
         _row('Esperado al cierre', reconciliation.expectedClosingCop.toCOP),
         _row('Saldo app al cierre', reconciliation.closingBalanceCop.toCOP),
         _row(
