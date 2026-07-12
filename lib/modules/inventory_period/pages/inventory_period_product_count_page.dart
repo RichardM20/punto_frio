@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/inventory_period/actions/open_inventory_period_discount_sheet.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/controllers/inventory_period_controller.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/open_period/inventory_period_product_count_form_body.dart';
 import 'package:punto_frio_donde_angel/modules/inventory_period/widgets/web/inventory_period_product_count_page_body_web.dart';
@@ -27,6 +28,7 @@ class _InventoryPeriodProductCountPageState
 
   final Map<String, TextEditingController> _controllers = {};
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _discountController = TextEditingController();
   String _query = '';
 
   InventoryPeriodController get _controller => Get.find();
@@ -47,6 +49,7 @@ class _InventoryPeriodProductCountPageState
       c.dispose();
     }
     _searchController.dispose();
+    _discountController.dispose();
     super.dispose();
   }
 
@@ -80,7 +83,14 @@ class _InventoryPeriodProductCountPageState
     return out;
   }
 
+  /// Guardado web: el descuento vive inline en el panel lateral.
   Future<void> _submit() async {
+    final discount = extractNumbersOnly(_discountController.text) ?? 0;
+    await _submitWithDiscount(discount);
+  }
+
+  /// Guardado mobile: pide el descuento en una hoja antes de confirmar.
+  Future<void> _submitFromMobile() async {
     if (_products.isEmpty) {
       CustomSnackbar.showFailure(
         const ValidationFailure('No hay productos para arquear.'),
@@ -88,7 +98,27 @@ class _InventoryPeriodProductCountPageState
       return;
     }
 
-    await _controller.submitInstantCount(_collectUnits());
+    final discount = await openInventoryPeriodDiscountSheet(
+      initialValue: _discountController.text,
+      confirmLabel: _confirmLabel,
+    );
+    if (discount == null) return;
+    _discountController.text = discount == 0 ? '' : '$discount';
+    await _submitWithDiscount(discount);
+  }
+
+  Future<void> _submitWithDiscount(int discountCop) async {
+    if (_products.isEmpty) {
+      CustomSnackbar.showFailure(
+        const ValidationFailure('No hay productos para arquear.'),
+      );
+      return;
+    }
+
+    await _controller.submitInstantCount(
+      _collectUnits(),
+      periodDiscountCop: discountCop,
+    );
     if (_controller.activeSnapshot.value != null) {
       Get.back<void>();
     }
@@ -99,11 +129,30 @@ class _InventoryPeriodProductCountPageState
     Get.back<void>();
   }
 
+  void _openHelp() {
+    Get.dialog<void>(
+      CustomAlertDialog(
+        title: '¿Cómo hacer el arqueo?',
+        saveButtonLabel: 'ENTENDIDO',
+        showCancelButton: false,
+        content: Text(
+          _subtitle,
+          style: AppDesignTextStyles.regularInter14(
+            AppDesignColors.onSurfaceVariant,
+          ),
+        ),
+        onSave: () => Get.back<void>(),
+      ),
+      barrierDismissible: true,
+    );
+  }
+
   Widget _buildFormBody({
     required bool compact,
     required bool compactToolbar,
     required bool submitting,
     required bool hideSubtitle,
+    required bool showDiscountField,
   }) {
     return InventoryPeriodProductCountFormBody(
       subtitle: _subtitle,
@@ -113,7 +162,9 @@ class _InventoryPeriodProductCountPageState
       filteredProducts: _filtered,
       controllers: _controllers,
       searchController: _searchController,
+      discountController: _discountController,
       showCopyFromStock: true,
+      showDiscountField: showDiscountField,
       isSubmitting: submitting,
       filledCount: _filledCount,
       totalCount: _products.length,
@@ -133,6 +184,13 @@ class _InventoryPeriodProductCountPageState
         canPop: !submitting,
         child: CustomScaffold(
           title: _title,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.help_outline),
+              tooltip: 'Ayuda',
+              onPressed: _openHelp,
+            ),
+          ],
           bodyMobile: LayoutBuilder(
             builder: (context, constraints) {
               return SizedBox(
@@ -141,14 +199,15 @@ class _InventoryPeriodProductCountPageState
                   compact: true,
                   compactToolbar: true,
                   submitting: submitting,
-                  hideSubtitle: false,
+                  hideSubtitle: true,
+                  showDiscountField: false,
                 ),
               );
             },
           ),
           bodyWeb: InventoryPeriodProductCountPageBodyWeb(
-            subtitle: _subtitle,
             confirmLabel: _confirmLabel,
+            discountController: _discountController,
             filledCount: _filledCount,
             totalCount: _products.length,
             isSubmitting: submitting,
@@ -159,6 +218,7 @@ class _InventoryPeriodProductCountPageState
               compactToolbar: false,
               submitting: submitting,
               hideSubtitle: true,
+              showDiscountField: false,
             ),
           ),
           bottomNavigationBar: usesWideLayout
@@ -169,7 +229,7 @@ class _InventoryPeriodProductCountPageState
                     child: _CountPageFooter(
                       confirmLabel: _confirmLabel,
                       isSubmitting: submitting,
-                      onSubmit: _submit,
+                      onSubmit: _submitFromMobile,
                       onClose: _close,
                     ),
                   ),
@@ -198,17 +258,10 @@ class _CountPageFooter extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        Expanded(
-          child: OutlinedPrimaryButton(
-            label: 'Cancelar',
-            icon: Icons.close,
-            onPressed: isSubmitting ? null : onClose,
-          ),
-        ),
+        CancelTextButton(height: 55, onPressed: isSubmitting ? null : onClose),
         Expanded(
           child: PrimaryButton(
             label: confirmLabel,
-            icon: Icons.check,
             isLoading: isSubmitting,
             onPressed: isSubmitting ? null : onSubmit,
           ),

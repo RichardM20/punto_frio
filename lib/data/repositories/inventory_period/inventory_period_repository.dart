@@ -113,7 +113,9 @@ class InventoryPeriodRepository {
   /// Persiste el arqueo cerrado y **actualiza `stockUnits` al conteo físico**.
   Future<InventoryPeriodSnapshot> performInstantCount({
     required Map<String, int> physicalByProductId,
+    int periodDiscountCop = 0,
   }) async {
+    final discount = periodDiscountCop < 0 ? 0 : periodDiscountCop;
     final products = await _productRepository.fetchProductsOnce();
     if (products.isEmpty) {
       throw const ValidationFailure('No hay productos para arquear.');
@@ -149,7 +151,7 @@ class InventoryPeriodRepository {
 
     final totals = inventoryPeriodTotalsFromLines(
       lines: computations,
-      periodDiscountCop: 0,
+      periodDiscountCop: discount,
     );
 
     final periodId = await _periodService.saveInstantCount(
@@ -157,6 +159,7 @@ class InventoryPeriodRepository {
       performedByName: _performedByName,
       lines: lines,
       newStockByProductId: closingUnits,
+      periodDiscountCop: discount,
       totalInferredRevenueCop: totals.totalInferredRevenueCop,
       totalInferredCmvCop: totals.totalInferredCmvCop,
       grossMarginCop: totals.grossMarginCop,
@@ -174,7 +177,7 @@ class InventoryPeriodRepository {
       openedAt: now,
       closedAt: now,
       closedByName: _performedByName,
-      periodDiscountCop: 0,
+      periodDiscountCop: discount,
       totalInferredRevenueCop: totals.totalInferredRevenueCop,
       totalInferredCmvCop: totals.totalInferredCmvCop,
       grossMarginCop: totals.grossMarginCop,

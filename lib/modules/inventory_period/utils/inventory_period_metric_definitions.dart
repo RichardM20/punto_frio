@@ -113,15 +113,16 @@ const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
     shortLabel: 'Descuento periodo',
     helpTitle: 'Descuento del periodo',
     helpBody:
-        'Monto en COP que restas del margen bruto (mermas, cortesías u otros).',
+        'Descuentos que diste durante el arqueo (cortesías u otros). Se restan '
+        'de la utilidad en el resumen.',
     icon: Icons.discount_outlined,
     accentColor: AppDesignColors.error,
   ),
   InventoryPeriodMetricId.netMargin: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.netMargin,
     shortLabel: 'Utilidad neta',
-    helpTitle: 'Utilidad neta estimada',
-    helpBody: 'Margen bruto menos descuento del periodo.',
+    helpTitle: 'Utilidad neta',
+    helpBody: 'Margen del faltante menos el descuento del periodo.',
     icon: Icons.savings_outlined,
     accentColor: AppDesignColors.primaryDark,
   ),
@@ -151,6 +152,15 @@ List<InventoryPeriodMetricValue> inventoryPeriodMetricValuesFromSnapshot(
       id: InventoryPeriodMetricId.grossMargin,
       amountCop: p.grossMarginCop,
       variant: InventoryPeriodMetricTileVariant.highlight,
+    ),
+    InventoryPeriodMetricValue(
+      id: InventoryPeriodMetricId.discount,
+      amountCop: p.periodDiscountCop,
+    ),
+    InventoryPeriodMetricValue(
+      id: InventoryPeriodMetricId.netMargin,
+      amountCop: p.netMarginCop,
+      variant: InventoryPeriodMetricTileVariant.accent,
     ),
   ];
 }

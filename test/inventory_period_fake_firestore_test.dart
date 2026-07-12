@@ -158,6 +158,7 @@ void main() {
           ),
         ],
         newStockByProductId: const {'p1': 90},
+        periodDiscountCop: 0,
         totalInferredRevenueCop: 20_000,
         totalInferredCmvCop: 10_000,
         grossMarginCop: 10_000,

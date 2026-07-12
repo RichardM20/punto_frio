@@ -32,14 +32,14 @@ class InventoryPeriodProductCountTableHeader extends StatelessWidget {
           ),
         ),
         stock: Text(
-          'EN APP',
+          'Inventario actual',
           textAlign: TextAlign.center,
           style: AppDesignTextStyles.semiboldInter11(
             AppDesignColors.onSurfaceMuted,
           ),
         ),
         units: Text(
-          'FÍSICO',
+          'Inventario físico',
           textAlign: TextAlign.right,
           style: AppDesignTextStyles.semiboldInter11(
             AppDesignColors.onSurfaceMuted,
@@ -60,7 +60,9 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
     required this.filteredProducts,
     required this.controllers,
     required this.searchController,
+    required this.discountController,
     required this.showCopyFromStock,
+    this.showDiscountField = true,
     required this.isSubmitting,
     required this.filledCount,
     required this.totalCount,
@@ -76,7 +78,9 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
   final List<ProductModel> filteredProducts;
   final Map<String, TextEditingController> controllers;
   final TextEditingController searchController;
+  final TextEditingController discountController;
   final bool showCopyFromStock;
+  final bool showDiscountField;
   final bool isSubmitting;
   final int filledCount;
   final int totalCount;
@@ -99,6 +103,7 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
     if (compactToolbar) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
         children: [
           if (!isModal) ...[
             Text(
@@ -107,7 +112,6 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
                 AppDesignColors.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
           ],
           _SearchToolbar(
             searchController: searchController,
@@ -117,13 +121,18 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
             onCopyFromStock: onCopyFromStock,
             compact: true,
           ),
-          const SizedBox(height: 10),
           InventoryPeriodCountSummaryChip(
             filled: filledCount,
             total: totalCount,
           ),
-          const SizedBox(height: 10),
-          Expanded(child: table),
+          Flexible(child: table),
+          if (showDiscountField) ...[
+            PriceInputField(
+              labelText: 'Descuento del periodo (COP)',
+              controller: discountController,
+              showCurrencyPrefix: false,
+            ),
+          ],
         ],
       );
     }
@@ -135,8 +144,15 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
           maxWidth: LayoutService.inventoryPeriodCountTableMaxWidth,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
           children: [
+            Text(
+              subtitle,
+              style: AppDesignTextStyles.regularInter13(
+                AppDesignColors.onSurfaceVariant,
+              ),
+            ),
             _SearchToolbar(
               searchController: searchController,
               onSearchChanged: onSearchChanged,
@@ -145,8 +161,7 @@ class InventoryPeriodProductCountFormBody extends StatelessWidget {
               onCopyFromStock: onCopyFromStock,
               compact: false,
             ),
-            const SizedBox(height: 12),
-            Expanded(child: table),
+            Flexible(child: table),
           ],
         ),
       ),
@@ -180,14 +195,14 @@ class _ProductCountTable extends StatelessWidget {
         border: Border.all(color: AppDesignColors.outlineVariant),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           InventoryPeriodProductCountTableHeader(
             showStockColumn: showCopyFromStock,
             compact: compact,
           ),
           Divider(height: 1, color: AppDesignColors.dividerAlpha35),
-          Expanded(
+          Flexible(
             child: filteredProducts.isEmpty
                 ? Center(
                     child: Padding(
@@ -214,7 +229,9 @@ class _ProductCountTable extends StatelessWidget {
                         productName: product.name,
                         controller: ctrl,
                         enabled: !isSubmitting,
-                        stockUnits: showCopyFromStock ? product.stockUnits : null,
+                        stockUnits: showCopyFromStock
+                            ? product.stockUnits
+                            : null,
                         showStockColumn: showCopyFromStock,
                         compact: compact,
                         zebra: index.isOdd,

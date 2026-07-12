@@ -111,12 +111,16 @@ class InventoryPeriodController extends GetxController {
 
   /// Ejecuta un arqueo instantáneo: compara físico vs stock de la app,
   /// persiste el resumen y actualiza el stock al conteo físico.
-  Future<void> submitInstantCount(Map<String, int> physicalUnits) async {
+  Future<void> submitInstantCount(
+    Map<String, int> physicalUnits, {
+    int periodDiscountCop = 0,
+  }) async {
     if (submitting.value) return;
     submitting.value = true;
     try {
       final snapshot = await _repository.performInstantCount(
         physicalByProductId: physicalUnits,
+        periodDiscountCop: periodDiscountCop,
       );
       activeSnapshot.value = snapshot;
       await loadProducts();

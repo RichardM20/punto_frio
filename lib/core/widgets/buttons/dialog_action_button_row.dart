@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:punto_frio_donde_angel/core/theme/app_deding_text_styles.dart';
-import 'package:punto_frio_donde_angel/core/theme/app_design_colors.dart';
+import 'package:punto_frio_donde_angel/core/widgets/buttons/cancel_text_button.dart';
 import 'package:punto_frio_donde_angel/core/widgets/buttons/custom_botton.dart';
 
 /// Acciones de diálogo: cancelar como [TextButton] plano + principal sin icono, alineadas a la derecha.
@@ -31,21 +30,10 @@ class DialogActionButtonRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showSecondary) ...[
-          TextButton(
-            onPressed: isLoading ? null : onSecondary,
-            style: TextButton.styleFrom(
-              foregroundColor: AppDesignColors.onSurfaceVariant,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: const RoundedRectangleBorder(),
-            ),
-            child: Text(
-              secondaryLabel,
-              style: AppDesignTextStyles.semiboldInter14(
-                AppDesignColors.onSurfaceVariant,
-              ),
-            ),
+          CancelTextButton(
+            label: secondaryLabel,
+            onPressed: onSecondary,
+            isLoading: isLoading,
           ),
           const SizedBox(width: 8),
         ],

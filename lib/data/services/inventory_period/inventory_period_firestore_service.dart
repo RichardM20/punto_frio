@@ -149,6 +149,7 @@ class InventoryPeriodFirestoreService {
     required String performedByName,
     required List<InventoryPeriodLineModel> lines,
     required Map<String, int> newStockByProductId,
+    required int periodDiscountCop,
     required int totalInferredRevenueCop,
     required int totalInferredCmvCop,
     required int grossMarginCop,
@@ -165,6 +166,9 @@ class InventoryPeriodFirestoreService {
         'Indica el conteo físico de al menos un producto.',
       );
     }
+    if (periodDiscountCop < 0) {
+      throw const ValidationFailure('El descuento no puede ser negativo.');
+    }
     final performer = performedByName.trim().isEmpty
         ? 'Operador'
         : performedByName.trim();
@@ -180,7 +184,7 @@ class InventoryPeriodFirestoreService {
       'opened_at': now,
       'closed_at': now,
       'closed_by_name': performer,
-      'period_discount_cop': 0,
+      'period_discount_cop': periodDiscountCop,
       'total_inferred_revenue_cop': totalInferredRevenueCop,
       'total_inferred_cmv_cop': totalInferredCmvCop,
       'gross_margin_cop': grossMarginCop,
