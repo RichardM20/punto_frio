@@ -28,6 +28,16 @@ class AppReleaseNotes {
   /// Todas las novedades publicadas; el orden en esta lista no importa (se ordena al mostrar).
   static const List<AppReleaseNote> _catalog = [
     AppReleaseNote(
+      versionKey: '2.8.3+39',
+      title: 'Novedades en v2.8.3',
+      items: [
+        'Arqueo de inventario: al guardar verás un aviso de carga mientras se actualiza el stock; en móvil, tras confirmar el descuento vuelves al resumen del arqueo.',
+        'Arqueo de inventario: el resumen muestra ventas y utilidad estimadas del periodo (textos más claros que «faltantes»).',
+        'Cuentas: puedes designar cualquier cuenta activa (efectivo o banco) como caja mayor del negocio.',
+        'Cobra diarios: al pagar una cuota puedes registrar un monto mayor o menor al sugerido; las cuotas restantes se recalculan y si cubres todo el saldo el préstamo queda liquidado.',
+      ],
+    ),
+    AppReleaseNote(
       versionKey: '2.8.2+38',
       title: 'Novedades en v2.8.2',
       items: [

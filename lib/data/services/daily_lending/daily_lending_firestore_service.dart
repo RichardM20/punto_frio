@@ -10,6 +10,15 @@ class DailyLendingFirestoreService {
   final FirebaseService _firebaseService;
   final DailyLoanCalculator _calculator = const DailyLoanCalculator();
 
+  /// Tope de cuotas por préstamo.
+  ///
+  /// Firestore limita cada transacción a 500 operaciones. Tanto `createLoan`
+  /// (préstamo + N cuotas + cuenta + deudor) como `registerPayment` (pago +
+  /// cuenta + hasta N cuotas recalculadas + préstamo) escriben ~N + 3 docs en
+  /// una sola transacción. Se limita a un año de cuotas diarias para dejar
+  /// margen y evitar que la operación falle con mucho volumen en producción.
+  static const int maxInstallmentCount = 366;
+
   CollectionReference<Map<String, dynamic>> get _borrowersCol =>
       _firebaseService.firestore.collection(collectionNameLoanBorrowers);
 
@@ -198,6 +207,12 @@ class DailyLendingFirestoreService {
     if (params.installmentCount <= 0) {
       throw const ValidationFailure('Indica al menos una cuota.');
     }
+    if (params.installmentCount > maxInstallmentCount) {
+      throw const ValidationFailure(
+        'El plazo genera demasiadas cuotas (máximo $maxInstallmentCount). '
+        'Reduce el plazo o usa una unidad mayor.',
+      );
+    }
     if (params.termValue <= 0) {
       throw const ValidationFailure('Indica un plazo válido.');
     }
@@ -324,6 +339,12 @@ class DailyLendingFirestoreService {
     }
 
     try {
+      final installmentMaps = await getInstallmentMaps(params.loanId.trim());
+      final installmentIds = installmentMaps
+          .map((map) => (map['id'] as String?)?.trim() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toList();
+
       await _firebaseService.runTransaction((transaction) async {
         final fs = _firebaseService.firestore;
         final loanRef = _loansCol.doc(params.loanId.trim());
@@ -353,6 +374,28 @@ class DailyLendingFirestoreService {
             (loanData['accrued_interest_cop'] as num?)?.toInt() ?? 0;
         final paidBefore = (loanData['paid_amount_cop'] as num?)?.toInt() ?? 0;
         final totalDue = (loanData['total_due_cop'] as num?)?.toInt() ?? 0;
+        final amountInputMode = DailyLoanAmountInputMode.fromString(
+          loanData['amount_input_mode'] as String?,
+        );
+        final hideInterestBreakdown =
+            amountInputMode == DailyLoanAmountInputMode.totalDue;
+
+        final installmentSnaps = await Future.wait(
+          installmentIds.map(
+            (id) => transaction.get(
+              loanRef.collection(collectionNameDailyLoanInstallments).doc(id),
+            ),
+          ),
+        );
+        final installments = installmentSnaps
+            .where((snap) => snap.exists)
+            .map(
+              (snap) => DailyLoanInstallmentModel.fromMap(
+                snap.data()!,
+                snap.id,
+              ),
+            )
+            .toList();
 
         final lastAccrualAt =
             dateTimeFromFirestoreField(loanData['last_accrual_at']) ??
@@ -425,6 +468,25 @@ class DailyLendingFirestoreService {
             remainingPrincipal <= 0 &&
             accruedInterest <= 0 &&
             newRemaining <= 0;
+
+        if (!isPaid && newRemaining > 0) {
+          final installmentUpdates = buildPendingInstallmentAmountUpdates(
+            installments: installments,
+            paidAmountCop: newPaid,
+            remainingAmountCop: newRemaining,
+            hideInterestBreakdown: hideInterestBreakdown,
+          );
+          for (final update in installmentUpdates) {
+            final installmentRef = loanRef
+                .collection(collectionNameDailyLoanInstallments)
+                .doc(update.installmentId);
+            transaction.update(installmentRef, {
+              'capital_cop': update.capitalCop,
+              'interest_cop': update.interestCop,
+              'total_cop': update.totalCop,
+            });
+          }
+        }
 
         transaction.update(loanRef, {
           'paid_amount_cop': newPaid,

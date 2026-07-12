@@ -13,20 +13,15 @@ void main() {
         home: Scaffold(
           body: InventoryPeriodIdleContent(
             props: InventoryPeriodBodyProps(
-              openPeriod: null,
               closedPeriods: const [],
               activeSnapshot: null,
               lastClosedLabel: null,
-              purchaseCountPreview: 0,
-              purchasesCostPreviewCop: 0,
               loading: false,
               submitting: false,
               onRefresh: () async {},
               onStartOpen: () => startTapped = true,
-              onStartClose: () {},
               onViewClosed: (_) {},
               onBackFromSummary: () {},
-              products: const [],
             ),
           ),
         ),

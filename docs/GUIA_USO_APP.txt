@@ -121,12 +121,12 @@ Importante sobre usuarios y negocio compartido:
      - Aquí ves las cuentas activas (efectivo y banco) y el total en cuentas.
      - Puedes crear una cuenta nueva con el chip «Nueva cuenta» (esquina
        derecha del bloque «Cuentas»).
-     - **Ingresar saldo** (chip debajo del carrusel de cuentas): registra dinero
+     - **Recargar cuenta** (chip debajo del carrusel de cuentas): registra dinero
        que **entra** al negocio sin debitar otra cuenta registrada. Eliges
        cuenta, monto, quién registra el movimiento y una **nota obligatoria**
        (por ejemplo retiro en cajero, aporte). Eso sube el saldo de esa cuenta
        y el «total en cuentas». El **historial de esos ingresos** está en la
-       misma pantalla «Ingresar saldo»: icono de **historial** en la barra
+       misma pantalla «Recargar cuenta»: icono de **historial** en la barra
        superior (no en el chip «Historial» del panel de cuentas).
      - **Transferir saldo** mueve saldo entre dos cuentas activas; el total
        sumado del negocio no cambia.
@@ -145,8 +145,8 @@ Importante sobre usuarios y negocio compartido:
        tarjeta con ícono de recibo y el texto «Deudores». Al tocarla abres el
        listado principal de deudores con fiados activos (ver sección 9).
 
-3.3.2  Ingresar saldo frente a transferir
-     - **Ingresar saldo** es para cuando el dinero **nuevo** entra al negocio
+3.3.2  Recargar cuenta frente a transferir
+     - **Recargar cuenta** es para cuando el dinero **nuevo** entra al negocio
        (saca plata del banco y la pones en caja, un aporte, un ajuste con
        explicación). Aumenta el total de todas las cuentas.
      - **Transferir saldo** solo mueve lo que ya estaba contabilizado de una

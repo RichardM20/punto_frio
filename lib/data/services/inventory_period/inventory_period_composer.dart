@@ -2,8 +2,6 @@ import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart'
 import 'package:punto_frio_donde_angel/data/models/inventory_period/inventory_period_line_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory_period/inventory_period_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory_period/inventory_period_snapshot.dart';
-import 'package:punto_frio_donde_angel/data/models/purchase/purchase_detail_model.dart';
-import 'package:punto_frio_donde_angel/data/models/purchase/purchase_models.dart';
 import 'package:punto_frio_donde_angel/data/services/inventory_period/inventory_period_math.dart';
 
 /// Ensambla líneas y snapshot de arqueo (sin I/O).
@@ -70,13 +68,4 @@ class InventoryPeriodComposer {
   }) {
     return InventoryPeriodSnapshot(period: periodHeader, lines: lines);
   }
-
-  /// Suma costo total de compras del rango.
-  static int purchasesTotalCostCop(Iterable<PurchaseModel> purchases) =>
-      purchases.fold<int>(0, (s, p) => s + p.totalCost);
-
-  /// Une detalles de compras en mapa por producto.
-  static Map<String, int> purchasedUnitsFromDetails(
-    Iterable<PurchaseDetailModel> details,
-  ) => aggregatePurchasedUnitsByProduct(details);
 }

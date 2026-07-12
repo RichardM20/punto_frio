@@ -11,9 +11,7 @@ class InventoryPeriodBodyWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (props.loading &&
-        props.activeSnapshot == null &&
-        props.openPeriod == null) {
+    if (props.loading && props.activeSnapshot == null) {
       return const Center(child: CircularProgressIndicator());
     }
 

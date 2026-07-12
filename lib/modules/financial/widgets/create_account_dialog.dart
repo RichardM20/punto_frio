@@ -53,7 +53,7 @@ class _CreateAccountDialogContentState
   @override
   Widget build(BuildContext context) {
     final hasMain = controller.hasMainCashAccount;
-    final showCajaMayor = type == AccountType.cash;
+    const showCajaMayor = true;
     final canSetCajaMayor = showCajaMayor && !hasMain;
 
     return CustomAlertDialog(
@@ -78,7 +78,6 @@ class _CreateAccountDialogContentState
                 .toList(),
             onChanged: (v) => setState(() {
               type = v ?? AccountType.cash;
-              if (type != AccountType.cash) isCajaMayor = false;
             }),
           ),
           PriceInputField(
@@ -92,7 +91,9 @@ class _CreateAccountDialogContentState
               iconColor: AppDesignColors.primary,
               iconCircleColor: AppDesignColors.primaryExtraLight,
               title: 'Usar como caja mayor',
-              subtitle: 'Cuenta principal para el cierre de caja diario',
+              subtitle:
+                  'Cuenta principal del negocio para el cierre de caja diario '
+                  '(efectivo o banco)',
               value: isCajaMayor && canSetCajaMayor,
               onChanged: canSetCajaMayor
                   ? (v) => setState(() => isCajaMayor = v)

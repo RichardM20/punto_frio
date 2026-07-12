@@ -56,10 +56,8 @@ class _EditAccountDialogContentState extends State<EditAccountDialogContent> {
   @override
   Widget build(BuildContext context) {
     final account = widget.account;
-    final isCash = account.accountType == AccountType.cash;
     final otherMain = controller.mainCashAccount;
     final showTransferHint =
-        isCash &&
         otherMain != null &&
         otherMain.id != account.id &&
         isCajaMayor &&
@@ -97,44 +95,44 @@ class _EditAccountDialogContentState extends State<EditAccountDialogContent> {
               ),
             ),
           ),
-          if (isCash) ...[
-            IconTitleSwitchRow(
-              leadingIcon: Icons.storefront_outlined,
-              iconColor: AppDesignColors.primary,
-              iconCircleColor: AppDesignColors.primaryExtraLight,
-              title: 'Usar como caja mayor',
-              subtitle: 'Cuenta principal para el cierre de caja diario',
-              value: isCajaMayor,
-              onChanged: isCash ? (v) => setState(() => isCajaMayor = v) : null,
-            ),
-            if (showTransferHint)
-              Card(
-                color: AppDesignColors.primaryExtraLight,
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppDesignColors.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '«${otherMain.name}» dejará de ser caja mayor.',
-                          style: AppDesignTextStyles.regularInter13(
-                            AppDesignColors.primaryDark,
-                          ),
+          IconTitleSwitchRow(
+            leadingIcon: Icons.storefront_outlined,
+            iconColor: AppDesignColors.primary,
+            iconCircleColor: AppDesignColors.primaryExtraLight,
+            title: 'Usar como caja mayor',
+            subtitle:
+                'Cuenta principal del negocio para el cierre de caja diario '
+                '(efectivo o banco)',
+            value: isCajaMayor,
+            onChanged: (v) => setState(() => isCajaMayor = v),
+          ),
+          if (showTransferHint)
+            Card(
+              color: AppDesignColors.primaryExtraLight,
+              elevation: 0,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: AppDesignColors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '«${otherMain.name}» dejará de ser caja mayor.',
+                        style: AppDesignTextStyles.regularInter13(
+                          AppDesignColors.primaryDark,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-          ],
+            ),
         ],
       ),
     );

@@ -94,7 +94,7 @@ class InventoryPeriodMetricTile extends StatelessWidget {
                             def.shortLabel,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppDesignTextStyles.semiboldInter13(
+                            style: AppDesignTextStyles.semiboldInter14(
                               labelColor,
                             ),
                           ),
@@ -106,20 +106,11 @@ class InventoryPeriodMetricTile extends StatelessWidget {
                               _formatAmount(value),
                               maxLines: 1,
                               style: (compact
-                                      ? AppDesignTextStyles.extraBoldManrope22
-                                      : AppDesignTextStyles.extraBoldManrope26)
-                                  (amountColor),
+                                  ? AppDesignTextStyles.extraBoldManrope22
+                                  : AppDesignTextStyles
+                                        .extraBoldManrope26)(amountColor),
                             ),
                           ),
-                          if (value.hintText != null &&
-                              value.hintText!.isNotEmpty) ...[
-                            SizedBox(height: compact ? 4 : 6),
-                            _HintChip(
-                              text: value.hintText!,
-                              accent: def.accentColor,
-                              inverse: isInverse,
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -205,42 +196,8 @@ class _HelpButton extends StatelessWidget {
   }
 }
 
-class _HintChip extends StatelessWidget {
-  const _HintChip({
-    required this.text,
-    required this.accent,
-    required this.inverse,
-  });
-
-  final String text;
-  final Color accent;
-  final bool inverse;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = inverse
-        ? AppDesignColors.onPrimary.withValues(alpha: 0.9)
-        : accent;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: inverse
-            ? AppDesignColors.onPrimary.withValues(alpha: 0.12)
-            : accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppDesignTextStyles.semiboldInter11(fg),
-      ),
-    );
-  }
-}
-
 ({Color bg, Color onBg, Color borderColor, List<BoxShadow> shadows})
-    _resolveStyle(InventoryPeriodMetricTileVariant variant, Color accent) {
+_resolveStyle(InventoryPeriodMetricTileVariant variant, Color accent) {
   return switch (variant) {
     InventoryPeriodMetricTileVariant.highlight ||
     InventoryPeriodMetricTileVariant.accent => (

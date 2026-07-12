@@ -13,7 +13,7 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ingresar saldo'),
+        title: const Text('Recargar cuenta'),
         actions: [
           IconButton(
             tooltip: 'Historial de ingresos',
@@ -37,10 +37,7 @@ class AccountBalanceCreditPage extends GetView<AccountBalanceCreditController> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppDesignColors.onSuccess,
-                    ),
+                    Icon(Icons.info_outline, color: AppDesignColors.onSuccess),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

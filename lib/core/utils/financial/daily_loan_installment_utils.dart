@@ -1,3 +1,4 @@
+import 'package:punto_frio_donde_angel/core/utils/financial/daily_loan_calculator.dart';
 import 'package:punto_frio_donde_angel/data/models/daily_lending/daily_loan_installment_model.dart';
 
 /// Estado visual de una fila del plan de cuotas.
@@ -143,22 +144,96 @@ DailyLoanInstallmentDueInfo? resolveCurrentInstallmentDue({
   );
 }
 
-/// Valida abono parcial contra la cuota vigente.
+/// Valida un abono libre contra el saldo pendiente total del préstamo.
+String? validateLoanPaymentAmount({
+  required int amountCop,
+  required int remainingAmountCop,
+}) {
+  if (amountCop <= 0) return 'Indica un monto válido.';
+  if (amountCop > remainingAmountCop) {
+    return 'El abono supera el saldo pendiente del préstamo.';
+  }
+  return null;
+}
+
+/// Actualización de una cuota pendiente tras recalcular montos.
+class DailyLoanInstallmentAmountUpdate {
+  const DailyLoanInstallmentAmountUpdate({
+    required this.installmentId,
+    required this.capitalCop,
+    required this.interestCop,
+    required this.totalCop,
+  });
+
+  final String installmentId;
+  final int capitalCop;
+  final int interestCop;
+  final int totalCop;
+}
+
+/// Recalcula montos de cuotas pendientes repartiendo [remainingAmountCop].
+///
+/// Cada cuota no saldada recibe lo ya abonado en ella más una parte igual del
+/// saldo restante. Las cuotas ya pagadas conservan su monto original.
+List<DailyLoanInstallmentAmountUpdate> buildPendingInstallmentAmountUpdates({
+  required List<DailyLoanInstallmentModel> installments,
+  required int paidAmountCop,
+  required int remainingAmountCop,
+  required bool hideInterestBreakdown,
+}) {
+  if (remainingAmountCop <= 0 || installments.isEmpty) return const [];
+
+  final rows = buildInstallmentRowViews(
+    installments: installments,
+    paidAmountCop: paidAmountCop,
+  );
+  final pendingRows = rows
+      .where((row) => row.remainingOnInstallmentCop > 0)
+      .toList();
+  if (pendingRows.isEmpty) return const [];
+
+  final shares = DailyLoanCalculator.splitCopEvenly(
+    remainingAmountCop,
+    pendingRows.length,
+  );
+
+  return List<DailyLoanInstallmentAmountUpdate>.generate(pendingRows.length, (
+    index,
+  ) {
+    final row = pendingRows[index];
+    final installment = row.installment;
+    final newTotal = row.paidOnInstallmentCop + shares[index];
+
+    if (hideInterestBreakdown || installment.interestCop <= 0) {
+      return DailyLoanInstallmentAmountUpdate(
+        installmentId: installment.id,
+        capitalCop: newTotal,
+        interestCop: 0,
+        totalCop: newTotal,
+      );
+    }
+
+    final capitalRatio = installment.capitalCop / installment.totalCop;
+    final capitalCop = (newTotal * capitalRatio).round().clamp(0, newTotal);
+    final interestCop = newTotal - capitalCop;
+    return DailyLoanInstallmentAmountUpdate(
+      installmentId: installment.id,
+      capitalCop: capitalCop,
+      interestCop: interestCop,
+      totalCop: newTotal,
+    );
+  });
+}
+
+@Deprecated('Use validateLoanPaymentAmount')
 String? validateInstallmentScopedPayment({
   required int amountCop,
   required int remainingAmountCop,
   required DailyLoanInstallmentDueInfo? currentDue,
   required bool settleFullBalance,
 }) {
-  if (amountCop <= 0) return 'Indica un monto válido.';
-  if (amountCop > remainingAmountCop) {
-    return 'El abono supera el saldo pendiente del préstamo.';
-  }
-  if (settleFullBalance) return null;
-  if (currentDue == null) return null;
-  if (amountCop > currentDue.amountDueCop) {
-    return 'El abono no puede superar la cuota ${currentDue.installment.installmentNumber} '
-        '(${currentDue.amountDueCop}).';
-  }
-  return null;
+  return validateLoanPaymentAmount(
+    amountCop: amountCop,
+    remainingAmountCop: remainingAmountCop,
+  );
 }

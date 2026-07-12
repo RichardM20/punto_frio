@@ -80,10 +80,7 @@ class _InventoryPeriodDiscountSheetState
           ),
         ),
       ),
-      footer: PrimaryButton(
-        label: widget.confirmLabel,
-        onPressed: _confirm,
-      ),
+      footer: PrimaryButton(label: widget.confirmLabel, onPressed: _confirm),
     );
   }
 }

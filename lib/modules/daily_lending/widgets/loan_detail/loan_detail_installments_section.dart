@@ -45,7 +45,7 @@ class LoanDetailInstallmentsSection extends StatelessWidget {
 
     String currentDueLabel(DailyLoanInstallmentDueInfo due) {
       final base =
-          'Cuota vigente: #${due.installment.installmentNumber} · '
+          'Cuota sugerida: #${due.installment.installmentNumber} · '
           '${formatDayMonthAbbrYearEs(due.installment.dueDate)} · ';
       final partialRow = currentRowView;
       if (hasPartialOnCurrent && partialRow != null) {
