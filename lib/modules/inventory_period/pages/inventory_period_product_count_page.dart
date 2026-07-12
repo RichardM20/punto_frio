@@ -28,8 +28,11 @@ class _InventoryPeriodProductCountPageState
 
   final Map<String, TextEditingController> _controllers = {};
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _discountController = TextEditingController();
+  final TextEditingController _discountController = TextEditingController(
+    text: '0',
+  );
   String _query = '';
+  Worker? _productsWorker;
 
   InventoryPeriodController get _controller => Get.find();
 
@@ -38,13 +41,31 @@ class _InventoryPeriodProductCountPageState
   @override
   void initState() {
     super.initState();
+    // Los productos pueden no estar cargados si se entra por deep link directo
+    // (el controller los carga async en su onInit), así que sembramos los
+    // campos de conteo también cuando el listado llegue.
+    _seedMissingControllers();
+    _productsWorker = ever<List<ProductModel>>(_controller.products, (_) {
+      if (_seedMissingControllers() && mounted) setState(() {});
+    });
+  }
+
+  /// Crea el `TextEditingController` de cada producto que aún no lo tenga,
+  /// precargado con el stock actual de la app. Devuelve `true` si agregó alguno.
+  bool _seedMissingControllers() {
+    var changed = false;
     for (final p in _products) {
-      _controllers[p.id] = TextEditingController(text: '${p.stockUnits}');
+      _controllers.putIfAbsent(p.id, () {
+        changed = true;
+        return TextEditingController(text: '${p.stockUnits}');
+      });
     }
+    return changed;
   }
 
   @override
   void dispose() {
+    _productsWorker?.dispose();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -102,8 +123,14 @@ class _InventoryPeriodProductCountPageState
       initialValue: _discountController.text,
       confirmLabel: _confirmLabel,
     );
-    if (discount == null) return;
+    if (discount == null || !mounted) return;
     _discountController.text = discount == 0 ? '' : '$discount';
+
+    // El Future del bottom sheet resuelve al iniciar su cierre, no al
+    // terminarlo. Esperamos a que termine la animación antes de abrir el modal
+    // de carga y guardar, para no competir con la pila de navegación.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
     await _submitWithDiscount(discount);
   }
 
@@ -115,12 +142,27 @@ class _InventoryPeriodProductCountPageState
       return;
     }
 
-    await _controller.submitInstantCount(
-      _collectUnits(),
-      periodDiscountCop: discountCop,
+    showBlockingLoadingDialog(
+      title: 'Guardando arqueo…',
+      subtitle: 'Actualizando el stock al conteo físico.',
     );
-    if (_controller.activeSnapshot.value != null) {
+    var success = false;
+    try {
+      success = await _controller.submitInstantCount(
+        _collectUnits(),
+        periodDiscountCop: discountCop,
+      );
+    } finally {
+      dismissBlockingLoadingDialog();
+    }
+
+    if (!mounted) return;
+    if (success) {
       Get.back<void>();
+      CustomSnackbar.showSuccess(
+        title: 'Arqueo',
+        message: 'Arqueo guardado. Stock actualizado al conteo físico.',
+      );
     }
   }
 

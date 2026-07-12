@@ -11,7 +11,7 @@ class FinancialAccountModel {
   final int currentBalance;
   final bool isActive;
 
-  /// Cuenta de efectivo designada como caja mayor del negocio (máx. una activa).
+  /// Cuenta designada como caja mayor del negocio (máx. una activa; efectivo o banco).
   final bool isCajaMayor;
   final DateTime? createdAt;
   final DateTime? updatedAt;

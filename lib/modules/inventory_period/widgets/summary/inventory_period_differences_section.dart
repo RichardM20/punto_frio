@@ -116,11 +116,7 @@ class _DifferencesHeader extends StatelessWidget {
           ),
           Expanded(
             flex: 4,
-            child: Text(
-              'DIFERENCIA',
-              textAlign: TextAlign.right,
-              style: style,
-            ),
+            child: Text('DIFERENCIA', textAlign: TextAlign.right, style: style),
           ),
         ],
       ),
@@ -138,12 +134,8 @@ class _DifferenceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final diff = line.closingUnits - line.openingUnits;
     final isShort = diff < 0;
-    final diffColor = isShort
-        ? AppDesignColors.error
-        : AppDesignColors.warning;
-    final diffLabel = isShort
-        ? 'Faltan ${diff.abs()} u.'
-        : 'Sobran $diff u.';
+    final diffColor = isShort ? AppDesignColors.error : AppDesignColors.warning;
+    final diffLabel = '${diff.abs()} u.';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

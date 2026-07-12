@@ -273,6 +273,7 @@ abstract class AppPages {
     GetPage(
       name: Routes.INVENTORY_PERIOD_COUNT,
       page: () => const InventoryPeriodProductCountPage(),
+      binding: InventoryPeriodBinding(),
       middlewares: [AuthMiddleware(), ownerOnlyMiddleware],
     ),
     GetPage(

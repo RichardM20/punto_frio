@@ -152,7 +152,7 @@ Referencia de cada clave en Firestore `users/{uid}.permissions` (`true` = conced
 | **Rutas** | `BALANCE_TRANSFER`, `BALANCE_TRANSFER_HISTORY`, `ACCOUNT_BALANCE_CREDIT`, `ACCOUNT_BALANCE_CREDIT_HISTORY` |
 | **Qué habilita** | Crear/editar/eliminar cuentas; operaciones de transferencia e ingreso de saldo (según ruta) |
 | **Archivos clave** | `financial_accounts_controller.dart`, `financial_accounts_section.dart` |
-| **Nota** | Chips «Ingresar saldo» / «Transferir» visibles sin gate adicional; rutas financieras usan `ownerOnlyMiddleware` hoy |
+| **Nota** | Chips «Recargar cuenta» / «Transferir» visibles sin gate adicional; rutas financieras usan `ownerOnlyMiddleware` hoy |
 | **Default ayudante** | `false` |
 
 ---

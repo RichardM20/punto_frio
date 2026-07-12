@@ -145,7 +145,7 @@ class FinancialAccountsSection extends StatelessWidget {
                             children: [
                               ActionChip(
                                 avatar: const Icon(Icons.add, size: 18),
-                                label: const Text('Ingresar saldo'),
+                                label: const Text('Recargar cuenta'),
                                 onPressed: () =>
                                     Get.toNamed(Routes.ACCOUNT_BALANCE_CREDIT),
                               ),

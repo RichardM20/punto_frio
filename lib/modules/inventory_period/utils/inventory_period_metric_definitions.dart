@@ -54,7 +54,7 @@ class InventoryPeriodMetricValue {
 }
 
 const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
-    kInventoryPeriodMetricDefs = {
+kInventoryPeriodMetricDefs = {
   InventoryPeriodMetricId.days: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.days,
     shortLabel: 'Días del periodo',
@@ -75,36 +75,36 @@ const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
   ),
   InventoryPeriodMetricId.unitsSold: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.unitsSold,
-    shortLabel: 'Unidades faltantes',
-    helpTitle: 'Unidades faltantes',
+    shortLabel: 'Unidades vendidas',
+    helpTitle: 'Unidades vendidas (estimadas)',
     helpBody:
         'Por producto: lo que la app tenía menos el conteo físico. Solo suma '
-        'las diferencias donde falta stock (posible venta sin registrar o merma).',
+        'las diferencias donde salió stock (ventas estimadas del periodo).',
     icon: Icons.inventory_2_outlined,
     accentColor: AppDesignColors.primary,
   ),
   InventoryPeriodMetricId.revenue: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.revenue,
-    shortLabel: 'Valor faltante (venta)',
-    helpTitle: 'Valor del faltante a precio de venta',
+    shortLabel: 'Venta estimada',
+    helpTitle: 'Venta estimada',
     helpBody:
-        'Unidades faltantes × precio de venta de referencia (unidad base).',
+        'Unidades vendidas × precio de venta de referencia (unidad base).',
     icon: Icons.payments_outlined,
     accentColor: AppDesignColors.success,
   ),
   InventoryPeriodMetricId.cmv: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.cmv,
-    shortLabel: 'Costo del faltante',
-    helpTitle: 'Costo del faltante',
-    helpBody: 'Unidades faltantes × costo unitario del catálogo.',
+    shortLabel: 'Costo de la venta',
+    helpTitle: 'Costo de la venta',
+    helpBody: 'Unidades vendidas × costo unitario del catálogo.',
     icon: Icons.receipt_long_outlined,
     accentColor: AppDesignColors.warning,
   ),
   InventoryPeriodMetricId.grossMargin: InventoryPeriodMetricDef(
     id: InventoryPeriodMetricId.grossMargin,
-    shortLabel: 'Margen del faltante',
-    helpTitle: 'Margen del faltante',
-    helpBody: 'Valor de venta del faltante menos su costo.',
+    shortLabel: 'Margen bruto',
+    helpTitle: 'Margen bruto',
+    helpBody: 'Venta estimada menos su costo.',
     icon: Icons.trending_up_outlined,
     accentColor: AppDesignColors.primary,
   ),
@@ -122,13 +122,13 @@ const Map<InventoryPeriodMetricId, InventoryPeriodMetricDef>
     id: InventoryPeriodMetricId.netMargin,
     shortLabel: 'Utilidad neta',
     helpTitle: 'Utilidad neta',
-    helpBody: 'Margen del faltante menos el descuento del periodo.',
+    helpBody: 'Margen bruto menos el descuento del periodo.',
     icon: Icons.savings_outlined,
     accentColor: AppDesignColors.primaryDark,
   ),
 };
 
-/// KPIs económicos del arqueo instantáneo (valor del faltante).
+/// KPIs económicos del arqueo instantáneo (ventas y utilidad estimadas).
 List<InventoryPeriodMetricValue> inventoryPeriodMetricValuesFromSnapshot(
   InventoryPeriodSnapshot snapshot,
 ) {

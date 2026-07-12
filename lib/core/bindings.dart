@@ -469,28 +469,23 @@ class InventoryPeriodBinding extends Bindings {
         ),
       );
     }
-    if (!Get.isRegistered<PurchaseRepository>()) {
+    if (!Get.isRegistered<InventoryPeriodRepository>()) {
       Get.lazyPut(
-        () => PurchaseRepository(
-          purchaseService: Get.find(),
+        () => InventoryPeriodRepository(
+          periodService: Get.find(),
+          productRepository: Get.find(),
           userSessionStorage: UserSessionStorageService.instance,
         ),
       );
     }
-    Get.lazyPut(
-      () => InventoryPeriodRepository(
-        periodService: Get.find(),
-        purchaseRepository: Get.find(),
-        productRepository: Get.find(),
-        userSessionStorage: UserSessionStorageService.instance,
-      ),
-    );
-    Get.lazyPut(
-      () => InventoryPeriodController(
-        repository: Get.find(),
-        productRepository: Get.find(),
-      ),
-    );
+    if (!Get.isRegistered<InventoryPeriodController>()) {
+      Get.lazyPut(
+        () => InventoryPeriodController(
+          repository: Get.find(),
+          productRepository: Get.find(),
+        ),
+      );
+    }
   }
 }
 

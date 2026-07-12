@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
-import 'package:punto_frio_donde_angel/data/models/purchase/purchase_detail_model.dart';
 import 'package:punto_frio_donde_angel/data/services/inventory_period/inventory_period_math.dart';
 
 void main() {
@@ -54,40 +53,6 @@ void main() {
       );
       expect(totals.grossMarginCop, totals.totalInferredRevenueCop - totals.totalInferredCmvCop);
       expect(totals.netMarginCop, totals.grossMarginCop - 5000);
-    });
-
-    test('aggregatePurchasedUnitsByProduct suma units_added', () {
-      final details = [
-        PurchaseDetailModel(
-          id: '1',
-          productId: 'p1',
-          productName: 'A',
-          quantity: 1,
-          totalCost: 1000,
-          unitsAdded: 24,
-          presentationName: 'Caja',
-          temperature: 'cold',
-          unitType: 'sale_presentation',
-        ),
-        PurchaseDetailModel(
-          id: '2',
-          productId: 'p1',
-          productName: 'A',
-          quantity: 2,
-          totalCost: 500,
-          unitsAdded: 6,
-          presentationName: 'Six',
-          temperature: 'cold',
-          unitType: 'sale_presentation',
-        ),
-      ];
-      expect(aggregatePurchasedUnitsByProduct(details)['p1'], 30);
-    });
-
-    test('inventoryPeriodDaysInclusive cuenta días calendario', () {
-      final start = DateTime(2026, 7, 1, 10);
-      final end = DateTime(2026, 7, 3, 18);
-      expect(inventoryPeriodDaysInclusive(start, end), 3);
     });
   });
 }

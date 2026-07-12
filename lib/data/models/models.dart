@@ -72,8 +72,6 @@ export 'inventory_period/inventory_period_status.dart';
 export 'inventory_period/inventory_period_line_model.dart';
 export 'inventory_period/inventory_period_model.dart';
 export 'inventory_period/inventory_period_snapshot.dart';
-export 'inventory_period/open_inventory_period_params.dart';
-export 'inventory_period/close_inventory_period_params.dart';
 export 'inventory/product_pricing_ui_mode.dart';
 export 'inventory/sale_presentation_draft.dart';
 export 'inventory/add_presentation_sheet_params.dart';

@@ -34,7 +34,7 @@ Bindings: `CashShiftBinding` y dependencias en `MainBindings` / `_ensureCashShif
 
 | Rol | Firestore / UI | Uso |
 |-----|----------------|-----|
-| **Caja mayor** | `financial_accounts.is_caja_mayor` | Fondo de apertura sale de aquí; al cierre recibe el efectivo contado de la menor. No aparece en cobros de venta ni en el arqueo del wizard. |
+| **Caja mayor** | `financial_accounts.is_caja_mayor` (efectivo o banco) | Cuenta principal del negocio: fondo de apertura sale de aquí (modelo operating); al cierre recibe consolidación desde la menor. No aparece en cobros de venta ni en el arqueo del wizard. Los módulos validan solo el flag, no el tipo de cuenta. |
 | **Caja menor** | `operating_openings` en `cash_shifts` | Una menor por turno (UI actual); ventas en **efectivo** y egresos en efectivo del turno van aquí. |
 | **Banco del turno** | `bank_operating_account_id` + saldos banco | Cobros/pagos digitales solo en esa cuenta; conciliación al cierre (no arqueo físico). |
 

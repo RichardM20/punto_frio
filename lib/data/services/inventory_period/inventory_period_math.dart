@@ -1,7 +1,6 @@
 import 'package:punto_frio_donde_angel/core/utils/products/configurable_sale_line_utils.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/product_model.dart';
 import 'package:punto_frio_donde_angel/data/models/inventory/sale_presentation_model.dart';
-import 'package:punto_frio_donde_angel/data/models/purchase/purchase_detail_model.dart';
 
 /// Resultado de cálculo por producto (sin I/O).
 class InventoryPeriodLineComputation {
@@ -34,19 +33,6 @@ class InventoryPeriodLineComputation {
   final int inferredMarginCop;
   final bool hasCountAnomaly;
   final bool missingSalePrice;
-}
-
-/// Agrega unidades compradas por `productId` desde líneas de detalle.
-Map<String, int> aggregatePurchasedUnitsByProduct(
-  Iterable<PurchaseDetailModel> details,
-) {
-  final out = <String, int>{};
-  for (final d in details) {
-    final id = d.productId.trim();
-    if (id.isEmpty) continue;
-    out[id] = (out[id] ?? 0) + d.unitsAdded;
-  }
-  return out;
 }
 
 /// Precio de venta referencia por unidad base: presentación de menor factor.
@@ -141,12 +127,4 @@ inventoryPeriodTotalsFromLines({
     totalInferredSoldUnits: soldUnits,
     anomalyProductCount: anomalies,
   );
-}
-
-/// Días calendario inclusivos entre apertura y cierre.
-int inventoryPeriodDaysInclusive(DateTime openedAt, DateTime closedAt) {
-  final start = DateTime(openedAt.year, openedAt.month, openedAt.day);
-  final end = DateTime(closedAt.year, closedAt.month, closedAt.day);
-  final diff = end.difference(start).inDays;
-  return diff < 0 ? 0 : diff + 1;
 }

@@ -71,18 +71,9 @@ class FinancialFirestoreService {
   /// Persiste: `user_id`, `name`, `account_type`, `current_balance`, `is_active: true`,
   /// `created_at` y `updated_at` con [FieldValue.serverTimestamp].
   ///
-  /// Solo [AccountType.cash] puede marcarse como caja mayor.
-  static void _assertCajaMayorAllowed({
-    required AccountType accountType,
-    required bool isCajaMayor,
-  }) {
-    if (isCajaMayor && accountType != AccountType.cash) {
-      throw const ValidationFailure(
-        'Solo una cuenta de efectivo puede ser caja mayor.',
-      );
-    }
-  }
-
+  /// Si [isCajaMayor] es true, desmarca otras cuentas activas del mismo usuario
+  /// (máximo una caja mayor por negocio; efectivo o banco).
+  ///
   /// Quita `is_caja_mayor` en otras cuentas activas del mismo [userId].
   Future<void> _clearOtherCajaMayorInTransaction({
     required Transaction transaction,
@@ -116,10 +107,6 @@ class FinancialFirestoreService {
     int initialBalance = 0,
     bool isCajaMayor = false,
   }) async {
-    _assertCajaMayorAllowed(
-      accountType: accountType,
-      isCajaMayor: isCajaMayor,
-    );
     try {
       final coll = _firebaseService.firestore.collection(
         collectionNameFinancialAccounts,
@@ -187,13 +174,6 @@ class FinancialFirestoreService {
         if (data['is_active'] != true) {
           throw const ValidationFailure('La cuenta ya no está activa.');
         }
-        final accountType = AccountType.fromValue(
-          data['account_type'] as String? ?? 'cash',
-        );
-        _assertCajaMayorAllowed(
-          accountType: accountType,
-          isCajaMayor: isCajaMayor,
-        );
         if (isCajaMayor) {
           await _clearOtherCajaMayorInTransaction(
             transaction: transaction,

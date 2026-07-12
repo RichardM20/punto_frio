@@ -110,7 +110,7 @@ match /financial_accounts/{accountId} {
 }
 ```
 
-Campos relevantes en `financial_accounts`: `is_caja_mayor` (bool; máximo una cuenta activa de efectivo por negocio — validado en app).
+Campos relevantes en `financial_accounts`: `is_caja_mayor` (bool; máximo una cuenta activa por negocio — efectivo o banco; validado en app).
 
 Campos opcionales de **recordatorio de cierre** en `users/{ownerUid}`: `cash_close_reminder_enabled`, `cash_close_reminder_hour`, `cash_close_reminder_minute` (solo el dueño escribe su perfil).
 

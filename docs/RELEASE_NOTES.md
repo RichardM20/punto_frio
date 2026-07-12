@@ -1,6 +1,6 @@
 # Notas de novedades (modal en Home)
 
-**Última actualización:** julio 2026 (v2.8.2+38).
+**Última actualización:** julio 2026 (v2.8.3+39).
 
 Al entrar al **home** (`HomePage`), la app puede mostrar un **modal** con las novedades de la versión instalada. El historial en **«Novedades de la app»** lista **todo el catálogo embebido** en código, no datos guardados en el dispositivo.
 

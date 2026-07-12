@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
-import 'package:punto_frio_donde_angel/modules/daily_lending/actions/export_daily_loan_statement_pdf.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/controllers/loan_detail_controller.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/mobile/loan_detail_body_mobile.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/web/loan_detail_body_web.dart';
@@ -11,28 +10,8 @@ class LoanDetailPage extends GetView<LoanDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    final usesWideLayout = PlatformLayout.usesWideLayoutForContext(context);
     return CustomScaffold(
       title: 'Detalle del préstamo',
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Center(
-            child: SizedBox(
-              height: 36,
-              width: 160,
-              child: OutlinedPrimaryButton(
-                color: AppDesignColors.background,
-                label: usesWideLayout ? 'Exportar PDF' : 'Descargar PDF',
-                icon: usesWideLayout
-                    ? Icons.picture_as_pdf_outlined
-                    : Icons.download_outlined,
-                onPressed: () => exportDailyLoanStatementPdf(controller.loanId),
-              ),
-            ),
-          ),
-        ),
-      ],
       bodyMobile: const LoanDetailBodyMobile(),
       bodyWeb: const LoanDetailBodyWeb(),
     );

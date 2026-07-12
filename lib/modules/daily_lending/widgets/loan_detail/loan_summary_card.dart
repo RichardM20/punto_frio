@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:punto_frio_donde_angel/core/core.dart';
 import 'package:punto_frio_donde_angel/data/data.dart';
+import 'package:punto_frio_donde_angel/modules/daily_lending/actions/export_daily_loan_statement_pdf.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/shared/daily_lending_surface_card.dart';
 import 'package:punto_frio_donde_angel/modules/daily_lending/widgets/shared/daily_loan_status_chip.dart';
 
@@ -56,17 +57,38 @@ class _MobileSummary extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(color: AppDesignColors.divider),
           ),
-          Text(
-            'Saldo pendiente',
-            style: AppDesignTextStyles.regularInter12(
-              AppDesignColors.onSurfaceVariant,
-            ),
-          ),
-          Text(
-            loan.remainingAmountCop.toCOP,
-            style: AppDesignTextStyles.extraBoldManrope28(
-              AppDesignColors.primary,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Saldo pendiente',
+                      style: AppDesignTextStyles.regularInter12(
+                        AppDesignColors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      loan.remainingAmountCop.toCOP,
+                      style: AppDesignTextStyles.extraBoldManrope28(
+                        AppDesignColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              OutlinedPrimaryButton(
+                fullWidth: false,
+                height: 40,
+                label: 'Descargar PDF',
+                icon: Icons.download_outlined,
+                color: AppDesignColors.primary,
+                onPressed: () => exportDailyLoanStatementPdf(loan.id),
+              ),
+            ],
           ),
         ],
       ),
@@ -198,6 +220,14 @@ class _WebSummary extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedPrimaryButton(
+            height: 44,
+            label: 'Exportar PDF',
+            icon: Icons.picture_as_pdf_outlined,
+            color: AppDesignColors.primary,
+            onPressed: () => exportDailyLoanStatementPdf(loan.id),
           ),
         ],
       ),

@@ -2,7 +2,7 @@
 
 Préstamos en efectivo con plan de cuotas, desembolso desde cuenta financiera, abonos con acreditación en cuenta y export PDF.
 
-**Última revisión:** junio 2026 (cálculo por cuota, formulario simplificado, UX detalle/abonos).
+**Última revisión:** julio 2026 (abonos libres, recalculo de cuotas pendientes, tope de cuotas por transacción Firestore, pruebas de estrés, botón PDF en resumen).
 
 ## Colecciones
 
@@ -36,6 +36,7 @@ Préstamos en efectivo con plan de cuotas, desembolso desde cuenta financiera, a
 - Selector **Plazo:** Diario / Semanal / Quincenal / Mensual (`DailyLoanTermUnit`).
 - Un solo campo numérico: **N días / semanas / quincenas / meses**.
 - **Número de cuotas = N** (1 cuota por unidad de plazo). No hay campo aparte de «número de cuotas».
+- **Tope de cuotas:** `DailyLendingFirestoreService.maxInstallmentCount` = **366** (≈ un año de cuotas diarias). Firestore limita cada transacción a **500 escrituras**; `createLoan` y `registerPayment` escriben ~N cuotas + docs auxiliares en una sola transacción. Si el plazo supera el tope, `createLoan` rechaza con `ValidationFailure` antes de abrir la transacción.
 
 ### Cuenta de desembolso
 
@@ -73,9 +74,12 @@ Plazo diario/semanal/quincenal/mensual usa la misma regla de interés por cuota;
 ## Detalle del préstamo y abonos
 
 - **Loading:** `LoanDetailLoadingView` (skeleton); reutilizado en listado de préstamos del deudor.
-- **Cuota vigente:** `daily_loan_installment_utils.dart` — reparte `paid_amount_cop` secuencialmente; fila actual tappable; «Pagar cuota» / «Liquidar saldo» con confirmación.
-- **Pago rápido:** `open_register_loan_payment.dart` — si hay **una sola cuenta** elegible (turno de caja), registra la cuota vigente directo con `CustomLoadingDialog`.
-- **Abonos parciales:** validados contra cuota vigente; UI muestra PARCIAL / pagado en verde.
+- **Cuota sugerida:** `daily_loan_installment_utils.dart` — reparte `paid_amount_cop` secuencialmente; fila actual tappable; el formulario muestra la cuota sugerida como referencia.
+- **Abonos libres:** el dueño puede registrar un monto mayor o menor que la cuota sugerida, hasta el saldo pendiente total. Tras cada abono, `registerPayment` recalcula y persiste los montos de las cuotas pendientes (`buildPendingInstallmentAmountUpdates`).
+- **Cierre automático:** si el abono iguala el saldo pendiente, el préstamo pasa a `paid` en la misma acción de pago.
+- **UI de pago:** sheet/modal con campo editable de monto y cuenta de ingreso. Botones en detalle: **Pagar cuota** (cuota sugerida) y **Pagar préstamo** (saldo total prefijado). Un solo botón **Pagar cuota** dentro del formulario.
+- **PDF en detalle:** botón **Descargar PDF** / **Exportar PDF** en la tarjeta de resumen junto al saldo pendiente (ya no en el AppBar).
+- **Abonos parciales:** UI muestra PARCIAL / pagado en verde según abonos acumulados.
 - **`PaymentMethodAccountSelector`:** al cambiar método, preselecciona primera cuenta válida del tipo.
 
 ## Listado Cobra diarios
@@ -96,7 +100,9 @@ Plazo diario/semanal/quincenal/mensual usa la misma regla de interés por cuota;
 ## Tests
 
 - `test/daily_loan_calculator_test.dart` — interés por cuota (ej. 500k / 10 % / 5 cuotas), derivación capital desde total, `splitCopEvenly`.
-- `test/daily_loan_installment_utils_test.dart` — cuota vigente y validación de abonos.
+- `test/daily_loan_installment_utils_test.dart` — cuota sugerida, validación de abonos libres y recalculo de cuotas pendientes.
+- `test/daily_lending_register_payment_fake_firestore_test.dart` — abono libre, recalculo persistido y cierre del préstamo.
+- `test/daily_lending_stress_fake_firestore_test.dart` — estrés con 366 cuotas, rechazo sobre el tope, 60 abonos secuenciales sin drift y liquidación en un solo abono sobre préstamo de 200 cuotas.
 - `test/daily_loan_statement_schedule_utils_test.dart` — reparto cuota+abono+saldo para PDF.
 - `test/daily_loan_statement_pdf_test.dart` — generación de PDF de estado de cuenta.
 

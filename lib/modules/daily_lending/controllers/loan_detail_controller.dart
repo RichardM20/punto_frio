@@ -56,15 +56,10 @@ class LoanDetailController extends GetxController {
     }
   }
 
-  Future<bool> registerPayment(
-    RegisterDailyLoanPaymentParams params, {
-    bool settleFullBalance = false,
-  }) async {
-    final validation = validateInstallmentScopedPayment(
+  Future<bool> registerPayment(RegisterDailyLoanPaymentParams params) async {
+    final validation = validateLoanPaymentAmount(
       amountCop: params.amountCop,
       remainingAmountCop: loan.value?.remainingAmountCop ?? 0,
-      currentDue: currentInstallmentDue,
-      settleFullBalance: settleFullBalance,
     );
     if (validation != null) {
       CustomSnackbar.showFailure(ValidationFailure(validation));

@@ -133,14 +133,14 @@ const List<HelpArticle> kHelpArticles = [
   ),
   HelpArticle(
     id: 'balance_credit',
-    title: 'Ingresar saldo',
+    title: 'Recargar cuenta',
     summary:
         'Aumenta el saldo de una cuenta con un ingreso externo y nota obligatoria.',
     category: HelpCategory.inventory,
     audience: HelpAudience.manageFinancialAccounts,
     keywords: ['ingreso', 'abono cuenta', 'capital', 'recarga'],
     bodyParagraphs: [
-      'Desde el chip Ingresar saldo en el panel de cuentas abres el formulario.',
+      'Desde el chip Recargar cuenta en el panel de cuentas abres el formulario.',
       'Indicas cuenta, monto en COP y una nota que explique el origen del dinero.',
       'El saldo sube en la misma operación y queda registro en el historial de ingresos.',
     ],
@@ -363,7 +363,14 @@ const List<HelpArticle> kHelpArticles = [
         'Presentaciones propias, precios, costo, stock y código de barras.',
     category: HelpCategory.products,
     audience: HelpAudience.createProducts,
-    keywords: ['configurable', 'presentación', 'precio', 'costo', 'barcode', 'referencia'],
+    keywords: [
+      'configurable',
+      'presentación',
+      'precio',
+      'costo',
+      'barcode',
+      'referencia',
+    ],
     bodyParagraphs: [
       'Define presentaciones de venta (unidad, caja, litro, etc.) con factor de conversión a unidades base.',
       'Indica el costo en la presentación de referencia que elijas (por ejemplo por caja, por unidad o por kilo); la app guarda el costo por unidad base.',
@@ -501,7 +508,13 @@ const List<HelpArticle> kHelpArticles = [
         'Promedio ponderado de costo y actualización opcional de precios de venta.',
     category: HelpCategory.purchases,
     audience: HelpAudience.registerPurchases,
-    keywords: ['promedio', 'ponderado', 'precio venta', 'costo referencia', 'costo base'],
+    keywords: [
+      'promedio',
+      'ponderado',
+      'precio venta',
+      'costo referencia',
+      'costo base',
+    ],
     bodyParagraphs: [
       'Al confirmar una compra, la app recalcula el costo por unidad base mezclando stock previo y el costo de la compra (promedio ponderado).',
       'También actualiza el costo en la presentación de referencia que usaste al configurar el producto (por ejemplo costo por caja).',

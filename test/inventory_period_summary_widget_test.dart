@@ -37,20 +37,15 @@ void main() {
           body: SingleChildScrollView(
             child: InventoryPeriodMobileScrollContent(
               props: InventoryPeriodBodyProps(
-                openPeriod: null,
                 closedPeriods: const [],
                 activeSnapshot: snapshot,
                 lastClosedLabel: null,
-                purchaseCountPreview: 0,
-                purchasesCostPreviewCop: 0,
                 loading: false,
                 submitting: false,
                 onRefresh: () async {},
                 onStartOpen: () {},
-                onStartClose: () {},
                 onViewClosed: (_) {},
                 onBackFromSummary: () {},
-                products: const [],
               ),
             ),
           ),
@@ -62,7 +57,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Resumen del arqueo'), findsOneWidget);
-    expect(find.text('Unidades faltantes'), findsOneWidget);
+    expect(find.text('Unidades vendidas'), findsOneWidget);
     expect(find.text('Diferencias por producto'), findsOneWidget);
   });
 }

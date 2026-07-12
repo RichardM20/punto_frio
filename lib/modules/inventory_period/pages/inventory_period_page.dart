@@ -25,15 +25,11 @@ class _InventoryPeriodPageState extends State<InventoryPeriodPage> {
 
   void _maybeAutoStartArqueo() {
     if (_autoStartRequested) return;
-    if (!_controller.openPeriodLoaded.value) return;
+    if (!_controller.ready.value) return;
     if (_controller.activeSnapshot.value != null) return;
     if (_controller.products.isEmpty) return;
 
     _autoStartRequested = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      startInventoryPeriodFlow(_controller);
-    });
   }
 
   @override
@@ -42,20 +38,15 @@ class _InventoryPeriodPageState extends State<InventoryPeriodPage> {
       _maybeAutoStartArqueo();
 
       final props = InventoryPeriodBodyProps(
-        openPeriod: _controller.openPeriod.value,
         closedPeriods: _controller.closedPeriods.toList(),
         activeSnapshot: _controller.activeSnapshot.value,
         lastClosedLabel: _controller.lastClosedLabel(),
-        purchaseCountPreview: _controller.purchaseCountPreview.value,
-        purchasesCostPreviewCop: _controller.purchasesCostPreviewCop.value,
         loading: _controller.loading.value,
         submitting: _controller.submitting.value,
         onRefresh: _controller.reload,
         onStartOpen: () => startInventoryPeriodFlow(_controller),
-        onStartClose: () {},
         onViewClosed: _controller.viewClosedPeriod,
         onBackFromSummary: _controller.clearActiveSnapshot,
-        products: _controller.products.toList(),
       );
 
       return CustomScaffold(
